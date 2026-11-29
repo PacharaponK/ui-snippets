@@ -5,12 +5,20 @@ import DatePicker from 'primevue/datepicker'
 import Dialog from 'primevue/dialog'
 
 const staff = [
-  { id: 'maya', name: 'Maya Patel', initials: 'MP', color: '#e3eee2' },
-  { id: 'leo', name: 'Leo Brooks', initials: 'LB', color: '#e8e8f5' },
-  { id: 'nia', name: 'Nia Reed', initials: 'NR', color: '#f3e5d8' },
-  { id: 'kai', name: 'Kai Morgan', initials: 'KM', color: '#dcebea' },
-  { id: 'rosa', name: 'Rosa Alvarez', initials: 'RA', color: '#f3e4e9' },
+  { id: 'maya', name: 'Maya Patel', initials: 'MP', color: '#dcfce7' },
+  { id: 'leo', name: 'Leo Brooks', initials: 'LB', color: '#e0e7ff' },
+  { id: 'nia', name: 'Nia Reed', initials: 'NR', color: '#fef3c7' },
+  { id: 'kai', name: 'Kai Morgan', initials: 'KM', color: '#ccfbf1' },
+  { id: 'rosa', name: 'Rosa Alvarez', initials: 'RA', color: '#ffe4e6' },
+  { id: 'iris', name: 'Iris Chen', initials: 'IC', color: '#e0f2fe' },
+  { id: 'owen', name: 'Owen Park', initials: 'OP', color: '#f3e8ff' },
+  { id: 'leah', name: 'Leah Stone', initials: 'LS', color: '#ffedd5' },
+  { id: 'theo', name: 'Theo Grant', initials: 'TG', color: '#cffafe' },
+  { id: 'zara', name: 'Zara Singh', initials: 'ZS', color: '#fae8ff' },
 ]
+
+const departments = ['Marketing', 'Styling', 'Color', 'Consultation', 'Studio']
+const customerSwatches = ['#e0e7ff', '#dcfce7', '#fef3c7', '#f3e8ff', '#ffe4e6', '#ccfbf1']
 
 const statuses = {
   confirmed: 'Confirmed',
@@ -19,40 +27,105 @@ const statuses = {
   blocked: 'Blocked',
 }
 const appointmentStatuses = ['confirmed', 'pending', 'completed']
+const viewModes = [
+  { id: 'day', label: 'Day' },
+  { id: 'week', label: 'Week' },
+  { id: 'month', label: 'Month' },
+]
 
-// Time values are minutes after midnight in the viewer's local time.
+// Time values are minutes after midnight in the viewer's local time (09:00 – 15:00).
 const firstMinute = 9 * 60
 const lastMinute = 15 * 60
 const slotMinutes = 15
 const slots = (lastMinute - firstMinute) / slotMinutes
 const times = Array.from({ length: slots + 1 }, (_, index) => firstMinute + index * slotMinutes)
 const hourMarks = times.filter(time => time % 60 === 0 && time < lastMinute)
-const timeFormat = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit' })
-const hourFormat = new Intl.DateTimeFormat('en-US', { hour: 'numeric' })
+const defaultSlotDuration = 30
+
+const timeFormat = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false })
+const dayTitleFormat = new Intl.DateTimeFormat('en-US', { weekday: 'long', month: 'long', day: 'numeric' })
+const fullDateFormat = new Intl.DateTimeFormat('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })
+const shortDateFormat = new Intl.DateTimeFormat('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })
+const monthTitleFormat = new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric' })
+const monthDayFormat = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric' })
+const weekRangeFormat = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+const weekdayShortFormat = new Intl.DateTimeFormat('en-US', { weekday: 'short' })
 
 function timeAt(minutes) {
   return new Date(2000, 0, 1, 0, minutes)
 }
 
-function formatTime(minutes, formatter = timeFormat) {
-  return formatter.format(timeAt(minutes))
+function formatTime(minutes) {
+  return timeFormat.format(timeAt(minutes))
+}
+
+function formatRange(start, end) {
+  return `${formatTime(start)} – ${formatTime(end)}`
+}
+
+function formatCompactRange(start, end) {
+  return `${formatTime(start)}–${formatTime(end)}`
+}
+
+function formatDuration(minutes) {
+  const hours = Math.floor(minutes / 60)
+  const mins = minutes % 60
+  if (hours && mins) return `${hours} hr ${mins} min`
+  if (hours) return hours === 1 ? '1 hour' : `${hours} hours`
+  return `${mins} min`
 }
 
 function dateKey(date) {
-  return [date.getFullYear(), date.getMonth() + 1, date.getDate()].join('-')
+  return [date.getFullYear(), date.getMonth() + 1, date.getDate()]
+    .map(part => String(part).padStart(2, '0'))
+    .join('-')
 }
 
-const selectedDate = ref(new Date())
-const entries = ref([
-  ['maya', 570, 630, 'Jordan Lee', 'Cut & finish', 'confirmed'],
-  ['maya', 630, 645, 'Avery Shaw', 'Consultation', 'completed'],
+function parseDateKey(key) {
+  const [year, month, day] = key.split('-').map(Number)
+  return new Date(year, month - 1, day)
+}
+
+function addDays(date, offset) {
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate() + offset)
+}
+
+function startOfWeek(date) {
+  return addDays(date, -((date.getDay() + 6) % 7))
+}
+
+function initialsFor(name) {
+  return name
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map(part => part[0]?.toUpperCase() ?? '')
+    .join('')
+}
+
+function avatarColorFor(name) {
+  let hash = 0
+  for (let index = 0; index < name.length; index += 1) {
+    hash = (hash * 31 + name.charCodeAt(index)) >>> 0
+  }
+  return customerSwatches[hash % customerSwatches.length]
+}
+
+const now = ref(new Date())
+const selectedDate = ref(new Date(now.value.getFullYear(), now.value.getMonth(), now.value.getDate()))
+const viewMode = ref('day')
+const weekStaffFilter = ref('all')
+
+const seedEntries = [
+  ['maya', 570, 630, 'Jordan Lee', 'Cut & finish', 'completed', 'Marketing', 'ROOM101'],
+  ['maya', 630, 645, 'Avery Shaw', 'Express cut', 'confirmed'],
   ['maya', 690, 735, 'Elena Rossi', 'Color consultation', 'pending'],
   ['maya', 765, 810, 'Noah Banks', 'Cut & finish', 'confirmed'],
   ['leo', 540, 570, 'Charlie Kim', 'Express cut', 'completed'],
-  ['leo', 585, 630, 'Morgan Tate', 'Beard trim', 'confirmed'],
+  ['leo', 585, 630, 'Morgan Tate', 'Beard trim', 'completed'],
   ['leo', 660, 720, 'Lunch break', '', 'blocked'],
   ['leo', 735, 780, 'Ellis Green', 'Cut & finish', 'confirmed'],
-  ['nia', 540, 600, 'Robin Wells', 'Color consultation', 'confirmed'],
+  ['nia', 540, 600, 'Robin Wells', 'Color consultation', 'completed'],
   ['nia', 615, 660, 'Harper Ellis', 'Wash & style', 'pending'],
   ['nia', 720, 765, 'Sasha Cole', 'Wash & style', 'confirmed'],
   ['nia', 795, 855, 'Team training', '', 'blocked'],
@@ -60,56 +133,138 @@ const entries = ref([
   ['kai', 600, 660, 'Cameron Price', 'Cut & finish', 'confirmed'],
   ['kai', 675, 705, 'Studio prep', '', 'blocked'],
   ['kai', 735, 795, 'Jamie Hill', 'Color refresh', 'pending'],
-  ['rosa', 540, 585, 'Riley James', 'Wash & style', 'confirmed'],
+  ['rosa', 540, 585, 'Riley James', 'Wash & style', 'completed'],
   ['rosa', 600, 645, 'Tessa Chen', 'Cut & finish', 'pending'],
-  ['rosa', 660, 675, 'Sam Torres', 'Consultation', 'confirmed'],
+  ['rosa', 660, 675, 'Sam Torres', 'Express cut', 'confirmed'],
   ['rosa', 720, 780, 'Lunch break', '', 'blocked'],
   ['rosa', 795, 840, 'Frankie Bell', 'Wash & style', 'confirmed'],
-].map(([staffId, start, end, name, service, status], index) => ({
-  id: index + 1,
-  date: dateKey(selectedDate.value),
-  staffId,
-  start,
-  end,
-  name,
-  service,
-  status,
-})))
+  ['iris', 555, 615, 'Jin Mercer', 'Cut & finish', 'completed'],
+  ['iris', 615, 630, 'Lena Cruz', 'Express cut', 'completed'],
+  ['iris', 675, 720, 'June Ellis', 'Color consultation', 'pending'],
+  ['iris', 750, 795, 'Finn Baker', 'Cut & finish', 'confirmed'],
+  ['owen', 555, 585, 'Evan Hale', 'Express cut', 'completed'],
+  ['owen', 600, 645, 'Omar King', 'Beard trim', 'confirmed'],
+  ['owen', 675, 735, 'Lunch break', '', 'blocked'],
+  ['owen', 750, 795, 'Inez Scott', 'Cut & finish', 'confirmed'],
+  ['leah', 570, 630, 'Ada Flynn', 'Color consultation', 'completed'],
+  ['leah', 645, 690, 'Liam Shaw', 'Wash & style', 'pending'],
+  ['leah', 750, 795, 'Rina Moore', 'Wash & style', 'confirmed'],
+  ['leah', 825, 885, 'Team training', '', 'blocked'],
+  ['theo', 540, 570, 'Max Rivera', 'Beard trim', 'completed'],
+  ['theo', 585, 645, 'Hana Cole', 'Cut & finish', 'confirmed'],
+  ['theo', 660, 690, 'Admin time', '', 'blocked'],
+  ['theo', 720, 780, 'Dean Park', 'Color refresh', 'pending'],
+  ['zara', 585, 630, 'Elle Reed', 'Wash & style', 'completed'],
+  ['zara', 645, 690, 'Skye Hayes', 'Cut & finish', 'pending'],
+  ['zara', 705, 720, 'Ian Brooks', 'Express cut', 'confirmed'],
+  ['zara', 765, 825, 'Lunch break', '', 'blocked'],
+  ['zara', 840, 885, 'Luca Gray', 'Wash & style', 'confirmed'],
+]
+
+const entries = ref(
+  seedEntries.map(([staffId, start, end, name, service, status, department = '', location = ''], index) => ({
+    id: index + 1,
+    date: dateKey(selectedDate.value),
+    staffId,
+    start,
+    end,
+    name,
+    service,
+    status,
+    department,
+    location,
+  })),
+)
 let nextId = entries.value.length + 1
 
-const dayEntries = computed(() => {
-  const day = dateKey(selectedDate.value)
-  return entries.value.filter(entry => entry.date === day)
-})
-const staffSchedule = computed(() => staff.map(person => ({
-  ...person,
-  entries: dayEntries.value
-    .filter(entry => entry.staffId === person.id)
-    .sort((first, second) => first.start - second.start),
-})))
+const todayKey = computed(() => dateKey(now.value))
+const selectedDateKey = computed(() => dateKey(selectedDate.value))
+const dayEntries = computed(() => entries.value.filter(entry => entry.date === selectedDateKey.value))
+
+const staffMap = Object.fromEntries(staff.map(person => [person.id, person]))
+const staffSchedule = computed(() =>
+  staff.map(person => ({
+    ...person,
+    entries: dayEntries.value
+      .filter(entry => entry.staffId === person.id)
+      .sort((first, second) => first.start - second.start),
+  })),
+)
+
 const appointmentCount = computed(() => dayEntries.value.filter(entry => entry.status !== 'blocked').length)
 
-const now = ref(new Date())
+const dateLabel = computed(() => {
+  if (viewMode.value === 'day') return dayTitleFormat.format(selectedDate.value)
+  if (viewMode.value === 'week') {
+    const start = startOfWeek(selectedDate.value)
+    return weekRangeFormat.formatRange(start, addDays(start, 6))
+  }
+  return monthTitleFormat.format(selectedDate.value)
+})
+
+const summaryLabel = computed(() => {
+  if (viewMode.value === 'day') {
+    const count = appointmentCount.value
+    return `${staff.length} staff · ${count} ${count === 1 ? 'appointment' : 'appointments'}`
+  }
+  if (viewMode.value === 'week') return `${staff.length} staff members`
+  const monthKey = `${selectedDate.value.getFullYear()}-${String(selectedDate.value.getMonth() + 1).padStart(2, '0')}`
+  const monthCount = entries.value.filter(
+    entry => entry.date.startsWith(monthKey) && entry.status !== 'blocked',
+  ).length
+  return `${monthCount} ${monthCount === 1 ? 'appointment' : 'appointments'}`
+})
+
 let clock
 onMounted(() => {
-  clock = setInterval(() => { now.value = new Date() }, 60_000)
+  clock = setInterval(() => {
+    now.value = new Date()
+  }, 60_000)
 })
 onUnmounted(() => clearInterval(clock))
 
 const currentMinute = computed(() => {
-  if (dateKey(now.value) !== dateKey(selectedDate.value)) return null
-
+  if (selectedDateKey.value !== todayKey.value) return null
   const minute = now.value.getHours() * 60 + now.value.getMinutes()
   return minute >= firstMinute && minute < lastMinute ? minute : null
 })
 
-function selectDate(date) {
-  if (date instanceof Date) selectedDate.value = date
+function elapsedRatio(entry) {
+  if (entry.status === 'blocked' || entry.status === 'completed') return 0
+  if (selectedDateKey.value < todayKey.value) return 1
+  if (selectedDateKey.value > todayKey.value) return 0
+
+  const minute = now.value.getHours() * 60 + now.value.getMinutes()
+  if (minute <= entry.start) return 0
+  if (minute >= entry.end) return 1
+  return (minute - entry.start) / (entry.end - entry.start)
 }
 
-function moveDay(offset) {
+function selectDate(date) {
+  if (date instanceof Date) {
+    selectedDate.value = new Date(date.getFullYear(), date.getMonth(), date.getDate())
+  }
+}
+
+function movePeriod(offset) {
   const date = selectedDate.value
-  selectedDate.value = new Date(date.getFullYear(), date.getMonth(), date.getDate() + offset)
+  if (viewMode.value === 'day') {
+    selectedDate.value = addDays(date, offset)
+  } else if (viewMode.value === 'week') {
+    selectedDate.value = addDays(date, offset * 7)
+  } else {
+    selectedDate.value = new Date(date.getFullYear(), date.getMonth() + offset, 1)
+  }
+}
+
+function jumpToToday() {
+  now.value = new Date()
+  selectedDate.value = new Date(now.value.getFullYear(), now.value.getMonth(), now.value.getDate())
+}
+
+function openDayFromOverview(date) {
+  selectDate(date)
+  viewMode.value = 'day'
 }
 
 function rowAt(minutes) {
@@ -117,47 +272,203 @@ function rowAt(minutes) {
 }
 
 function entryLabel(entry) {
-  return [entry.name, entry.service, `${formatTime(entry.start)} to ${formatTime(entry.end)}`, statuses[entry.status]]
-    .filter(Boolean)
-    .join(', ')
+  const parts = entry.status === 'blocked'
+    ? [entry.name, formatRange(entry.start, entry.end), statuses[entry.status]]
+    : [entry.service, entry.name, formatRange(entry.start, entry.end), statuses[entry.status]]
+  if (entry.department || entry.location) {
+    parts.push([entry.department, entry.location].filter(Boolean).join(' · '))
+  }
+  return parts.filter(Boolean).join(', ')
 }
 
+function availableWindowsFor(staffId, dayKey = selectedDateKey.value) {
+  const busy = entries.value
+    .filter(entry => entry.date === dayKey && entry.staffId === staffId)
+    .sort((first, second) => first.start - second.start)
+
+  const windows = []
+  let cursor = firstMinute
+  for (const item of busy) {
+    if (item.start > cursor) windows.push({ start: cursor, end: item.start })
+    if (item.end > cursor) cursor = item.end
+  }
+  if (cursor < lastMinute) windows.push({ start: cursor, end: lastMinute })
+  return windows
+}
+
+function openSlotsFor(person) {
+  const taken = new Set()
+  for (const item of person.entries) {
+    for (let minute = item.start; minute < item.end; minute += slotMinutes) {
+      taken.add(minute)
+    }
+  }
+  return times.slice(0, -1).filter(minute => !taken.has(minute))
+}
+
+// Week & Month view computed data
+const visibleWeekStaff = computed(() =>
+  weekStaffFilter.value === 'all' ? staff : staff.filter(person => person.id === weekStaffFilter.value),
+)
+
+const weekDays = computed(() => {
+  const start = startOfWeek(selectedDate.value)
+  return Array.from({ length: 7 }, (_, offset) => {
+    const date = addDays(start, offset)
+    return { date, key: dateKey(date) }
+  })
+})
+
+function weekSegments(dayKey, staffId) {
+  const dayItems = entries.value
+    .filter(entry => entry.date === dayKey && entry.staffId === staffId)
+    .sort((first, second) => first.start - second.start)
+  const windows = availableWindowsFor(staffId, dayKey)
+  const segments = []
+  let cursor = firstMinute
+  for (const item of dayItems) {
+    if (item.start > cursor) {
+      segments.push({ kind: 'available', start: cursor, end: item.start })
+    }
+    segments.push({
+      kind: item.status === 'blocked' ? 'blocked' : 'booked',
+      start: Math.max(firstMinute, item.start),
+      end: Math.min(lastMinute, item.end),
+    })
+    cursor = Math.max(cursor, item.end)
+  }
+  if (cursor < lastMinute) {
+    segments.push({ kind: 'available', start: cursor, end: lastMinute })
+  }
+  return { segments, windows, hasData: dayItems.length > 0 }
+}
+
+const monthCells = computed(() => {
+  const year = selectedDate.value.getFullYear()
+  const month = selectedDate.value.getMonth()
+  const firstOfMonth = new Date(year, month, 1)
+  const gridStart = startOfWeek(firstOfMonth)
+  return Array.from({ length: 42 }, (_, index) => {
+    const date = addDays(gridStart, index)
+    const key = dateKey(date)
+    const items = entries.value.filter(entry => entry.date === key)
+    return {
+      date,
+      key,
+      inMonth: date.getMonth() === month,
+      appointments: items.filter(entry => entry.status !== 'blocked').length,
+      pending: items.filter(entry => entry.status === 'pending').length,
+      blocked: items.filter(entry => entry.status === 'blocked').length,
+    }
+  })
+})
+
 const uid = useId()
+
+// Details dialog
+const detailsVisible = ref(false)
+const inspectedEntry = ref(null)
+const inspectedIsBlock = computed(() => inspectedEntry.value?.status === 'blocked')
+const inspectedStaff = computed(() => staffMap[inspectedEntry.value?.staffId])
+
+function inspectEntry(entry) {
+  inspectedEntry.value = entry
+  detailsVisible.value = true
+}
+
+// Available times dialog
+const availabilityVisible = ref(false)
+const availabilityStaffId = ref(staff[0].id)
+const availabilityStaff = computed(() => staffMap[availabilityStaffId.value])
+const availabilityWindows = computed(() => {
+  const nowMinutes = selectedDateKey.value === todayKey.value
+    ? now.value.getHours() * 60 + now.value.getMinutes()
+    : selectedDateKey.value < todayKey.value
+      ? lastMinute + 1
+      : -1
+
+  return availableWindowsFor(availabilityStaffId.value)
+    .map(window => ({
+      ...window,
+      isPast: window.end <= nowMinutes,
+    }))
+    .sort((first, second) => Number(first.isPast) - Number(second.isPast) || first.start - second.start)
+})
+
+function openAvailability(staffId = staff[0].id) {
+  availabilityStaffId.value = staffId
+  availabilityVisible.value = true
+}
+
+function bookWindow(window) {
+  availabilityVisible.value = false
+  createEntry('confirmed', availabilityStaffId.value, window.start, Math.min(window.end, window.start + defaultSlotDuration))
+}
+
+// Editor dialog (New / Edit Appointment & Block / Edit Blocked Time)
 const editorVisible = ref(false)
 const draft = ref(null)
 const error = ref('')
 const isBlock = computed(() => draft.value?.status === 'blocked')
 const editorTitle = computed(() => {
-  if (isBlock.value) return draft.value.id ? 'Blocked time' : 'Block time'
-  return draft.value?.id ? 'Appointment details' : 'New appointment'
+  if (isBlock.value) return draft.value.id ? 'Edit blocked time' : 'Block time'
+  return draft.value?.id ? 'Edit appointment' : 'New appointment'
 })
 const saveLabel = computed(() => {
   if (draft.value?.id) return 'Save changes'
   return isBlock.value ? 'Save block' : 'Save appointment'
 })
+const canSaveDraft = computed(() => {
+  if (!draft.value) return false
+  if (!draft.value.name.trim()) return false
+  if (!isBlock.value && !draft.value.service.trim()) return false
+  return draft.value.end > draft.value.start
+})
 
-function editEntry(entry) {
-  draft.value = { ...entry }
+function openEditor(entry) {
+  draft.value = { department: '', location: '', ...entry }
   error.value = ''
   editorVisible.value = true
 }
 
-function createEntry(status) {
-  editEntry({
-    date: dateKey(selectedDate.value),
-    staffId: staff[0].id,
-    start: firstMinute,
-    end: firstMinute + 30,
+function editFromDetails() {
+  if (!inspectedEntry.value) return
+  const target = inspectedEntry.value
+  detailsVisible.value = false
+  openEditor(target)
+}
+
+function createEntry(status, staffId = staff[0].id, start = firstMinute, end = firstMinute + defaultSlotDuration) {
+  openEditor({
+    date: selectedDateKey.value,
+    staffId,
+    start,
+    end: Math.min(lastMinute, end),
     name: '',
     service: '',
     status,
+    department: '',
+    location: '',
   })
 }
 
+function clickOpenSlot(staffId, slotStart) {
+  const windows = availableWindowsFor(staffId)
+  const containing = windows.find(window => slotStart >= window.start && slotStart < window.end)
+  const maxEnd = containing ? containing.end : lastMinute
+  createEntry('confirmed', staffId, slotStart, Math.min(maxEnd, slotStart + defaultSlotDuration))
+}
+
 function saveEntry() {
-  const entry = { ...draft.value, name: draft.value.name.trim(), service: draft.value.service.trim() }
+  const entry = {
+    ...draft.value,
+    name: draft.value.name.trim(),
+    service: draft.value.service.trim(),
+    department: (draft.value.department ?? '').trim(),
+    location: (draft.value.location ?? '').trim(),
+  }
   if (!entry.name || (!isBlock.value && !entry.service)) {
-    error.value = isBlock.value ? 'Enter a reason.' : 'Enter the client name and service.'
+    error.value = isBlock.value ? 'Enter a reason.' : 'Enter the service and customer name.'
     return
   }
   if (entry.end <= entry.start) {
@@ -165,12 +476,13 @@ function saveEntry() {
     return
   }
 
-  const conflict = entries.value.some(existing =>
-    existing.id !== entry.id &&
-    existing.date === entry.date &&
-    existing.staffId === entry.staffId &&
-    existing.start < entry.end &&
-    existing.end > entry.start,
+  const conflict = entries.value.some(
+    existing =>
+      existing.id !== entry.id &&
+      existing.date === entry.date &&
+      existing.staffId === entry.staffId &&
+      existing.start < entry.end &&
+      existing.end > entry.start,
   )
   if (conflict) {
     error.value = 'This staff member already has something scheduled during that time.'
@@ -185,143 +497,551 @@ function saveEntry() {
   }
   editorVisible.value = false
 }
+
+function deleteInspectedEntry() {
+  if (!inspectedEntry.value) return
+  entries.value = entries.value.filter(entry => entry.id !== inspectedEntry.value.id)
+  detailsVisible.value = false
+  inspectedEntry.value = null
+}
 </script>
 
 <template>
-  <section class="appointment-calendar" :aria-labelledby="`${uid}-title`">
-    <header class="schedule-header d-flex align-items-center justify-content-between flex-wrap gap-3">
-      <div>
-        <h2 :id="`${uid}-title`" class="schedule-title">Staff schedule</h2>
-        <p class="schedule-location mb-0">Studio North</p>
+  <section class="appointment-calendar" :aria-label="`Staff schedule, ${dateLabel}`">
+    <div class="schedule-toolbar d-flex align-items-center justify-content-between flex-wrap gap-2">
+      <div class="d-flex align-items-center flex-wrap gap-2">
+        <div class="date-picker-wrap">
+          <label class="visually-hidden" :for="`${uid}-date`">Schedule date</label>
+          <DatePicker
+            :input-id="`${uid}-date`"
+            :model-value="selectedDate"
+            :manual-input="false"
+            class="schedule-date"
+            date-format="DD, MM d"
+            show-icon
+            icon-display="input"
+            @update:model-value="selectDate"
+          />
+          <span v-if="viewMode !== 'day'" class="date-overlay-label" aria-hidden="true">{{ dateLabel }}</span>
+        </div>
+
+        <div class="d-flex align-items-center gap-1" role="group" aria-label="Date navigation">
+          <Button unstyled class="schedule-button day-arrow" aria-label="Previous" @click="movePeriod(-1)">
+            <i class="pi pi-chevron-left" aria-hidden="true"></i>
+          </Button>
+          <Button unstyled class="schedule-button" label="Today" @click="jumpToToday" />
+          <Button unstyled class="schedule-button day-arrow" aria-label="Next" @click="movePeriod(1)">
+            <i class="pi pi-chevron-right" aria-hidden="true"></i>
+          </Button>
+        </div>
       </div>
-      <div class="d-flex flex-wrap gap-2">
+
+      <div class="d-flex align-items-center flex-wrap gap-2">
         <Button unstyled class="schedule-button" label="Block time" @click="createEntry('blocked')" />
         <Button
           unstyled
           class="schedule-button schedule-primary"
-          label="New appointment"
-          @click="createEntry('confirmed')"
+          label="+ New appointment"
+          @click="openAvailability()"
         />
-      </div>
-    </header>
 
-    <div class="schedule-toolbar d-flex align-items-center justify-content-between flex-wrap gap-2">
-      <div class="d-flex align-items-center flex-wrap gap-2">
-        <label class="visually-hidden" :for="`${uid}-date`">Schedule date</label>
-        <DatePicker
-          :input-id="`${uid}-date`"
-          :model-value="selectedDate"
-          :manual-input="false"
-          class="schedule-date"
-          date-format="DD, MM d"
-          show-icon
-          icon-display="input"
-          @update:model-value="selectDate"
-        />
-        <div class="d-flex align-items-center gap-1" role="group" aria-label="Date navigation">
-          <Button unstyled class="schedule-button day-arrow" aria-label="Previous day" @click="moveDay(-1)">
-            <span class="chevron" aria-hidden="true"></span>
-          </Button>
-          <Button unstyled class="schedule-button" label="Today" @click="selectDate(new Date())" />
-          <Button unstyled class="schedule-button day-arrow" aria-label="Next day" @click="moveDay(1)">
-            <span class="chevron chevron-forward" aria-hidden="true"></span>
-          </Button>
-        </div>
-      </div>
-      <span class="schedule-count" aria-live="polite">
-        {{ appointmentCount }} {{ appointmentCount === 1 ? 'appointment' : 'appointments' }}
-      </span>
-    </div>
-
-    <div
-      class="schedule-scroll"
-      role="region"
-      aria-label="Appointment schedule grid"
-      tabindex="0"
-    >
-      <div class="schedule-grid" :style="{ '--staff-count': staff.length, '--slot-count': slots }">
-        <div class="schedule-corner" aria-hidden="true">Time</div>
-        <div v-for="person in staff" :key="person.id" class="staff-heading">
-          <span class="staff-avatar" :style="{ backgroundColor: person.color }" aria-hidden="true">
-            {{ person.initials }}
-          </span>
-          <span>{{ person.name }}</span>
-        </div>
-
-        <div class="time-rail">
-          <span
-            v-for="time in hourMarks"
-            :key="time"
-            class="time-label"
-            :style="{ gridRow: rowAt(time) }"
-          >
-            {{ formatTime(time, hourFormat) }}
-          </span>
-          <span
-            v-if="currentMinute !== null"
-            class="current-time-label"
-            :style="{ '--time-row': rowAt(currentMinute) - 1 }"
-          >
-            {{ formatTime(currentMinute) }}
-          </span>
-        </div>
-        <div
-          v-for="person in staffSchedule"
-          :key="person.id"
-          class="staff-lane"
-          role="group"
-          :aria-label="person.name"
-        >
-          <span
-            v-if="currentMinute !== null"
-            class="current-time-line"
-            :style="{ '--time-row': rowAt(currentMinute) - 1 }"
-            aria-hidden="true"
-          ></span>
+        <div class="view-switcher" role="group" aria-label="Calendar view">
           <button
-            v-for="entry in person.entries"
-            :key="entry.id"
+            v-for="mode in viewModes"
+            :key="mode.id"
             type="button"
-            class="appointment-entry"
-            :class="{ 'appointment-compact': entry.end - entry.start === slotMinutes }"
-            :data-status="entry.status"
-            :style="{ gridRow: `${rowAt(entry.start)} / ${rowAt(entry.end)}` }"
-            :aria-label="entryLabel(entry)"
-            @click="editEntry(entry)"
+            class="view-tab"
+            :class="{ 'is-active': viewMode === mode.id }"
+            :aria-pressed="viewMode === mode.id"
+            @click="viewMode = mode.id"
           >
-            <span class="appointment-name">{{ entry.name }}</span>
-            <span v-if="entry.service" class="appointment-service">{{ entry.service }}</span>
-            <span class="appointment-time">{{ timeFormat.formatRange(timeAt(entry.start), timeAt(entry.end)) }}</span>
+            {{ mode.label }}
           </button>
         </div>
+
+        <span class="schedule-count" aria-live="polite">{{ summaryLabel }}</span>
       </div>
     </div>
 
-    <footer class="schedule-footer d-flex align-items-center flex-wrap gap-3">
-      <ul class="schedule-legend d-flex flex-wrap list-unstyled gap-3 mb-0" aria-label="Appointment statuses">
-        <li v-for="(label, status) in statuses" :key="status" :data-status="status">{{ label }}</li>
-      </ul>
-      <p v-if="!dayEntries.length" class="schedule-empty ms-auto mb-0" role="status">
-        No appointments or blocks for this day.
-      </p>
-    </footer>
+    <!-- DAY VIEW (Schedule · Day) -->
+    <template v-if="viewMode === 'day'">
+      <div class="schedule-scroll" role="region" aria-label="Day appointment schedule grid" tabindex="0">
+        <div class="schedule-grid" :style="{ '--staff-count': staff.length, '--slot-count': slots }">
+          <div class="schedule-corner" aria-hidden="true">Time</div>
+          <button
+            v-for="person in staff"
+            :key="person.id"
+            type="button"
+            class="staff-heading"
+            :aria-label="`View available times for ${person.name}`"
+            @click="openAvailability(person.id)"
+          >
+            <span class="staff-avatar" :style="{ backgroundColor: person.color }" aria-hidden="true">
+              {{ person.initials }}
+            </span>
+            <span class="staff-name">{{ person.name }}</span>
+          </button>
 
-    <Dialog v-model:visible="editorVisible" modal :header="editorTitle" :style="{ width: 'min(29rem, 94vw)' }">
-      <form v-if="draft" class="d-grid gap-3" @submit.prevent="saveEntry">
+          <div class="time-rail">
+            <span v-for="time in hourMarks" :key="time" class="time-label" :style="{ gridRow: rowAt(time) }">
+              {{ formatTime(time) }}
+            </span>
+            <span
+              v-if="currentMinute !== null"
+              class="current-time-label"
+              :style="{ '--time-row': rowAt(currentMinute) - 1 }"
+            >
+              {{ formatTime(currentMinute) }}
+            </span>
+          </div>
+
+          <div
+            v-for="person in staffSchedule"
+            :key="person.id"
+            class="staff-lane"
+            role="group"
+            :aria-label="person.name"
+          >
+            <button
+              v-for="slotStart in openSlotsFor(person)"
+              :key="slotStart"
+              type="button"
+              class="open-slot-target"
+              :style="{ gridRow: `${rowAt(slotStart)} / ${rowAt(slotStart + slotMinutes)}` }"
+              :aria-label="`Book ${person.name} at ${formatTime(slotStart)}`"
+              @click="clickOpenSlot(person.id, slotStart)"
+            />
+
+            <span
+              v-if="currentMinute !== null"
+              class="current-time-line"
+              :style="{ '--time-row': rowAt(currentMinute) - 1 }"
+              aria-hidden="true"
+            ></span>
+
+            <button
+              v-for="entry in person.entries"
+              :key="entry.id"
+              type="button"
+              class="appointment-entry"
+              :class="{ 'appointment-compact': entry.end - entry.start === slotMinutes }"
+              :data-status="entry.status"
+              :style="{ gridRow: `${rowAt(entry.start)} / ${rowAt(entry.end)}` }"
+              :aria-label="entryLabel(entry)"
+              @click="inspectEntry(entry)"
+            >
+              <span
+                v-if="elapsedRatio(entry) > 0"
+                class="elapsed-overlay"
+                :style="{ height: `${elapsedRatio(entry) * 100}%` }"
+                aria-hidden="true"
+              ></span>
+
+              <span class="appointment-title">{{ entry.status === 'blocked' ? entry.name : entry.service }}</span>
+
+              <span v-if="entry.status !== 'blocked'" class="appointment-customer">
+                <span
+                  class="customer-avatar"
+                  :style="{ backgroundColor: avatarColorFor(entry.name) }"
+                  aria-hidden="true"
+                >
+                  {{ initialsFor(entry.name) }}
+                </span>
+                <span class="customer-name">{{ entry.name }}</span>
+              </span>
+
+              <span class="appointment-time">{{ formatRange(entry.start, entry.end) }}</span>
+              <span v-if="entry.department || entry.location" class="appointment-meta">
+                {{ [entry.department, entry.location].filter(Boolean).join(' · ') }}
+              </span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <footer class="schedule-footer d-flex align-items-center flex-wrap gap-3">
+        <ul class="schedule-legend d-flex flex-wrap list-unstyled gap-3 mb-0" aria-label="Appointment statuses">
+          <li data-status="confirmed">Confirmed</li>
+          <li data-status="pending">Pending</li>
+          <li data-status="completed">Completed</li>
+          <li data-status="elapsed">Elapsed time</li>
+          <li data-status="blocked">Blocked</li>
+        </ul>
+        <p v-if="!dayEntries.length" class="schedule-empty ms-auto mb-0" role="status">
+          No appointments or blocks for this day.
+        </p>
+      </footer>
+    </template>
+
+    <!-- WEEK VIEW (Schedule · Week · All Staff) -->
+    <template v-else-if="viewMode === 'week'">
+      <div class="week-filter-bar d-flex align-items-center flex-wrap gap-2">
+        <span class="week-filter-label">Staff member</span>
+        <button
+          type="button"
+          class="filter-pill"
+          :class="{ 'is-active': weekStaffFilter === 'all' }"
+          @click="weekStaffFilter = 'all'"
+        >
+          All staff
+        </button>
+        <button
+          v-for="person in staff"
+          :key="person.id"
+          type="button"
+          class="filter-pill"
+          :class="{ 'is-active': weekStaffFilter === person.id }"
+          @click="weekStaffFilter = person.id"
+        >
+          {{ person.name }}
+        </button>
+      </div>
+
+      <div class="schedule-scroll" role="region" aria-label="Weekly schedule overview" tabindex="0">
+        <div class="week-grid" :style="{ '--staff-count': visibleWeekStaff.length }">
+          <div class="week-corner">
+            <span>Date</span>
+            <span class="week-corner-sub">{{ monthTitleFormat.format(selectedDate) }}</span>
+          </div>
+          <div v-for="person in visibleWeekStaff" :key="person.id" class="week-staff-heading">
+            <div class="d-flex align-items-center gap-2">
+              <span class="staff-avatar" :style="{ backgroundColor: person.color }" aria-hidden="true">
+                {{ person.initials }}
+              </span>
+              <span class="staff-name">{{ person.name }}</span>
+            </div>
+            <div class="week-axis-hours" aria-hidden="true">
+              <span>09:00</span>
+              <span>12:00</span>
+              <span>15:00</span>
+            </div>
+          </div>
+
+          <template v-for="day in weekDays" :key="day.key">
+            <button
+              type="button"
+              class="week-day-label"
+              :class="{ 'is-today': day.key === todayKey }"
+              @click="openDayFromOverview(day.date)"
+            >
+              <span>{{ weekdayShortFormat.format(day.date) }} {{ day.date.getDate() }}</span>
+              <span v-if="day.key === todayKey" class="week-today-tag">Today</span>
+            </button>
+            <div
+              v-for="person in visibleWeekStaff"
+              :key="`${day.key}-${person.id}`"
+              class="week-cell"
+              :class="{ 'is-today': day.key === todayKey }"
+            >
+              <template v-if="weekSegments(day.key, person.id).hasData">
+                <div class="week-timeline-bar" aria-hidden="true">
+                  <span
+                    v-for="(seg, index) in weekSegments(day.key, person.id).segments"
+                    :key="index"
+                    class="week-seg"
+                    :class="`week-seg-${seg.kind}`"
+                    :style="{ flexGrow: seg.end - seg.start }"
+                  ></span>
+                </div>
+                <div class="week-window-list">
+                  <button
+                    v-for="win in weekSegments(day.key, person.id).windows.slice(0, 2)"
+                    :key="win.start"
+                    type="button"
+                    class="week-window-link"
+                    @click="openDayFromOverview(day.date)"
+                  >
+                    {{ formatRange(win.start, win.end) }}
+                  </button>
+                  <span
+                    v-if="weekSegments(day.key, person.id).windows.length > 2"
+                    class="week-more-slots"
+                  >
+                    +{{ weekSegments(day.key, person.id).windows.length - 2 }} more slots
+                  </span>
+                </div>
+              </template>
+              <span v-else class="week-empty-cell">No schedule data</span>
+            </div>
+          </template>
+        </div>
+      </div>
+
+      <footer class="schedule-footer d-flex align-items-center justify-content-between flex-wrap gap-3">
+        <ul class="schedule-legend d-flex flex-wrap list-unstyled gap-3 mb-0">
+          <li data-week="available">Available</li>
+          <li data-week="booked">Booked</li>
+          <li data-status="blocked">Blocked</li>
+        </ul>
+        <span class="schedule-empty">Listed times are available. Booked includes pending.</span>
+      </footer>
+    </template>
+
+    <!-- MONTH VIEW (Schedule · Month) -->
+    <template v-else>
+      <div class="month-grid" role="grid" aria-label="Monthly appointment summary">
+        <div v-for="dayName in ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']" :key="dayName" class="month-weekday">
+          {{ dayName }}
+        </div>
+        <button
+          v-for="cell in monthCells"
+          :key="cell.key"
+          type="button"
+          class="month-cell"
+          :class="{ 'is-muted': !cell.inMonth, 'is-selected': cell.key === selectedDateKey }"
+          @click="openDayFromOverview(cell.date)"
+        >
+          <span class="month-day-num" :class="{ 'is-today': cell.key === todayKey }">
+            {{ cell.date.getDate() === 1 ? monthDayFormat.format(cell.date) : cell.date.getDate() }}
+          </span>
+          <template v-if="cell.inMonth">
+            <span v-if="cell.appointments" class="month-count">
+              {{ cell.appointments }} {{ cell.appointments === 1 ? 'appointment' : 'appointments' }}
+            </span>
+            <span v-else class="month-none">No appointments</span>
+            <span v-if="cell.pending" class="month-meta" data-status="pending">{{ cell.pending }} pending</span>
+            <span v-if="cell.blocked" class="month-meta" data-status="blocked">{{ cell.blocked }} blocked</span>
+          </template>
+        </button>
+      </div>
+
+      <footer class="schedule-footer d-flex align-items-center flex-wrap gap-3">
+        <ul class="schedule-legend d-flex flex-wrap list-unstyled gap-3 mb-0">
+          <li data-status="pending">Pending</li>
+          <li data-status="blocked">Blocked</li>
+        </ul>
+      </footer>
+    </template>
+
+    <!-- APPOINTMENT / BLOCKED DETAILS DIALOG -->
+    <Dialog v-model:visible="detailsVisible" modal :style="{ width: 'min(29rem, 94vw)' }" class="schedule-dialog">
+      <template #header>
+        <div class="d-flex align-items-center gap-2">
+          <i class="pi pi-info-circle dialog-title-icon" aria-hidden="true"></i>
+          <span class="dialog-title-text">{{ inspectedIsBlock ? 'Blocked time' : 'Appointment details' }}</span>
+        </div>
+      </template>
+
+      <div v-if="inspectedEntry" class="d-grid gap-3">
+        <div class="details-summary-card">
+          <div class="d-flex align-items-start justify-content-between gap-2">
+            <div>
+              <h3 class="details-service mb-1">
+                {{ inspectedIsBlock ? inspectedEntry.name : inspectedEntry.service }}
+              </h3>
+              <div v-if="!inspectedIsBlock" class="d-flex align-items-center gap-2">
+                <span
+                  class="customer-avatar customer-avatar-lg"
+                  :style="{ backgroundColor: avatarColorFor(inspectedEntry.name) }"
+                  aria-hidden="true"
+                >
+                  {{ initialsFor(inspectedEntry.name) }}
+                </span>
+                <span class="details-customer">{{ inspectedEntry.name }}</span>
+              </div>
+            </div>
+            <span class="details-status-pill" :data-status="inspectedEntry.status">
+              {{ statuses[inspectedEntry.status] }}
+            </span>
+          </div>
+        </div>
+
+        <div class="details-meta-grid">
+          <div>
+            <div class="details-meta-label">Date</div>
+            <div class="details-meta-value">{{ fullDateFormat.format(parseDateKey(inspectedEntry.date)) }}</div>
+          </div>
+          <div>
+            <div class="details-meta-label">Time</div>
+            <div class="details-meta-value">{{ formatRange(inspectedEntry.start, inspectedEntry.end) }}</div>
+          </div>
+          <div>
+            <div class="details-meta-label">Staff member</div>
+            <div class="details-meta-value d-flex align-items-center gap-2">
+              <span
+                v-if="inspectedStaff"
+                class="staff-avatar staff-avatar-sm"
+                :style="{ backgroundColor: inspectedStaff.color }"
+                aria-hidden="true"
+              >
+                {{ inspectedStaff.initials }}
+              </span>
+              <span>{{ inspectedStaff?.name }}</span>
+            </div>
+          </div>
+          <div>
+            <div class="details-meta-label">Duration</div>
+            <div class="details-meta-value">{{ formatDuration(inspectedEntry.end - inspectedEntry.start) }}</div>
+          </div>
+          <template v-if="!inspectedIsBlock">
+            <div>
+              <div class="details-meta-label">Department</div>
+              <div class="details-meta-value">{{ inspectedEntry.department || '—' }}</div>
+            </div>
+            <div>
+              <div class="details-meta-label">Location</div>
+              <div class="details-meta-value">{{ inspectedEntry.location || '—' }}</div>
+            </div>
+          </template>
+        </div>
+
+        <div class="dialog-footer-bar d-flex align-items-center justify-content-between flex-wrap gap-2">
+          <Button
+            unstyled
+            type="button"
+            class="schedule-button schedule-danger-text"
+            label="Delete"
+            @click="deleteInspectedEntry"
+          />
+          <div class="d-flex flex-wrap gap-2">
+            <Button
+              unstyled
+              type="button"
+              class="schedule-button"
+              :label="inspectedIsBlock ? 'Edit blocked time' : 'Edit appointment'"
+              @click="editFromDetails"
+            />
+            <Button unstyled type="button" class="schedule-button schedule-primary" label="Close" @click="detailsVisible = false" />
+          </div>
+        </div>
+      </div>
+    </Dialog>
+
+    <!-- AVAILABLE TIMES DIALOG -->
+    <Dialog v-model:visible="availabilityVisible" modal :style="{ width: 'min(29rem, 94vw)' }" class="schedule-dialog">
+      <template #header>
         <div>
-          <label class="form-label" :for="`${uid}-name`">{{ isBlock ? 'Reason' : 'Client name' }}</label>
-          <input :id="`${uid}-name`" v-model="draft.name" class="form-control" required autofocus>
+          <div class="dialog-title-text">Available times</div>
+          <div class="dialog-subtitle">{{ availabilityStaff?.name }} · {{ fullDateFormat.format(selectedDate) }}</div>
         </div>
-        <div v-if="!isBlock">
-          <label class="form-label" :for="`${uid}-service`">Service</label>
-          <input :id="`${uid}-service`" v-model="draft.service" class="form-control" required>
+      </template>
+
+      <div class="d-grid gap-3">
+        <div>
+          <label class="form-label small fw-semibold mb-1" :for="`${uid}-avail-staff`">Staff member</label>
+          <select :id="`${uid}-avail-staff`" v-model="availabilityStaffId" class="form-select form-select-sm">
+            <option v-for="person in staff" :key="person.id" :value="person.id">{{ person.name }}</option>
+          </select>
         </div>
+
+        <div v-if="availabilityWindows.length" class="availability-list">
+          <div
+            v-for="window in availabilityWindows"
+            :key="window.start"
+            class="availability-row"
+            :class="{ 'is-past': window.isPast, 'is-next': !window.isPast && window === availabilityWindows.find(w => !w.isPast) }"
+          >
+            <span class="availability-range">{{ formatCompactRange(window.start, window.end) }}</span>
+            <span v-if="window.isPast" class="availability-past">Earlier today</span>
+            <Button
+              v-else
+              unstyled
+              type="button"
+              class="schedule-button schedule-primary availability-book"
+              :label="`Book ${formatTime(window.start)}`"
+              @click="bookWindow(window)"
+            />
+          </div>
+        </div>
+        <p v-else class="text-muted small mb-0">No open availability remaining for this staff member.</p>
+
+        <div class="dialog-footer-bar d-flex align-items-center justify-content-between flex-wrap gap-2">
+          <span class="dialog-subtitle">Express cut · {{ defaultSlotDuration }} min</span>
+          <Button
+            unstyled
+            type="button"
+            class="schedule-button"
+            label="Custom appointment"
+            @click="availabilityVisible = false; createEntry('confirmed', availabilityStaffId)"
+          />
+        </div>
+      </div>
+    </Dialog>
+
+    <!-- NEW / EDIT APPOINTMENT & BLOCK TIME DIALOG -->
+    <Dialog v-model:visible="editorVisible" modal :style="{ width: 'min(29rem, 94vw)' }" class="schedule-dialog">
+      <template #header>
+        <div class="d-flex align-items-center justify-content-between gap-2 w-100 pe-2">
+          <div class="d-flex align-items-center gap-2">
+            <i
+              class="pi dialog-title-icon"
+              :class="isBlock ? 'pi-ban' : draft?.id ? 'pi-pencil' : 'pi-plus-circle'"
+              aria-hidden="true"
+            ></i>
+            <span class="dialog-title-text">{{ editorTitle }}</span>
+          </div>
+          <div v-if="draft" class="dialog-date-chip">
+            <span class="dialog-date-chip-label">Date</span>
+            <span>{{ shortDateFormat.format(parseDateKey(draft.date)) }}</span>
+          </div>
+        </div>
+      </template>
+
+      <form v-if="draft" class="d-grid gap-3" @submit.prevent="saveEntry">
+        <template v-if="isBlock">
+          <div>
+            <label class="form-label" :for="`${uid}-reason`">Reason</label>
+            <input
+              :id="`${uid}-reason`"
+              v-model="draft.name"
+              class="form-control"
+              placeholder="Enter reason for blocking time"
+              required
+              autofocus
+            >
+          </div>
+        </template>
+
+        <template v-else>
+          <div>
+            <label class="form-label" :for="`${uid}-service`">Service</label>
+            <input
+              :id="`${uid}-service`"
+              v-model="draft.service"
+              class="form-control"
+              placeholder="Enter service name"
+              required
+              autofocus
+            >
+          </div>
+          <div>
+            <label class="form-label" :for="`${uid}-name`">Customer name</label>
+            <input
+              :id="`${uid}-name`"
+              v-model="draft.name"
+              class="form-control"
+              placeholder="Enter customer name"
+              required
+            >
+          </div>
+        </template>
+
         <div>
           <label class="form-label" :for="`${uid}-staff`">Staff member</label>
           <select :id="`${uid}-staff`" v-model="draft.staffId" class="form-select">
             <option v-for="person in staff" :key="person.id" :value="person.id">{{ person.name }}</option>
           </select>
         </div>
+
+        <div v-if="!isBlock" class="row g-2">
+          <div class="col">
+            <label class="form-label" :for="`${uid}-department`">Department (optional)</label>
+            <select :id="`${uid}-department`" v-model="draft.department" class="form-select">
+              <option value="">Select department</option>
+              <option v-for="dept in departments" :key="dept" :value="dept">{{ dept }}</option>
+            </select>
+          </div>
+          <div class="col">
+            <label class="form-label" :for="`${uid}-location`">Location (optional)</label>
+            <input
+              :id="`${uid}-location`"
+              v-model="draft.location"
+              class="form-control"
+              placeholder="Enter location"
+            >
+          </div>
+        </div>
+
         <div class="row g-2">
           <div class="col">
             <label class="form-label" :for="`${uid}-start`">Start time</label>
@@ -336,16 +1056,25 @@ function saveEntry() {
             </select>
           </div>
         </div>
+
         <div v-if="!isBlock">
           <label class="form-label" :for="`${uid}-status`">Status</label>
           <select :id="`${uid}-status`" v-model="draft.status" class="form-select">
             <option v-for="status in appointmentStatuses" :key="status" :value="status">{{ statuses[status] }}</option>
           </select>
         </div>
+
         <p v-if="error" role="alert" class="text-danger small mb-0">{{ error }}</p>
-        <div class="d-flex justify-content-end flex-wrap gap-2">
-          <Button type="button" severity="secondary" outlined label="Cancel" @click="editorVisible = false" />
-          <Button type="submit" :label="saveLabel" />
+
+        <div class="dialog-footer-bar d-flex justify-content-end flex-wrap gap-2">
+          <Button unstyled type="button" class="schedule-button" label="Cancel" @click="editorVisible = false" />
+          <Button
+            unstyled
+            type="submit"
+            class="schedule-button"
+            :class="canSaveDraft ? 'schedule-primary' : 'schedule-muted-submit'"
+            :label="saveLabel"
+          />
         </div>
       </form>
     </Dialog>
@@ -354,85 +1083,52 @@ function saveEntry() {
 
 <style scoped>
 .appointment-calendar {
-  --schedule-ink: #1c2d2a;
-  --schedule-muted: #51615e;
-  --schedule-line: #dce7e2;
-  --schedule-accent: #225d50;
+  --schedule-ink: #0f172a;
+  --schedule-text: #334155;
+  --schedule-muted: #64748b;
+  --schedule-line: #e2e8f0;
+  --schedule-control-border: #cbd5e1;
+  --schedule-surface-subtle: #f8fafc;
+  --schedule-surface-alt: #f1f5f9;
+  --schedule-accent: #4f46e5;
+  --schedule-accent-hover: #4338ca;
+  --schedule-tint: #eef2ff;
+  --schedule-tint-border: #c7d2fe;
+  --schedule-now: #ef4444;
   --schedule-slot-height: 1.65rem;
   width: 100%;
   min-width: 0;
   overflow: hidden;
   border: 1px solid var(--schedule-line);
-  border-radius: 0.8rem;
+  border-radius: 0.75rem;
   background: #fff;
   color: var(--schedule-ink);
-}
-
-.schedule-header {
-  padding: 1.05rem clamp(0.75rem, 2vw, 1.3rem);
-  border-bottom: 1px solid var(--schedule-line);
-  background: #f0f6f2;
-}
-
-.appointment-calendar .schedule-title {
-  margin: 0;
-  color: var(--schedule-ink);
-  font-size: 1.15rem;
-  font-weight: 750;
-  letter-spacing: -0.035em;
-  line-height: 1.2;
-}
-
-.schedule-location {
-  margin-top: 0.2rem;
-  color: var(--schedule-muted);
-  font-size: 0.75rem;
-}
-
-.schedule-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 2.125rem;
-  padding: 0.35rem 0.65rem;
-  border: 1px solid #cfdfd7;
-  border-radius: 0.4rem;
-  background: #fff;
-  color: var(--schedule-ink);
-  font-size: 0.75rem;
-  font-weight: 650;
-  line-height: 1.2;
-}
-
-.schedule-button:hover {
-  background: #f2f8f4;
-}
-
-.schedule-primary {
-  border-color: var(--schedule-accent);
-  background: var(--schedule-accent);
-  color: #fff;
-}
-
-.schedule-primary:hover {
-  background: #17483d;
 }
 
 .schedule-toolbar {
-  padding: 0.65rem clamp(0.75rem, 2vw, 1.3rem);
+  padding: 0.6875rem clamp(0.75rem, 2vw, 1.3125rem);
   border-bottom: 1px solid var(--schedule-line);
+  background: var(--schedule-surface-subtle);
+}
+
+.date-picker-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
 }
 
 .schedule-date {
-  max-width: 100%;
   width: 14.5rem;
+  max-width: 100%;
 }
 
 .schedule-date :deep(input) {
   width: 100%;
   min-width: 0;
+  height: 2.125rem;
   padding-block: 0.35rem;
-  border-color: #cfdfd7;
+  border-color: var(--schedule-control-border);
+  border-radius: 0.4rem;
   color: var(--schedule-ink);
   font-size: 0.83rem;
   font-weight: 700;
@@ -443,21 +1139,105 @@ function saveEntry() {
   color: var(--schedule-accent);
 }
 
+.date-overlay-label {
+  position: absolute;
+  inset-block: 1px;
+  left: 0.6rem;
+  right: 2.1rem;
+  display: flex;
+  align-items: center;
+  background: #fff;
+  color: var(--schedule-ink);
+  font-size: 0.83rem;
+  font-weight: 700;
+  pointer-events: none;
+}
+
+.schedule-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-height: 2.125rem;
+  padding: 0.35rem 0.75rem;
+  border: 1px solid var(--schedule-control-border);
+  border-radius: 0.4rem;
+  background: #fff;
+  color: var(--schedule-text);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.schedule-button:hover {
+  background: var(--schedule-surface-subtle);
+}
+
+.schedule-primary {
+  border-color: var(--schedule-accent);
+  background: var(--schedule-accent);
+  color: #fff;
+}
+
+.schedule-primary:hover {
+  border-color: var(--schedule-accent-hover);
+  background: var(--schedule-accent-hover);
+}
+
+.schedule-muted-submit {
+  border-color: var(--schedule-line);
+  background: var(--schedule-surface-subtle);
+  color: var(--schedule-muted);
+}
+
+.schedule-danger-text {
+  border-color: transparent;
+  color: #dc2626;
+}
+
+.schedule-danger-text:hover {
+  background: #fef2f2;
+}
+
 .day-arrow {
   width: 2.125rem;
   padding-inline: 0;
+  color: var(--schedule-accent);
 }
 
-.chevron {
-  width: 0.42rem;
-  height: 0.42rem;
-  border: solid var(--schedule-accent);
-  border-width: 0 0 1.5px 1.5px;
-  transform: translateX(1px) rotate(45deg);
+.day-arrow .pi {
+  font-size: 0.72rem;
 }
 
-.chevron-forward {
-  transform: translateX(-1px) rotate(225deg);
+.view-switcher {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  border: 1px solid var(--schedule-line);
+  border-radius: 0.4rem;
+  background: var(--schedule-surface-alt);
+}
+
+.view-tab {
+  min-width: 3.9rem;
+  height: 1.75rem;
+  padding: 0 0.65rem;
+  border: 1px solid transparent;
+  border-radius: 0.375rem;
+  background: transparent;
+  color: var(--schedule-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.view-tab.is-active {
+  border-color: var(--schedule-line);
+  background: #fff;
+  color: var(--schedule-accent);
+  box-shadow: 0 1px 2px #0f172a0d;
+  font-weight: 700;
 }
 
 .schedule-count,
@@ -465,18 +1245,18 @@ function saveEntry() {
 .schedule-empty {
   color: var(--schedule-muted);
   font-size: 0.72rem;
-  font-weight: 550;
+  font-weight: 500;
 }
 
 .schedule-scroll {
-  max-height: var(--schedule-grid-max-height, 32rem);
+  max-height: var(--schedule-grid-max-height, 39.625rem);
   overflow: auto;
 }
 
 .schedule-grid {
   display: grid;
-  grid-template-columns: 4.05rem repeat(var(--staff-count), minmax(8.4rem, 1fr));
-  width: max(100%, calc(4.05rem + 8.4rem * var(--staff-count)));
+  grid-template-columns: 4.0625rem repeat(var(--staff-count), minmax(8.625rem, 1fr));
+  width: max(100%, calc(4.0625rem + 8.625rem * var(--staff-count)));
 }
 
 .schedule-corner,
@@ -488,12 +1268,29 @@ function saveEntry() {
   align-items: center;
   gap: 0.5rem;
   min-height: 3.05rem;
-  padding: 0.5rem 0.6rem;
+  padding: 0.5rem 0.5625rem;
+  border: 0;
   border-right: 1px solid var(--schedule-line);
   border-bottom: 1px solid var(--schedule-line);
-  background: #fbfdfb;
+  background: var(--schedule-surface-alt);
+  color: var(--schedule-ink);
   font-size: 0.75rem;
   font-weight: 700;
+  text-align: left;
+}
+
+.staff-heading {
+  cursor: pointer;
+}
+
+.staff-heading:hover {
+  background: var(--schedule-line);
+}
+
+.staff-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .schedule-corner,
@@ -511,10 +1308,20 @@ function saveEntry() {
   display: grid;
   flex: 0 0 auto;
   place-items: center;
-  width: 1.65rem;
-  height: 1.65rem;
+  width: 1.625rem;
+  height: 1.625rem;
   border-radius: 0.45rem;
+  color: var(--schedule-ink);
   font-size: 0.62rem;
+  font-weight: 600;
+}
+
+.staff-avatar-sm {
+  width: 1.375rem;
+  height: 1.375rem;
+  border-radius: 0.375rem;
+  font-size: 0.6rem;
+  font-weight: 700;
 }
 
 .time-rail,
@@ -528,12 +1335,12 @@ function saveEntry() {
 
 .time-rail {
   position: sticky;
-  background: #f8fbf9;
+  background: var(--schedule-surface-subtle);
 }
 
 .time-label {
   grid-column: 1;
-  padding: 0.23rem 0.45rem;
+  padding: 0.23rem 0.5rem;
   border-top: 1px solid var(--schedule-line);
   color: var(--schedule-muted);
   text-align: right;
@@ -545,12 +1352,20 @@ function saveEntry() {
 .staff-lane {
   background:
     repeating-linear-gradient(to bottom, var(--schedule-line) 0 1px, transparent 1px calc(4 * var(--schedule-slot-height))),
-    repeating-linear-gradient(to bottom, #edf2ef 0 1px, transparent 1px var(--schedule-slot-height)),
-    #fcfdfc;
+    repeating-linear-gradient(to bottom, var(--schedule-surface-alt) 0 1px, transparent 1px var(--schedule-slot-height)),
+    #fff;
 }
 
-.staff-lane:nth-child(even) {
-  background-color: #f8fbf9;
+.open-slot-target {
+  grid-column: 1;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.open-slot-target:hover {
+  background: #eef2ff99;
 }
 
 .current-time-label,
@@ -561,70 +1376,202 @@ function saveEntry() {
 }
 
 .current-time-line {
+  z-index: 2;
   inset-inline: 0;
-  border-top: 2px solid #3f8b77;
+  border-top: 2px solid var(--schedule-now);
 }
 
 .current-time-label {
-  right: 0;
-  z-index: 1;
-  padding: 0.13rem 0.28rem;
+  right: 0.375rem;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 3rem;
+  height: 1.25rem;
+  padding: 0 0.35rem;
   transform: translateY(-50%);
-  border-radius: 0.26rem 0 0 0.26rem;
-  background: var(--schedule-accent);
+  border-radius: 0.3125rem;
+  background: var(--schedule-now);
   color: #fff;
-  font-size: 0.62rem;
+  font-size: 0.6875rem;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
 
 [data-status='confirmed'] {
-  --status-dot: #2d8265;
-  --status-fill: #ebf7ef;
-  --status-border: #c1dfce;
+  --status-dot: #059669;
+  --status-fill: #ecfdf5;
+  --status-border: #a7f3d0;
+  --status-title: #064e3b;
 }
 
 [data-status='pending'] {
-  --status-dot: #946311;
-  --status-fill: #fcf3df;
-  --status-border: #ecd6a1;
+  --status-dot: #d97706;
+  --status-fill: #fffbeb;
+  --status-border: #fde68a;
+  --status-title: #78350f;
 }
 
 [data-status='completed'] {
-  --status-dot: #546c9c;
-  --status-fill: #eef2fa;
-  --status-border: #d1ddef;
+  --status-dot: #9333ea;
+  --status-fill: #faf5ff;
+  --status-border: #e9d5ff;
+  --status-title: #581c87;
+}
+
+[data-status='elapsed'] {
+  --status-dot: #e9d5ff;
+  --status-fill: #faf5ff;
 }
 
 [data-status='blocked'] {
-  --status-dot: #676f72;
-  --status-fill: repeating-linear-gradient(135deg, #f4f6f5 0 5px, #eaeeec 5px 6px);
-  --status-border: #d2dbd6;
+  --status-dot: #64748b;
+  --status-fill: repeating-linear-gradient(135deg, #f1f5f9 0 5px, #e2e8f0 5px 6px);
+  --status-border: #cbd5e1;
+  --status-title: #334155;
 }
 
 .appointment-entry {
   position: relative;
+  z-index: 1;
   grid-column: 1;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   min-width: 0;
-  margin: 2px 0.32rem;
-  padding: 0.18rem 0.95rem 0.12rem 0.42rem;
+  margin: 2px 0.3125rem;
+  padding: 0.1875rem 0.85rem 0.15rem 0.4375rem;
   overflow: hidden;
   border: 1px solid var(--status-border);
   border-left: 2px solid var(--status-dot);
   border-radius: 0.34rem;
   background: var(--status-fill);
-  box-shadow: 0 1px 2px #10281d0f;
   color: var(--schedule-ink);
   text-align: left;
-  line-height: 1.15;
+  line-height: 1.2;
+  cursor: pointer;
 }
 
 .appointment-entry:hover,
 .appointment-entry:focus-visible {
-  z-index: 1;
+  z-index: 2;
   border-color: var(--status-dot);
+}
+
+.elapsed-overlay {
+  position: absolute;
+  top: 0;
+  left: -2px;
+  right: 0;
+  z-index: 0;
+  border-left: 2px solid #64748b;
+  border-bottom: 1px solid #e9d5ff;
+  background: #faf5ff;
+  pointer-events: none;
+}
+
+.appointment-entry > :not(.elapsed-overlay) {
+  position: relative;
+  z-index: 1;
+}
+
+.appointment-entry::after {
+  position: absolute;
+  top: 0.375rem;
+  right: 0.3125rem;
+  z-index: 1;
+  width: 0.3125rem;
+  height: 0.3125rem;
+  border-radius: 50%;
+  background: var(--status-dot);
+  content: '';
+}
+
+.appointment-title {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--status-title, var(--schedule-ink));
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.appointment-customer {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  max-width: 100%;
+  margin-top: 0.125rem;
+}
+
+.customer-avatar {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 50%;
+  color: var(--schedule-ink);
+  font-size: 0.44rem;
+  font-weight: 700;
+}
+
+.customer-avatar-lg {
+  width: 1.375rem;
+  height: 1.375rem;
+  font-size: 0.6rem;
+}
+
+.customer-name,
+.appointment-time,
+.appointment-meta {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--schedule-muted);
+  font-size: 0.64rem;
+}
+
+.appointment-time,
+.appointment-meta {
+  margin-top: 0.1rem;
+}
+
+.appointment-time {
+  font-variant-numeric: tabular-nums;
+}
+
+.appointment-compact {
+  padding-top: 0;
+  padding-bottom: 0;
+  line-height: 1.05;
+}
+
+.appointment-compact .appointment-title {
+  font-size: 0.54rem;
+}
+
+.appointment-compact .appointment-customer {
+  margin-top: 0;
+  gap: 0.2rem;
+}
+
+.appointment-compact .customer-avatar {
+  width: 0.5625rem;
+  height: 0.5625rem;
+  font-size: 0.36rem;
+}
+
+.appointment-compact .customer-name {
+  font-size: 0.5rem;
+}
+
+.appointment-compact .appointment-time,
+.appointment-compact .appointment-meta {
+  display: none;
 }
 
 .appointment-calendar :where(button, input, [tabindex]):focus-visible {
@@ -632,69 +1579,431 @@ function saveEntry() {
   outline-offset: -2px;
 }
 
-.appointment-entry::after {
-  position: absolute;
-  top: 0.4rem;
-  right: 0.35rem;
-  width: 0.31rem;
-  height: 0.31rem;
-  border-radius: 50%;
-  background: var(--status-dot);
-  content: '';
-}
-
-.appointment-entry > span {
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.appointment-name {
-  flex-shrink: 0;
-  font-size: 0.72rem;
-  font-weight: 700;
-}
-
-.appointment-service,
-.appointment-time {
-  flex-shrink: 0;
-  margin-top: 0.11rem;
-  color: var(--schedule-muted);
-  font-size: 0.64rem;
-}
-
-.appointment-time {
-  font-variant-numeric: tabular-nums;
-}
-
-.appointment-compact .appointment-service,
-.appointment-compact .appointment-time {
-  display: none;
-}
-
 .schedule-footer {
-  padding: 0.65rem clamp(0.75rem, 2vw, 1.3rem);
+  padding: 0.75rem clamp(0.75rem, 2vw, 1.3125rem);
   border-top: 1px solid var(--schedule-line);
+  background: #fff;
 }
 
 .schedule-legend li {
   display: inline-flex;
   align-items: center;
-  gap: 0.33rem;
+  gap: 0.35rem;
 }
 
 .schedule-legend li::before {
-  width: 0.42rem;
-  height: 0.42rem;
+  width: 0.4375rem;
+  height: 0.4375rem;
   border-radius: 50%;
   background: var(--status-dot);
   content: '';
+}
+
+.schedule-legend li[data-status='elapsed']::before {
+  width: 0.625rem;
+  height: 0.5rem;
+  border: 1px solid #e9d5ff;
+  border-radius: 0.125rem;
+  background: #faf5ff;
 }
 
 .schedule-legend li[data-status='blocked']::before {
   border: 1px solid var(--status-dot);
   border-radius: 0.12rem;
   background: var(--status-fill);
+}
+
+.schedule-legend li[data-week='available']::before {
+  border: 1px solid #818cf8;
+  background: #c7d2fe;
+}
+
+.schedule-legend li[data-week='booked']::before {
+  border: 1px solid #059669;
+  background: #a7f3d0;
+}
+
+/* Week view */
+.week-filter-bar {
+  padding: 0.5rem clamp(0.75rem, 2vw, 1.3125rem);
+  border-bottom: 1px solid var(--schedule-line);
+  background: #fff;
+}
+
+.week-filter-label {
+  color: var(--schedule-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.filter-pill {
+  height: 1.75rem;
+  padding: 0 0.65rem;
+  border: 1px solid var(--schedule-control-border);
+  border-radius: 0.4rem;
+  background: #fff;
+  color: var(--schedule-ink);
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.filter-pill.is-active {
+  border-color: var(--schedule-tint-border);
+  background: var(--schedule-tint);
+  color: var(--schedule-accent);
+  font-weight: 700;
+}
+
+.week-grid {
+  display: grid;
+  grid-template-columns: 7rem repeat(var(--staff-count), minmax(8.5rem, 1fr));
+  width: max(100%, calc(7rem + 8.5rem * var(--staff-count)));
+}
+
+.week-corner,
+.week-staff-heading {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding: 0.5rem 0.6rem;
+  border-right: 1px solid var(--schedule-line);
+  border-bottom: 1px solid var(--schedule-line);
+  background: var(--schedule-surface-alt);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.week-corner {
+  left: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.week-corner-sub,
+.week-axis-hours {
+  color: var(--schedule-muted);
+  font-size: 0.65rem;
+  font-weight: 500;
+}
+
+.week-axis-hours {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 0.35rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.week-day-label {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 0.75rem 0.75rem;
+  border: 0;
+  border-right: 1px solid var(--schedule-line);
+  border-bottom: 1px solid var(--schedule-line);
+  background: var(--schedule-surface-subtle);
+  color: var(--schedule-ink);
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+
+.week-day-label.is-today {
+  background: var(--schedule-tint);
+  color: var(--schedule-accent);
+}
+
+.week-today-tag {
+  font-size: 0.65rem;
+  font-weight: 600;
+}
+
+.week-cell {
+  padding: 0.6rem;
+  border-right: 1px solid var(--schedule-line);
+  border-bottom: 1px solid var(--schedule-line);
+  background: #fff;
+}
+
+.week-cell.is-today {
+  background: var(--schedule-surface-subtle);
+}
+
+.week-timeline-bar {
+  display: flex;
+  height: 0.5rem;
+  overflow: hidden;
+  border-radius: 0.25rem;
+  background: var(--schedule-surface-alt);
+}
+
+.week-seg-available {
+  background: #c7d2fe;
+}
+
+.week-seg-booked {
+  background: #a7f3d0;
+  border-inline: 1px solid #059669;
+}
+
+.week-seg-blocked {
+  background: repeating-linear-gradient(135deg, #f1f5f9 0 3px, #e2e8f0 3px 4px);
+}
+
+.week-window-list {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.15rem;
+  margin-top: 0.4rem;
+}
+
+.week-window-link {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--schedule-accent-hover);
+  font-size: 0.68rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.week-more-slots,
+.week-empty-cell {
+  color: var(--schedule-muted);
+  font-size: 0.66rem;
+}
+
+/* Month view */
+.month-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.month-weekday {
+  padding: 0.55rem 0.75rem;
+  border-right: 1px solid var(--schedule-line);
+  border-bottom: 1px solid var(--schedule-line);
+  background: var(--schedule-surface-alt);
+  color: var(--schedule-muted);
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.month-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.2rem;
+  min-height: 6rem;
+  padding: 0.55rem 0.65rem;
+  border: 0;
+  border-right: 1px solid var(--schedule-line);
+  border-bottom: 1px solid var(--schedule-line);
+  background: #fff;
+  color: var(--schedule-ink);
+  text-align: left;
+  cursor: pointer;
+}
+
+.month-cell:hover {
+  background: var(--schedule-surface-subtle);
+}
+
+.month-cell.is-muted {
+  background: var(--schedule-surface-subtle);
+  color: var(--schedule-muted);
+}
+
+.month-cell.is-selected {
+  background: var(--schedule-tint);
+  box-shadow: inset 0 0 0 1px var(--schedule-accent);
+}
+
+.month-day-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.5rem;
+  height: 1.5rem;
+  padding: 0 0.35rem;
+  border-radius: 0.35rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.month-day-num.is-today {
+  background: var(--schedule-accent);
+  color: #fff;
+}
+
+.month-count {
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.month-none {
+  color: var(--schedule-muted);
+  font-size: 0.7rem;
+}
+
+.month-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  color: var(--schedule-muted);
+  font-size: 0.68rem;
+}
+
+.month-meta::before {
+  width: 0.375rem;
+  height: 0.375rem;
+  border-radius: 50%;
+  background: var(--status-dot);
+  content: '';
+}
+
+/* Dialogs */
+.dialog-title-icon {
+  font-size: 1.25rem;
+  color: var(--schedule-ink);
+}
+
+.dialog-title-text {
+  color: var(--schedule-ink);
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+
+.dialog-subtitle {
+  color: var(--schedule-muted);
+  font-size: 0.82rem;
+}
+
+.dialog-date-chip {
+  display: flex;
+  flex-direction: column;
+  padding: 0.3rem 0.6rem;
+  border-radius: 0.375rem;
+  background: var(--schedule-surface-alt);
+  color: var(--schedule-ink);
+  font-size: 0.72rem;
+  line-height: 1.25;
+}
+
+.dialog-date-chip-label {
+  font-weight: 600;
+}
+
+.details-summary-card {
+  padding: 0.85rem 0.95rem;
+  border-radius: 0.45rem;
+  background: var(--schedule-surface-subtle);
+}
+
+.details-service {
+  color: var(--schedule-ink);
+  font-size: 1.35rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.details-customer {
+  color: var(--schedule-muted);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.details-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.6rem;
+  border: 1px solid var(--schedule-control-border);
+  border-radius: 0.45rem;
+  background: var(--schedule-surface-alt);
+  color: var(--schedule-ink);
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.details-status-pill::before {
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 50%;
+  background: var(--status-dot);
+  content: '';
+}
+
+.details-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem 1rem;
+}
+
+.details-meta-label {
+  color: var(--schedule-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.details-meta-value {
+  margin-top: 0.15rem;
+  color: var(--schedule-ink);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.availability-list {
+  display: grid;
+  border-top: 1px solid var(--schedule-line);
+}
+
+.availability-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.55rem 0.7rem;
+  border-bottom: 1px solid var(--schedule-line);
+}
+
+.availability-row.is-next {
+  border-radius: 0.375rem;
+  background: var(--schedule-tint);
+}
+
+.availability-row.is-past {
+  color: var(--schedule-muted);
+}
+
+.availability-range {
+  font-size: 0.875rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.availability-past {
+  font-size: 0.8rem;
+}
+
+.availability-book {
+  min-width: 6.5rem;
+}
+
+.dialog-footer-bar {
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--schedule-line);
 }
 </style>

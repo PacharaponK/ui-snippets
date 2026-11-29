@@ -386,10 +386,17 @@ function saveEntry() {
 
 <style scoped>
 .appointment-calendar {
-  --schedule-ink: #1c2d2a;
-  --schedule-muted: #51615e;
-  --schedule-line: #dce7e2;
-  --schedule-accent: #225d50;
+  --schedule-ink: #0f172a;
+  --schedule-text: #334155;
+  --schedule-muted: #64748b;
+  --schedule-line: #e2e8f0;
+  --schedule-control-border: #cbd5e1;
+  --schedule-surface-subtle: #f8fafc;
+  --schedule-surface-alt: #f1f5f9;
+  --schedule-accent: #4f46e5;
+  --schedule-accent-hover: #4338ca;
+  --schedule-tint: #eef2ff;
+  --schedule-now: #ef4444;
   --schedule-slot-height: 1.65rem;
   width: 100%;
   min-width: 0;
@@ -403,7 +410,7 @@ function saveEntry() {
 .schedule-header {
   padding: 1.05rem clamp(0.75rem, 2vw, 1.3rem);
   border-bottom: 1px solid var(--schedule-line);
-  background: #f0f6f2;
+  background: var(--schedule-surface-subtle);
 }
 
 .appointment-calendar .schedule-title {
@@ -427,17 +434,17 @@ function saveEntry() {
   justify-content: center;
   min-height: 2.125rem;
   padding: 0.35rem 0.65rem;
-  border: 1px solid #cfdfd7;
+  border: 1px solid var(--schedule-control-border);
   border-radius: 0.4rem;
   background: #fff;
-  color: var(--schedule-ink);
+  color: var(--schedule-text);
   font-size: 0.75rem;
   font-weight: 650;
   line-height: 1.2;
 }
 
 .schedule-button:hover {
-  background: #f2f8f4;
+  background: var(--schedule-surface-subtle);
 }
 
 .schedule-primary {
@@ -447,7 +454,8 @@ function saveEntry() {
 }
 
 .schedule-primary:hover {
-  background: #17483d;
+  border-color: var(--schedule-accent-hover);
+  background: var(--schedule-accent-hover);
 }
 
 .schedule-toolbar {
@@ -464,7 +472,7 @@ function saveEntry() {
   width: auto;
   min-height: 2.125rem;
   padding-block: 0.35rem;
-  border-color: #cfdfd7;
+  border-color: var(--schedule-control-border);
   color: var(--schedule-ink);
   font-size: 0.75rem;
   font-weight: 650;
@@ -518,7 +526,7 @@ function saveEntry() {
   padding: 0.5rem 0.6rem;
   border-right: 1px solid var(--schedule-line);
   border-bottom: 1px solid var(--schedule-line);
-  background: #fbfdfb;
+  background: var(--schedule-surface-alt);
   font-size: 0.75rem;
   font-weight: 700;
 }
@@ -542,7 +550,7 @@ function saveEntry() {
 }
 
 .day-heading[aria-current='date'] {
-  background: #e9f4ee;
+  background: var(--schedule-tint);
   box-shadow: inset 0 -2px var(--schedule-accent);
 }
 
@@ -567,7 +575,7 @@ function saveEntry() {
 
 .time-rail {
   position: sticky;
-  background: #f8fbf9;
+  background: var(--schedule-surface-subtle);
 }
 
 .time-label {
@@ -584,12 +592,12 @@ function saveEntry() {
 .day-lane {
   background:
     repeating-linear-gradient(to bottom, var(--schedule-line) 0 1px, transparent 1px calc(4 * var(--schedule-slot-height))),
-    repeating-linear-gradient(to bottom, #edf2ef 0 1px, transparent 1px var(--schedule-slot-height)),
-    #fcfdfc;
+    repeating-linear-gradient(to bottom, var(--schedule-surface-alt) 0 1px, transparent 1px var(--schedule-slot-height)),
+    #fff;
 }
 
 .day-lane:nth-child(even) {
-  background-color: #f8fbf9;
+  background-color: var(--schedule-surface-subtle);
 }
 
 .current-time-label,
@@ -601,7 +609,7 @@ function saveEntry() {
 
 .current-time-line {
   inset-inline: 0;
-  border-top: 2px solid #3f8b77;
+  border-top: 2px solid var(--schedule-now);
 }
 
 .current-time-label {
@@ -610,34 +618,38 @@ function saveEntry() {
   padding: 0.13rem 0.28rem;
   transform: translateY(-50%);
   border-radius: 0.26rem 0 0 0.26rem;
-  background: var(--schedule-accent);
+  background: var(--schedule-now);
   color: #fff;
   font-size: 0.62rem;
   font-variant-numeric: tabular-nums;
 }
 
 [data-status='confirmed'] {
-  --status-dot: #2d8265;
-  --status-fill: #ebf7ef;
-  --status-border: #c1dfce;
+  --status-dot: #059669;
+  --status-fill: #ecfdf5;
+  --status-border: #a7f3d0;
+  --status-title: #064e3b;
 }
 
 [data-status='pending'] {
-  --status-dot: #946311;
-  --status-fill: #fcf3df;
-  --status-border: #ecd6a1;
+  --status-dot: #d97706;
+  --status-fill: #fffbeb;
+  --status-border: #fde68a;
+  --status-title: #78350f;
 }
 
 [data-status='completed'] {
-  --status-dot: #546c9c;
-  --status-fill: #eef2fa;
-  --status-border: #d1ddef;
+  --status-dot: #9333ea;
+  --status-fill: #faf5ff;
+  --status-border: #e9d5ff;
+  --status-title: #581c87;
 }
 
 [data-status='blocked'] {
-  --status-dot: #676f72;
-  --status-fill: repeating-linear-gradient(135deg, #f4f6f5 0 5px, #eaeeec 5px 6px);
-  --status-border: #d2dbd6;
+  --status-dot: #64748b;
+  --status-fill: repeating-linear-gradient(135deg, #f1f5f9 0 5px, #e2e8f0 5px 6px);
+  --status-border: #cbd5e1;
+  --status-title: #334155;
 }
 
 .appointment-entry {
@@ -654,7 +666,7 @@ function saveEntry() {
   border-left: 2px solid var(--status-dot);
   border-radius: 0.34rem;
   background: var(--status-fill);
-  box-shadow: 0 1px 2px #10281d0f;
+  box-shadow: 0 1px 2px #0f172a0f;
   color: var(--schedule-ink);
   text-align: left;
   line-height: 1.15;
@@ -692,6 +704,7 @@ function saveEntry() {
 .appointment-name {
   flex-shrink: 0;
   padding-right: 0.6rem;
+  color: var(--status-title, var(--schedule-ink));
   font-size: 0.72rem;
   font-weight: 700;
 }
