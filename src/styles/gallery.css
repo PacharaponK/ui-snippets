@@ -244,7 +244,17 @@
 }
 
 .gallery-card-wide .preview-stage {
-  --schedule-grid-max-height: 18rem;
+  --schedule-grid-max-height: clamp(28rem, 52dvh, 38rem);
+  align-items: stretch;
+  padding: 1rem;
+}
+
+.gallery-card-wide .card-demo {
+  min-height: 28rem;
+}
+
+.gallery-card-wide .card-demo > .source-code {
+  max-height: 28rem;
 }
 
 .gallery-card-header {
@@ -578,6 +588,12 @@
 
 .detail-grid-wide {
   grid-template-columns: minmax(0, 1fr);
+}
+
+.detail-grid-wide .preview-stage {
+  --schedule-grid-max-height: clamp(36rem, 68dvh, 46rem);
+  align-items: stretch;
+  padding: 1rem;
 }
 
 .detail-panel {

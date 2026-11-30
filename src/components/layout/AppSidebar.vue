@@ -11,9 +11,10 @@ const props = defineProps({
   search: { type: String, required: true },
   galleryActive: { type: Boolean, required: true },
   mobile: Boolean,
+  collapsed: Boolean,
 })
 
-defineEmits(['navigate', 'close'])
+defineEmits(['navigate', 'close', 'toggle-collapse'])
 
 const customizeCategory = categories.find(item => item.id === customizeCategoryId)
 const standardCategories = categories.filter(item => item !== customizeCategory)
@@ -30,14 +31,30 @@ const categoryCounts = computed(() => {
 </script>
 
 <template>
-  <div class="sidebar-content">
+  <div class="sidebar-content" :class="{ 'is-collapsed': collapsed && !mobile }">
     <div class="sidebar-top">
-      <RouterLink class="brand" :to="galleryLocation()" @click="$emit('navigate')">
+      <RouterLink
+        class="brand"
+        :to="galleryLocation()"
+        :title="collapsed && !mobile ? 'Ready Components' : undefined"
+        @click="$emit('navigate')"
+      >
         <img src="/favicon.png" width="36" height="36" alt="">
-        <span>Ready Components</span>
+        <span class="sidebar-text">Ready Components</span>
       </RouterLink>
       <button v-if="mobile" type="button" class="icon-button" aria-label="Close navigation" @click="$emit('close')">
         <i class="pi pi-times" aria-hidden="true"></i>
+      </button>
+      <button
+        v-else
+        type="button"
+        class="icon-button sidebar-collapse-toggle"
+        :aria-label="collapsed ? 'Expand sidebar' : 'Collapse sidebar'"
+        :aria-expanded="!collapsed"
+        :title="collapsed ? 'Expand sidebar' : 'Collapse sidebar'"
+        @click="$emit('toggle-collapse')"
+      >
+        <i class="pi" :class="collapsed ? 'pi-angle-double-right' : 'pi-angle-double-left'" aria-hidden="true"></i>
       </button>
     </div>
 
@@ -48,11 +65,13 @@ const categoryCounts = computed(() => {
         class="sidebar-link"
         :class="{ 'is-active': galleryActive && framework === 'all' && !category }"
         :aria-current-value="galleryActive && framework === 'all' && !category ? 'page' : 'false'"
+        :aria-label="collapsed && !mobile ? 'All Components' : undefined"
+        :title="collapsed && !mobile ? 'All Components' : undefined"
         :to="galleryLocation()"
         @click="$emit('navigate')"
       >
         <i class="pi pi-th-large" aria-hidden="true"></i>
-        <span>All Components</span>
+        <span class="sidebar-text">All Components</span>
         <span class="sidebar-count" aria-hidden="true">{{ componentRegistry.length }}</span>
       </RouterLink>
       <RouterLink
@@ -61,22 +80,26 @@ const categoryCounts = computed(() => {
         class="sidebar-link"
         :class="{ 'is-active': galleryActive && framework === item.id }"
         :aria-current-value="galleryActive && framework === item.id ? 'page' : 'false'"
+        :aria-label="collapsed && !mobile ? item.name : undefined"
+        :title="collapsed && !mobile ? item.name : undefined"
         :to="galleryLocation({ framework: item.id })"
         @click="$emit('navigate')"
       >
         <i class="pi" :class="item.icon" aria-hidden="true"></i>
-        <span>{{ item.name }}</span>
+        <span class="sidebar-text">{{ item.name }}</span>
       </RouterLink>
       <RouterLink
         v-if="signedIn"
         class="sidebar-link"
         :class="{ 'is-active': galleryActive && category === customizeCategory.id }"
         :aria-current-value="galleryActive && category === customizeCategory.id ? 'true' : 'false'"
+        :aria-label="collapsed && !mobile ? customizeCategory.name : undefined"
+        :title="collapsed && !mobile ? customizeCategory.name : undefined"
         :to="galleryLocation({ category: customizeCategory.id })"
         @click="$emit('navigate')"
       >
         <i class="pi" :class="customizeCategory.icon" aria-hidden="true"></i>
-        <span>{{ customizeCategory.name }}</span>
+        <span class="sidebar-text">{{ customizeCategory.name }}</span>
       </RouterLink>
     </nav>
 
@@ -88,20 +111,31 @@ const categoryCounts = computed(() => {
         class="sidebar-link"
         :class="{ 'is-active': galleryActive && category === item.id }"
         :aria-current-value="galleryActive && category === item.id ? 'true' : 'false'"
+        :aria-label="collapsed && !mobile ? item.name : undefined"
+        :title="collapsed && !mobile ? item.name : undefined"
         :to="galleryLocation({ framework, category: category === item.id ? '' : item.id, search })"
         @click="$emit('navigate')"
       >
         <i class="pi" :class="item.icon" aria-hidden="true"></i>
-        <span>{{ item.name }}</span>
+        <span class="sidebar-text">{{ item.name }}</span>
         <span class="sidebar-count" aria-hidden="true">{{ categoryCounts[item.id] }}</span>
       </RouterLink>
     </nav>
 
     <nav class="sidebar-section sidebar-docs" aria-label="Framework documentation">
       <p class="sidebar-label">Documentation</p>
-      <a v-for="item in frameworks" :key="item.id" class="sidebar-link" :href="item.url" target="_blank" rel="noopener noreferrer">
+      <a
+        v-for="item in frameworks"
+        :key="item.id"
+        class="sidebar-link"
+        :aria-label="collapsed && !mobile ? `${item.name} docs` : undefined"
+        :title="collapsed && !mobile ? `${item.name} docs` : undefined"
+        :href="item.url"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
         <i class="pi pi-book" aria-hidden="true"></i>
-        <span>{{ item.name }} docs</span>
+        <span class="sidebar-text">{{ item.name }} docs</span>
         <i class="pi pi-arrow-up-right sidebar-external" aria-hidden="true"></i>
       </a>
     </nav>

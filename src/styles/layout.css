@@ -6,6 +6,11 @@
   width: var(--sidebar-width);
   background: var(--white);
   border-right: 1px solid var(--line);
+  transition: width 180ms ease;
+}
+
+.desktop-sidebar.is-collapsed {
+  width: 4.5rem;
 }
 
 .sidebar-content {
@@ -15,15 +20,52 @@
   width: 100%;
   height: 100%;
   overflow-y: auto;
+  overflow-x: hidden;
   padding: 1.25rem 0.95rem 1.15rem;
+}
+
+.sidebar-content.is-collapsed {
+  gap: 1rem;
+  padding: 1rem 0.65rem 1rem;
 }
 
 .sidebar-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 0.4rem;
   padding: 0 0.3rem;
   margin-bottom: 0.5rem;
+}
+
+.sidebar-content.is-collapsed .sidebar-top {
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0;
+  margin-bottom: 0.25rem;
+}
+
+.sidebar-content.is-collapsed .sidebar-text,
+.sidebar-content.is-collapsed .sidebar-label,
+.sidebar-content.is-collapsed .sidebar-count,
+.sidebar-content.is-collapsed .sidebar-external {
+  display: none;
+}
+
+.sidebar-content.is-collapsed .sidebar-section {
+  justify-items: center;
+}
+
+.sidebar-content.is-collapsed .sidebar-link {
+  justify-content: center;
+  width: 2.65rem;
+  padding: 0.45rem;
+}
+
+.sidebar-content.is-collapsed .sidebar-section + .sidebar-section {
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--line);
 }
 
 .brand {
@@ -113,6 +155,18 @@
 .app-content {
   min-width: 0;
   margin-left: var(--sidebar-width);
+  transition: margin-left 180ms ease;
+}
+
+.app-content.is-sidebar-collapsed {
+  margin-left: 4.5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .desktop-sidebar,
+  .app-content {
+    transition: none;
+  }
 }
 
 .app-header {
@@ -333,7 +387,8 @@ html:has(.mobile-sidebar[open]) {
     display: none;
   }
 
-  .app-content {
+  .app-content,
+  .app-content.is-sidebar-collapsed {
     margin-left: 0;
   }
 

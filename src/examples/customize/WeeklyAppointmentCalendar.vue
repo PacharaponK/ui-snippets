@@ -397,7 +397,7 @@ function saveEntry() {
   --schedule-accent-hover: #4338ca;
   --schedule-tint: #eef2ff;
   --schedule-now: #ef4444;
-  --schedule-slot-height: 1.65rem;
+  --schedule-slot-height: 1.85rem;
   width: 100%;
   min-width: 0;
   overflow: hidden;
@@ -504,14 +504,14 @@ function saveEntry() {
 }
 
 .schedule-scroll {
-  max-height: var(--schedule-grid-max-height, 32rem);
+  max-height: var(--schedule-grid-max-height, 44rem);
   overflow: auto;
 }
 
 .schedule-grid {
   display: grid;
-  grid-template-columns: 4.05rem repeat(7, minmax(7.25rem, 1fr));
-  min-width: calc(4.05rem + 7 * 7.25rem);
+  grid-template-columns: 4.25rem repeat(7, minmax(8.5rem, 1fr));
+  min-width: calc(4.25rem + 7 * 8.5rem);
 }
 
 .schedule-corner,
