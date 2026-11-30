@@ -120,44 +120,44 @@ const viewMode = ref('day')
 const weekStaffFilter = ref('all')
 
 const seedEntries = [
-  ['maya', 570, 630, 'จอร์แดน ลี', 'ตัดผมและจัดแต่งทรง', 'completed', 'การตลาด', 'ห้อง 101'],
+  ['maya', 570, 630, 'จอร์แดน ลี', 'ตัดผมและจัดแต่งทรง', 'confirmed', 'การตลาด', 'ห้อง 101'],
   ['maya', 630, 645, 'เอเวอรี ชอว์', 'ตัดผมด่วน', 'confirmed'],
   ['maya', 690, 735, 'เอเลนา รอสซี', 'ปรึกษาทำสีผม', 'pending'],
   ['maya', 765, 810, 'โนอาห์ แบงก์ส', 'ตัดผมและจัดแต่งทรง', 'confirmed'],
-  ['leo', 540, 570, 'ชาร์ลี คิม', 'ตัดผมด่วน', 'completed'],
-  ['leo', 585, 630, 'มอร์แกน เทต', 'ตัดแต่งหนวดเครา', 'completed'],
+  ['leo', 540, 570, 'ชาร์ลี คิม', 'ตัดผมด่วน', 'confirmed'],
+  ['leo', 585, 630, 'มอร์แกน เทต', 'ตัดแต่งหนวดเครา', 'confirmed'],
   ['leo', 660, 720, 'พักกลางวัน', '', 'blocked'],
   ['leo', 735, 780, 'เอลลิส กรีน', 'ตัดผมและจัดแต่งทรง', 'confirmed'],
-  ['nia', 540, 600, 'โรบิน เวลส์', 'ปรึกษาทำสีผม', 'completed'],
+  ['nia', 540, 600, 'โรบิน เวลส์', 'ปรึกษาทำสีผม', 'confirmed'],
   ['nia', 615, 660, 'ฮาร์เปอร์ เอลลิส', 'สระไดร์และจัดทรง', 'pending'],
   ['nia', 720, 765, 'ซาชา โคล', 'สระไดร์และจัดทรง', 'confirmed'],
   ['nia', 795, 855, 'อบรมทีมงาน', '', 'blocked'],
-  ['kai', 555, 585, 'ดรูว์ อดัมส์', 'ตัดแต่งหนวดเครา', 'completed'],
+  ['kai', 555, 585, 'ดรูว์ อดัมส์', 'ตัดแต่งหนวดเครา', 'confirmed'],
   ['kai', 600, 660, 'คาเมรอน ไพรซ์', 'ตัดผมและจัดแต่งทรง', 'confirmed'],
   ['kai', 675, 705, 'เตรียมสตูดิโอ', '', 'blocked'],
   ['kai', 735, 795, 'เจมี ฮิลล์', 'เติมสีผม', 'pending'],
-  ['rosa', 540, 585, 'ไรลีย์ เจมส์', 'สระไดร์และจัดทรง', 'completed'],
+  ['rosa', 540, 585, 'ไรลีย์ เจมส์', 'สระไดร์และจัดทรง', 'confirmed'],
   ['rosa', 600, 645, 'เทสซา เฉิน', 'ตัดผมและจัดแต่งทรง', 'pending'],
   ['rosa', 660, 675, 'แซม ตอร์เรส', 'ตัดผมด่วน', 'confirmed'],
   ['rosa', 720, 780, 'พักกลางวัน', '', 'blocked'],
   ['rosa', 795, 840, 'แฟรงกี เบลล์', 'สระไดร์และจัดทรง', 'confirmed'],
-  ['iris', 555, 615, 'จิน เมอร์เซอร์', 'ตัดผมและจัดแต่งทรง', 'completed'],
-  ['iris', 615, 630, 'ลีนา ครูซ', 'ตัดผมด่วน', 'completed'],
+  ['iris', 555, 615, 'จิน เมอร์เซอร์', 'ตัดผมและจัดแต่งทรง', 'confirmed'],
+  ['iris', 615, 630, 'ลีนา ครูซ', 'ตัดผมด่วน', 'confirmed'],
   ['iris', 675, 720, 'จูน เอลลิส', 'ปรึกษาทำสีผม', 'pending'],
   ['iris', 750, 795, 'ฟินน์ เบเกอร์', 'ตัดผมและจัดแต่งทรง', 'confirmed'],
-  ['owen', 555, 585, 'อีแวน เฮล', 'ตัดผมด่วน', 'completed'],
+  ['owen', 555, 585, 'อีแวน เฮล', 'ตัดผมด่วน', 'confirmed'],
   ['owen', 600, 645, 'โอมาร์ คิง', 'ตัดแต่งหนวดเครา', 'confirmed'],
   ['owen', 675, 735, 'พักกลางวัน', '', 'blocked'],
   ['owen', 750, 795, 'อิเนซ สกอตต์', 'ตัดผมและจัดแต่งทรง', 'confirmed'],
-  ['leah', 570, 630, 'เอดา ฟลินน์', 'ปรึกษาทำสีผม', 'completed'],
+  ['leah', 570, 630, 'เอดา ฟลินน์', 'ปรึกษาทำสีผม', 'pending'],
   ['leah', 645, 690, 'เลียม ชอว์', 'สระไดร์และจัดทรง', 'pending'],
   ['leah', 750, 795, 'รินา มัวร์', 'สระไดร์และจัดทรง', 'confirmed'],
   ['leah', 825, 885, 'อบรมทีมงาน', '', 'blocked'],
-  ['theo', 540, 570, 'แม็กซ์ ริเวรา', 'ตัดแต่งหนวดเครา', 'completed'],
+  ['theo', 540, 570, 'แม็กซ์ ริเวรา', 'ตัดแต่งหนวดเครา', 'confirmed'],
   ['theo', 585, 645, 'ฮานา โคล', 'ตัดผมและจัดแต่งทรง', 'confirmed'],
   ['theo', 660, 690, 'งานเอกสาร', '', 'blocked'],
   ['theo', 720, 780, 'ดีน ปาร์ค', 'เติมสีผม', 'pending'],
-  ['zara', 585, 630, 'เอลล์ รีด', 'สระไดร์และจัดทรง', 'completed'],
+  ['zara', 585, 630, 'เอลล์ รีด', 'สระไดร์และจัดทรง', 'pending'],
   ['zara', 645, 690, 'สกาย เฮย์ส', 'ตัดผมและจัดแต่งทรง', 'pending'],
   ['zara', 705, 720, 'เอียน บรู๊คส์', 'ตัดผมด่วน', 'confirmed'],
   ['zara', 765, 825, 'พักกลางวัน', '', 'blocked'],
@@ -241,6 +241,15 @@ function elapsedRatio(entry) {
   if (minute <= entry.start) return 0
   if (minute >= entry.end) return 1
   return (minute - entry.start) / (entry.end - entry.start)
+}
+
+function isElapsedFull(entry) {
+  return entry.status !== 'blocked' && elapsedRatio(entry) >= 1
+}
+
+function isElapsedPartial(entry) {
+  const ratio = elapsedRatio(entry)
+  return ratio > 0 && ratio < 1
 }
 
 function selectDate(date) {
@@ -628,14 +637,17 @@ function deleteInspectedEntry() {
               :key="entry.id"
               type="button"
               class="appointment-entry"
-              :class="{ 'appointment-compact': entry.end - entry.start === slotMinutes }"
+              :class="{
+                'appointment-compact': entry.end - entry.start === slotMinutes,
+                'is-elapsed-full': isElapsedFull(entry),
+              }"
               :data-status="entry.status"
               :style="{ gridRow: `${rowAt(entry.start)} / ${rowAt(entry.end)}` }"
               :aria-label="entryLabel(entry)"
               @click="inspectEntry(entry)"
             >
               <span
-                v-if="elapsedRatio(entry) > 0"
+                v-if="isElapsedPartial(entry)"
                 class="elapsed-overlay"
                 :style="{ height: `${elapsedRatio(entry) * 100}%` }"
                 aria-hidden="true"
@@ -1383,14 +1395,14 @@ function deleteInspectedEntry() {
 }
 
 .current-time-line {
-  z-index: 2;
+  z-index: 3;
   inset-inline: 0;
   border-top: 2px solid var(--schedule-now);
 }
 
 .current-time-label {
   right: 0.375rem;
-  z-index: 3;
+  z-index: 4;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1420,16 +1432,17 @@ function deleteInspectedEntry() {
   --status-title: #78350f;
 }
 
-[data-status='completed'] {
+[data-status='completed'],
+.appointment-entry.is-elapsed-full {
   --status-dot: #9333ea;
-  --status-fill: #faf5ff;
+  --status-fill: #f3e8ff;
   --status-border: #e9d5ff;
   --status-title: #581c87;
 }
 
 [data-status='elapsed'] {
-  --status-dot: #e9d5ff;
-  --status-fill: #faf5ff;
+  --status-dot: #9333ea;
+  --status-fill: #f3e8ff;
 }
 
 [data-status='blocked'] {
@@ -1448,12 +1461,12 @@ function deleteInspectedEntry() {
   align-items: flex-start;
   min-width: 0;
   margin: 2px 0.3125rem;
-  padding: 0.1875rem 0.85rem 0.15rem 0.4375rem;
+  padding: 0.1875rem 0.85rem 0.15rem 0.5625rem;
   overflow: hidden;
   border: 1px solid var(--status-border);
-  border-left: 2px solid var(--status-dot);
   border-radius: 0.34rem;
   background: var(--status-fill);
+  box-shadow: inset 3px 0 0 var(--status-dot);
   color: var(--schedule-ink);
   text-align: left;
   line-height: 1.2;
@@ -1469,12 +1482,12 @@ function deleteInspectedEntry() {
 .elapsed-overlay {
   position: absolute;
   top: 0;
-  left: -2px;
+  left: 0;
   right: 0;
   z-index: 0;
-  border-left: 2px solid #64748b;
-  border-bottom: 1px solid #e9d5ff;
-  background: #faf5ff;
+  border-bottom: 1px solid #d8b4fe;
+  background: #f3e8ff;
+  box-shadow: inset 3px 0 0 #9333ea;
   pointer-events: none;
 }
 
@@ -1609,9 +1622,9 @@ function deleteInspectedEntry() {
 .schedule-legend li[data-status='elapsed']::before {
   width: 0.625rem;
   height: 0.5rem;
-  border: 1px solid #e9d5ff;
+  border: 1px solid #d8b4fe;
   border-radius: 0.125rem;
-  background: #faf5ff;
+  background: #f3e8ff;
 }
 
 .schedule-legend li[data-status='blocked']::before {

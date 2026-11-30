@@ -127,6 +127,26 @@ const currentMinute = computed(() => {
   return minute >= firstMinute && minute < lastMinute ? minute : null
 })
 
+function elapsedRatio(entry) {
+  if (entry.status === 'blocked' || entry.status === 'completed') return 0
+  if (entry.date < todayKey.value) return 1
+  if (entry.date > todayKey.value) return 0
+
+  const minute = now.value.getHours() * 60 + now.value.getMinutes()
+  if (minute <= entry.start) return 0
+  if (minute >= entry.end) return 1
+  return (minute - entry.start) / (entry.end - entry.start)
+}
+
+function isElapsedFull(entry) {
+  return entry.status !== 'blocked' && elapsedRatio(entry) >= 1
+}
+
+function isElapsedPartial(entry) {
+  const ratio = elapsedRatio(entry)
+  return ratio > 0 && ratio < 1
+}
+
 function showThisWeek() {
   now.value = new Date()
   weekStart.value = startOfWeek(now.value)
@@ -310,12 +330,21 @@ function saveEntry() {
             :key="entry.id"
             type="button"
             class="appointment-entry"
-            :class="{ 'appointment-compact': entry.end - entry.start === slotMinutes }"
+            :class="{
+              'appointment-compact': entry.end - entry.start === slotMinutes,
+              'is-elapsed-full': isElapsedFull(entry),
+            }"
             :data-status="entry.status"
             :style="{ gridRow: `${rowAt(entry.start)} / ${rowAt(entry.end)}` }"
             :aria-label="entryLabel(entry)"
             @click="editEntry(entry)"
           >
+            <span
+              v-if="isElapsedPartial(entry)"
+              class="elapsed-overlay"
+              :style="{ height: `${elapsedRatio(entry) * 100}%` }"
+              aria-hidden="true"
+            ></span>
             <span class="appointment-name">{{ entry.name }}</span>
             <span v-if="entry.service" class="appointment-service">{{ entry.service }}</span>
             <span class="appointment-time">{{ timeFormat.formatRange(timeAt(entry.start), timeAt(entry.end)) }}</span>
@@ -327,6 +356,7 @@ function saveEntry() {
     <footer class="schedule-footer d-flex align-items-center flex-wrap gap-3">
       <ul class="schedule-legend d-flex flex-wrap list-unstyled gap-3 mb-0" aria-label="สถานะนัดหมาย">
         <li v-for="(label, status) in statuses" :key="status" :data-status="status">{{ label }}</li>
+        <li data-status="elapsed">เวลาที่ผ่านไปแล้ว</li>
       </ul>
       <p v-if="!weekEntries.length" class="schedule-empty ms-auto mb-0" role="status">
         ไม่มีนัดหมายหรือช่วงปิดรับจองในสัปดาห์นี้
@@ -612,13 +642,14 @@ function saveEntry() {
 }
 
 .current-time-line {
+  z-index: 3;
   inset-inline: 0;
   border-top: 2px solid var(--schedule-now);
 }
 
 .current-time-label {
   right: 0;
-  z-index: 1;
+  z-index: 4;
   padding: 0.13rem 0.28rem;
   transform: translateY(-50%);
   border-radius: 0.26rem 0 0 0.26rem;
@@ -642,9 +673,10 @@ function saveEntry() {
   --status-title: #78350f;
 }
 
-[data-status='completed'] {
+[data-status='completed'],
+.appointment-entry.is-elapsed-full {
   --status-dot: #9333ea;
-  --status-fill: #faf5ff;
+  --status-fill: #f3e8ff;
   --status-border: #e9d5ff;
   --status-title: #581c87;
 }
@@ -658,19 +690,19 @@ function saveEntry() {
 
 .appointment-entry {
   position: relative;
+  z-index: 1;
   grid-column: 1;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   min-width: 0;
   margin: 2px 0.32rem;
-  padding: 0.18rem 0.35rem 0.12rem 0.42rem;
+  padding: 0.18rem 0.35rem 0.12rem 0.56rem;
   overflow: hidden;
   border: 1px solid var(--status-border);
-  border-left: 2px solid var(--status-dot);
   border-radius: 0.34rem;
   background: var(--status-fill);
-  box-shadow: 0 1px 2px #0f172a0f;
+  box-shadow: inset 3px 0 0 var(--status-dot), 0 1px 2px #0f172a0f;
   color: var(--schedule-ink);
   text-align: left;
   line-height: 1.15;
@@ -678,8 +710,25 @@ function saveEntry() {
 
 .appointment-entry:hover,
 .appointment-entry:focus-visible {
-  z-index: 1;
+  z-index: 2;
   border-color: var(--status-dot);
+}
+
+.elapsed-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 0;
+  border-bottom: 1px solid #d8b4fe;
+  background: #f3e8ff;
+  box-shadow: inset 3px 0 0 #9333ea;
+  pointer-events: none;
+}
+
+.appointment-entry > :not(.elapsed-overlay) {
+  position: relative;
+  z-index: 1;
 }
 
 .appointment-calendar :where(button, input, [tabindex]):focus-visible {
@@ -691,6 +740,7 @@ function saveEntry() {
   position: absolute;
   top: 0.4rem;
   right: 0.35rem;
+  z-index: 1;
   width: 0.31rem;
   height: 0.31rem;
   border-radius: 50%;
@@ -698,7 +748,7 @@ function saveEntry() {
   content: '';
 }
 
-.appointment-entry > span {
+.appointment-entry > span:not(.elapsed-overlay) {
   max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -747,6 +797,14 @@ function saveEntry() {
   border-radius: 50%;
   background: var(--status-dot);
   content: '';
+}
+
+.schedule-legend li[data-status='elapsed']::before {
+  width: 0.625rem;
+  height: 0.5rem;
+  border: 1px solid #d8b4fe;
+  border-radius: 0.125rem;
+  background: #f3e8ff;
 }
 
 .schedule-legend li[data-status='blocked']::before {
