@@ -4,18 +4,18 @@ import Button from 'primevue/button'
 import Dialog from 'primevue/dialog'
 
 const staff = [
-  { id: 'maya', name: 'Maya Patel' },
-  { id: 'leo', name: 'Leo Brooks' },
-  { id: 'nia', name: 'Nia Reed' },
-  { id: 'kai', name: 'Kai Morgan' },
-  { id: 'rosa', name: 'Rosa Alvarez' },
+  { id: 'maya', name: 'เมย์ สุขใจ' },
+  { id: 'leo', name: 'ลีโอ วัฒนา' },
+  { id: 'nia', name: 'เนีย อรุณ' },
+  { id: 'kai', name: 'ไค กิตติ' },
+  { id: 'rosa', name: 'โรซา ศิริ' },
 ]
 
 const statuses = {
-  confirmed: 'Confirmed',
-  pending: 'Pending',
-  completed: 'Completed',
-  blocked: 'Blocked',
+  confirmed: 'ยืนยันแล้ว',
+  pending: 'รอดำเนินการ',
+  completed: 'เสร็จสิ้น',
+  blocked: 'ปิดรับจอง',
 }
 const appointmentStatuses = ['confirmed', 'pending', 'completed']
 
@@ -26,12 +26,12 @@ const slotMinutes = 15
 const slots = (lastMinute - firstMinute) / slotMinutes
 const times = Array.from({ length: slots + 1 }, (_, index) => firstMinute + index * slotMinutes)
 const hourMarks = times.filter(time => time % 60 === 0 && time < lastMinute)
-const timeFormat = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit' })
-const hourFormat = new Intl.DateTimeFormat('en-US', { hour: 'numeric' })
-const weekFormat = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
-const weekdayFormat = new Intl.DateTimeFormat('en-US', { weekday: 'short' })
-const dayFormat = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric' })
-const fullDateFormat = new Intl.DateTimeFormat('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })
+const timeFormat = new Intl.DateTimeFormat('th-TH', { hour: '2-digit', minute: '2-digit', hour12: false })
+const hourFormat = new Intl.DateTimeFormat('th-TH', { hour: '2-digit', minute: '2-digit', hour12: false })
+const weekFormat = new Intl.DateTimeFormat('th-TH', { day: 'numeric', month: 'short', year: 'numeric' })
+const weekdayFormat = new Intl.DateTimeFormat('th-TH', { weekday: 'short' })
+const dayFormat = new Intl.DateTimeFormat('th-TH', { day: 'numeric', month: 'short' })
+const fullDateFormat = new Intl.DateTimeFormat('th-TH', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
 
 function timeAt(minutes) {
   return new Date(2000, 0, 1, 0, minutes)
@@ -59,31 +59,31 @@ const now = ref(new Date())
 const weekStart = ref(startOfWeek(now.value))
 const selectedStaffId = ref(staff[0].id)
 const entries = ref([
-  ['maya', 0, 570, 630, 'Jordan Lee', 'Cut & finish', 'confirmed'],
-  ['maya', 0, 660, 720, 'Lunch break', '', 'blocked'],
-  ['maya', 1, 540, 585, 'Avery Shaw', 'Consultation', 'completed'],
-  ['maya', 2, 600, 645, 'Elena Rossi', 'Color consultation', 'pending'],
-  ['maya', 3, 690, 735, 'Mia Silva', 'Color refresh', 'confirmed'],
-  ['maya', 4, 555, 585, 'Parker Blake', 'Express cut', 'confirmed'],
-  ['maya', 5, 615, 660, 'Taylor Avery', 'Wash & style', 'pending'],
-  ['maya', 6, 765, 810, 'Noah Banks', 'Cut & finish', 'confirmed'],
-  ['leo', 0, 540, 570, 'Charlie Kim', 'Express cut', 'completed'],
-  ['leo', 2, 585, 630, 'Morgan Tate', 'Beard trim', 'confirmed'],
-  ['leo', 2, 660, 720, 'Lunch break', '', 'blocked'],
-  ['leo', 4, 735, 780, 'Ellis Green', 'Cut & finish', 'confirmed'],
-  ['nia', 0, 540, 600, 'Robin Wells', 'Color consultation', 'confirmed'],
-  ['nia', 1, 615, 660, 'Harper Ellis', 'Wash & style', 'pending'],
-  ['nia', 3, 720, 765, 'Sasha Cole', 'Wash & style', 'confirmed'],
-  ['nia', 5, 795, 855, 'Team training', '', 'blocked'],
-  ['kai', 0, 555, 585, 'Drew Adams', 'Beard trim', 'completed'],
-  ['kai', 2, 600, 660, 'Cameron Price', 'Cut & finish', 'confirmed'],
-  ['kai', 4, 675, 705, 'Studio prep', '', 'blocked'],
-  ['kai', 6, 735, 795, 'Jamie Hill', 'Color refresh', 'pending'],
-  ['rosa', 1, 540, 585, 'Riley James', 'Wash & style', 'confirmed'],
-  ['rosa', 3, 600, 645, 'Tessa Chen', 'Cut & finish', 'pending'],
-  ['rosa', 4, 660, 675, 'Sam Torres', 'Consultation', 'confirmed'],
-  ['rosa', 4, 720, 780, 'Lunch break', '', 'blocked'],
-  ['rosa', 6, 795, 840, 'Frankie Bell', 'Wash & style', 'confirmed'],
+  ['maya', 0, 570, 630, 'จอร์แดน ลี', 'ตัดผมและจัดแต่งทรง', 'confirmed'],
+  ['maya', 0, 660, 720, 'พักกลางวัน', '', 'blocked'],
+  ['maya', 1, 540, 585, 'เอเวอรี ชอว์', 'ให้คำปรึกษา', 'completed'],
+  ['maya', 2, 600, 645, 'เอเลนา รอสซี', 'ปรึกษาทำสีผม', 'pending'],
+  ['maya', 3, 690, 735, 'มีอา ซิลวา', 'เติมสีผม', 'confirmed'],
+  ['maya', 4, 555, 585, 'ปาร์คเกอร์ เบลค', 'ตัดผมด่วน', 'confirmed'],
+  ['maya', 5, 615, 660, 'เทย์เลอร์ เอเวอรี', 'สระไดร์และจัดทรง', 'pending'],
+  ['maya', 6, 765, 810, 'โนอาห์ แบงก์ส', 'ตัดผมและจัดแต่งทรง', 'confirmed'],
+  ['leo', 0, 540, 570, 'ชาร์ลี คิม', 'ตัดผมด่วน', 'completed'],
+  ['leo', 2, 585, 630, 'มอร์แกน เทต', 'ตัดแต่งหนวดเครา', 'confirmed'],
+  ['leo', 2, 660, 720, 'พักกลางวัน', '', 'blocked'],
+  ['leo', 4, 735, 780, 'เอลลิส กรีน', 'ตัดผมและจัดแต่งทรง', 'confirmed'],
+  ['nia', 0, 540, 600, 'โรบิน เวลส์', 'ปรึกษาทำสีผม', 'confirmed'],
+  ['nia', 1, 615, 660, 'ฮาร์เปอร์ เอลลิส', 'สระไดร์และจัดทรง', 'pending'],
+  ['nia', 3, 720, 765, 'ซาชา โคล', 'สระไดร์และจัดทรง', 'confirmed'],
+  ['nia', 5, 795, 855, 'อบรมทีมงาน', '', 'blocked'],
+  ['kai', 0, 555, 585, 'ดรูว์ อดัมส์', 'ตัดแต่งหนวดเครา', 'completed'],
+  ['kai', 2, 600, 660, 'คาเมรอน ไพรซ์', 'ตัดผมและจัดแต่งทรง', 'confirmed'],
+  ['kai', 4, 675, 705, 'เตรียมสตูดิโอ', '', 'blocked'],
+  ['kai', 6, 735, 795, 'เจมี ฮิลล์', 'เติมสีผม', 'pending'],
+  ['rosa', 1, 540, 585, 'ไรลีย์ เจมส์', 'สระไดร์และจัดทรง', 'confirmed'],
+  ['rosa', 3, 600, 645, 'เทสซา เฉิน', 'ตัดผมและจัดแต่งทรง', 'pending'],
+  ['rosa', 4, 660, 675, 'แซม ตอร์เรส', 'ให้คำปรึกษา', 'confirmed'],
+  ['rosa', 4, 720, 780, 'พักกลางวัน', '', 'blocked'],
+  ['rosa', 6, 795, 840, 'แฟรงกี เบลล์', 'สระไดร์และจัดทรง', 'confirmed'],
 ].map(([staffId, dayOffset, start, end, name, service, status], index) => ({
   id: index + 1,
   date: dateKey(addDays(weekStart.value, dayOffset)),
@@ -141,23 +141,24 @@ function rowAt(minutes) {
 }
 
 function entryLabel(entry) {
-  return [entry.name, entry.service, `${formatTime(entry.start)} to ${formatTime(entry.end)}`, statuses[entry.status]]
+  return [entry.name, entry.service, `${formatTime(entry.start)} ถึง ${formatTime(entry.end)}`, statuses[entry.status]]
     .filter(Boolean)
     .join(', ')
 }
 
 const uid = useId()
+const dialogPt = { root: { style: { fontFamily: `'Google Sans', system-ui, sans-serif` } } }
 const editorVisible = ref(false)
 const draft = ref(null)
 const error = ref('')
 const isBlock = computed(() => draft.value?.status === 'blocked')
 const editorTitle = computed(() => {
-  if (isBlock.value) return draft.value.id ? 'Blocked time' : 'Block time'
-  return draft.value?.id ? 'Appointment details' : 'New appointment'
+  if (isBlock.value) return draft.value.id ? 'ช่วงเวลาปิดรับจอง' : 'ปิดรับจองเวลา'
+  return draft.value?.id ? 'รายละเอียดนัดหมาย' : 'นัดหมายใหม่'
 })
 const saveLabel = computed(() => {
-  if (draft.value?.id) return 'Save changes'
-  return isBlock.value ? 'Save block' : 'Save appointment'
+  if (draft.value?.id) return 'บันทึกการเปลี่ยนแปลง'
+  return isBlock.value ? 'บันทึกการปิดรับจอง' : 'บันทึกนัดหมาย'
 })
 
 function editEntry(entry) {
@@ -182,11 +183,11 @@ function createEntry(status) {
 function saveEntry() {
   const entry = { ...draft.value, name: draft.value.name.trim(), service: draft.value.service.trim() }
   if (!entry.name || (!isBlock.value && !entry.service)) {
-    error.value = isBlock.value ? 'Enter a reason.' : 'Enter the client name and service.'
+    error.value = isBlock.value ? 'กรุณาระบุเหตุผล' : 'กรุณาระบุชื่อลูกค้าและบริการ'
     return
   }
   if (entry.end <= entry.start) {
-    error.value = 'End time must be after start time.'
+    error.value = 'เวลาสิ้นสุดต้องมากกว่าเวลาเริ่มต้น'
     return
   }
 
@@ -198,7 +199,7 @@ function saveEntry() {
     existing.end > entry.start,
   )
   if (conflict) {
-    error.value = 'This staff member already has something scheduled during that time.'
+    error.value = 'พนักงานท่านนี้มีตารางงานในช่วงเวลาดังกล่าวแล้ว'
     return
   }
 
@@ -217,15 +218,15 @@ function saveEntry() {
   <section class="appointment-calendar" :aria-labelledby="`${uid}-title`">
     <header class="schedule-header d-flex align-items-center justify-content-between flex-wrap gap-3">
       <div>
-        <h2 :id="`${uid}-title`" class="schedule-title">Weekly staff schedule</h2>
-        <p class="schedule-location mb-0">Studio North</p>
+        <h2 :id="`${uid}-title`" class="schedule-title">ตารางงานพนักงานรายสัปดาห์</h2>
+        <p class="schedule-location mb-0">สาขาสตูดิโอเหนือ</p>
       </div>
       <div class="d-flex flex-wrap gap-2">
-        <Button unstyled class="schedule-button" label="Block time" @click="createEntry('blocked')" />
+        <Button unstyled class="schedule-button" label="ปิดรับจองเวลา" @click="createEntry('blocked')" />
         <Button
           unstyled
           class="schedule-button schedule-primary"
-          label="New appointment"
+          label="นัดหมายใหม่"
           @click="createEntry('confirmed')"
         />
       </div>
@@ -233,24 +234,24 @@ function saveEntry() {
 
     <div class="schedule-toolbar d-flex align-items-center justify-content-between flex-wrap gap-2">
       <div class="d-flex align-items-center flex-wrap gap-3">
-        <div class="d-flex align-items-center gap-1" role="group" aria-label="Week navigation">
-          <Button unstyled class="schedule-button week-arrow" aria-label="Previous week" @click="moveWeek(-1)">
+        <div class="d-flex align-items-center gap-1" role="group" aria-label="นำทางสัปดาห์">
+          <Button unstyled class="schedule-button week-arrow" aria-label="สัปดาห์ก่อนหน้า" @click="moveWeek(-1)">
             <span class="chevron" aria-hidden="true"></span>
           </Button>
-          <Button unstyled class="schedule-button" label="This week" @click="showThisWeek" />
-          <Button unstyled class="schedule-button week-arrow" aria-label="Next week" @click="moveWeek(1)">
+          <Button unstyled class="schedule-button" label="สัปดาห์นี้" @click="showThisWeek" />
+          <Button unstyled class="schedule-button week-arrow" aria-label="สัปดาห์ถัดไป" @click="moveWeek(1)">
             <span class="chevron chevron-forward" aria-hidden="true"></span>
           </Button>
         </div>
         <span class="schedule-week" aria-live="polite">{{ weekLabel }}</span>
       </div>
       <div class="d-flex align-items-center flex-wrap gap-2">
-        <label class="visually-hidden" :for="`${uid}-view-staff`">View staff member</label>
+        <label class="visually-hidden" :for="`${uid}-view-staff`">เลือกดูพนักงาน</label>
         <select :id="`${uid}-view-staff`" v-model="selectedStaffId" class="form-select schedule-staff">
           <option v-for="person in staff" :key="person.id" :value="person.id">{{ person.name }}</option>
         </select>
         <span class="schedule-count" aria-live="polite">
-          {{ appointmentCount }} {{ appointmentCount === 1 ? 'appointment' : 'appointments' }}
+          {{ appointmentCount }} นัดหมาย
         </span>
       </div>
     </div>
@@ -258,11 +259,11 @@ function saveEntry() {
     <div
       class="schedule-scroll"
       role="region"
-      aria-label="Weekly appointment schedule grid"
+      aria-label="ตารางนัดหมายรายสัปดาห์"
       tabindex="0"
     >
       <div class="schedule-grid" :style="{ '--slot-count': slots }">
-        <div class="schedule-corner" aria-hidden="true">Time</div>
+        <div class="schedule-corner" aria-hidden="true">เวลา</div>
         <time
           v-for="day in weekDays"
           :key="day.key"
@@ -324,59 +325,59 @@ function saveEntry() {
     </div>
 
     <footer class="schedule-footer d-flex align-items-center flex-wrap gap-3">
-      <ul class="schedule-legend d-flex flex-wrap list-unstyled gap-3 mb-0" aria-label="Appointment statuses">
+      <ul class="schedule-legend d-flex flex-wrap list-unstyled gap-3 mb-0" aria-label="สถานะนัดหมาย">
         <li v-for="(label, status) in statuses" :key="status" :data-status="status">{{ label }}</li>
       </ul>
       <p v-if="!weekEntries.length" class="schedule-empty ms-auto mb-0" role="status">
-        No appointments or blocks for this week.
+        ไม่มีนัดหมายหรือช่วงปิดรับจองในสัปดาห์นี้
       </p>
     </footer>
 
-    <Dialog v-model:visible="editorVisible" modal :header="editorTitle" :style="{ width: 'min(29rem, 94vw)' }">
+    <Dialog v-model:visible="editorVisible" modal :header="editorTitle" :style="{ width: 'min(29rem, 94vw)' }" :pt="dialogPt">
       <form v-if="draft" class="d-grid gap-3" @submit.prevent="saveEntry">
         <div>
-          <label class="form-label" :for="`${uid}-name`">{{ isBlock ? 'Reason' : 'Client name' }}</label>
+          <label class="form-label" :for="`${uid}-name`">{{ isBlock ? 'เหตุผล' : 'ชื่อลูกค้า' }}</label>
           <input :id="`${uid}-name`" v-model="draft.name" class="form-control" required autofocus>
         </div>
         <div v-if="!isBlock">
-          <label class="form-label" :for="`${uid}-service`">Service</label>
+          <label class="form-label" :for="`${uid}-service`">บริการ</label>
           <input :id="`${uid}-service`" v-model="draft.service" class="form-control" required>
         </div>
         <div>
-          <label class="form-label" :for="`${uid}-entry-date`">Date</label>
+          <label class="form-label" :for="`${uid}-entry-date`">วันที่</label>
           <select :id="`${uid}-entry-date`" v-model="draft.date" class="form-select">
             <option v-for="day in weekDays" :key="day.key" :value="day.key">{{ day.label }}</option>
           </select>
         </div>
         <div>
-          <label class="form-label" :for="`${uid}-staff`">Staff member</label>
+          <label class="form-label" :for="`${uid}-staff`">พนักงาน</label>
           <select :id="`${uid}-staff`" v-model="draft.staffId" class="form-select">
             <option v-for="person in staff" :key="person.id" :value="person.id">{{ person.name }}</option>
           </select>
         </div>
         <div class="row g-2">
           <div class="col">
-            <label class="form-label" :for="`${uid}-start`">Start time</label>
+            <label class="form-label" :for="`${uid}-start`">เวลาเริ่ม</label>
             <select :id="`${uid}-start`" v-model="draft.start" class="form-select">
               <option v-for="time in times.slice(0, -1)" :key="time" :value="time">{{ formatTime(time) }}</option>
             </select>
           </div>
           <div class="col">
-            <label class="form-label" :for="`${uid}-end`">End time</label>
+            <label class="form-label" :for="`${uid}-end`">เวลาสิ้นสุด</label>
             <select :id="`${uid}-end`" v-model="draft.end" class="form-select">
               <option v-for="time in times.slice(1)" :key="time" :value="time">{{ formatTime(time) }}</option>
             </select>
           </div>
         </div>
         <div v-if="!isBlock">
-          <label class="form-label" :for="`${uid}-status`">Status</label>
+          <label class="form-label" :for="`${uid}-status`">สถานะ</label>
           <select :id="`${uid}-status`" v-model="draft.status" class="form-select">
             <option v-for="status in appointmentStatuses" :key="status" :value="status">{{ statuses[status] }}</option>
           </select>
         </div>
         <p v-if="error" role="alert" class="text-danger small mb-0">{{ error }}</p>
         <div class="d-flex justify-content-end flex-wrap gap-2">
-          <Button type="button" severity="secondary" outlined label="Cancel" @click="editorVisible = false" />
+          <Button type="button" severity="secondary" outlined label="ยกเลิก" @click="editorVisible = false" />
           <Button type="submit" :label="saveLabel" />
         </div>
       </form>
@@ -385,7 +386,10 @@ function saveEntry() {
 </template>
 
 <style scoped>
+@import url('https://fonts.googleapis.com/css2?family=Google+Sans:wght@400..700&display=swap');
+
 .appointment-calendar {
+  font-family: 'Google Sans', system-ui, sans-serif;
   --schedule-ink: #0f172a;
   --schedule-text: #334155;
   --schedule-muted: #64748b;

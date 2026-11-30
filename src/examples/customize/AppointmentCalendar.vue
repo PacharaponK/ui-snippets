@@ -5,32 +5,32 @@ import DatePicker from 'primevue/datepicker'
 import Dialog from 'primevue/dialog'
 
 const staff = [
-  { id: 'maya', name: 'Maya Patel', initials: 'MP', color: '#dcfce7' },
-  { id: 'leo', name: 'Leo Brooks', initials: 'LB', color: '#e0e7ff' },
-  { id: 'nia', name: 'Nia Reed', initials: 'NR', color: '#fef3c7' },
-  { id: 'kai', name: 'Kai Morgan', initials: 'KM', color: '#ccfbf1' },
-  { id: 'rosa', name: 'Rosa Alvarez', initials: 'RA', color: '#ffe4e6' },
-  { id: 'iris', name: 'Iris Chen', initials: 'IC', color: '#e0f2fe' },
-  { id: 'owen', name: 'Owen Park', initials: 'OP', color: '#f3e8ff' },
-  { id: 'leah', name: 'Leah Stone', initials: 'LS', color: '#ffedd5' },
-  { id: 'theo', name: 'Theo Grant', initials: 'TG', color: '#cffafe' },
-  { id: 'zara', name: 'Zara Singh', initials: 'ZS', color: '#fae8ff' },
+  { id: 'maya', name: 'เมย์ สุขใจ', initials: 'มส', color: '#dcfce7' },
+  { id: 'leo', name: 'ลีโอ วัฒนา', initials: 'ลว', color: '#e0e7ff' },
+  { id: 'nia', name: 'เนีย อรุณ', initials: 'นอ', color: '#fef3c7' },
+  { id: 'kai', name: 'ไค กิตติ', initials: 'คก', color: '#ccfbf1' },
+  { id: 'rosa', name: 'โรซา ศิริ', initials: 'รศ', color: '#ffe4e6' },
+  { id: 'iris', name: 'ไอริส ชัย', initials: 'อช', color: '#e0f2fe' },
+  { id: 'owen', name: 'โอเว่น ปกรณ์', initials: 'อป', color: '#f3e8ff' },
+  { id: 'leah', name: 'ลีอา ธานี', initials: 'ลธ', color: '#ffedd5' },
+  { id: 'theo', name: 'ธีโอ กานต์', initials: 'ธก', color: '#cffafe' },
+  { id: 'zara', name: 'ซาร่า สิริ', initials: 'ซส', color: '#fae8ff' },
 ]
 
-const departments = ['Marketing', 'Styling', 'Color', 'Consultation', 'Studio']
+const departments = ['การตลาด', 'จัดแต่งทรง', 'ทำสีผม', 'ให้คำปรึกษา', 'สตูดิโอ']
 const customerSwatches = ['#e0e7ff', '#dcfce7', '#fef3c7', '#f3e8ff', '#ffe4e6', '#ccfbf1']
 
 const statuses = {
-  confirmed: 'Confirmed',
-  pending: 'Pending',
-  completed: 'Completed',
-  blocked: 'Blocked',
+  confirmed: 'ยืนยันแล้ว',
+  pending: 'รอดำเนินการ',
+  completed: 'เสร็จสิ้น',
+  blocked: 'ปิดรับจอง',
 }
 const appointmentStatuses = ['confirmed', 'pending', 'completed']
 const viewModes = [
-  { id: 'day', label: 'Day' },
-  { id: 'week', label: 'Week' },
-  { id: 'month', label: 'Month' },
+  { id: 'day', label: 'รายวัน' },
+  { id: 'week', label: 'รายสัปดาห์' },
+  { id: 'month', label: 'รายเดือน' },
 ]
 
 // Time values are minutes after midnight in the viewer's local time (09:00 – 15:00).
@@ -42,14 +42,14 @@ const times = Array.from({ length: slots + 1 }, (_, index) => firstMinute + inde
 const hourMarks = times.filter(time => time % 60 === 0 && time < lastMinute)
 const defaultSlotDuration = 30
 
-const timeFormat = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false })
-const dayTitleFormat = new Intl.DateTimeFormat('en-US', { weekday: 'long', month: 'long', day: 'numeric' })
-const fullDateFormat = new Intl.DateTimeFormat('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })
-const shortDateFormat = new Intl.DateTimeFormat('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })
-const monthTitleFormat = new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric' })
-const monthDayFormat = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric' })
-const weekRangeFormat = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
-const weekdayShortFormat = new Intl.DateTimeFormat('en-US', { weekday: 'short' })
+const timeFormat = new Intl.DateTimeFormat('th-TH', { hour: '2-digit', minute: '2-digit', hour12: false })
+const dayTitleFormat = new Intl.DateTimeFormat('th-TH', { weekday: 'long', day: 'numeric', month: 'long' })
+const fullDateFormat = new Intl.DateTimeFormat('th-TH', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
+const shortDateFormat = new Intl.DateTimeFormat('th-TH', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })
+const monthTitleFormat = new Intl.DateTimeFormat('th-TH', { month: 'long', year: 'numeric' })
+const monthDayFormat = new Intl.DateTimeFormat('th-TH', { day: 'numeric', month: 'short' })
+const weekRangeFormat = new Intl.DateTimeFormat('th-TH', { day: 'numeric', month: 'short', year: 'numeric' })
+const weekdayShortFormat = new Intl.DateTimeFormat('th-TH', { weekday: 'short' })
 
 function timeAt(minutes) {
   return new Date(2000, 0, 1, 0, minutes)
@@ -70,9 +70,9 @@ function formatCompactRange(start, end) {
 function formatDuration(minutes) {
   const hours = Math.floor(minutes / 60)
   const mins = minutes % 60
-  if (hours && mins) return `${hours} hr ${mins} min`
-  if (hours) return hours === 1 ? '1 hour' : `${hours} hours`
-  return `${mins} min`
+  if (hours && mins) return `${hours} ชม. ${mins} นาที`
+  if (hours) return `${hours} ชั่วโมง`
+  return `${mins} นาที`
 }
 
 function dateKey(date) {
@@ -99,7 +99,10 @@ function initialsFor(name) {
     .trim()
     .split(/\s+/)
     .slice(0, 2)
-    .map(part => part[0]?.toUpperCase() ?? '')
+    .map(part => {
+      const stripped = part.replace(/^[\u0E40-\u0E44]/, '')
+      return (Array.from(stripped)[0] ?? Array.from(part)[0] ?? '').toUpperCase()
+    })
     .join('')
 }
 
@@ -117,48 +120,48 @@ const viewMode = ref('day')
 const weekStaffFilter = ref('all')
 
 const seedEntries = [
-  ['maya', 570, 630, 'Jordan Lee', 'Cut & finish', 'completed', 'Marketing', 'ROOM101'],
-  ['maya', 630, 645, 'Avery Shaw', 'Express cut', 'confirmed'],
-  ['maya', 690, 735, 'Elena Rossi', 'Color consultation', 'pending'],
-  ['maya', 765, 810, 'Noah Banks', 'Cut & finish', 'confirmed'],
-  ['leo', 540, 570, 'Charlie Kim', 'Express cut', 'completed'],
-  ['leo', 585, 630, 'Morgan Tate', 'Beard trim', 'completed'],
-  ['leo', 660, 720, 'Lunch break', '', 'blocked'],
-  ['leo', 735, 780, 'Ellis Green', 'Cut & finish', 'confirmed'],
-  ['nia', 540, 600, 'Robin Wells', 'Color consultation', 'completed'],
-  ['nia', 615, 660, 'Harper Ellis', 'Wash & style', 'pending'],
-  ['nia', 720, 765, 'Sasha Cole', 'Wash & style', 'confirmed'],
-  ['nia', 795, 855, 'Team training', '', 'blocked'],
-  ['kai', 555, 585, 'Drew Adams', 'Beard trim', 'completed'],
-  ['kai', 600, 660, 'Cameron Price', 'Cut & finish', 'confirmed'],
-  ['kai', 675, 705, 'Studio prep', '', 'blocked'],
-  ['kai', 735, 795, 'Jamie Hill', 'Color refresh', 'pending'],
-  ['rosa', 540, 585, 'Riley James', 'Wash & style', 'completed'],
-  ['rosa', 600, 645, 'Tessa Chen', 'Cut & finish', 'pending'],
-  ['rosa', 660, 675, 'Sam Torres', 'Express cut', 'confirmed'],
-  ['rosa', 720, 780, 'Lunch break', '', 'blocked'],
-  ['rosa', 795, 840, 'Frankie Bell', 'Wash & style', 'confirmed'],
-  ['iris', 555, 615, 'Jin Mercer', 'Cut & finish', 'completed'],
-  ['iris', 615, 630, 'Lena Cruz', 'Express cut', 'completed'],
-  ['iris', 675, 720, 'June Ellis', 'Color consultation', 'pending'],
-  ['iris', 750, 795, 'Finn Baker', 'Cut & finish', 'confirmed'],
-  ['owen', 555, 585, 'Evan Hale', 'Express cut', 'completed'],
-  ['owen', 600, 645, 'Omar King', 'Beard trim', 'confirmed'],
-  ['owen', 675, 735, 'Lunch break', '', 'blocked'],
-  ['owen', 750, 795, 'Inez Scott', 'Cut & finish', 'confirmed'],
-  ['leah', 570, 630, 'Ada Flynn', 'Color consultation', 'completed'],
-  ['leah', 645, 690, 'Liam Shaw', 'Wash & style', 'pending'],
-  ['leah', 750, 795, 'Rina Moore', 'Wash & style', 'confirmed'],
-  ['leah', 825, 885, 'Team training', '', 'blocked'],
-  ['theo', 540, 570, 'Max Rivera', 'Beard trim', 'completed'],
-  ['theo', 585, 645, 'Hana Cole', 'Cut & finish', 'confirmed'],
-  ['theo', 660, 690, 'Admin time', '', 'blocked'],
-  ['theo', 720, 780, 'Dean Park', 'Color refresh', 'pending'],
-  ['zara', 585, 630, 'Elle Reed', 'Wash & style', 'completed'],
-  ['zara', 645, 690, 'Skye Hayes', 'Cut & finish', 'pending'],
-  ['zara', 705, 720, 'Ian Brooks', 'Express cut', 'confirmed'],
-  ['zara', 765, 825, 'Lunch break', '', 'blocked'],
-  ['zara', 840, 885, 'Luca Gray', 'Wash & style', 'confirmed'],
+  ['maya', 570, 630, 'จอร์แดน ลี', 'ตัดผมและจัดแต่งทรง', 'completed', 'การตลาด', 'ห้อง 101'],
+  ['maya', 630, 645, 'เอเวอรี ชอว์', 'ตัดผมด่วน', 'confirmed'],
+  ['maya', 690, 735, 'เอเลนา รอสซี', 'ปรึกษาทำสีผม', 'pending'],
+  ['maya', 765, 810, 'โนอาห์ แบงก์ส', 'ตัดผมและจัดแต่งทรง', 'confirmed'],
+  ['leo', 540, 570, 'ชาร์ลี คิม', 'ตัดผมด่วน', 'completed'],
+  ['leo', 585, 630, 'มอร์แกน เทต', 'ตัดแต่งหนวดเครา', 'completed'],
+  ['leo', 660, 720, 'พักกลางวัน', '', 'blocked'],
+  ['leo', 735, 780, 'เอลลิส กรีน', 'ตัดผมและจัดแต่งทรง', 'confirmed'],
+  ['nia', 540, 600, 'โรบิน เวลส์', 'ปรึกษาทำสีผม', 'completed'],
+  ['nia', 615, 660, 'ฮาร์เปอร์ เอลลิส', 'สระไดร์และจัดทรง', 'pending'],
+  ['nia', 720, 765, 'ซาชา โคล', 'สระไดร์และจัดทรง', 'confirmed'],
+  ['nia', 795, 855, 'อบรมทีมงาน', '', 'blocked'],
+  ['kai', 555, 585, 'ดรูว์ อดัมส์', 'ตัดแต่งหนวดเครา', 'completed'],
+  ['kai', 600, 660, 'คาเมรอน ไพรซ์', 'ตัดผมและจัดแต่งทรง', 'confirmed'],
+  ['kai', 675, 705, 'เตรียมสตูดิโอ', '', 'blocked'],
+  ['kai', 735, 795, 'เจมี ฮิลล์', 'เติมสีผม', 'pending'],
+  ['rosa', 540, 585, 'ไรลีย์ เจมส์', 'สระไดร์และจัดทรง', 'completed'],
+  ['rosa', 600, 645, 'เทสซา เฉิน', 'ตัดผมและจัดแต่งทรง', 'pending'],
+  ['rosa', 660, 675, 'แซม ตอร์เรส', 'ตัดผมด่วน', 'confirmed'],
+  ['rosa', 720, 780, 'พักกลางวัน', '', 'blocked'],
+  ['rosa', 795, 840, 'แฟรงกี เบลล์', 'สระไดร์และจัดทรง', 'confirmed'],
+  ['iris', 555, 615, 'จิน เมอร์เซอร์', 'ตัดผมและจัดแต่งทรง', 'completed'],
+  ['iris', 615, 630, 'ลีนา ครูซ', 'ตัดผมด่วน', 'completed'],
+  ['iris', 675, 720, 'จูน เอลลิส', 'ปรึกษาทำสีผม', 'pending'],
+  ['iris', 750, 795, 'ฟินน์ เบเกอร์', 'ตัดผมและจัดแต่งทรง', 'confirmed'],
+  ['owen', 555, 585, 'อีแวน เฮล', 'ตัดผมด่วน', 'completed'],
+  ['owen', 600, 645, 'โอมาร์ คิง', 'ตัดแต่งหนวดเครา', 'confirmed'],
+  ['owen', 675, 735, 'พักกลางวัน', '', 'blocked'],
+  ['owen', 750, 795, 'อิเนซ สกอตต์', 'ตัดผมและจัดแต่งทรง', 'confirmed'],
+  ['leah', 570, 630, 'เอดา ฟลินน์', 'ปรึกษาทำสีผม', 'completed'],
+  ['leah', 645, 690, 'เลียม ชอว์', 'สระไดร์และจัดทรง', 'pending'],
+  ['leah', 750, 795, 'รินา มัวร์', 'สระไดร์และจัดทรง', 'confirmed'],
+  ['leah', 825, 885, 'อบรมทีมงาน', '', 'blocked'],
+  ['theo', 540, 570, 'แม็กซ์ ริเวรา', 'ตัดแต่งหนวดเครา', 'completed'],
+  ['theo', 585, 645, 'ฮานา โคล', 'ตัดผมและจัดแต่งทรง', 'confirmed'],
+  ['theo', 660, 690, 'งานเอกสาร', '', 'blocked'],
+  ['theo', 720, 780, 'ดีน ปาร์ค', 'เติมสีผม', 'pending'],
+  ['zara', 585, 630, 'เอลล์ รีด', 'สระไดร์และจัดทรง', 'completed'],
+  ['zara', 645, 690, 'สกาย เฮย์ส', 'ตัดผมและจัดแต่งทรง', 'pending'],
+  ['zara', 705, 720, 'เอียน บรู๊คส์', 'ตัดผมด่วน', 'confirmed'],
+  ['zara', 765, 825, 'พักกลางวัน', '', 'blocked'],
+  ['zara', 840, 885, 'ลูกา เกรย์', 'สระไดร์และจัดทรง', 'confirmed'],
 ]
 
 const entries = ref(
@@ -205,14 +208,14 @@ const dateLabel = computed(() => {
 const summaryLabel = computed(() => {
   if (viewMode.value === 'day') {
     const count = appointmentCount.value
-    return `${staff.length} staff · ${count} ${count === 1 ? 'appointment' : 'appointments'}`
+    return `พนักงาน ${staff.length} คน · ${count} นัดหมาย`
   }
-  if (viewMode.value === 'week') return `${staff.length} staff members`
+  if (viewMode.value === 'week') return `พนักงาน ${staff.length} คน`
   const monthKey = `${selectedDate.value.getFullYear()}-${String(selectedDate.value.getMonth() + 1).padStart(2, '0')}`
   const monthCount = entries.value.filter(
     entry => entry.date.startsWith(monthKey) && entry.status !== 'blocked',
   ).length
-  return `${monthCount} ${monthCount === 1 ? 'appointment' : 'appointments'}`
+  return `${monthCount} นัดหมาย`
 })
 
 let clock
@@ -364,6 +367,7 @@ const monthCells = computed(() => {
 })
 
 const uid = useId()
+const dialogPt = { root: { style: { fontFamily: `'Google Sans', system-ui, sans-serif` } } }
 
 // Details dialog
 const detailsVisible = ref(false)
@@ -411,12 +415,12 @@ const draft = ref(null)
 const error = ref('')
 const isBlock = computed(() => draft.value?.status === 'blocked')
 const editorTitle = computed(() => {
-  if (isBlock.value) return draft.value.id ? 'Edit blocked time' : 'Block time'
-  return draft.value?.id ? 'Edit appointment' : 'New appointment'
+  if (isBlock.value) return draft.value.id ? 'แก้ไขช่วงปิดรับจอง' : 'ปิดรับจองเวลา'
+  return draft.value?.id ? 'แก้ไขนัดหมาย' : 'นัดหมายใหม่'
 })
 const saveLabel = computed(() => {
-  if (draft.value?.id) return 'Save changes'
-  return isBlock.value ? 'Save block' : 'Save appointment'
+  if (draft.value?.id) return 'บันทึกการเปลี่ยนแปลง'
+  return isBlock.value ? 'บันทึกการปิดรับจอง' : 'บันทึกนัดหมาย'
 })
 const canSaveDraft = computed(() => {
   if (!draft.value) return false
@@ -468,11 +472,11 @@ function saveEntry() {
     location: (draft.value.location ?? '').trim(),
   }
   if (!entry.name || (!isBlock.value && !entry.service)) {
-    error.value = isBlock.value ? 'Enter a reason.' : 'Enter the service and customer name.'
+    error.value = isBlock.value ? 'กรุณาระบุเหตุผล' : 'กรุณาระบุบริการและชื่อลูกค้า'
     return
   }
   if (entry.end <= entry.start) {
-    error.value = 'End time must be after start time.'
+    error.value = 'เวลาสิ้นสุดต้องมากกว่าเวลาเริ่มต้น'
     return
   }
 
@@ -485,7 +489,7 @@ function saveEntry() {
       existing.end > entry.start,
   )
   if (conflict) {
-    error.value = 'This staff member already has something scheduled during that time.'
+    error.value = 'พนักงานท่านนี้มีตารางงานในช่วงเวลาดังกล่าวแล้ว'
     return
   }
 
@@ -507,11 +511,11 @@ function deleteInspectedEntry() {
 </script>
 
 <template>
-  <section class="appointment-calendar" :aria-label="`Staff schedule, ${dateLabel}`">
+  <section class="appointment-calendar" :aria-label="`ตารางงานพนักงาน, ${dateLabel}`">
     <div class="schedule-toolbar d-flex align-items-center justify-content-between flex-wrap gap-2">
       <div class="d-flex align-items-center flex-wrap gap-2">
         <div class="date-picker-wrap">
-          <label class="visually-hidden" :for="`${uid}-date`">Schedule date</label>
+          <label class="visually-hidden" :for="`${uid}-date`">วันที่ตารางงาน</label>
           <DatePicker
             :input-id="`${uid}-date`"
             :model-value="selectedDate"
@@ -522,30 +526,30 @@ function deleteInspectedEntry() {
             icon-display="input"
             @update:model-value="selectDate"
           />
-          <span v-if="viewMode !== 'day'" class="date-overlay-label" aria-hidden="true">{{ dateLabel }}</span>
+          <span class="date-overlay-label" aria-hidden="true">{{ dateLabel }}</span>
         </div>
 
-        <div class="d-flex align-items-center gap-1" role="group" aria-label="Date navigation">
-          <Button unstyled class="schedule-button day-arrow" aria-label="Previous" @click="movePeriod(-1)">
+        <div class="d-flex align-items-center gap-1" role="group" aria-label="นำทางวันที่">
+          <Button unstyled class="schedule-button day-arrow" aria-label="ก่อนหน้า" @click="movePeriod(-1)">
             <i class="pi pi-chevron-left" aria-hidden="true"></i>
           </Button>
-          <Button unstyled class="schedule-button" label="Today" @click="jumpToToday" />
-          <Button unstyled class="schedule-button day-arrow" aria-label="Next" @click="movePeriod(1)">
+          <Button unstyled class="schedule-button" label="วันนี้" @click="jumpToToday" />
+          <Button unstyled class="schedule-button day-arrow" aria-label="ถัดไป" @click="movePeriod(1)">
             <i class="pi pi-chevron-right" aria-hidden="true"></i>
           </Button>
         </div>
       </div>
 
       <div class="d-flex align-items-center flex-wrap gap-2">
-        <Button unstyled class="schedule-button" label="Block time" @click="createEntry('blocked')" />
+        <Button unstyled class="schedule-button" label="ปิดรับจองเวลา" @click="createEntry('blocked')" />
         <Button
           unstyled
           class="schedule-button schedule-primary"
-          label="+ New appointment"
+          label="+ นัดหมายใหม่"
           @click="openAvailability()"
         />
 
-        <div class="view-switcher" role="group" aria-label="Calendar view">
+        <div class="view-switcher" role="group" aria-label="มุมมองปฏิทิน">
           <button
             v-for="mode in viewModes"
             :key="mode.id"
@@ -565,15 +569,15 @@ function deleteInspectedEntry() {
 
     <!-- DAY VIEW (Schedule · Day) -->
     <template v-if="viewMode === 'day'">
-      <div class="schedule-scroll" role="region" aria-label="Day appointment schedule grid" tabindex="0">
+      <div class="schedule-scroll" role="region" aria-label="ตารางนัดหมายรายวัน" tabindex="0">
         <div class="schedule-grid" :style="{ '--staff-count': staff.length, '--slot-count': slots }">
-          <div class="schedule-corner" aria-hidden="true">Time</div>
+          <div class="schedule-corner" aria-hidden="true">เวลา</div>
           <button
             v-for="person in staff"
             :key="person.id"
             type="button"
             class="staff-heading"
-            :aria-label="`View available times for ${person.name}`"
+            :aria-label="`ดูเวลาว่างของ ${person.name}`"
             @click="openAvailability(person.id)"
           >
             <span class="staff-avatar" :style="{ backgroundColor: person.color }" aria-hidden="true">
@@ -608,7 +612,7 @@ function deleteInspectedEntry() {
               type="button"
               class="open-slot-target"
               :style="{ gridRow: `${rowAt(slotStart)} / ${rowAt(slotStart + slotMinutes)}` }"
-              :aria-label="`Book ${person.name} at ${formatTime(slotStart)}`"
+              :aria-label="`จองคิว ${person.name} เวลา ${formatTime(slotStart)}`"
               @click="clickOpenSlot(person.id, slotStart)"
             />
 
@@ -660,15 +664,15 @@ function deleteInspectedEntry() {
       </div>
 
       <footer class="schedule-footer d-flex align-items-center flex-wrap gap-3">
-        <ul class="schedule-legend d-flex flex-wrap list-unstyled gap-3 mb-0" aria-label="Appointment statuses">
-          <li data-status="confirmed">Confirmed</li>
-          <li data-status="pending">Pending</li>
-          <li data-status="completed">Completed</li>
-          <li data-status="elapsed">Elapsed time</li>
-          <li data-status="blocked">Blocked</li>
+        <ul class="schedule-legend d-flex flex-wrap list-unstyled gap-3 mb-0" aria-label="สถานะนัดหมาย">
+          <li data-status="confirmed">ยืนยันแล้ว</li>
+          <li data-status="pending">รอดำเนินการ</li>
+          <li data-status="completed">เสร็จสิ้น</li>
+          <li data-status="elapsed">เวลาที่ผ่านไปแล้ว</li>
+          <li data-status="blocked">ปิดรับจอง</li>
         </ul>
         <p v-if="!dayEntries.length" class="schedule-empty ms-auto mb-0" role="status">
-          No appointments or blocks for this day.
+          ไม่มีนัดหมายหรือช่วงปิดรับจองในวันนี้
         </p>
       </footer>
     </template>
@@ -676,14 +680,14 @@ function deleteInspectedEntry() {
     <!-- WEEK VIEW (Schedule · Week · All Staff) -->
     <template v-else-if="viewMode === 'week'">
       <div class="week-filter-bar d-flex align-items-center flex-wrap gap-2">
-        <span class="week-filter-label">Staff member</span>
+        <span class="week-filter-label">พนักงาน</span>
         <button
           type="button"
           class="filter-pill"
           :class="{ 'is-active': weekStaffFilter === 'all' }"
           @click="weekStaffFilter = 'all'"
         >
-          All staff
+          พนักงานทั้งหมด
         </button>
         <button
           v-for="person in staff"
@@ -697,10 +701,10 @@ function deleteInspectedEntry() {
         </button>
       </div>
 
-      <div class="schedule-scroll" role="region" aria-label="Weekly schedule overview" tabindex="0">
+      <div class="schedule-scroll" role="region" aria-label="ภาพรวมตารางรายสัปดาห์" tabindex="0">
         <div class="week-grid" :style="{ '--staff-count': visibleWeekStaff.length }">
           <div class="week-corner">
-            <span>Date</span>
+            <span>วันที่</span>
             <span class="week-corner-sub">{{ monthTitleFormat.format(selectedDate) }}</span>
           </div>
           <div v-for="person in visibleWeekStaff" :key="person.id" class="week-staff-heading">
@@ -725,7 +729,7 @@ function deleteInspectedEntry() {
               @click="openDayFromOverview(day.date)"
             >
               <span>{{ weekdayShortFormat.format(day.date) }} {{ day.date.getDate() }}</span>
-              <span v-if="day.key === todayKey" class="week-today-tag">Today</span>
+              <span v-if="day.key === todayKey" class="week-today-tag">วันนี้</span>
             </button>
             <div
               v-for="person in visibleWeekStaff"
@@ -757,11 +761,11 @@ function deleteInspectedEntry() {
                     v-if="weekSegments(day.key, person.id).windows.length > 2"
                     class="week-more-slots"
                   >
-                    +{{ weekSegments(day.key, person.id).windows.length - 2 }} more slots
+                    +อีก {{ weekSegments(day.key, person.id).windows.length - 2 }} ช่วงเวลา
                   </span>
                 </div>
               </template>
-              <span v-else class="week-empty-cell">No schedule data</span>
+              <span v-else class="week-empty-cell">ไม่มีข้อมูลตาราง</span>
             </div>
           </template>
         </div>
@@ -769,18 +773,18 @@ function deleteInspectedEntry() {
 
       <footer class="schedule-footer d-flex align-items-center justify-content-between flex-wrap gap-3">
         <ul class="schedule-legend d-flex flex-wrap list-unstyled gap-3 mb-0">
-          <li data-week="available">Available</li>
-          <li data-week="booked">Booked</li>
-          <li data-status="blocked">Blocked</li>
+          <li data-week="available">ว่าง</li>
+          <li data-week="booked">จองแล้ว</li>
+          <li data-status="blocked">ปิดรับจอง</li>
         </ul>
-        <span class="schedule-empty">Listed times are available. Booked includes pending.</span>
+        <span class="schedule-empty">ช่วงเวลาที่แสดงคือเวลาว่าง โดย "จองแล้ว" รวมรายการที่รอดำเนินการ</span>
       </footer>
     </template>
 
     <!-- MONTH VIEW (Schedule · Month) -->
     <template v-else>
-      <div class="month-grid" role="grid" aria-label="Monthly appointment summary">
-        <div v-for="dayName in ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']" :key="dayName" class="month-weekday">
+      <div class="month-grid" role="grid" aria-label="สรุปนัดหมายรายเดือน">
+        <div v-for="dayName in ['จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.', 'อา.']" :key="dayName" class="month-weekday">
           {{ dayName }}
         </div>
         <button
@@ -796,29 +800,29 @@ function deleteInspectedEntry() {
           </span>
           <template v-if="cell.inMonth">
             <span v-if="cell.appointments" class="month-count">
-              {{ cell.appointments }} {{ cell.appointments === 1 ? 'appointment' : 'appointments' }}
+              {{ cell.appointments }} นัดหมาย
             </span>
-            <span v-else class="month-none">No appointments</span>
-            <span v-if="cell.pending" class="month-meta" data-status="pending">{{ cell.pending }} pending</span>
-            <span v-if="cell.blocked" class="month-meta" data-status="blocked">{{ cell.blocked }} blocked</span>
+            <span v-else class="month-none">ไม่มีนัดหมาย</span>
+            <span v-if="cell.pending" class="month-meta" data-status="pending">รอดำเนินการ {{ cell.pending }}</span>
+            <span v-if="cell.blocked" class="month-meta" data-status="blocked">ปิดรับจอง {{ cell.blocked }}</span>
           </template>
         </button>
       </div>
 
       <footer class="schedule-footer d-flex align-items-center flex-wrap gap-3">
         <ul class="schedule-legend d-flex flex-wrap list-unstyled gap-3 mb-0">
-          <li data-status="pending">Pending</li>
-          <li data-status="blocked">Blocked</li>
+          <li data-status="pending">รอดำเนินการ</li>
+          <li data-status="blocked">ปิดรับจอง</li>
         </ul>
       </footer>
     </template>
 
     <!-- APPOINTMENT / BLOCKED DETAILS DIALOG -->
-    <Dialog v-model:visible="detailsVisible" modal :style="{ width: 'min(29rem, 94vw)' }" class="schedule-dialog">
+    <Dialog v-model:visible="detailsVisible" modal :style="{ width: 'min(29rem, 94vw)' }" :pt="dialogPt" class="schedule-dialog">
       <template #header>
         <div class="d-flex align-items-center gap-2">
           <i class="pi pi-info-circle dialog-title-icon" aria-hidden="true"></i>
-          <span class="dialog-title-text">{{ inspectedIsBlock ? 'Blocked time' : 'Appointment details' }}</span>
+          <span class="dialog-title-text">{{ inspectedIsBlock ? 'ช่วงเวลาปิดรับจอง' : 'รายละเอียดนัดหมาย' }}</span>
         </div>
       </template>
 
@@ -848,15 +852,15 @@ function deleteInspectedEntry() {
 
         <div class="details-meta-grid">
           <div>
-            <div class="details-meta-label">Date</div>
+            <div class="details-meta-label">วันที่</div>
             <div class="details-meta-value">{{ fullDateFormat.format(parseDateKey(inspectedEntry.date)) }}</div>
           </div>
           <div>
-            <div class="details-meta-label">Time</div>
+            <div class="details-meta-label">เวลา</div>
             <div class="details-meta-value">{{ formatRange(inspectedEntry.start, inspectedEntry.end) }}</div>
           </div>
           <div>
-            <div class="details-meta-label">Staff member</div>
+            <div class="details-meta-label">พนักงาน</div>
             <div class="details-meta-value d-flex align-items-center gap-2">
               <span
                 v-if="inspectedStaff"
@@ -870,16 +874,16 @@ function deleteInspectedEntry() {
             </div>
           </div>
           <div>
-            <div class="details-meta-label">Duration</div>
+            <div class="details-meta-label">ระยะเวลา</div>
             <div class="details-meta-value">{{ formatDuration(inspectedEntry.end - inspectedEntry.start) }}</div>
           </div>
           <template v-if="!inspectedIsBlock">
             <div>
-              <div class="details-meta-label">Department</div>
+              <div class="details-meta-label">แผนก</div>
               <div class="details-meta-value">{{ inspectedEntry.department || '—' }}</div>
             </div>
             <div>
-              <div class="details-meta-label">Location</div>
+              <div class="details-meta-label">สถานที่</div>
               <div class="details-meta-value">{{ inspectedEntry.location || '—' }}</div>
             </div>
           </template>
@@ -890,7 +894,7 @@ function deleteInspectedEntry() {
             unstyled
             type="button"
             class="schedule-button schedule-danger-text"
-            label="Delete"
+            label="ลบ"
             @click="deleteInspectedEntry"
           />
           <div class="d-flex flex-wrap gap-2">
@@ -898,27 +902,27 @@ function deleteInspectedEntry() {
               unstyled
               type="button"
               class="schedule-button"
-              :label="inspectedIsBlock ? 'Edit blocked time' : 'Edit appointment'"
+              :label="inspectedIsBlock ? 'แก้ไขช่วงปิดรับจอง' : 'แก้ไขนัดหมาย'"
               @click="editFromDetails"
             />
-            <Button unstyled type="button" class="schedule-button schedule-primary" label="Close" @click="detailsVisible = false" />
+            <Button unstyled type="button" class="schedule-button schedule-primary" label="ปิด" @click="detailsVisible = false" />
           </div>
         </div>
       </div>
     </Dialog>
 
     <!-- AVAILABLE TIMES DIALOG -->
-    <Dialog v-model:visible="availabilityVisible" modal :style="{ width: 'min(29rem, 94vw)' }" class="schedule-dialog">
+    <Dialog v-model:visible="availabilityVisible" modal :style="{ width: 'min(29rem, 94vw)' }" :pt="dialogPt" class="schedule-dialog">
       <template #header>
         <div>
-          <div class="dialog-title-text">Available times</div>
+          <div class="dialog-title-text">ช่วงเวลาว่าง</div>
           <div class="dialog-subtitle">{{ availabilityStaff?.name }} · {{ fullDateFormat.format(selectedDate) }}</div>
         </div>
       </template>
 
       <div class="d-grid gap-3">
         <div>
-          <label class="form-label small fw-semibold mb-1" :for="`${uid}-avail-staff`">Staff member</label>
+          <label class="form-label small fw-semibold mb-1" :for="`${uid}-avail-staff`">พนักงาน</label>
           <select :id="`${uid}-avail-staff`" v-model="availabilityStaffId" class="form-select form-select-sm">
             <option v-for="person in staff" :key="person.id" :value="person.id">{{ person.name }}</option>
           </select>
@@ -932,26 +936,26 @@ function deleteInspectedEntry() {
             :class="{ 'is-past': window.isPast, 'is-next': !window.isPast && window === availabilityWindows.find(w => !w.isPast) }"
           >
             <span class="availability-range">{{ formatCompactRange(window.start, window.end) }}</span>
-            <span v-if="window.isPast" class="availability-past">Earlier today</span>
+            <span v-if="window.isPast" class="availability-past">ผ่านไปแล้ววันนี้</span>
             <Button
               v-else
               unstyled
               type="button"
               class="schedule-button schedule-primary availability-book"
-              :label="`Book ${formatTime(window.start)}`"
+              :label="`จอง ${formatTime(window.start)}`"
               @click="bookWindow(window)"
             />
           </div>
         </div>
-        <p v-else class="text-muted small mb-0">No open availability remaining for this staff member.</p>
+        <p v-else class="text-muted small mb-0">ไม่มีช่วงเวลาว่างคงเหลือสำหรับพนักงานท่านนี้</p>
 
         <div class="dialog-footer-bar d-flex align-items-center justify-content-between flex-wrap gap-2">
-          <span class="dialog-subtitle">Express cut · {{ defaultSlotDuration }} min</span>
+          <span class="dialog-subtitle">ตัดผมด่วน · {{ defaultSlotDuration }} นาที</span>
           <Button
             unstyled
             type="button"
             class="schedule-button"
-            label="Custom appointment"
+            label="กำหนดนัดหมายเอง"
             @click="availabilityVisible = false; createEntry('confirmed', availabilityStaffId)"
           />
         </div>
@@ -959,7 +963,7 @@ function deleteInspectedEntry() {
     </Dialog>
 
     <!-- NEW / EDIT APPOINTMENT & BLOCK TIME DIALOG -->
-    <Dialog v-model:visible="editorVisible" modal :style="{ width: 'min(29rem, 94vw)' }" class="schedule-dialog">
+    <Dialog v-model:visible="editorVisible" modal :style="{ width: 'min(29rem, 94vw)' }" :pt="dialogPt" class="schedule-dialog">
       <template #header>
         <div class="d-flex align-items-center justify-content-between gap-2 w-100 pe-2">
           <div class="d-flex align-items-center gap-2">
@@ -971,7 +975,7 @@ function deleteInspectedEntry() {
             <span class="dialog-title-text">{{ editorTitle }}</span>
           </div>
           <div v-if="draft" class="dialog-date-chip">
-            <span class="dialog-date-chip-label">Date</span>
+            <span class="dialog-date-chip-label">วันที่</span>
             <span>{{ shortDateFormat.format(parseDateKey(draft.date)) }}</span>
           </div>
         </div>
@@ -980,12 +984,12 @@ function deleteInspectedEntry() {
       <form v-if="draft" class="d-grid gap-3" @submit.prevent="saveEntry">
         <template v-if="isBlock">
           <div>
-            <label class="form-label" :for="`${uid}-reason`">Reason</label>
+            <label class="form-label" :for="`${uid}-reason`">เหตุผล</label>
             <input
               :id="`${uid}-reason`"
               v-model="draft.name"
               class="form-control"
-              placeholder="Enter reason for blocking time"
+              placeholder="ระบุเหตุผลในการปิดรับจองเวลา"
               required
               autofocus
             >
@@ -994,30 +998,30 @@ function deleteInspectedEntry() {
 
         <template v-else>
           <div>
-            <label class="form-label" :for="`${uid}-service`">Service</label>
+            <label class="form-label" :for="`${uid}-service`">บริการ</label>
             <input
               :id="`${uid}-service`"
               v-model="draft.service"
               class="form-control"
-              placeholder="Enter service name"
+              placeholder="ระบุชื่อบริการ"
               required
               autofocus
             >
           </div>
           <div>
-            <label class="form-label" :for="`${uid}-name`">Customer name</label>
+            <label class="form-label" :for="`${uid}-name`">ชื่อลูกค้า</label>
             <input
               :id="`${uid}-name`"
               v-model="draft.name"
               class="form-control"
-              placeholder="Enter customer name"
+              placeholder="ระบุชื่อลูกค้า"
               required
             >
           </div>
         </template>
 
         <div>
-          <label class="form-label" :for="`${uid}-staff`">Staff member</label>
+          <label class="form-label" :for="`${uid}-staff`">พนักงาน</label>
           <select :id="`${uid}-staff`" v-model="draft.staffId" class="form-select">
             <option v-for="person in staff" :key="person.id" :value="person.id">{{ person.name }}</option>
           </select>
@@ -1025,32 +1029,32 @@ function deleteInspectedEntry() {
 
         <div v-if="!isBlock" class="row g-2">
           <div class="col">
-            <label class="form-label" :for="`${uid}-department`">Department (optional)</label>
+            <label class="form-label" :for="`${uid}-department`">แผนก (ไม่บังคับ)</label>
             <select :id="`${uid}-department`" v-model="draft.department" class="form-select">
-              <option value="">Select department</option>
+              <option value="">เลือกแผนก</option>
               <option v-for="dept in departments" :key="dept" :value="dept">{{ dept }}</option>
             </select>
           </div>
           <div class="col">
-            <label class="form-label" :for="`${uid}-location`">Location (optional)</label>
+            <label class="form-label" :for="`${uid}-location`">สถานที่ (ไม่บังคับ)</label>
             <input
               :id="`${uid}-location`"
               v-model="draft.location"
               class="form-control"
-              placeholder="Enter location"
+              placeholder="ระบุสถานที่"
             >
           </div>
         </div>
 
         <div class="row g-2">
           <div class="col">
-            <label class="form-label" :for="`${uid}-start`">Start time</label>
+            <label class="form-label" :for="`${uid}-start`">เวลาเริ่ม</label>
             <select :id="`${uid}-start`" v-model="draft.start" class="form-select">
               <option v-for="time in times.slice(0, -1)" :key="time" :value="time">{{ formatTime(time) }}</option>
             </select>
           </div>
           <div class="col">
-            <label class="form-label" :for="`${uid}-end`">End time</label>
+            <label class="form-label" :for="`${uid}-end`">เวลาสิ้นสุด</label>
             <select :id="`${uid}-end`" v-model="draft.end" class="form-select">
               <option v-for="time in times.slice(1)" :key="time" :value="time">{{ formatTime(time) }}</option>
             </select>
@@ -1058,7 +1062,7 @@ function deleteInspectedEntry() {
         </div>
 
         <div v-if="!isBlock">
-          <label class="form-label" :for="`${uid}-status`">Status</label>
+          <label class="form-label" :for="`${uid}-status`">สถานะ</label>
           <select :id="`${uid}-status`" v-model="draft.status" class="form-select">
             <option v-for="status in appointmentStatuses" :key="status" :value="status">{{ statuses[status] }}</option>
           </select>
@@ -1067,7 +1071,7 @@ function deleteInspectedEntry() {
         <p v-if="error" role="alert" class="text-danger small mb-0">{{ error }}</p>
 
         <div class="dialog-footer-bar d-flex justify-content-end flex-wrap gap-2">
-          <Button unstyled type="button" class="schedule-button" label="Cancel" @click="editorVisible = false" />
+          <Button unstyled type="button" class="schedule-button" label="ยกเลิก" @click="editorVisible = false" />
           <Button
             unstyled
             type="submit"
@@ -1082,7 +1086,10 @@ function deleteInspectedEntry() {
 </template>
 
 <style scoped>
+@import url('https://fonts.googleapis.com/css2?family=Google+Sans:wght@400..700&display=swap');
+
 .appointment-calendar {
+  font-family: 'Google Sans', system-ui, sans-serif;
   --schedule-ink: #0f172a;
   --schedule-text: #334155;
   --schedule-muted: #64748b;
@@ -1118,7 +1125,7 @@ function deleteInspectedEntry() {
 }
 
 .schedule-date {
-  width: 14.5rem;
+  width: 16.5rem;
   max-width: 100%;
 }
 
