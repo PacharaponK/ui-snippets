@@ -28,10 +28,10 @@ test('guests cannot fetch Customize bundles', async () => {
   assert.match(asset.headers.get('cache-control'), /no-store/)
 })
 
-test('weekly appointment calendar detail requires a Customize session', () => {
+test('appointment calendar detail requires a Customize session', () => {
   assert.equal(isCustomizeRoute({
     name: 'component',
-    params: { id: 'weekly-appointment-calendar' },
+    params: { id: 'appointment-calendar' },
   }), true)
 })
 
