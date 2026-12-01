@@ -27,8 +27,8 @@ const category = computed(() => categories.find(item => item.id === props.exampl
       <p>{{ example.description }}</p>
     </header>
 
-    <div class="card-demo">
-      <ComponentPreview v-show="!showSource" :example="example" />
+    <div class="card-demo" :class="{ 'is-source': showSource }">
+      <ComponentPreview :example="example" :aria-hidden="showSource" :inert="showSource" />
       <CodeViewer v-if="showSource" :source="example.sourceCode" />
     </div>
 

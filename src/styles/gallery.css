@@ -252,10 +252,6 @@
   min-height: 0;
 }
 
-.gallery-card-wide .card-demo > .source-code {
-  max-height: 28rem;
-}
-
 .gallery-card-header {
   padding: 0.95rem 0.95rem 0.8rem;
 }
@@ -347,10 +343,16 @@
 }
 
 .card-demo {
+  position: relative;
   display: grid;
   flex: 1;
   min-height: 9.65rem;
   margin: 0 0.75rem;
+}
+
+.card-demo.is-source > .preview-stage {
+  visibility: hidden;
+  pointer-events: none;
 }
 
 .preview-stage {
@@ -393,7 +395,10 @@
 }
 
 .card-demo > .source-code {
-  max-height: 9.65rem;
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  max-height: none;
 }
 
 .gallery-card-footer,
