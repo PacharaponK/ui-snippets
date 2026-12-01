@@ -1,5 +1,6 @@
 import { computed, ref, shallowRef } from 'vue'
 
+const isDev = import.meta.env.DEV
 export const memberComponents = shallowRef([])
 const expiry = ref(null)
 export const signedIn = computed(() => expiry.value !== null)
@@ -37,17 +38,27 @@ async function sessionRequest(options) {
 }
 
 export function restoreSession() {
+  if (isDev) {
+    initialSession ??= import('./customizeRegistry')
+      .then(({ default: entries }) => {
+        memberComponents.value = entries
+        expiry.value = Number.POSITIVE_INFINITY
+      })
+      .catch(clearSession)
+    return initialSession
+  }
+
   initialSession ??= sessionRequest()
     .then(updateSession)
     .catch(clearSession)
   return initialSession
 }
 
-export async function signIn(key) {
+export async function signIn(id, password) {
   const session = await sessionRequest({
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ key }),
+    body: JSON.stringify({ id, password }),
   })
   try {
     await updateSession(session)

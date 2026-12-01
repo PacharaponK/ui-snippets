@@ -1,10 +1,10 @@
 import { Readable } from 'node:stream'
-import { defineConfig, loadEnv } from 'vite'
+import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import { snippetSource } from './server/snippetSource.js'
-import { authorizeMemberAsset, handleSession, libraryCredentials, memberAssetsPath, privateHeaders, sessionPath } from './server/libraryAccess.js'
+import { authorizeMemberAsset, fixedCredentials, handleSession, memberAssetsPath, privateHeaders, sessionPath } from './server/libraryAccess.js'
 
-function localLibraryAccess(credentials) {
+function localLibraryAccess(credentials, requireAuthInDev) {
   function configure(server) {
     server.middlewares.use(async (incoming, outgoing, next) => {
       const url = new URL(incoming.url, `http://${incoming.headers.host}`)
@@ -40,7 +40,7 @@ function localLibraryAccess(credentials) {
 
   return {
     name: 'local-library-access',
-    configureServer: configure,
+    ...(requireAuthInDev && { configureServer: configure }),
     configurePreviewServer: configure,
   }
 }
@@ -49,11 +49,8 @@ const privateDirectory = memberAssetsPath.slice(1)
 const customizeRegistry = '/src/data/customizeRegistry.js'
 
 export default defineConfig(({ mode }) => {
-  const env = loadEnv(mode, process.cwd(), 'UI_SNIPPETS_')
-  const credentials = libraryCredentials(env.UI_SNIPPETS_ACCESS_KEY, env.UI_SNIPPETS_SESSION_SECRET)
-
   return {
-    plugins: [snippetSource(), vue(), localLibraryAccess(credentials)],
+    plugins: [snippetSource(), vue(), localLibraryAccess(fixedCredentials, mode !== 'development')],
     build: {
       rollupOptions: {
         output: {

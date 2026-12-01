@@ -7,7 +7,8 @@ import { galleryLocation } from '../router/galleryLocation'
 
 const route = useRoute()
 const router = useRouter()
-const key = ref('')
+const id = ref('')
+const password = ref('')
 const pending = ref(false)
 const error = ref('')
 
@@ -15,7 +16,7 @@ async function submit() {
   pending.value = true
   error.value = ''
   try {
-    await signIn(key.value.trim())
+    await signIn(id.value.trim(), password.value)
     const redirect = route.query.next
     const target = typeof redirect === 'string' && redirect.startsWith('/') && !redirect.startsWith('//')
       ? router.resolve(redirect)
@@ -26,7 +27,7 @@ async function submit() {
   } catch (problem) {
     error.value = problem.message
   } finally {
-    key.value = ''
+    password.value = ''
     pending.value = false
   }
 }
@@ -35,13 +36,26 @@ async function submit() {
 <template>
   <section class="sign-in-panel" aria-labelledby="sign-in-title">
     <h1 id="sign-in-title">Sign in</h1>
-    <p>Enter your library access key to sign in.</p>
+    <p>Enter your ID and password to sign in.</p>
     <form class="d-grid gap-3" @submit.prevent="submit">
       <div>
-        <label class="form-label" for="library-access-key">Access key</label>
+        <label class="form-label" for="library-login-id">ID</label>
         <input
-          id="library-access-key"
-          v-model="key"
+          id="library-login-id"
+          v-model="id"
+          class="form-control"
+          type="text"
+          autocomplete="username"
+          maxlength="64"
+          required
+          :disabled="pending"
+        >
+      </div>
+      <div>
+        <label class="form-label" for="library-login-password">Password</label>
+        <input
+          id="library-login-password"
+          v-model="password"
           class="form-control"
           type="password"
           autocomplete="current-password"

@@ -10,6 +10,7 @@ defineProps({
 })
 
 const emit = defineEmits(['search', 'open-navigation'])
+const isDev = import.meta.env.DEV
 const input = useTemplateRef('searchInput')
 const signingOut = ref(false)
 const signOutError = ref(false)
@@ -95,7 +96,7 @@ onUnmounted(() => window.removeEventListener('keydown', focusSearch))
         </button>
         <kbd v-else title="Focus search">/</kbd>
       </div>
-      <div v-if="!signInPage" class="session-actions">
+      <div v-if="!signInPage && !isDev" class="session-actions">
         <button v-if="signedIn" type="button" class="session-button text-button" :disabled="signingOut" @click="leaveSession">
           Sign out
         </button>

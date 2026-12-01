@@ -15,11 +15,11 @@ Open [http://localhost:5173](http://localhost:5173). Use `npm run build` to crea
 
 ## Sign in to Customize
 
-Guests can browse PrimeVue and Bootstrap. Signing in adds **Customize** to the sidebar and unlocks its previews and copyable source in the app.
+During local development (`npm run dev`), sign-in is not required and **Customize** components are unlocked automatically.
 
-Set `UI_SNIPPETS_ACCESS_KEY` to the password you want to enter on the **Sign in** page. Passwords can be 8–64 characters and require a separate `UI_SNIPPETS_SESSION_SECRET`. Generate that secret with `node -p "require('node:crypto').randomBytes(32).toString('hex')"`. Existing installations that use a generated 64-character hexadecimal access key can continue using just that key.
+In production builds (`npm run preview` and Vercel deployments), guests can browse PrimeVue and Bootstrap while signing in adds **Customize** to the sidebar and unlocks its previews and copyable source in the app.
 
-For local use, add the variables to `.env.local` and restart Vite. On Vercel, add both as **Secret** variables under **Project Settings → Environment Variables** for the environments where sign-in should be available, then redeploy. The site stays in guest mode when required configuration is missing or invalid. Changing either value invalidates existing sessions.
+Sign-in uses the fixed ID and password configured in `server/libraryAccess.js` without requiring environment variables.
 
 Use the included Vercel Routing Middleware for production hosting. It validates sessions before serving the Customize bundles. A plain static host serves the generated bundles without these access checks.
 

@@ -9,34 +9,30 @@ export const privateHeaders = {
 
 const cookieName = '__Host-ui-snippets'
 const sessionSeconds = 8 * 60 * 60
-const hexKey = /^[a-f0-9]{64}$/i
+const fixedId = 'fyp'
+const fixedPassword = '123456789aA!'
 
-function isAccessKey(value) {
-  return typeof value === 'string' && value.length >= 8 && value.length <= 64
+function isCredentialField(value) {
+  return typeof value === 'string' && value.length >= 1 && value.length <= 64
 }
 
-function keyDigest(key, caseInsensitive) {
-  return createHash('sha256').update(caseInsensitive ? key.toLowerCase() : key, 'utf16le').digest()
+function fieldDigest(value) {
+  return createHash('sha256').update(value, 'utf16le').digest()
 }
 
-export function libraryCredentials(key, secret) {
-  const accessKey = key?.trim()
-  const sessionSecret = secret?.trim()
-  if (!isAccessKey(accessKey)) return null
+export function libraryCredentials(id = fixedId, password = fixedPassword) {
+  if (!isCredentialField(id) || !isCredentialField(password)) return null
 
-  const caseInsensitive = hexKey.test(accessKey)
-  const digest = keyDigest(accessKey, caseInsensitive)
-  if (sessionSecret === undefined) {
-    return caseInsensitive ? { digest, caseInsensitive, signingKey: Buffer.from(accessKey, 'hex') } : null
-  }
-  if (!hexKey.test(sessionSecret)) return null
-
-  const signingKey = createHmac('sha256', Buffer.from(sessionSecret, 'hex'))
-    .update('ui-snippets session signing key v2:')
-    .update(digest)
+  const idDigest = fieldDigest(id)
+  const passwordDigest = fieldDigest(password)
+  const signingKey = createHmac('sha256', 'ui-snippets session signing key v3:')
+    .update(idDigest)
+    .update(passwordDigest)
     .digest()
-  return { digest, caseInsensitive, signingKey }
+  return { idDigest, passwordDigest, signingKey }
 }
+
+export const fixedCredentials = libraryCredentials()
 
 function signature(signingKey, expiry) {
   return createHmac('sha256', signingKey)
@@ -66,7 +62,7 @@ function json(body, status, headers = {}) {
   return Response.json(body, { status, headers: { ...privateHeaders, ...headers } })
 }
 
-async function readKey(request) {
+async function readCredentials(request) {
   if (request.headers.get('content-type')?.split(';')[0] !== 'application/json') return null
 
   const reader = request.body?.getReader()
@@ -87,17 +83,18 @@ async function readKey(request) {
       text += decoder.decode(value, { stream: true })
     }
     const body = JSON.parse(text + decoder.decode())
-    return isAccessKey(body?.key) ? body.key : null
+    if (!isCredentialField(body?.id) || !isCredentialField(body?.password)) return null
+    return { id: body.id, password: body.password }
   } catch {
     return null
   }
 }
 
-export function authorizeMemberAsset(request, credentials) {
+export function authorizeMemberAsset(request, credentials = fixedCredentials) {
   return getExpiry(request, credentials) ? null : json({ error: 'Sign in required.' }, 401)
 }
 
-export async function handleSession(request, credentials) {
+export async function handleSession(request, credentials = fixedCredentials) {
   if (request.method === 'GET') return json({ expiresAt: getExpiry(request, credentials) }, 200)
 
   if (request.method !== 'POST' && request.method !== 'DELETE') {
@@ -116,9 +113,14 @@ export async function handleSession(request, credentials) {
 
   if (!credentials) return json({ error: 'Sign-in is unavailable.' }, 503)
 
-  const submitted = await readKey(request)
-  if (!submitted || !timingSafeEqual(keyDigest(submitted, credentials.caseInsensitive), credentials.digest)) {
-    return json({ error: 'The access key is incorrect.' }, 401)
+  const submitted = await readCredentials(request)
+  if (!submitted) {
+    return json({ error: 'The ID or password is incorrect.' }, 401)
+  }
+  const idMatches = timingSafeEqual(fieldDigest(submitted.id), credentials.idDigest)
+  const passwordMatches = timingSafeEqual(fieldDigest(submitted.password), credentials.passwordDigest)
+  if (!idMatches || !passwordMatches) {
+    return json({ error: 'The ID or password is incorrect.' }, 401)
   }
 
   const expiresAt = Date.now() + sessionSeconds * 1000
