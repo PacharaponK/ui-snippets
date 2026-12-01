@@ -4,16 +4,16 @@ import Button from 'primevue/button'
 import Dialog from 'primevue/dialog'
 
 const staff = [
-  { id: 'maya', name: 'Maya Patel', initials: 'MP', color: '#dcfce7', dot: '#10b981' },
-  { id: 'leo', name: 'Leo Brooks', initials: 'LB', color: '#e0e7ff', dot: '#6366f1' },
-  { id: 'nia', name: 'Nia Reed', initials: 'NR', color: '#fef3c7', dot: '#f59e0b' },
-  { id: 'kai', name: 'Kai Morgan', initials: 'KM', color: '#ccfbf1', dot: '#14b8a6' },
-  { id: 'rosa', name: 'Rosa Alvarez', initials: 'RA', color: '#ffe4e6', dot: '#f43f5e' },
-  { id: 'iris', name: 'Iris Chen', initials: 'IC', color: '#e0f2fe', dot: '#0ea5e9' },
-  { id: 'owen', name: 'Owen Park', initials: 'OP', color: '#f3e8ff', dot: '#a855f7' },
-  { id: 'leah', name: 'Leah Stone', initials: 'LS', color: '#ffedd5', dot: '#f97316' },
-  { id: 'theo', name: 'Theo Grant', initials: 'TG', color: '#cffafe', dot: '#06b6d4' },
-  { id: 'zara', name: 'Zara Singh', initials: 'ZS', color: '#fae8ff', dot: '#d946ef' },
+  { id: 'maya', name: 'Maya Patel', initials: 'MP', color: '#dcfce7' },
+  { id: 'leo', name: 'Leo Brooks', initials: 'LB', color: '#e0e7ff' },
+  { id: 'nia', name: 'Nia Reed', initials: 'NR', color: '#fef3c7' },
+  { id: 'kai', name: 'Kai Morgan', initials: 'KM', color: '#ccfbf1' },
+  { id: 'rosa', name: 'Rosa Alvarez', initials: 'RA', color: '#ffe4e6' },
+  { id: 'iris', name: 'Iris Chen', initials: 'IC', color: '#e0f2fe' },
+  { id: 'owen', name: 'Owen Park', initials: 'OP', color: '#f3e8ff' },
+  { id: 'leah', name: 'Leah Stone', initials: 'LS', color: '#ffedd5' },
+  { id: 'theo', name: 'Theo Grant', initials: 'TG', color: '#cffafe' },
+  { id: 'zara', name: 'Zara Singh', initials: 'ZS', color: '#fae8ff' },
 ]
 
 const meetingTopics = [
@@ -28,7 +28,6 @@ const meetingTopics = [
 const departments = ['Marketing', 'Engineering', 'Sales', 'Operations', 'HR', 'Legal']
 const languagePairs = ['EN ↔ TH', 'JP ↔ TH', 'CN ↔ TH']
 const customerSwatches = ['#e0e7ff', '#dcfce7', '#fef3c7', '#f3e8ff', '#ffe4e6', '#ccfbf1']
-const thaiShortMonths = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.']
 
 const statuses = {
   confirmed: 'ยืนยันแล้ว',
@@ -36,7 +35,6 @@ const statuses = {
   completed: 'เสร็จสิ้น',
   blocked: 'ไม่ว่าง',
 }
-const filterStatusKeys = ['confirmed', 'pending', 'completed', 'blocked']
 const bookingStatuses = ['confirmed', 'pending']
 const viewModes = [
   { id: 'day', label: 'วัน' },
@@ -69,14 +67,6 @@ function timeAt(minutes) {
 
 function formatTime(minutes) {
   return timeFormat.format(timeAt(minutes))
-}
-
-function formatAmPm(minutes) {
-  const hours24 = Math.floor(minutes / 60)
-  const mins = String(minutes % 60).padStart(2, '0')
-  const suffix = hours24 >= 12 ? 'PM' : 'AM'
-  const hours12 = hours24 % 12 || 12
-  return `${String(hours12).padStart(2, '0')}:${mins} ${suffix}`
 }
 
 function formatRange(start, end) {
@@ -135,13 +125,7 @@ function avatarColorFor(name) {
 const now = ref(new Date())
 const initialToday = new Date(now.value.getFullYear(), now.value.getMonth(), now.value.getDate())
 const selectedDate = ref(new Date(initialToday))
-const miniMonthCursor = ref(new Date(initialToday.getFullYear(), initialToday.getMonth(), 1))
 const viewMode = ref('day')
-
-// Filters
-const searchQuery = ref('')
-const selectedStatuses = ref([...filterStatusKeys])
-const selectedStaffIds = ref(staff.map(person => person.id))
 
 // Special holidays in the current month (2 weekdays that aren't today, preferring Thursday of current week)
 const specialHolidayKeys = computed(() => {
@@ -171,14 +155,6 @@ const specialHolidayKeys = computed(() => {
 function isSpecialHoliday(key) {
   return specialHolidayKeys.value.has(key)
 }
-
-const specialHolidayDaysLabel = computed(() => {
-  const days = Array.from(specialHolidayKeys.value)
-    .map(key => parseDateKey(key).getDate())
-    .sort((a, b) => a - b)
-  const monthAbbr = thaiShortMonths[selectedDate.value.getMonth()]
-  return days.length ? `วันหยุดพิเศษ · ${days.join(', ')} ${monthAbbr}` : ''
-})
 
 // Seed data matching FYP Manager Schedule
 const todaySeedEntries = [
@@ -329,27 +305,6 @@ const weekDays = computed(() => {
   })
 })
 
-const periodEntries = computed(() => {
-  if (viewMode.value === 'day') {
-    return entries.value.filter(entry => entry.date === selectedDateKey.value)
-  }
-  if (viewMode.value === 'week') {
-    const keys = new Set(weekDays.value.map(day => day.key))
-    return entries.value.filter(entry => keys.has(entry.date))
-  }
-  const monthPrefix = `${selectedDate.value.getFullYear()}-${String(selectedDate.value.getMonth() + 1).padStart(2, '0')}`
-  return entries.value.filter(entry => entry.date.startsWith(monthPrefix))
-})
-
-function matchesSearch(entry) {
-  const query = searchQuery.value.trim().toLowerCase()
-  if (!query) return true
-  const person = staffMap[entry.staffId]
-  return [entry.name, entry.service, entry.department, entry.location, person?.name]
-    .filter(Boolean)
-    .some(value => value.toLowerCase().includes(query))
-}
-
 function effectiveStatus(entry) {
   if (entry.status === 'blocked' || entry.status === 'completed') return entry.status
   if (entry.date < todayKey.value) return 'completed'
@@ -360,31 +315,10 @@ function effectiveStatus(entry) {
   return entry.status
 }
 
-const filteredEntries = computed(() => {
-  const allowedStatuses = new Set(selectedStatuses.value)
-  const allowedStaff = new Set(selectedStaffIds.value)
-  return entries.value.filter(entry => {
-    if (!allowedStaff.has(entry.staffId)) return false
-    if (!allowedStatuses.has(effectiveStatus(entry))) return false
-    return matchesSearch(entry)
-  })
-})
-
-const visibleStaff = computed(() => {
-  const allowed = new Set(selectedStaffIds.value)
-  const query = searchQuery.value.trim().toLowerCase()
-  return staff.filter(person => {
-    if (!allowed.has(person.id)) return false
-    if (!query) return true
-    if (person.name.toLowerCase().includes(query)) return true
-    return periodEntries.value.some(entry => entry.staffId === person.id && matchesSearch(entry))
-  })
-})
-
-const dayEntries = computed(() => filteredEntries.value.filter(entry => entry.date === selectedDateKey.value))
+const dayEntries = computed(() => entries.value.filter(entry => entry.date === selectedDateKey.value))
 
 const staffSchedule = computed(() =>
-  visibleStaff.value.map(person => {
+  staff.map(person => {
     const items = dayEntries.value
       .filter(entry => entry.staffId === person.id)
       .sort((first, second) => first.start - second.start)
@@ -399,36 +333,6 @@ const staffSchedule = computed(() =>
   }),
 )
 
-const statusCounts = computed(() => {
-  const counts = { confirmed: 0, pending: 0, completed: 0, blocked: 0 }
-  for (const entry of periodEntries.value) {
-    counts[effectiveStatus(entry)] += 1
-  }
-  return counts
-})
-
-const staffPeriodCounts = computed(() => {
-  const map = Object.fromEntries(staff.map(person => [person.id, 0]))
-  for (const entry of periodEntries.value) {
-    if (entry.status !== 'blocked') {
-      map[entry.staffId] = (map[entry.staffId] || 0) + 1
-    }
-  }
-  return map
-})
-
-const allStaffSelected = computed(() => selectedStaffIds.value.length === staff.length)
-
-function toggleAllStaff() {
-  selectedStaffIds.value = allStaffSelected.value ? [] : staff.map(person => person.id)
-}
-
-function resetFilters() {
-  searchQuery.value = ''
-  selectedStatuses.value = [...filterStatusKeys]
-  selectedStaffIds.value = staff.map(person => person.id)
-}
-
 const monthCells = computed(() => {
   const year = selectedDate.value.getFullYear()
   const month = selectedDate.value.getMonth()
@@ -437,7 +341,7 @@ const monthCells = computed(() => {
   return Array.from({ length: 42 }, (_, index) => {
     const date = addDays(gridStart, index)
     const key = dateKey(date)
-    const items = filteredEntries.value.filter(entry => entry.date === key)
+    const items = entries.value.filter(entry => entry.date === key)
     const bookings = items.filter(entry => entry.status !== 'blocked')
     const confirmed = bookings.filter(entry => effectiveStatus(entry) === 'confirmed').length
     const pending = bookings.filter(entry => effectiveStatus(entry) === 'pending').length
@@ -461,66 +365,6 @@ const monthCells = computed(() => {
       openWindows,
     }
   })
-})
-
-const kpiMetrics = computed(() => {
-  const bookings = periodEntries.value.filter(entry => entry.status !== 'blocked')
-  const confirmed = bookings.filter(entry => effectiveStatus(entry) === 'confirmed').length
-  const pending = bookings.filter(entry => effectiveStatus(entry) === 'pending').length
-  const completed = bookings.filter(entry => effectiveStatus(entry) === 'completed').length
-  const totalMinutes = bookings.reduce((sum, entry) => sum + (entry.end - entry.start), 0)
-  const totalHours = (totalMinutes / 60).toFixed(totalMinutes % 60 === 0 ? 0 : 1)
-  const avgMinutes = bookings.length ? Math.round(totalMinutes / bookings.length) : 0
-
-  const workingDays = viewMode.value === 'day'
-    ? 1
-    : viewMode.value === 'week'
-      ? weekDays.value.filter(day => !isSpecialHoliday(day.key)).length
-      : monthCells.value.filter(cell => cell.inMonth && !cell.isWeekend && !cell.isHoliday).length
-  const holidaysInPeriod = viewMode.value === 'week'
-    ? weekDays.value.filter(day => isSpecialHoliday(day.key)).length
-    : viewMode.value === 'month'
-      ? monthCells.value.filter(cell => cell.inMonth && cell.isHoliday).length
-      : 0
-
-  const capacityMinutes = Math.max(1, workingDays * staff.length * (lastMinute - firstMinute - (lunchEnd - lunchStart)))
-  const utilization = Math.min(100, Math.round((totalMinutes / capacityMinutes) * 100) || (bookings.length ? 84 : 0))
-
-  const nowMinutes = now.value.getHours() * 60 + now.value.getMinutes()
-  let nextSlot = null
-  let totalOpenSlots = 0
-  for (const person of staff) {
-    const windows = availableWindowsFor(person.id, selectedDateKey.value)
-    totalOpenSlots += windows.length
-    for (const win of windows) {
-      const candidateStart = selectedDateKey.value === todayKey.value
-        ? Math.max(win.start, Math.ceil(nowMinutes / slotMinutes) * slotMinutes)
-        : win.start
-      if (candidateStart + 30 <= win.end) {
-        if (!nextSlot || candidateStart < nextSlot.start) {
-          nextSlot = { start: candidateStart, duration: win.end - candidateStart, staffName: person.name }
-        }
-      }
-    }
-  }
-
-  return {
-    bookingTitle: viewMode.value === 'day' ? 'การจองล่ามวันนี้' : viewMode.value === 'week' ? 'การจองล่ามสัปดาห์นี้' : 'การจองล่ามเดือนนี้',
-    bookingCount: bookings.length,
-    bookingBadge: viewMode.value === 'day'
-      ? '+12% จากอังคารก่อน'
-      : `${workingDays} วันทำการ${holidaysInPeriod ? ` · หยุดพิเศษ ${holidaysInPeriod} วัน` : ''}`,
-    bookingSub: `ยืนยัน ${confirmed} · รอยืนยัน ${pending} · เสร็จสิ้น ${completed}`,
-    utilTitle: viewMode.value === 'day' ? 'อัตราการใช้งานล่าม' : 'อัตราการใช้งานล่ามเฉลี่ย',
-    utilization,
-    hoursTitle: viewMode.value === 'day' ? 'ชั่วโมงล่ามรวมวันนี้' : viewMode.value === 'week' ? 'ชั่วโมงล่ามรวมสัปดาห์นี้' : 'ชั่วโมงล่ามรวมเดือนนี้',
-    totalHours,
-    hoursBadge: viewMode.value === 'day' ? '+8.4%' : viewMode.value === 'week' ? '+6.4%' : '+14.2%',
-    avgMinutes,
-    nextSlotTime: nextSlot ? formatAmPm(nextSlot.start) : 'เต็มแล้ว',
-    nextSlotBadge: viewMode.value === 'day' ? `ว่าง ${totalOpenSlots} ช่วงวันนี้` : `ว่าง ${totalOpenSlots} ช่วงที่เหลือ`,
-    nextSlotSub: nextSlot ? `${nextSlot.staffName} · ว่าง ${nextSlot.duration} นาที` : 'ไม่มีช่วงว่างคงเหลือ',
-  }
 })
 
 const dateLabel = computed(() => {
@@ -570,7 +414,6 @@ function isElapsedPartial(entry) {
 function selectDate(date) {
   if (date instanceof Date) {
     selectedDate.value = new Date(date.getFullYear(), date.getMonth(), date.getDate())
-    miniMonthCursor.value = new Date(date.getFullYear(), date.getMonth(), 1)
   }
 }
 
@@ -585,18 +428,6 @@ function movePeriod(offset) {
   }
 }
 
-function moveMiniMonth(offset) {
-  miniMonthCursor.value = new Date(miniMonthCursor.value.getFullYear(), miniMonthCursor.value.getMonth() + offset, 1)
-}
-
-function moveMiniYear(offset) {
-  selectDate(new Date(selectedDate.value.getFullYear() + offset, selectedDate.value.getMonth(), 1))
-}
-
-function selectMonthIndex(monthIndex) {
-  selectDate(new Date(selectedDate.value.getFullYear(), monthIndex, 1))
-}
-
 function jumpToToday() {
   now.value = new Date()
   selectDate(new Date(now.value.getFullYear(), now.value.getMonth(), now.value.getDate()))
@@ -606,24 +437,6 @@ function openDayFromOverview(date) {
   selectDate(date)
   viewMode.value = 'day'
 }
-
-const miniCalendarCells = computed(() => {
-  const year = miniMonthCursor.value.getFullYear()
-  const month = miniMonthCursor.value.getMonth()
-  const firstOfMonth = new Date(year, month, 1)
-  const gridStart = startOfWeek(firstOfMonth)
-  return Array.from({ length: 42 }, (_, index) => {
-    const date = addDays(gridStart, index)
-    const key = dateKey(date)
-    return {
-      date,
-      key,
-      inMonth: date.getMonth() === month,
-      isWeekend: isWeekend(date),
-      isHoliday: isSpecialHoliday(key),
-    }
-  })
-})
 
 function rowAt(minutes) {
   return (minutes - firstMinute) / slotMinutes + 1
@@ -713,7 +526,7 @@ function onDropSlot(staffId, slotStart) {
 
 // Week view cell summary
 function weekCellData(dayKey, staffId) {
-  const dayItems = filteredEntries.value
+  const dayItems = entries.value
     .filter(entry => entry.date === dayKey && entry.staffId === staffId)
     .sort((first, second) => first.start - second.start)
 
@@ -896,526 +709,335 @@ function deleteInspectedEntry() {
 </script>
 
 <template>
-  <section class="fyp-calendar" :aria-label="`ตารางจองล่าม, ${dateLabel}`">
-    <!-- KPI SUMMARY ROW -->
-    <div class="kpi-grid">
-      <div class="kpi-card">
-        <div class="d-flex align-items-start justify-content-between gap-2">
-          <div>
-            <div class="kpi-label">{{ kpiMetrics.bookingTitle }}</div>
-            <div class="d-flex align-items-baseline flex-wrap gap-2 mt-1">
-              <span class="kpi-value">{{ kpiMetrics.bookingCount }}</span>
-              <span class="kpi-badge kpi-badge-green">{{ kpiMetrics.bookingBadge }}</span>
-            </div>
-          </div>
-          <span class="kpi-icon kpi-icon-indigo" aria-hidden="true"><i class="pi pi-calendar"></i></span>
-        </div>
-        <div class="kpi-sub mt-2">{{ kpiMetrics.bookingSub }}</div>
-      </div>
-
-      <div class="kpi-card">
-        <div class="d-flex align-items-start justify-content-between gap-2">
-          <div>
-            <div class="kpi-label">{{ kpiMetrics.utilTitle }}</div>
-            <div class="d-flex align-items-baseline flex-wrap gap-2 mt-1">
-              <span class="kpi-value">{{ kpiMetrics.utilization }}%</span>
-              <span class="kpi-badge kpi-badge-indigo">ล่ามพร้อมปฏิบัติงาน {{ staff.length }} / {{ staff.length }}</span>
-            </div>
-          </div>
-          <span class="kpi-icon kpi-icon-green" aria-hidden="true"><i class="pi pi-bolt"></i></span>
-        </div>
-        <div class="kpi-progress mt-3" aria-hidden="true">
-          <div class="kpi-progress-fill" :style="{ width: `${kpiMetrics.utilization}%` }"></div>
+  <section class="appointment-calendar" :aria-label="`ตารางจองล่าม, ${dateLabel}`">
+    <div class="schedule-toolbar d-flex align-items-center justify-content-between flex-wrap gap-2">
+      <div class="d-flex align-items-center flex-wrap gap-2">
+        <h2 class="toolbar-date-title mb-0">{{ dateLabel }}</h2>
+        <div class="d-flex align-items-center gap-1" role="group" aria-label="นำทางวันที่">
+          <Button unstyled class="schedule-button day-arrow" aria-label="ก่อนหน้า" @click="movePeriod(-1)">
+            <i class="pi pi-chevron-left" aria-hidden="true"></i>
+          </Button>
+          <Button unstyled class="schedule-button" label="วันนี้" @click="jumpToToday" />
+          <Button unstyled class="schedule-button day-arrow" aria-label="ถัดไป" @click="movePeriod(1)">
+            <i class="pi pi-chevron-right" aria-hidden="true"></i>
+          </Button>
         </div>
       </div>
 
-      <div class="kpi-card">
-        <div class="d-flex align-items-start justify-content-between gap-2">
-          <div>
-            <div class="kpi-label">{{ kpiMetrics.hoursTitle }}</div>
-            <div class="d-flex align-items-baseline flex-wrap gap-2 mt-1">
-              <span class="kpi-value">{{ kpiMetrics.totalHours }} ชม.</span>
-              <span class="kpi-badge kpi-badge-purple">{{ kpiMetrics.hoursBadge }}</span>
-            </div>
-          </div>
-          <span class="kpi-icon kpi-icon-amber" aria-hidden="true"><i class="pi pi-clock"></i></span>
+      <div class="d-flex align-items-center flex-wrap gap-2">
+        <div class="view-switcher" role="group" aria-label="มุมมองปฏิทิน">
+          <button
+            v-for="mode in viewModes"
+            :key="mode.id"
+            type="button"
+            class="view-tab"
+            :class="{ 'is-active': viewMode === mode.id }"
+            :aria-pressed="viewMode === mode.id"
+            @click="viewMode = mode.id"
+          >
+            {{ mode.label }}
+          </button>
         </div>
-        <div class="kpi-sub mt-2">เฉลี่ย {{ kpiMetrics.avgMinutes }} นาทีต่อรอบ</div>
-      </div>
 
-      <div class="kpi-card">
-        <div class="d-flex align-items-start justify-content-between gap-2">
-          <div>
-            <div class="kpi-label">ล่ามว่างถัดไป</div>
-            <div class="d-flex align-items-baseline flex-wrap gap-2 mt-1">
-              <span class="kpi-value">{{ kpiMetrics.nextSlotTime }}</span>
-              <span class="kpi-badge kpi-badge-sky">{{ kpiMetrics.nextSlotBadge }}</span>
-            </div>
-          </div>
-          <span class="kpi-icon kpi-icon-amber" aria-hidden="true"><i class="pi pi-stopwatch"></i></span>
-        </div>
-        <div class="kpi-sub mt-2">{{ kpiMetrics.nextSlotSub }}</div>
+        <Button unstyled class="schedule-button" label="ปิดช่วงเวลา" @click="createEntry('blocked')" />
+        <Button
+          unstyled
+          class="schedule-button schedule-primary"
+          label="+ จองล่ามใหม่"
+          @click="createEntry('confirmed')"
+        />
       </div>
     </div>
 
-    <!-- MAIN BODY: LEFT SIDEBAR + SCHEDULE CARD -->
-    <div class="workspace-body">
-      <!-- LEFT FILTER SIDEBAR -->
-      <aside class="filter-sidebar" aria-label="ตัวกรองและปฏิทินย่อ">
-        <!-- Mini Calendar (Day/Week) or Year-Month Picker (Month) -->
-        <div class="sidebar-card">
-          <template v-if="viewMode === 'month'">
-            <div class="d-flex align-items-center justify-content-between mb-2">
-              <span class="mini-title">พ.ศ. {{ selectedDate.getFullYear() + 543 }}</span>
-              <div class="d-flex gap-1">
-                <button type="button" class="mini-nav-btn" aria-label="ปีก่อนหน้า" @click="moveMiniYear(-1)">
-                  <i class="pi pi-angle-left"></i>
-                </button>
-                <button type="button" class="mini-nav-btn" aria-label="ปีถัดไป" @click="moveMiniYear(1)">
-                  <i class="pi pi-angle-right"></i>
-                </button>
-              </div>
-            </div>
-            <div class="mini-months-grid">
-              <button
-                v-for="(label, idx) in thaiShortMonths"
-                :key="label"
-                type="button"
-                class="mini-month-btn"
-                :class="{ 'is-active': selectedDate.getMonth() === idx }"
-                @click="selectMonthIndex(idx)"
-              >
-                {{ label }}
-              </button>
-            </div>
-            <div v-if="specialHolidayDaysLabel" class="mini-holiday-note mt-2">
-              <span class="dot-red"></span>
-              <span>{{ specialHolidayDaysLabel }}</span>
-            </div>
-          </template>
-
-          <template v-else>
-            <div class="d-flex align-items-center justify-content-between mb-2">
-              <span class="mini-title">{{ monthTitleFormat.format(miniMonthCursor) }}</span>
-              <div class="d-flex gap-1">
-                <button type="button" class="mini-nav-btn" aria-label="เดือนก่อนหน้า" @click="moveMiniMonth(-1)">
-                  <i class="pi pi-angle-left"></i>
-                </button>
-                <button type="button" class="mini-nav-btn" aria-label="เดือนถัดไป" @click="moveMiniMonth(1)">
-                  <i class="pi pi-angle-right"></i>
-                </button>
-              </div>
-            </div>
-            <div class="mini-weekdays">
-              <span v-for="wd in ['จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส', 'อา']" :key="wd">{{ wd }}</span>
-            </div>
-            <div class="mini-days-grid">
-              <button
-                v-for="cell in miniCalendarCells"
-                :key="cell.key"
-                type="button"
-                class="mini-day-btn"
-                :class="{
-                  'is-outside': !cell.inMonth,
-                  'is-weekend': cell.isWeekend && cell.inMonth,
-                  'is-holiday': cell.isHoliday && cell.inMonth,
-                  'is-selected': cell.key === selectedDateKey,
-                }"
-                @click="selectDate(cell.date)"
-              >
-                {{ cell.date.getDate() }}
-              </button>
-            </div>
-          </template>
-        </div>
-
-        <!-- Search + Status + Interpreter Filter Card -->
-        <div class="sidebar-card d-grid gap-3">
-          <div>
-            <label class="filter-section-title mb-2" :for="`${uid}-search`">ค้นหา</label>
-            <div class="sidebar-search">
-              <i class="pi pi-search" aria-hidden="true"></i>
-              <input
-                :id="`${uid}-search`"
-                v-model="searchQuery"
-                type="search"
-                class="sidebar-search-input"
-                placeholder="ค้นหาผู้จองหรือล่าม..."
-              >
-            </div>
-          </div>
-
-          <div>
-            <div class="d-flex align-items-center justify-content-between mb-2">
-              <span class="filter-section-title">สถานะ</span>
-              <button type="button" class="filter-link-btn" @click="resetFilters">รีเซ็ต</button>
-            </div>
-            <div class="d-grid gap-1">
-              <label v-for="key in filterStatusKeys" :key="key" class="filter-check-row">
-                <span class="d-flex align-items-center gap-2 min-w-0">
-                  <input v-model="selectedStatuses" type="checkbox" :value="key" class="filter-checkbox">
-                  <span class="filter-dot" :data-status="key"></span>
-                  <span class="text-truncate">{{ statuses[key] }}</span>
-                </span>
-                <span class="filter-count">{{ statusCounts[key] }}</span>
-              </label>
-            </div>
-          </div>
-
-          <div>
-            <div class="d-flex align-items-center justify-content-between mb-2">
-              <span class="filter-section-title">กรองล่าม</span>
-              <button type="button" class="filter-link-btn" @click="toggleAllStaff">
-                {{ allStaffSelected ? `ทั้งหมด (${staff.length})` : 'เลือกทั้งหมด' }}
-              </button>
-            </div>
-            <div class="d-grid gap-1">
-              <label v-for="person in staff" :key="person.id" class="filter-check-row">
-                <span class="d-flex align-items-center gap-2 min-w-0">
-                  <input v-model="selectedStaffIds" type="checkbox" :value="person.id" class="filter-checkbox">
-                  <span class="filter-dot" :style="{ backgroundColor: person.dot }"></span>
-                  <span class="text-truncate">{{ person.name }}</span>
-                </span>
-                <span class="filter-count">{{ staffPeriodCounts[person.id] }}</span>
-              </label>
-            </div>
-          </div>
-        </div>
-      </aside>
-
-      <!-- MAIN SCHEDULE CARD -->
-      <div class="schedule-card">
-        <div class="schedule-toolbar d-flex align-items-center justify-content-between flex-wrap gap-2">
-          <div class="d-flex align-items-center flex-wrap gap-2">
-            <h2 class="toolbar-date-title mb-0">{{ dateLabel }}</h2>
-            <div class="d-flex align-items-center gap-1" role="group" aria-label="นำทางวันที่">
-              <Button unstyled class="schedule-button day-arrow" aria-label="ก่อนหน้า" @click="movePeriod(-1)">
-                <i class="pi pi-chevron-left" aria-hidden="true"></i>
-              </Button>
-              <Button unstyled class="schedule-button" label="วันนี้" @click="jumpToToday" />
-              <Button unstyled class="schedule-button day-arrow" aria-label="ถัดไป" @click="movePeriod(1)">
-                <i class="pi pi-chevron-right" aria-hidden="true"></i>
-              </Button>
-            </div>
-          </div>
-
-          <div class="d-flex align-items-center flex-wrap gap-2">
-            <div class="view-switcher" role="group" aria-label="มุมมองปฏิทิน">
-              <button
-                v-for="mode in viewModes"
-                :key="mode.id"
-                type="button"
-                class="view-tab"
-                :class="{ 'is-active': viewMode === mode.id }"
-                :aria-pressed="viewMode === mode.id"
-                @click="viewMode = mode.id"
-              >
-                {{ mode.label }}
-              </button>
-            </div>
-
-            <Button unstyled class="schedule-button" label="ปิดช่วงเวลา" @click="createEntry('blocked')" />
-            <Button
-              unstyled
-              class="schedule-button schedule-primary"
-              label="+ จองล่ามใหม่"
-              @click="createEntry('confirmed')"
-            />
-          </div>
-        </div>
-
-        <!-- DAY VIEW -->
-        <template v-if="viewMode === 'day'">
-          <div class="schedule-scroll" role="region" aria-label="ตารางจองล่ามรายวัน" tabindex="0">
-            <div class="schedule-grid" :style="{ '--staff-count': Math.max(1, staffSchedule.length), '--slot-count': slots }">
-              <div class="schedule-corner" aria-hidden="true">เวลา</div>
-              <div v-for="person in staffSchedule" :key="person.id" class="staff-heading">
-                <span class="staff-avatar" :style="{ backgroundColor: person.color }" aria-hidden="true">
-                  {{ person.initials }}
-                </span>
-                <div class="min-w-0">
-                  <div class="staff-name">{{ person.name }}</div>
-                  <div class="staff-sub">
-                    <span>{{ person.queueCount }} คิว</span>
-                    <span v-if="person.openWindowsCount" class="staff-open-hint"> · ว่าง {{ person.openWindowsCount }}</span>
-                  </div>
-                </div>
-              </div>
-
-              <div class="time-rail">
-                <span v-for="time in hourMarks" :key="time" class="time-label" :style="{ gridRow: rowAt(time) }">
-                  {{ formatTime(time) }}
-                </span>
-                <span
-                  v-if="currentMinute !== null"
-                  class="current-time-label"
-                  :style="{ '--time-row': rowAt(currentMinute) - 1 }"
-                >
-                  {{ formatTime(currentMinute) }}
-                </span>
-              </div>
-
-              <!-- Global Lunch Break Band (12:00 – 13:00) -->
-              <div
-                v-if="staffSchedule.length"
-                class="lunch-break-band"
-                :style="{ gridColumn: `2 / span ${staffSchedule.length}` }"
-              >
-                <span class="lunch-pill">
-                  <span class="lunch-dot"></span>
-                  ปิดช่วงเวลา · พักเที่ยง 12:00 – 13:00
-                </span>
-              </div>
-
-              <div
-                v-for="(person, colIdx) in staffSchedule"
-                :key="person.id"
-                class="staff-lane"
-                :style="{ gridColumn: colIdx + 2, gridRow: 2 }"
-                role="group"
-                :aria-label="person.name"
-              >
-                <button
-                  v-for="slotStart in openSlotsFor(person)"
-                  :key="slotStart"
-                  type="button"
-                  class="open-slot-target"
-                  :class="{ 'is-drag-over': dragHoverTarget === `${person.id}-${slotStart}` }"
-                  :style="{ gridRow: `${rowAt(slotStart)} / ${rowAt(slotStart + slotMinutes)}` }"
-                  :aria-label="`จองล่าม ${person.name} เวลา ${formatTime(slotStart)}`"
-                  @click="clickOpenSlot(person.id, slotStart)"
-                  @dragover.prevent="dragHoverTarget = `${person.id}-${slotStart}`"
-                  @dragleave="dragHoverTarget = null"
-                  @drop.prevent="onDropSlot(person.id, slotStart)"
-                />
-
-                <span
-                  v-if="currentMinute !== null"
-                  class="current-time-line"
-                  :style="{ '--time-row': rowAt(currentMinute) - 1 }"
-                  aria-hidden="true"
-                ></span>
-
-                <button
-                  v-for="entry in person.entries"
-                  :key="entry.id"
-                  type="button"
-                  draggable="true"
-                  class="appointment-entry"
-                  :class="{
-                    'appointment-compact': entry.end - entry.start <= 30,
-                    'is-elapsed-full': isElapsedFull(entry),
-                  }"
-                  :data-status="effectiveStatus(entry)"
-                  :style="{ gridRow: `${rowAt(entry.start)} / ${rowAt(entry.end)}` }"
-                  :aria-label="entryLabel(entry)"
-                  @click="inspectEntry(entry)"
-                  @dragstart="onDragStart($event, entry)"
-                  @dragend="onDragEnd"
-                >
-                  <span
-                    v-if="isElapsedPartial(entry)"
-                    class="elapsed-overlay"
-                    :style="{ height: `${elapsedRatio(entry) * 100}%` }"
-                    aria-hidden="true"
-                  ></span>
-
-                  <span class="appointment-title">{{ entry.status === 'blocked' ? entry.name : entry.service }}</span>
-
-                  <span v-if="entry.status !== 'blocked'" class="appointment-customer">
-                    <span
-                      class="customer-avatar"
-                      :style="{ backgroundColor: avatarColorFor(entry.name) }"
-                      aria-hidden="true"
-                    >
-                      {{ initialsFor(entry.name) }}
-                    </span>
-                    <span class="customer-name">{{ entry.name }}</span>
-                  </span>
-
-                  <span class="appointment-time">{{ formatRange(entry.start, entry.end) }}</span>
-                  <span v-if="entry.department || entry.location" class="appointment-meta">
-                    {{ [entry.department, entry.location].filter(Boolean).join(' · ') }}
-                  </span>
-                </button>
+    <!-- DAY VIEW -->
+    <template v-if="viewMode === 'day'">
+      <div class="schedule-scroll" role="region" aria-label="ตารางจองล่ามรายวัน" tabindex="0">
+        <div class="schedule-grid" :style="{ '--staff-count': staffSchedule.length, '--slot-count': slots }">
+          <div class="schedule-corner" aria-hidden="true">เวลา</div>
+          <div v-for="person in staffSchedule" :key="person.id" class="staff-heading">
+            <span class="staff-avatar" :style="{ backgroundColor: person.color }" aria-hidden="true">
+              {{ person.initials }}
+            </span>
+            <div class="min-w-0">
+              <div class="staff-name">{{ person.name }}</div>
+              <div class="staff-sub">
+                <span>{{ person.queueCount }} คิว</span>
+                <span v-if="person.openWindowsCount" class="staff-open-hint"> · ว่าง {{ person.openWindowsCount }}</span>
               </div>
             </div>
           </div>
 
-          <footer class="schedule-footer d-flex align-items-center justify-content-between flex-wrap gap-2">
-            <ul class="schedule-legend d-flex flex-wrap list-unstyled gap-3 mb-0" aria-label="สถานะการจอง">
-              <li data-status="confirmed">ยืนยันแล้ว</li>
-              <li data-status="pending">รอยืนยัน</li>
-              <li data-status="completed">เสร็จสิ้น</li>
-              <li data-status="elapsed">เวลาที่ผ่านมา</li>
-              <li data-status="blocked">ไม่ว่าง</li>
-            </ul>
-            <span class="schedule-empty">คลิกช่องว่างเพื่อจองล่าม · ลากการ์ดเพื่อเลื่อนเวลา</span>
-          </footer>
-        </template>
-
-        <!-- WEEK VIEW -->
-        <template v-else-if="viewMode === 'week'">
-          <div class="schedule-scroll" role="region" aria-label="ภาพรวมตารางรายสัปดาห์" tabindex="0">
-            <div class="week-grid" :style="{ '--staff-count': Math.max(1, visibleStaff.length) }">
-              <div class="week-corner">
-                <span>วันที่</span>
-                <span class="week-corner-sub">{{ monthShortFormat.format(selectedDate) }}</span>
-              </div>
-              <div v-for="person in visibleStaff" :key="person.id" class="week-staff-heading">
-                <div class="d-flex align-items-center gap-2">
-                  <span class="staff-avatar" :style="{ backgroundColor: person.color }" aria-hidden="true">
-                    {{ person.initials }}
-                  </span>
-                  <span class="staff-name">{{ person.name }}</span>
-                </div>
-                <div class="week-axis-hours" aria-hidden="true">
-                  <span>08:00</span>
-                  <span>12:30</span>
-                  <span>17:00</span>
-                </div>
-              </div>
-
-              <template v-for="day in weekDays" :key="day.key">
-                <button
-                  type="button"
-                  class="week-day-label"
-                  :class="{ 'is-today': day.key === todayKey, 'is-holiday': isSpecialHoliday(day.key) }"
-                  @click="openDayFromOverview(day.date)"
-                >
-                  <span>{{ weekdayShortFormat.format(day.date) }} {{ day.date.getDate() }}</span>
-                  <span v-if="day.key === todayKey" class="week-today-tag">วันนี้</span>
-                  <span v-else-if="isSpecialHoliday(day.key)" class="week-holiday-tag">วันหยุดพิเศษ</span>
-                </button>
-
-                <div
-                  v-if="isSpecialHoliday(day.key)"
-                  class="week-holiday-banner"
-                  :style="{ gridColumn: `2 / span ${Math.max(1, visibleStaff.length)}` }"
-                >
-                  <span class="holiday-pill"><span class="dot-red"></span>วันหยุดพิเศษ</span>
-                </div>
-
-                <template v-else>
-                  <button
-                    v-for="person in visibleStaff"
-                    :key="`${day.key}-${person.id}`"
-                    type="button"
-                    class="week-cell"
-                    :class="{ 'is-today': day.key === todayKey }"
-                    @click="openDayFromOverview(day.date)"
-                  >
-                    <div class="week-timeline-bar" aria-hidden="true">
-                      <span
-                        v-for="(seg, index) in weekCellData(day.key, person.id).segments"
-                        :key="index"
-                        class="week-seg"
-                        :class="`week-seg-${seg.kind}`"
-                        :style="{ flexGrow: seg.end - seg.start }"
-                      ></span>
-                    </div>
-                    <div class="d-flex align-items-center justify-content-between gap-1 mt-2 w-100">
-                      <span class="week-queue-count">{{ weekCellData(day.key, person.id).queueCount }} คิว</span>
-                      <span class="week-status-pill" :data-status="weekCellData(day.key, person.id).badge.kind">
-                        {{ weekCellData(day.key, person.id).badge.text }}
-                      </span>
-                    </div>
-                    <span v-if="weekCellData(day.key, person.id).freeLabel" class="week-free-label mt-1">
-                      {{ weekCellData(day.key, person.id).freeLabel }}
-                    </span>
-                  </button>
-                </template>
-              </template>
-            </div>
-          </div>
-
-          <footer class="schedule-footer d-flex align-items-center justify-content-between flex-wrap gap-2">
-            <ul class="schedule-legend d-flex flex-wrap list-unstyled gap-3 mb-0">
-              <li data-week="available">ว่าง</li>
-              <li data-status="confirmed">ยืนยันแล้ว</li>
-              <li data-status="pending">รอยืนยัน</li>
-              <li data-status="completed">เสร็จสิ้น</li>
-              <li data-status="blocked">ไม่ว่าง</li>
-              <li data-status="holiday">วันหยุดพิเศษ</li>
-            </ul>
-            <span class="schedule-empty">คลิกที่ช่องเพื่อดูตารางรายวัน · ป้ายส้มคือรายการรอยืนยัน</span>
-          </footer>
-        </template>
-
-        <!-- MONTH VIEW -->
-        <template v-else>
-          <div class="month-grid" role="grid" aria-label="สรุปตารางจองล่ามรายเดือน">
-            <div v-for="dayName in ['จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์', 'อาทิตย์']" :key="dayName" class="month-weekday">
-              {{ dayName }}
-            </div>
-            <button
-              v-for="cell in monthCells"
-              :key="cell.key"
-              type="button"
-              class="month-cell"
-              :class="{
-                'is-muted': !cell.inMonth,
-                'is-today-cell': cell.key === todayKey && cell.inMonth,
-                'is-holiday-cell': cell.isHoliday && cell.inMonth,
-              }"
-              @click="openDayFromOverview(cell.date)"
+          <div class="time-rail">
+            <span v-for="time in hourMarks" :key="time" class="time-label" :style="{ gridRow: rowAt(time) }">
+              {{ formatTime(time) }}
+            </span>
+            <span
+              v-if="currentMinute !== null"
+              class="current-time-label"
+              :style="{ '--time-row': rowAt(currentMinute) - 1 }"
             >
-              <div class="d-flex align-items-center justify-content-between w-100 gap-1">
-                <div class="d-flex align-items-center gap-1">
-                  <span
-                    class="month-day-num"
-                    :class="{ 'is-today': cell.key === todayKey && cell.inMonth, 'is-holiday': cell.isHoliday && cell.inMonth }"
-                  >
-                    {{ !cell.inMonth ? monthDayFormat.format(cell.date) : cell.date.getDate() }}
-                  </span>
-                  <span v-if="cell.key === todayKey && cell.inMonth" class="month-today-text">วันนี้</span>
-                </div>
-                <span v-if="cell.inMonth && !cell.isWeekend && !cell.isHoliday" class="month-queue-badge">
-                  {{ cell.queueCount }} คิว
-                </span>
-              </div>
+              {{ formatTime(currentMinute) }}
+            </span>
+          </div>
 
-              <template v-if="cell.inMonth">
-                <div v-if="cell.isHoliday" class="month-center-badge">
-                  <span class="holiday-pill"><span class="dot-red"></span>วันหยุดพิเศษ</span>
-                </div>
-                <div v-else-if="cell.isWeekend" class="month-center-badge">
-                  <span class="weekend-pill"><span class="dot-slate"></span>วันหยุด</span>
-                </div>
-                <template v-else>
-                  <div class="month-bar" aria-hidden="true">
-                    <span v-if="cell.completed" class="month-seg-completed" :style="{ flexGrow: cell.completed }"></span>
-                    <span v-if="cell.confirmed" class="month-seg-confirmed" :style="{ flexGrow: cell.confirmed }"></span>
-                    <span v-if="cell.pending" class="month-seg-pending" :style="{ flexGrow: cell.pending }"></span>
-                    <span v-if="cell.blocked" class="month-seg-blocked" :style="{ flexGrow: cell.blocked }"></span>
-                    <span class="month-seg-track" :style="{ flexGrow: Math.max(1, 10 - cell.queueCount - cell.blocked) }"></span>
-                  </div>
-                  <div class="month-stats-grid">
-                    <span v-if="cell.confirmed" class="month-stat" data-status="confirmed">ยืนยัน {{ cell.confirmed }}</span>
-                    <span v-if="cell.pending" class="month-stat" data-status="pending">รอยืนยัน {{ cell.pending }}</span>
-                    <span v-if="cell.completed" class="month-stat" data-status="completed">เสร็จสิ้น {{ cell.completed }}</span>
-                    <span v-if="cell.blocked" class="month-stat" data-status="blocked">ไม่ว่าง {{ cell.blocked }}</span>
-                    <span v-if="cell.openWindows" class="month-stat month-stat-open">ว่าง {{ cell.openWindows }} ช่วง</span>
-                  </div>
-                </template>
-              </template>
+          <!-- Global Lunch Break Band (12:00 – 13:00) -->
+          <div
+            class="lunch-break-band"
+            :style="{ gridColumn: `2 / span ${staffSchedule.length}` }"
+          >
+            <span class="lunch-pill">
+              <span class="lunch-dot"></span>
+              ปิดช่วงเวลา · พักเที่ยง 12:00 – 13:00
+            </span>
+          </div>
+
+          <div
+            v-for="(person, colIdx) in staffSchedule"
+            :key="person.id"
+            class="staff-lane"
+            :style="{ gridColumn: colIdx + 2, gridRow: 2 }"
+            role="group"
+            :aria-label="person.name"
+          >
+            <button
+              v-for="slotStart in openSlotsFor(person)"
+              :key="slotStart"
+              type="button"
+              class="open-slot-target"
+              :class="{ 'is-drag-over': dragHoverTarget === `${person.id}-${slotStart}` }"
+              :style="{ gridRow: `${rowAt(slotStart)} / ${rowAt(slotStart + slotMinutes)}` }"
+              :aria-label="`จองล่าม ${person.name} เวลา ${formatTime(slotStart)}`"
+              @click="clickOpenSlot(person.id, slotStart)"
+              @dragover.prevent="dragHoverTarget = `${person.id}-${slotStart}`"
+              @dragleave="dragHoverTarget = null"
+              @drop.prevent="onDropSlot(person.id, slotStart)"
+            />
+
+            <span
+              v-if="currentMinute !== null"
+              class="current-time-line"
+              :style="{ '--time-row': rowAt(currentMinute) - 1 }"
+              aria-hidden="true"
+            ></span>
+
+            <button
+              v-for="entry in person.entries"
+              :key="entry.id"
+              type="button"
+              draggable="true"
+              class="appointment-entry"
+              :class="{
+                'appointment-compact': entry.end - entry.start <= 30,
+                'is-elapsed-full': isElapsedFull(entry),
+              }"
+              :data-status="effectiveStatus(entry)"
+              :style="{ gridRow: `${rowAt(entry.start)} / ${rowAt(entry.end)}` }"
+              :aria-label="entryLabel(entry)"
+              @click="inspectEntry(entry)"
+              @dragstart="onDragStart($event, entry)"
+              @dragend="onDragEnd"
+            >
+              <span
+                v-if="isElapsedPartial(entry)"
+                class="elapsed-overlay"
+                :style="{ height: `${elapsedRatio(entry) * 100}%` }"
+                aria-hidden="true"
+              ></span>
+
+              <span class="appointment-title">{{ entry.status === 'blocked' ? entry.name : entry.service }}</span>
+
+              <span v-if="entry.status !== 'blocked'" class="appointment-customer">
+                <span
+                  class="customer-avatar"
+                  :style="{ backgroundColor: avatarColorFor(entry.name) }"
+                  aria-hidden="true"
+                >
+                  {{ initialsFor(entry.name) }}
+                </span>
+                <span class="customer-name">{{ entry.name }}</span>
+              </span>
+
+              <span class="appointment-time">{{ formatRange(entry.start, entry.end) }}</span>
+              <span v-if="entry.department || entry.location" class="appointment-meta">
+                {{ [entry.department, entry.location].filter(Boolean).join(' · ') }}
+              </span>
             </button>
           </div>
-
-          <footer class="schedule-footer d-flex align-items-center justify-content-between flex-wrap gap-2">
-            <ul class="schedule-legend d-flex flex-wrap list-unstyled gap-3 mb-0">
-              <li data-status="confirmed">ยืนยันแล้ว</li>
-              <li data-status="pending">รอยืนยัน</li>
-              <li data-status="completed">เสร็จสิ้น</li>
-              <li data-status="blocked">ไม่ว่าง</li>
-              <li data-status="weekend">วันหยุด</li>
-              <li data-status="holiday">วันหยุดพิเศษ</li>
-            </ul>
-            <span class="schedule-empty">คลิกวันที่เพื่อดูตารางรายวัน · กรอบสีม่วงคือวันนี้</span>
-          </footer>
-        </template>
+        </div>
       </div>
-    </div>
+
+      <footer class="schedule-footer d-flex align-items-center justify-content-between flex-wrap gap-2">
+        <ul class="schedule-legend d-flex flex-wrap list-unstyled gap-3 mb-0" aria-label="สถานะการจอง">
+          <li data-status="confirmed">ยืนยันแล้ว</li>
+          <li data-status="pending">รอยืนยัน</li>
+          <li data-status="completed">เสร็จสิ้น</li>
+          <li data-status="elapsed">เวลาที่ผ่านมา</li>
+          <li data-status="blocked">ไม่ว่าง</li>
+        </ul>
+        <span class="schedule-empty">คลิกช่องว่างเพื่อจองล่าม · ลากการ์ดเพื่อเลื่อนเวลา</span>
+      </footer>
+    </template>
+
+    <!-- WEEK VIEW -->
+    <template v-else-if="viewMode === 'week'">
+      <div class="schedule-scroll" role="region" aria-label="ภาพรวมตารางรายสัปดาห์" tabindex="0">
+        <div class="week-grid" :style="{ '--staff-count': staff.length }">
+          <div class="week-corner">
+            <span>วันที่</span>
+            <span class="week-corner-sub">{{ monthShortFormat.format(selectedDate) }}</span>
+          </div>
+          <div v-for="person in staff" :key="person.id" class="week-staff-heading">
+            <div class="d-flex align-items-center gap-2">
+              <span class="staff-avatar" :style="{ backgroundColor: person.color }" aria-hidden="true">
+                {{ person.initials }}
+              </span>
+              <span class="staff-name">{{ person.name }}</span>
+            </div>
+            <div class="week-axis-hours" aria-hidden="true">
+              <span>08:00</span>
+              <span>12:30</span>
+              <span>17:00</span>
+            </div>
+          </div>
+
+          <template v-for="day in weekDays" :key="day.key">
+            <button
+              type="button"
+              class="week-day-label"
+              :class="{ 'is-today': day.key === todayKey, 'is-holiday': isSpecialHoliday(day.key) }"
+              @click="openDayFromOverview(day.date)"
+            >
+              <span>{{ weekdayShortFormat.format(day.date) }} {{ day.date.getDate() }}</span>
+              <span v-if="day.key === todayKey" class="week-today-tag">วันนี้</span>
+              <span v-else-if="isSpecialHoliday(day.key)" class="week-holiday-tag">วันหยุดพิเศษ</span>
+            </button>
+
+            <div
+              v-if="isSpecialHoliday(day.key)"
+              class="week-holiday-banner"
+              :style="{ gridColumn: `2 / span ${staff.length}` }"
+            >
+              <span class="holiday-pill"><span class="dot-red"></span>วันหยุดพิเศษ</span>
+            </div>
+
+            <template v-else>
+              <button
+                v-for="person in staff"
+                :key="`${day.key}-${person.id}`"
+                type="button"
+                class="week-cell"
+                :class="{ 'is-today': day.key === todayKey }"
+                @click="openDayFromOverview(day.date)"
+              >
+                <div class="week-timeline-bar" aria-hidden="true">
+                  <span
+                    v-for="(seg, index) in weekCellData(day.key, person.id).segments"
+                    :key="index"
+                    class="week-seg"
+                    :class="`week-seg-${seg.kind}`"
+                    :style="{ flexGrow: seg.end - seg.start }"
+                  ></span>
+                </div>
+                <div class="d-flex align-items-center justify-content-between gap-1 mt-2 w-100">
+                  <span class="week-queue-count">{{ weekCellData(day.key, person.id).queueCount }} คิว</span>
+                  <span class="week-status-pill" :data-status="weekCellData(day.key, person.id).badge.kind">
+                    {{ weekCellData(day.key, person.id).badge.text }}
+                  </span>
+                </div>
+                <span v-if="weekCellData(day.key, person.id).freeLabel" class="week-free-label mt-1">
+                  {{ weekCellData(day.key, person.id).freeLabel }}
+                </span>
+              </button>
+            </template>
+          </template>
+        </div>
+      </div>
+
+      <footer class="schedule-footer d-flex align-items-center justify-content-between flex-wrap gap-2">
+        <ul class="schedule-legend d-flex flex-wrap list-unstyled gap-3 mb-0">
+          <li data-week="available">ว่าง</li>
+          <li data-status="confirmed">ยืนยันแล้ว</li>
+          <li data-status="pending">รอยืนยัน</li>
+          <li data-status="completed">เสร็จสิ้น</li>
+          <li data-status="blocked">ไม่ว่าง</li>
+          <li data-status="holiday">วันหยุดพิเศษ</li>
+        </ul>
+        <span class="schedule-empty">คลิกที่ช่องเพื่อดูตารางรายวัน · ป้ายส้มคือรายการรอยืนยัน</span>
+      </footer>
+    </template>
+
+    <!-- MONTH VIEW -->
+    <template v-else>
+      <div class="month-grid" role="grid" aria-label="สรุปตารางจองล่ามรายเดือน">
+        <div v-for="dayName in ['จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์', 'อาทิตย์']" :key="dayName" class="month-weekday">
+          {{ dayName }}
+        </div>
+        <button
+          v-for="cell in monthCells"
+          :key="cell.key"
+          type="button"
+          class="month-cell"
+          :class="{
+            'is-muted': !cell.inMonth,
+            'is-today-cell': cell.key === todayKey && cell.inMonth,
+            'is-holiday-cell': cell.isHoliday && cell.inMonth,
+          }"
+          @click="openDayFromOverview(cell.date)"
+        >
+          <div class="d-flex align-items-center justify-content-between w-100 gap-1">
+            <div class="d-flex align-items-center gap-1">
+              <span
+                class="month-day-num"
+                :class="{ 'is-today': cell.key === todayKey && cell.inMonth, 'is-holiday': cell.isHoliday && cell.inMonth }"
+              >
+                {{ !cell.inMonth ? monthDayFormat.format(cell.date) : cell.date.getDate() }}
+              </span>
+              <span v-if="cell.key === todayKey && cell.inMonth" class="month-today-text">วันนี้</span>
+            </div>
+            <span v-if="cell.inMonth && !cell.isWeekend && !cell.isHoliday" class="month-queue-badge">
+              {{ cell.queueCount }} คิว
+            </span>
+          </div>
+
+          <template v-if="cell.inMonth">
+            <div v-if="cell.isHoliday" class="month-center-badge">
+              <span class="holiday-pill"><span class="dot-red"></span>วันหยุดพิเศษ</span>
+            </div>
+            <div v-else-if="cell.isWeekend" class="month-center-badge">
+              <span class="weekend-pill"><span class="dot-slate"></span>วันหยุด</span>
+            </div>
+            <template v-else>
+              <div class="month-bar" aria-hidden="true">
+                <span v-if="cell.completed" class="month-seg-completed" :style="{ flexGrow: cell.completed }"></span>
+                <span v-if="cell.confirmed" class="month-seg-confirmed" :style="{ flexGrow: cell.confirmed }"></span>
+                <span v-if="cell.pending" class="month-seg-pending" :style="{ flexGrow: cell.pending }"></span>
+                <span v-if="cell.blocked" class="month-seg-blocked" :style="{ flexGrow: cell.blocked }"></span>
+                <span class="month-seg-track" :style="{ flexGrow: Math.max(1, 10 - cell.queueCount - cell.blocked) }"></span>
+              </div>
+              <div class="month-stats-grid">
+                <span v-if="cell.confirmed" class="month-stat" data-status="confirmed">ยืนยัน {{ cell.confirmed }}</span>
+                <span v-if="cell.pending" class="month-stat" data-status="pending">รอยืนยัน {{ cell.pending }}</span>
+                <span v-if="cell.completed" class="month-stat" data-status="completed">เสร็จสิ้น {{ cell.completed }}</span>
+                <span v-if="cell.blocked" class="month-stat" data-status="blocked">ไม่ว่าง {{ cell.blocked }}</span>
+                <span v-if="cell.openWindows" class="month-stat month-stat-open">ว่าง {{ cell.openWindows }} ช่วง</span>
+              </div>
+            </template>
+          </template>
+        </button>
+      </div>
+
+      <footer class="schedule-footer d-flex align-items-center justify-content-between flex-wrap gap-2">
+        <ul class="schedule-legend d-flex flex-wrap list-unstyled gap-3 mb-0">
+          <li data-status="confirmed">ยืนยันแล้ว</li>
+          <li data-status="pending">รอยืนยัน</li>
+          <li data-status="completed">เสร็จสิ้น</li>
+          <li data-status="blocked">ไม่ว่าง</li>
+          <li data-status="weekend">วันหยุด</li>
+          <li data-status="holiday">วันหยุดพิเศษ</li>
+        </ul>
+        <span class="schedule-empty">คลิกวันที่เพื่อดูตารางรายวัน · กรอบสีม่วงคือวันนี้</span>
+      </footer>
+    </template>
 
     <!-- MODAL: APPOINTMENT DETAILS (รายละเอียดการจองล่าม) -->
     <Dialog v-model:visible="detailsVisible" modal :style="{ width: 'min(30rem, 94vw)' }" :pt="dialogPt" class="schedule-dialog">
@@ -1634,7 +1256,7 @@ function deleteInspectedEntry() {
 <style scoped>
 @import url('https://fonts.googleapis.com/css2?family=Google+Sans:wght@400..700&display=swap');
 
-.fyp-calendar {
+.appointment-calendar {
   font-family: 'Google Sans', system-ui, sans-serif;
   --schedule-ink: #0f172a;
   --schedule-text: #334155;
@@ -1646,330 +1268,15 @@ function deleteInspectedEntry() {
   --schedule-accent: #4f46e5;
   --schedule-accent-hover: #4338ca;
   --schedule-tint: #eef2ff;
-  --schedule-tint-border: #c7d2fe;
   --schedule-now: #ef4444;
   --schedule-slot-height: 1.45rem;
-  display: grid;
-  gap: 0.875rem;
   width: 100%;
-  min-width: 0;
-  color: var(--schedule-ink);
-}
-
-/* KPI Row */
-.kpi-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0.75rem;
-}
-
-@media (max-width: 991px) {
-  .kpi-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 575px) {
-  .kpi-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
-.kpi-card {
-  padding: 0.9rem 1rem;
-  border: 1px solid var(--schedule-line);
-  border-radius: 0.75rem;
-  background: #fff;
-}
-
-.kpi-label {
-  color: var(--schedule-muted);
-  font-size: 0.75rem;
-  font-weight: 500;
-}
-
-.kpi-value {
-  color: var(--schedule-ink);
-  font-size: 1.35rem;
-  font-weight: 700;
-  line-height: 1.15;
-  font-variant-numeric: tabular-nums;
-}
-
-.kpi-badge {
-  display: inline-flex;
-  align-items: center;
-  padding: 0.125rem 0.45rem;
-  border-radius: 999px;
-  font-size: 0.68rem;
-  font-weight: 600;
-}
-
-.kpi-badge-green { background: #ecfdf5; color: #059669; }
-.kpi-badge-indigo { background: #eef2ff; color: #4f46e5; }
-.kpi-badge-purple { background: #f3e8ff; color: #9333ea; }
-.kpi-badge-sky { background: #e0f2fe; color: #0284c7; }
-
-.kpi-icon {
-  display: grid;
-  flex: 0 0 auto;
-  place-items: center;
-  width: 2rem;
-  height: 2rem;
-  border-radius: 0.5rem;
-  font-size: 0.9rem;
-}
-
-.kpi-icon-indigo { background: #eef2ff; color: #4f46e5; }
-.kpi-icon-green { background: #ecfdf5; color: #059669; }
-.kpi-icon-amber { background: #fffbeb; color: #d97706; }
-
-.kpi-sub {
-  color: var(--schedule-muted);
-  font-size: 0.7rem;
-}
-
-.kpi-progress {
-  height: 0.375rem;
-  overflow: hidden;
-  border-radius: 999px;
-  background: var(--schedule-surface-alt);
-}
-
-.kpi-progress-fill {
-  height: 100%;
-  border-radius: 999px;
-  background: var(--schedule-accent);
-}
-
-/* Workspace Body */
-.workspace-body {
-  display: grid;
-  grid-template-columns: 13.75rem minmax(0, 1fr);
-  gap: 0.875rem;
-  align-items: start;
-}
-
-@media (max-width: 991px) {
-  .workspace-body {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-.filter-sidebar {
-  display: grid;
-  gap: 0.75rem;
-}
-
-.sidebar-card {
-  padding: 0.85rem;
-  border: 1px solid var(--schedule-line);
-  border-radius: 0.75rem;
-  background: #fff;
-}
-
-.mini-title {
-  font-size: 0.78rem;
-  font-weight: 700;
-  color: var(--schedule-ink);
-}
-
-.mini-nav-btn {
-  display: grid;
-  place-items: center;
-  width: 1.4rem;
-  height: 1.4rem;
-  border: 0;
-  border-radius: 0.35rem;
-  background: transparent;
-  color: var(--schedule-muted);
-  font-size: 0.72rem;
-  cursor: pointer;
-}
-
-.mini-nav-btn:hover {
-  background: var(--schedule-surface-alt);
-  color: var(--schedule-ink);
-}
-
-.mini-weekdays,
-.mini-days-grid {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  text-align: center;
-}
-
-.mini-weekdays span {
-  padding-bottom: 0.25rem;
-  color: var(--schedule-muted);
-  font-size: 0.64rem;
-  font-weight: 600;
-}
-
-.mini-day-btn {
-  display: grid;
-  place-items: center;
-  height: 1.6rem;
-  border: 0;
-  border-radius: 999px;
-  background: transparent;
-  color: var(--schedule-text);
-  font-size: 0.68rem;
-  font-weight: 500;
-  cursor: pointer;
-}
-
-.mini-day-btn:hover {
-  background: var(--schedule-surface-alt);
-}
-
-.mini-day-btn.is-outside {
-  color: #cbd5e1;
-}
-
-.mini-day-btn.is-weekend {
-  color: #ef4444;
-}
-
-.mini-day-btn.is-holiday {
-  border: 1px solid #fca5a5;
-  background: #fef2f2;
-  color: #dc2626;
-  font-weight: 700;
-}
-
-.mini-day-btn.is-selected {
-  border: 0;
-  background: var(--schedule-accent);
-  color: #fff;
-  font-weight: 700;
-}
-
-.mini-months-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.35rem;
-}
-
-.mini-month-btn {
-  height: 1.85rem;
-  border: 1px solid var(--schedule-line);
-  border-radius: 0.4rem;
-  background: #fff;
-  color: var(--schedule-text);
-  font-size: 0.7rem;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.mini-month-btn.is-active {
-  border-color: var(--schedule-accent);
-  background: var(--schedule-accent);
-  color: #fff;
-}
-
-.mini-holiday-note {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  color: #dc2626;
-  font-size: 0.66rem;
-  font-weight: 600;
-}
-
-.dot-red,
-.dot-slate {
-  display: inline-block;
-  width: 0.38rem;
-  height: 0.38rem;
-  border-radius: 50%;
-}
-
-.dot-red { background: #ef4444; }
-.dot-slate { background: #94a3b8; }
-
-.filter-section-title {
-  display: block;
-  color: var(--schedule-text);
-  font-size: 0.72rem;
-  font-weight: 700;
-}
-
-.filter-link-btn {
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--schedule-accent);
-  font-size: 0.68rem;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.sidebar-search {
-  position: relative;
-  display: flex;
-  align-items: center;
-}
-
-.sidebar-search .pi {
-  position: absolute;
-  left: 0.6rem;
-  color: var(--schedule-muted);
-  font-size: 0.72rem;
-  pointer-events: none;
-}
-
-.sidebar-search-input {
-  width: 100%;
-  height: 2rem;
-  padding: 0.25rem 0.6rem 0.25rem 1.85rem;
-  border: 1px solid var(--schedule-line);
-  border-radius: 0.45rem;
-  background: var(--schedule-surface-subtle);
-  color: var(--schedule-ink);
-  font-size: 0.72rem;
-}
-
-.filter-check-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.4rem;
-  padding: 0.15rem 0;
-  color: var(--schedule-text);
-  font-size: 0.72rem;
-  cursor: pointer;
-}
-
-.filter-checkbox {
-  width: 0.85rem;
-  height: 0.85rem;
-  accent-color: var(--schedule-accent);
-  cursor: pointer;
-}
-
-.filter-dot {
-  flex: 0 0 auto;
-  width: 0.45rem;
-  height: 0.45rem;
-  border-radius: 50%;
-  background: var(--status-dot);
-}
-
-.filter-count {
-  color: var(--schedule-muted);
-  font-size: 0.68rem;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-
-/* Main Schedule Card */
-.schedule-card {
   min-width: 0;
   overflow: hidden;
   border: 1px solid var(--schedule-line);
   border-radius: 0.75rem;
   background: #fff;
+  color: var(--schedule-ink);
 }
 
 .schedule-toolbar {
@@ -2577,6 +1884,17 @@ function deleteInspectedEntry() {
   font-size: 0.68rem;
   font-weight: 600;
 }
+
+.dot-red,
+.dot-slate {
+  display: inline-block;
+  width: 0.38rem;
+  height: 0.38rem;
+  border-radius: 50%;
+}
+
+.dot-red { background: #ef4444; }
+.dot-slate { background: #94a3b8; }
 
 .week-cell {
   display: flex;

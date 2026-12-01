@@ -28,11 +28,13 @@ test('guests cannot fetch Customize bundles', async () => {
   assert.match(asset.headers.get('cache-control'), /no-store/)
 })
 
-test('appointment calendar detail requires a Customize session', () => {
-  assert.equal(isCustomizeRoute({
-    name: 'component',
-    params: { id: 'appointment-calendar' },
-  }), true)
+test('customize component detail routes require a Customize session', () => {
+  for (const id of ['appointment-calendar', 'schedule-kpi-cards', 'mini-calendar', 'schedule-filter-panel']) {
+    assert.equal(isCustomizeRoute({
+      name: 'component',
+      params: { id },
+    }), true)
+  }
 })
 
 test('rejects incorrect credentials, oversized input and cross-origin sign-in', async () => {
