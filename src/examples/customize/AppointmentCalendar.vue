@@ -1381,16 +1381,15 @@ function deleteInspectedEntry() {
 }
 
 .schedule-scroll {
-  max-height: var(--schedule-grid-max-height, 45rem);
-  overflow: auto;
+  overflow: visible;
 }
 
 /* Day View Grid */
 .schedule-grid {
   display: grid;
-  grid-template-columns: 3.75rem repeat(var(--staff-count), minmax(8.75rem, 1fr));
+  grid-template-columns: 3.25rem repeat(var(--staff-count), minmax(0, 1fr));
   grid-template-rows: auto 1fr;
-  width: max(100%, calc(3.75rem + 8.75rem * var(--staff-count)));
+  width: 100%;
 }
 
 .schedule-corner,
@@ -1400,9 +1399,10 @@ function deleteInspectedEntry() {
   top: 0;
   display: flex;
   align-items: center;
-  gap: 0.45rem;
+  gap: 0.35rem;
+  min-width: 0;
   min-height: 3.15rem;
-  padding: 0.45rem 0.55rem;
+  padding: 0.4rem 0.35rem;
   border-right: 1px solid var(--schedule-line);
   border-bottom: 1px solid var(--schedule-line);
   background: var(--schedule-surface-subtle);
@@ -1442,11 +1442,11 @@ function deleteInspectedEntry() {
   display: grid;
   flex: 0 0 auto;
   place-items: center;
-  width: 1.7rem;
-  height: 1.7rem;
+  width: 1.5rem;
+  height: 1.5rem;
   border-radius: 50%;
   color: var(--schedule-ink);
-  font-size: 0.62rem;
+  font-size: 0.58rem;
   font-weight: 700;
 }
 
@@ -1624,8 +1624,8 @@ function deleteInspectedEntry() {
   flex-direction: column;
   align-items: flex-start;
   min-width: 0;
-  margin: 2px 0.25rem;
-  padding: 0.25rem 0.8rem 0.2rem 0.5rem;
+  margin: 2px 0.15rem;
+  padding: 0.22rem 0.65rem 0.18rem 0.4rem;
   overflow: hidden;
   border: 1px solid var(--status-border);
   border-radius: 0.45rem;
@@ -1771,8 +1771,8 @@ function deleteInspectedEntry() {
 /* Week View */
 .week-grid {
   display: grid;
-  grid-template-columns: 6.5rem repeat(var(--staff-count), minmax(8.5rem, 1fr));
-  width: max(100%, calc(6.5rem + 8.5rem * var(--staff-count)));
+  grid-template-columns: 5.25rem repeat(var(--staff-count), minmax(0, 1fr));
+  width: 100%;
 }
 
 .week-corner,
@@ -1780,7 +1780,8 @@ function deleteInspectedEntry() {
   position: sticky;
   top: 0;
   z-index: 2;
-  padding: 0.55rem 0.6rem;
+  min-width: 0;
+  padding: 0.45rem;
   border-right: 1px solid var(--schedule-line);
   border-bottom: 1px solid var(--schedule-line);
   background: var(--schedule-surface-subtle);
@@ -1901,8 +1902,9 @@ function deleteInspectedEntry() {
   flex-direction: column;
   align-items: flex-start;
   justify-content: center;
+  min-width: 0;
   min-height: 5.75rem;
-  padding: 0.65rem;
+  padding: 0.45rem;
   border: 0;
   border-right: 1px solid var(--schedule-line);
   border-bottom: 1px solid var(--schedule-line);
@@ -2230,5 +2232,16 @@ function deleteInspectedEntry() {
 .dialog-footer-bar {
   padding-top: 0.85rem;
   border-top: 1px solid var(--schedule-line);
+}
+
+@media (max-width: 900px) {
+  .schedule-scroll {
+    overflow-x: auto;
+  }
+
+  .schedule-grid,
+  .week-grid {
+    min-width: 60rem;
+  }
 }
 </style>

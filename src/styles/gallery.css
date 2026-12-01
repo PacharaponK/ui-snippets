@@ -244,13 +244,12 @@
 }
 
 .gallery-card-wide .preview-stage {
-  --schedule-grid-max-height: clamp(28rem, 52dvh, 38rem);
   align-items: stretch;
   padding: 1rem;
 }
 
 .gallery-card-wide .card-demo {
-  min-height: 28rem;
+  min-height: 0;
 }
 
 .gallery-card-wide .card-demo > .source-code {
@@ -591,9 +590,12 @@
 }
 
 .detail-grid-wide .preview-stage {
-  --schedule-grid-max-height: clamp(36rem, 68dvh, 46rem);
   align-items: stretch;
   padding: 1rem;
+}
+
+.detail-grid-wide .detail-panel {
+  min-height: 0;
 }
 
 .detail-panel {
