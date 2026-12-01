@@ -6,7 +6,7 @@ export default [
   {
     id: appointmentCalendarId,
     name: 'Appointment Calendar',
-    description: 'A staff schedule for viewing, booking, and blocking appointments by day.',
+    description: 'A manager interpreter schedule with KPI summary, sidebar filters, and Day/Week/Month views.',
     framework: 'primevue',
     category: customizeCategoryId,
     tags: ['calendar', 'schedule', 'staff', 'booking', 'availability', 'bootstrap'],
