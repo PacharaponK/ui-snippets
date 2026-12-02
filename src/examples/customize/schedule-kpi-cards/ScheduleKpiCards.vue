@@ -1,24 +1,28 @@
 <script setup>
 import { computed, ref } from 'vue'
+import '../shared/tokens.css'
+import SegmentedControl from '../shared/SegmentedControl.vue'
 
 const periods = [
   {
     id: 'day',
     label: 'วัน',
     bookingTitle: 'การจองล่ามวันนี้',
-    bookingCount: 34,
+    bookingCount: 31,
     bookingBadge: '+12% จากอังคารก่อน',
-    bookingSub: 'ยืนยัน 14 · รอยืนยัน 8 · เสร็จสิ้น 12',
+    bookingBadgeTone: 'green',
+    bookingSub: 'ยืนยัน 13 · รอยืนยัน 7 · เสร็จสิ้น 11',
     utilTitle: 'อัตราการใช้งานล่าม',
-    utilization: 84,
-    utilBadge: 'ล่ามพร้อมปฏิบัติงาน 10 / 10',
+    utilization: 40,
+    utilBadge: 'พร้อมปฏิบัติงาน 9 / 10 คน · ลา 1',
     hoursTitle: 'ชั่วโมงล่ามรวมวันนี้',
     totalHours: '28.5 ชม.',
-    hoursBadge: '+8.4%',
-    avgText: 'เฉลี่ย 50 นาทีต่อรอบ',
-    nextTime: '10:45 AM',
-    nextBadge: 'ว่าง 3 ช่วงวันนี้',
-    nextSub: 'Maya Patel · ว่าง 45 นาที',
+    hoursBadge: '+8.4% จากอังคารก่อน',
+    avgText: 'เฉลี่ย 55 นาทีต่อรอบ · จาก 72 ชม.',
+    pendingTitle: 'รายการรอยืนยันวันนี้',
+    pendingValue: '7 รายการ',
+    pendingBadge: 'เร่งด่วน 3 รายการ',
+    pendingSub: '3 รายการเริ่มใน 2 ชม. · รอจัดสรร 2',
   },
   {
     id: 'week',
@@ -26,17 +30,19 @@ const periods = [
     bookingTitle: 'การจองล่ามสัปดาห์นี้',
     bookingCount: 128,
     bookingBadge: '4 วันทำการ · หยุดพิเศษ 1 วัน',
+    bookingBadgeTone: 'neutral',
     bookingSub: 'ยืนยัน 56 · รอยืนยัน 26 · เสร็จสิ้น 46',
     utilTitle: 'อัตราการใช้งานล่ามเฉลี่ย',
-    utilization: 81,
-    utilBadge: 'ล่ามปฏิบัติงาน 10 / 10 คน',
+    utilization: 34,
+    utilBadge: 'ปฏิบัติงาน 10 / 10 คน',
     hoursTitle: 'ชั่วโมงล่ามรวมสัปดาห์นี้',
     totalHours: '108 ชม.',
-    hoursBadge: '+6.4%',
-    avgText: 'เฉลี่ย 51 นาทีต่อรอบ',
-    nextTime: '10:45 AM',
-    nextBadge: 'ว่าง 28 ช่วงสัปดาห์นี้',
-    nextSub: 'Maya Patel · ว่าง 45 นาที',
+    hoursBadge: '+6.4% จากสัปดาห์ก่อน',
+    avgText: 'เฉลี่ย 51 นาทีต่อรอบ · จาก 320 ชม.',
+    pendingTitle: 'รายการรอยืนยันสัปดาห์นี้',
+    pendingValue: '26 รายการ',
+    pendingBadge: 'วันนี้ 7 รายการ',
+    pendingSub: 'พรุ่งนี้ 9 · วันศุกร์ 10 รายการ',
   },
   {
     id: 'month',
@@ -44,17 +50,19 @@ const periods = [
     bookingTitle: 'การจองล่ามเดือนนี้',
     bookingCount: 608,
     bookingBadge: '19 วันทำการ · หยุดพิเศษ 2 วัน',
+    bookingBadgeTone: 'neutral',
     bookingSub: 'ยืนยัน 74 · รอยืนยัน 40 · เสร็จสิ้น 494',
     utilTitle: 'อัตราการใช้งานล่ามเฉลี่ย',
-    utilization: 84,
-    utilBadge: 'ล่ามปฏิบัติงาน 10 / 10 คน',
+    utilization: 34,
+    utilBadge: 'ปฏิบัติงาน 10 / 10 คน',
     hoursTitle: 'ชั่วโมงล่ามรวมเดือนนี้',
     totalHours: '512 ชม.',
-    hoursBadge: '+14.2%',
-    avgText: 'เฉลี่ย 50 นาทีต่อรอบ',
-    nextTime: '10:45 AM',
-    nextBadge: 'ว่าง 24 ช่วงที่เหลือ',
-    nextSub: 'Maya Patel · ว่าง 45 นาที',
+    hoursBadge: '+14.2% จากเดือนก่อน',
+    avgText: 'เฉลี่ย 51 นาทีต่อรอบ · จาก 1,520 ชม.',
+    pendingTitle: 'รายการรอยืนยันเดือนนี้',
+    pendingValue: '40 รายการ',
+    pendingBadge: 'สัปดาห์นี้ 26 รายการ',
+    pendingSub: 'สัปดาห์หน้าขึ้นไป 14 รายการ',
   },
 ]
 
@@ -63,22 +71,10 @@ const metrics = computed(() => periods.find(item => item.id === selectedPeriod.v
 </script>
 
 <template>
-  <section class="schedule-kpi-section" aria-label="สรุปสถิติการจองล่าม">
+  <section class="schedule-kpi-section schedule-theme" aria-label="สรุปสถิติการจองล่าม">
     <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
       <span class="kpi-section-caption">ภาพรวมตัวเลขสำคัญ</span>
-      <div class="view-switcher" role="group" aria-label="ช่วงเวลาสถิติ">
-        <button
-          v-for="item in periods"
-          :key="item.id"
-          type="button"
-          class="view-tab"
-          :class="{ 'is-active': selectedPeriod === item.id }"
-          :aria-pressed="selectedPeriod === item.id"
-          @click="selectedPeriod = item.id"
-        >
-          {{ item.label }}
-        </button>
-      </div>
+      <SegmentedControl v-model="selectedPeriod" :options="periods" aria-label="ช่วงเวลาสถิติ" />
     </div>
 
     <div class="kpi-grid">
@@ -88,7 +84,7 @@ const metrics = computed(() => periods.find(item => item.id === selectedPeriod.v
             <div class="kpi-label">{{ metrics.bookingTitle }}</div>
             <div class="d-flex align-items-baseline flex-wrap gap-2 mt-1">
               <span class="kpi-value">{{ metrics.bookingCount }}</span>
-              <span class="kpi-badge kpi-badge-green">{{ metrics.bookingBadge }}</span>
+              <span class="kpi-badge" :class="`kpi-badge-${metrics.bookingBadgeTone}`">{{ metrics.bookingBadge }}</span>
             </div>
           </div>
           <span class="kpi-icon kpi-icon-indigo" aria-hidden="true"><i class="pi pi-calendar"></i></span>
@@ -108,7 +104,11 @@ const metrics = computed(() => periods.find(item => item.id === selectedPeriod.v
           <span class="kpi-icon kpi-icon-green" aria-hidden="true"><i class="pi pi-bolt"></i></span>
         </div>
         <div class="kpi-progress mt-3" aria-hidden="true">
-          <div class="kpi-progress-fill" :style="{ width: `${metrics.utilization}%` }"></div>
+          <div
+            class="kpi-progress-fill"
+            :class="{ 'is-high': metrics.utilization >= 85 }"
+            :style="{ width: `${metrics.utilization}%` }"
+          ></div>
         </div>
       </div>
 
@@ -118,10 +118,10 @@ const metrics = computed(() => periods.find(item => item.id === selectedPeriod.v
             <div class="kpi-label">{{ metrics.hoursTitle }}</div>
             <div class="d-flex align-items-baseline flex-wrap gap-2 mt-1">
               <span class="kpi-value">{{ metrics.totalHours }}</span>
-              <span class="kpi-badge kpi-badge-purple">{{ metrics.hoursBadge }}</span>
+              <span class="kpi-badge kpi-badge-green">{{ metrics.hoursBadge }}</span>
             </div>
           </div>
-          <span class="kpi-icon kpi-icon-amber" aria-hidden="true"><i class="pi pi-clock"></i></span>
+          <span class="kpi-icon kpi-icon-purple" aria-hidden="true"><i class="pi pi-clock"></i></span>
         </div>
         <div class="kpi-sub mt-2">{{ metrics.avgText }}</div>
       </div>
@@ -129,69 +129,30 @@ const metrics = computed(() => periods.find(item => item.id === selectedPeriod.v
       <div class="kpi-card">
         <div class="d-flex align-items-start justify-content-between gap-2">
           <div>
-            <div class="kpi-label">ล่ามว่างถัดไป</div>
+            <div class="kpi-label">{{ metrics.pendingTitle }}</div>
             <div class="d-flex align-items-baseline flex-wrap gap-2 mt-1">
-              <span class="kpi-value">{{ metrics.nextTime }}</span>
-              <span class="kpi-badge kpi-badge-sky">{{ metrics.nextBadge }}</span>
+              <span class="kpi-value">{{ metrics.pendingValue }}</span>
+              <span class="kpi-badge kpi-badge-amber">{{ metrics.pendingBadge }}</span>
             </div>
           </div>
-          <span class="kpi-icon kpi-icon-amber" aria-hidden="true"><i class="pi pi-stopwatch"></i></span>
+          <span class="kpi-icon kpi-icon-amber" aria-hidden="true"><i class="pi pi-hourglass"></i></span>
         </div>
-        <div class="kpi-sub mt-2">{{ metrics.nextSub }}</div>
+        <div class="kpi-sub mt-2">{{ metrics.pendingSub }}</div>
       </div>
     </div>
   </section>
 </template>
 
 <style scoped>
-@import url('https://fonts.googleapis.com/css2?family=Google+Sans:wght@400..700&display=swap');
-
 .schedule-kpi-section {
-  font-family: 'Google Sans', system-ui, sans-serif;
-  --kpi-ink: #0f172a;
-  --kpi-muted: #64748b;
-  --kpi-line: #e2e8f0;
-  --kpi-surface-alt: #f1f5f9;
-  --kpi-accent: #4f46e5;
   width: 100%;
   min-width: 0;
-  color: var(--kpi-ink);
 }
 
 .kpi-section-caption {
-  color: var(--kpi-muted);
+  color: var(--sched-muted);
   font-size: 0.78rem;
   font-weight: 600;
-}
-
-.view-switcher {
-  display: inline-flex;
-  align-items: center;
-  padding: 2px;
-  border: 1px solid var(--kpi-line);
-  border-radius: 0.5rem;
-  background: var(--kpi-surface-alt);
-}
-
-.view-tab {
-  min-width: 3.4rem;
-  height: 1.75rem;
-  padding: 0 0.65rem;
-  border: 1px solid transparent;
-  border-radius: 0.4rem;
-  background: transparent;
-  color: var(--kpi-muted);
-  font-size: 0.74rem;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.view-tab.is-active {
-  border-color: var(--kpi-line);
-  background: #fff;
-  color: var(--kpi-accent);
-  box-shadow: 0 1px 2px #0f172a0d;
-  font-weight: 700;
 }
 
 .kpi-grid {
@@ -214,19 +175,19 @@ const metrics = computed(() => periods.find(item => item.id === selectedPeriod.v
 
 .kpi-card {
   padding: 0.9rem 1rem;
-  border: 1px solid var(--kpi-line);
+  border: 1px solid var(--sched-line);
   border-radius: 0.75rem;
-  background: #fff;
+  background: var(--sched-surface);
 }
 
 .kpi-label {
-  color: var(--kpi-muted);
+  color: var(--sched-muted);
   font-size: 0.75rem;
   font-weight: 500;
 }
 
 .kpi-value {
-  color: var(--kpi-ink);
+  color: var(--sched-ink);
   font-size: 1.35rem;
   font-weight: 700;
   line-height: 1.15;
@@ -243,9 +204,9 @@ const metrics = computed(() => periods.find(item => item.id === selectedPeriod.v
 }
 
 .kpi-badge-green { background: #ecfdf5; color: #059669; }
-.kpi-badge-indigo { background: #eef2ff; color: #4f46e5; }
-.kpi-badge-purple { background: #f3e8ff; color: #9333ea; }
-.kpi-badge-sky { background: #e0f2fe; color: #0284c7; }
+.kpi-badge-neutral { background: var(--sched-surface-alt); color: #475569; }
+.kpi-badge-indigo { background: var(--sched-tint); color: var(--sched-accent); }
+.kpi-badge-amber { background: #fffbeb; color: #b45309; }
 
 .kpi-icon {
   display: grid;
@@ -257,12 +218,13 @@ const metrics = computed(() => periods.find(item => item.id === selectedPeriod.v
   font-size: 0.9rem;
 }
 
-.kpi-icon-indigo { background: #eef2ff; color: #4f46e5; }
+.kpi-icon-indigo { background: var(--sched-tint); color: var(--sched-accent); }
 .kpi-icon-green { background: #ecfdf5; color: #059669; }
+.kpi-icon-purple { background: #faf5ff; color: #7e22ce; }
 .kpi-icon-amber { background: #fffbeb; color: #d97706; }
 
 .kpi-sub {
-  color: var(--kpi-muted);
+  color: var(--sched-muted);
   font-size: 0.7rem;
 }
 
@@ -270,13 +232,17 @@ const metrics = computed(() => periods.find(item => item.id === selectedPeriod.v
   height: 0.375rem;
   overflow: hidden;
   border-radius: 999px;
-  background: var(--kpi-surface-alt);
+  background: var(--sched-surface-alt);
 }
 
 .kpi-progress-fill {
   height: 100%;
   border-radius: 999px;
-  background: var(--kpi-accent);
+  background: var(--sched-accent);
   transition: width 0.2s ease;
+}
+
+.kpi-progress-fill.is-high {
+  background: #d97706;
 }
 </style>

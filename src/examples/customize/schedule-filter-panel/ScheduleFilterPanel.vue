@@ -1,25 +1,7 @@
 <script setup>
 import { computed, ref, useId } from 'vue'
-
-const staff = [
-  { id: 'maya', name: 'Maya Patel', dot: '#10b981', count: 4 },
-  { id: 'leo', name: 'Leo Brooks', dot: '#6366f1', count: 3 },
-  { id: 'nia', name: 'Nia Reed', dot: '#f59e0b', count: 3 },
-  { id: 'kai', name: 'Kai Morgan', dot: '#14b8a6', count: 3 },
-  { id: 'rosa', name: 'Rosa Alvarez', dot: '#f43f5e', count: 4 },
-  { id: 'iris', name: 'Iris Chen', dot: '#0ea5e9', count: 4 },
-  { id: 'owen', name: 'Owen Park', dot: '#a855f7', count: 3 },
-  { id: 'leah', name: 'Leah Stone', dot: '#f97316', count: 3 },
-  { id: 'theo', name: 'Theo Grant', dot: '#06b6d4', count: 3 },
-  { id: 'zara', name: 'Zara Singh', dot: '#d946ef', count: 4 },
-]
-
-const statusItems = [
-  { key: 'confirmed', label: 'ยืนยันแล้ว', dot: '#059669', count: 14 },
-  { key: 'pending', label: 'รอยืนยัน', dot: '#d97706', count: 8 },
-  { key: 'completed', label: 'เสร็จสิ้น', dot: '#9333ea', count: 12 },
-  { key: 'blocked', label: 'ไม่ว่าง', dot: '#64748b', count: 5 },
-]
+import '../shared/tokens.css'
+import { staff, statusItems } from '../shared/scheduleData'
 
 const uid = useId()
 const searchQuery = ref('')
@@ -46,7 +28,7 @@ function resetFilters() {
 </script>
 
 <template>
-  <section class="filter-panel-wrap mx-auto" aria-label="ตัวกรองตารางจองล่าม">
+  <section class="filter-panel-wrap schedule-theme mx-auto" aria-label="ตัวกรองตารางจองล่าม">
     <div class="sidebar-card d-grid gap-3">
       <div>
         <label class="filter-section-title mb-2" :for="`${uid}-search`">ค้นหา</label>
@@ -107,31 +89,21 @@ function resetFilters() {
 </template>
 
 <style scoped>
-@import url('https://fonts.googleapis.com/css2?family=Google+Sans:wght@400..700&display=swap');
-
 .filter-panel-wrap {
-  font-family: 'Google Sans', system-ui, sans-serif;
-  --fp-ink: #0f172a;
-  --fp-text: #334155;
-  --fp-muted: #64748b;
-  --fp-line: #e2e8f0;
-  --fp-surface-subtle: #f8fafc;
-  --fp-accent: #4f46e5;
   width: 100%;
   max-width: 16rem;
-  color: var(--fp-ink);
 }
 
 .sidebar-card {
   padding: 0.9rem;
-  border: 1px solid var(--fp-line);
+  border: 1px solid var(--sched-line);
   border-radius: 0.75rem;
-  background: #fff;
+  background: var(--sched-surface);
 }
 
 .filter-section-title {
   display: block;
-  color: var(--fp-text);
+  color: var(--sched-text);
   font-size: 0.74rem;
   font-weight: 700;
 }
@@ -140,7 +112,7 @@ function resetFilters() {
   padding: 0;
   border: 0;
   background: transparent;
-  color: var(--fp-accent);
+  color: var(--sched-accent);
   font-size: 0.7rem;
   font-weight: 600;
   cursor: pointer;
@@ -155,7 +127,7 @@ function resetFilters() {
 .sidebar-search .pi {
   position: absolute;
   left: 0.6rem;
-  color: var(--fp-muted);
+  color: var(--sched-muted);
   font-size: 0.72rem;
   pointer-events: none;
 }
@@ -164,10 +136,10 @@ function resetFilters() {
   width: 100%;
   height: 2rem;
   padding: 0.25rem 0.6rem 0.25rem 1.85rem;
-  border: 1px solid var(--fp-line);
+  border: 1px solid var(--sched-line);
   border-radius: 0.45rem;
-  background: var(--fp-surface-subtle);
-  color: var(--fp-ink);
+  background: var(--sched-surface-subtle);
+  color: var(--sched-ink);
   font-size: 0.74rem;
 }
 
@@ -177,7 +149,7 @@ function resetFilters() {
   justify-content: space-between;
   gap: 0.4rem;
   padding: 0.15rem 0;
-  color: var(--fp-text);
+  color: var(--sched-text);
   font-size: 0.74rem;
   cursor: pointer;
 }
@@ -185,7 +157,7 @@ function resetFilters() {
 .filter-checkbox {
   width: 0.85rem;
   height: 0.85rem;
-  accent-color: var(--fp-accent);
+  accent-color: var(--sched-accent);
   cursor: pointer;
 }
 
@@ -197,7 +169,7 @@ function resetFilters() {
 }
 
 .filter-count {
-  color: var(--fp-muted);
+  color: var(--sched-muted);
   font-size: 0.7rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
@@ -205,8 +177,8 @@ function resetFilters() {
 
 .filter-summary-footer {
   padding-top: 0.6rem;
-  border-top: 1px solid var(--fp-line);
-  color: var(--fp-muted);
+  border-top: 1px solid var(--sched-line);
+  color: var(--sched-muted);
   font-size: 0.68rem;
   text-align: center;
 }

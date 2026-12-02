@@ -480,6 +480,31 @@ export function tokenizeSfcLines(source) {
   })
 }
 
+export function tokenizeFileLines(source, language = 'vue') {
+  if (!source) return []
+  if (language === 'vue') return tokenizeSfcLines(source)
+
+  const lines = source.split(/\r?\n/)
+  const state = { inBlockComment: false }
+
+  return lines.map((text, index) => {
+    let tokens
+    if (language === 'js') {
+      tokens = tokenizeScriptLine(text, state)
+    } else if (language === 'css') {
+      tokens = tokenizeStyleLine(text, state)
+    } else {
+      tokens = [{ type: 'plain', text }]
+    }
+    return {
+      lineNumber: index + 1,
+      kind: language,
+      text,
+      tokens,
+    }
+  })
+}
+
 export function splitTokensForMatch(tokens, start, end) {
   if (start >= end) return tokens.map(token => ({ ...token, matched: false }))
 
@@ -505,6 +530,55 @@ export function splitTokensForMatch(tokens, start, end) {
     result.push({ type: token.type, text: token.text.slice(relStart, relEnd), matched: true })
     if (relEnd < token.text.length) {
       result.push({ type: token.type, text: token.text.slice(relEnd), matched: false })
+    }
+  }
+
+  return result
+}
+
+export function splitTokensForMatches(tokens, ranges, activeRange = null) {
+  if (!ranges?.length) return tokens.map(token => ({ ...token, matched: false }))
+
+  const sorted = [...ranges]
+    .filter(range => range.start < range.end)
+    .sort((a, b) => a.start - b.start)
+
+  const result = []
+  let offset = 0
+
+  for (const token of tokens) {
+    const tokenStart = offset
+    const tokenEnd = offset + token.text.length
+    offset = tokenEnd
+
+    const overlapping = sorted.filter(range => range.end > tokenStart && range.start < tokenEnd)
+    if (!overlapping.length) {
+      result.push({ type: token.type, text: token.text, matched: false })
+      continue
+    }
+
+    let cursor = 0
+    for (const range of overlapping) {
+      const relStart = Math.max(cursor, range.start - tokenStart)
+      const relEnd = Math.min(token.text.length, range.end - tokenStart)
+      if (relStart > cursor) {
+        result.push({ type: token.type, text: token.text.slice(cursor, relStart), matched: false })
+      }
+      if (relEnd > relStart) {
+        const isActive = Boolean(
+          activeRange && activeRange.start === range.start && activeRange.end === range.end,
+        )
+        result.push({
+          type: token.type,
+          text: token.text.slice(relStart, relEnd),
+          matched: isActive ? 'active' : 'match',
+        })
+        cursor = relEnd
+      }
+    }
+
+    if (cursor < token.text.length) {
+      result.push({ type: token.type, text: token.text.slice(cursor), matched: false })
     }
   }
 

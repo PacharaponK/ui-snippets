@@ -9,17 +9,31 @@ import CustomizeSourceViewer from '../components/gallery/CustomizeSourceViewer.v
 import { categories, componentRegistry, findFramework } from '../data/componentRegistry'
 import { customizeCategoryId } from '../data/libraryAccess'
 import { galleryLocation } from '../router/galleryLocation'
+import { downloadWorkspaceZip } from '../utils/workspaceDownload'
 
 const route = useRoute()
 const example = computed(() => componentRegistry.value.find(entry => entry.id === route.params.id))
 const framework = computed(() => findFramework(example.value?.framework))
 const category = computed(() => categories.find(item => item.id === example.value?.category))
 const isCustomize = computed(() => example.value?.category === customizeCategoryId)
+const hasWorkspace = computed(() => (example.value?.workspaceFiles?.length ?? 0) > 1)
+
 const sourceOpen = ref(false)
 const sourceExpanded = ref(false)
+const activeCustomizeFile = ref(null)
+
+const copySource = computed(() => activeCustomizeFile.value?.sourceCode ?? example.value?.sourceCode ?? '')
+const copyLabel = computed(() => {
+  if (!hasWorkspace.value) return 'Copy code'
+  return sourceOpen.value && activeCustomizeFile.value
+    ? `Copy ${activeCustomizeFile.value.name}`
+    : 'Copy entry'
+})
+
 watch(() => route.params.id, () => {
   sourceOpen.value = false
   sourceExpanded.value = false
+  activeCustomizeFile.value = null
 })
 </script>
 
@@ -83,14 +97,31 @@ watch(() => route.params.id, () => {
               size="small"
               @click="sourceExpanded = !sourceExpanded"
             />
-            <CopyCodeButton :source="example.sourceCode" @failed="sourceOpen = true" />
+            <CopyCodeButton
+              :source="copySource"
+              :label="copyLabel"
+              @failed="sourceOpen = true"
+            />
+            <Button
+              v-if="hasWorkspace"
+              type="button"
+              icon="pi pi-download"
+              label="Download ZIP"
+              class="text-button zip-download-button"
+              text
+              size="small"
+              @click="downloadWorkspaceZip(example)"
+            />
           </div>
         </header>
         <CustomizeSourceViewer
           v-if="isCustomize"
           :source="example.sourceCode"
           :sections="example.sourceSections"
+          :files="example.workspaceFiles"
+          :external-dependencies="example.externalDependencies"
           :open="sourceOpen"
+          @select-file="activeCustomizeFile = $event"
         />
         <CodeViewer v-else :source="example.sourceCode" />
       </section>

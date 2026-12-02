@@ -1,11 +1,11 @@
-import AppointmentCalendar from '../examples/customize/AppointmentCalendar.vue'
-import appointmentCalendarSource from '../examples/customize/AppointmentCalendar.vue?snippet-source'
-import ScheduleKpiCards from '../examples/customize/ScheduleKpiCards.vue'
-import scheduleKpiCardsSource from '../examples/customize/ScheduleKpiCards.vue?snippet-source'
-import MiniCalendar from '../examples/customize/MiniCalendar.vue'
-import miniCalendarSource from '../examples/customize/MiniCalendar.vue?snippet-source'
-import ScheduleFilterPanel from '../examples/customize/ScheduleFilterPanel.vue'
-import scheduleFilterPanelSource from '../examples/customize/ScheduleFilterPanel.vue?snippet-source'
+import AppointmentCalendar from '../examples/customize/appointment-calendar/AppointmentCalendar.vue'
+import appointmentCalendarSource from '../examples/customize/appointment-calendar/AppointmentCalendar.vue?snippet-workspace'
+import ScheduleKpiCards from '../examples/customize/schedule-kpi-cards/ScheduleKpiCards.vue'
+import scheduleKpiCardsSource from '../examples/customize/schedule-kpi-cards/ScheduleKpiCards.vue?snippet-workspace'
+import MiniCalendar from '../examples/customize/mini-calendar/MiniCalendar.vue'
+import miniCalendarSource from '../examples/customize/mini-calendar/MiniCalendar.vue?snippet-workspace'
+import ScheduleFilterPanel from '../examples/customize/schedule-filter-panel/ScheduleFilterPanel.vue'
+import scheduleFilterPanelSource from '../examples/customize/schedule-filter-panel/ScheduleFilterPanel.vue?snippet-workspace'
 import {
   appointmentCalendarId,
   customizeCategoryId,
@@ -29,7 +29,7 @@ export default [
   {
     id: scheduleKpiCardsId,
     name: 'Schedule KPI Cards',
-    description: 'Four summary metric cards for interpreter bookings, utilization rate, total hours, and next open slot.',
+    description: 'Four summary metric cards for interpreter bookings, utilization rate, total hours, and pending approvals.',
     framework: 'primevue',
     category: customizeCategoryId,
     tags: ['kpi', 'metrics', 'summary', 'cards', 'schedule', 'bootstrap'],

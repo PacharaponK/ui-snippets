@@ -1,33 +1,23 @@
 <script setup>
 import { computed, ref } from 'vue'
+import '../shared/tokens.css'
+import {
+  addDays,
+  dateKey,
+  fullDateFormat,
+  getSpecialHolidayKeys,
+  isWeekend,
+  monthTitleFormat,
+  parseDateKey,
+  startOfWeek,
+  thaiShortMonths,
+} from '../shared/dateUtils'
+import SegmentedControl from '../shared/SegmentedControl.vue'
 
-const thaiShortMonths = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.']
-const monthTitleFormat = new Intl.DateTimeFormat('th-TH', { month: 'long', year: 'numeric' })
-const fullDateFormat = new Intl.DateTimeFormat('th-TH', { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' })
-
-function dateKey(date) {
-  return [date.getFullYear(), date.getMonth() + 1, date.getDate()]
-    .map(part => String(part).padStart(2, '0'))
-    .join('-')
-}
-
-function parseDateKey(key) {
-  const [year, month, day] = key.split('-').map(Number)
-  return new Date(year, month - 1, day)
-}
-
-function addDays(date, offset) {
-  return new Date(date.getFullYear(), date.getMonth(), date.getDate() + offset)
-}
-
-function startOfWeek(date) {
-  return addDays(date, -((date.getDay() + 6) % 7))
-}
-
-function isWeekend(date) {
-  const day = date.getDay()
-  return day === 0 || day === 6
-}
+const pickerModes = [
+  { id: 'date', label: 'รายวัน' },
+  { id: 'month', label: 'รายเดือน' },
+]
 
 const now = new Date()
 const initialToday = new Date(now.getFullYear(), now.getMonth(), now.getDate())
@@ -35,24 +25,9 @@ const selectedDate = ref(new Date(initialToday))
 const cursorMonth = ref(new Date(initialToday.getFullYear(), initialToday.getMonth(), 1))
 const pickerMode = ref('date')
 
-const specialHolidayKeys = computed(() => {
-  const year = cursorMonth.value.getFullYear()
-  const month = cursorMonth.value.getMonth()
-  const daysInMonth = new Date(year, month + 1, 0).getDate()
-  const todayStr = dateKey(initialToday)
-  const result = new Set()
-
-  for (const candidateDay of [11, 26, 15, 22]) {
-    if (result.size >= 2) break
-    if (candidateDay > daysInMonth) continue
-    const candidate = new Date(year, month, candidateDay)
-    const key = dateKey(candidate)
-    if (!isWeekend(candidate) && key !== todayStr) {
-      result.add(key)
-    }
-  }
-  return result
-})
+const specialHolidayKeys = computed(() =>
+  getSpecialHolidayKeys(cursorMonth.value.getFullYear(), cursorMonth.value.getMonth(), initialToday),
+)
 
 const specialHolidayDaysLabel = computed(() => {
   const days = Array.from(specialHolidayKeys.value)
@@ -105,26 +80,9 @@ function selectMonthIndex(monthIndex) {
 </script>
 
 <template>
-  <section class="mini-calendar-wrap mx-auto" aria-label="ปฏิทินย่อ">
+  <section class="mini-calendar-wrap schedule-theme mx-auto" aria-label="ปฏิทินย่อ">
     <div class="d-flex justify-content-center mb-2">
-      <div class="mode-switcher" role="group" aria-label="รูปแบบปฏิทินย่อ">
-        <button
-          type="button"
-          class="mode-tab"
-          :class="{ 'is-active': pickerMode === 'date' }"
-          @click="pickerMode = 'date'"
-        >
-          รายวัน
-        </button>
-        <button
-          type="button"
-          class="mode-tab"
-          :class="{ 'is-active': pickerMode === 'month' }"
-          @click="pickerMode = 'month'"
-        >
-          รายเดือน
-        </button>
-      </div>
+      <SegmentedControl v-model="pickerMode" :options="pickerModes" aria-label="รูปแบบปฏิทินย่อ" size="sm" />
     </div>
 
     <div class="sidebar-card">
@@ -200,60 +158,20 @@ function selectMonthIndex(monthIndex) {
 </template>
 
 <style scoped>
-@import url('https://fonts.googleapis.com/css2?family=Google+Sans:wght@400..700&display=swap');
-
 .mini-calendar-wrap {
-  font-family: 'Google Sans', system-ui, sans-serif;
-  --mini-ink: #0f172a;
-  --mini-text: #334155;
-  --mini-muted: #64748b;
-  --mini-line: #e2e8f0;
-  --mini-surface-alt: #f1f5f9;
-  --mini-accent: #4f46e5;
   width: 100%;
   max-width: 16rem;
-  color: var(--mini-ink);
-}
-
-.mode-switcher {
-  display: inline-flex;
-  align-items: center;
-  padding: 2px;
-  border: 1px solid var(--mini-line);
-  border-radius: 0.5rem;
-  background: var(--mini-surface-alt);
-}
-
-.mode-tab {
-  min-width: 4rem;
-  height: 1.65rem;
-  padding: 0 0.65rem;
-  border: 1px solid transparent;
-  border-radius: 0.4rem;
-  background: transparent;
-  color: var(--mini-muted);
-  font-size: 0.72rem;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.mode-tab.is-active {
-  border-color: var(--mini-line);
-  background: #fff;
-  color: var(--mini-accent);
-  box-shadow: 0 1px 2px #0f172a0d;
-  font-weight: 700;
 }
 
 .sidebar-card {
   padding: 0.85rem;
-  border: 1px solid var(--mini-line);
+  border: 1px solid var(--sched-line);
   border-radius: 0.75rem;
-  background: #fff;
+  background: var(--sched-surface);
 }
 
 .mini-title {
-  color: var(--mini-ink);
+  color: var(--sched-ink);
   font-size: 0.8rem;
   font-weight: 700;
 }
@@ -266,14 +184,14 @@ function selectMonthIndex(monthIndex) {
   border: 0;
   border-radius: 0.35rem;
   background: transparent;
-  color: var(--mini-muted);
+  color: var(--sched-muted);
   font-size: 0.75rem;
   cursor: pointer;
 }
 
 .mini-nav-btn:hover {
-  background: var(--mini-surface-alt);
-  color: var(--mini-ink);
+  background: var(--sched-surface-alt);
+  color: var(--sched-ink);
 }
 
 .mini-weekdays,
@@ -285,7 +203,7 @@ function selectMonthIndex(monthIndex) {
 
 .mini-weekdays span {
   padding-bottom: 0.25rem;
-  color: var(--mini-muted);
+  color: var(--sched-muted);
   font-size: 0.64rem;
   font-weight: 600;
 }
@@ -297,22 +215,22 @@ function selectMonthIndex(monthIndex) {
   border: 0;
   border-radius: 999px;
   background: transparent;
-  color: var(--mini-text);
+  color: var(--sched-text);
   font-size: 0.7rem;
   font-weight: 500;
   cursor: pointer;
 }
 
 .mini-day-btn:hover {
-  background: var(--mini-surface-alt);
+  background: var(--sched-surface-alt);
 }
 
 .mini-day-btn.is-outside {
-  color: #cbd5e1;
+  color: var(--sched-control-border);
 }
 
 .mini-day-btn.is-weekend {
-  color: #ef4444;
+  color: var(--sched-now);
 }
 
 .mini-day-btn.is-holiday {
@@ -324,7 +242,7 @@ function selectMonthIndex(monthIndex) {
 
 .mini-day-btn.is-selected {
   border: 0;
-  background: var(--mini-accent);
+  background: var(--sched-accent);
   color: #fff;
   font-weight: 700;
 }
@@ -337,18 +255,18 @@ function selectMonthIndex(monthIndex) {
 
 .mini-month-btn {
   height: 1.9rem;
-  border: 1px solid var(--mini-line);
+  border: 1px solid var(--sched-line);
   border-radius: 0.4rem;
-  background: #fff;
-  color: var(--mini-text);
+  background: var(--sched-surface);
+  color: var(--sched-text);
   font-size: 0.72rem;
   font-weight: 600;
   cursor: pointer;
 }
 
 .mini-month-btn.is-active {
-  border-color: var(--mini-accent);
-  background: var(--mini-accent);
+  border-color: var(--sched-accent);
+  background: var(--sched-accent);
   color: #fff;
 }
 
@@ -361,16 +279,8 @@ function selectMonthIndex(monthIndex) {
   font-weight: 600;
 }
 
-.dot-red {
-  display: inline-block;
-  width: 0.38rem;
-  height: 0.38rem;
-  border-radius: 50%;
-  background: #ef4444;
-}
-
 .selected-caption {
-  color: var(--mini-muted);
+  color: var(--sched-muted);
   font-size: 0.72rem;
 }
 </style>

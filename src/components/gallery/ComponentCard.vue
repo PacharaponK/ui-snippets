@@ -1,6 +1,7 @@
 <script setup>
 import { computed, ref } from 'vue'
 import { categories, findFramework } from '../../data/componentRegistry'
+import { downloadWorkspaceZip } from '../../utils/workspaceDownload'
 import ComponentPreview from './ComponentPreview.vue'
 import CodeViewer from './CodeViewer.vue'
 import CopyCodeButton from './CopyCodeButton.vue'
@@ -12,6 +13,8 @@ const props = defineProps({
 const showSource = ref(false)
 const framework = computed(() => findFramework(props.example.framework))
 const category = computed(() => categories.find(item => item.id === props.example.category))
+const workspaceCount = computed(() => props.example.workspaceFiles?.length ?? 0)
+const isWorkspace = computed(() => workspaceCount.value > 1)
 </script>
 
 <template>
@@ -44,7 +47,25 @@ const category = computed(() => categories.find(item => item.id === props.exampl
         </button>
       </div>
       <div class="card-actions">
-        <CopyCodeButton :source="example.sourceCode" @failed="showSource = true" />
+        <template v-if="isWorkspace">
+          <RouterLink
+            class="text-button workspace-files-pill"
+            :to="{ name: 'component', params: { id: example.id } }"
+            title="Inspect all files in workspace"
+          >
+            <i class="pi pi-folder-open" aria-hidden="true"></i>
+            {{ workspaceCount }} files
+          </RouterLink>
+          <button
+            type="button"
+            class="text-button copy-button"
+            @click="downloadWorkspaceZip(example)"
+          >
+            <i class="pi pi-download" aria-hidden="true"></i>
+            Download ZIP
+          </button>
+        </template>
+        <CopyCodeButton v-else :source="example.sourceCode" @failed="showSource = true" />
         <a
           v-if="example.documentationUrl"
           class="icon-button docs-button"

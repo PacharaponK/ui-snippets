@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict'
+import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises'
+import os from 'node:os'
+import path from 'node:path'
 import { test } from 'node:test'
-import { getSourceSections } from '../server/snippetSource.js'
+import { fileURLToPath } from 'node:url'
+import { collectWorkspaceFiles, getSourceSections } from '../server/snippetSource.js'
 
 test('finds the opening lines of top-level Vue blocks, including repeated styles', () => {
   const source = [
@@ -26,4 +30,65 @@ test('finds the opening lines of top-level Vue blocks, including repeated styles
     { label: 'Style 1', lineIndex: 11 },
     { label: 'Style 2', lineIndex: 12 },
   ])
+})
+
+test('collectWorkspaceFiles auto-traces only dependencies used by each customize component', async () => {
+  const miniPath = fileURLToPath(new URL('../src/examples/customize/mini-calendar/MiniCalendar.vue', import.meta.url))
+  const miniWs = await collectWorkspaceFiles(miniPath)
+  const miniPaths = miniWs.workspaceFiles.map(file => file.path)
+
+  assert.ok(miniPaths.includes('mini-calendar/MiniCalendar.vue'))
+  assert.ok(miniPaths.includes('shared/tokens.css'))
+  assert.ok(miniPaths.includes('shared/dateUtils.js'))
+  assert.ok(miniPaths.includes('shared/SegmentedControl.vue'))
+  assert.equal(miniPaths.some(item => item.startsWith('appointment-calendar/')), false)
+  assert.equal(miniPaths.includes('shared/scheduleData.js'), false)
+
+  const miniEntry = miniWs.workspaceFiles.find(file => file.role === 'entry')
+  assert.equal(miniEntry.imports['../shared/tokens.css'], 'shared/tokens.css')
+  assert.equal(miniEntry.imports['../shared/SegmentedControl.vue'], 'shared/SegmentedControl.vue')
+
+  const calPath = fileURLToPath(new URL('../src/examples/customize/appointment-calendar/AppointmentCalendar.vue', import.meta.url))
+  const calWs = await collectWorkspaceFiles(calPath)
+  const calPaths = calWs.workspaceFiles.map(file => file.path)
+
+  for (const expected of [
+    'appointment-calendar/AppointmentCalendar.vue',
+    'appointment-calendar/useCalendarSchedule.js',
+    'appointment-calendar/calendarSeedData.js',
+    'appointment-calendar/CalendarDayView.vue',
+    'appointment-calendar/CalendarWeekView.vue',
+    'appointment-calendar/CalendarMonthView.vue',
+    'appointment-calendar/AppointmentDetailsDialog.vue',
+    'appointment-calendar/AppointmentEditorDialog.vue',
+    'shared/tokens.css',
+    'shared/dateUtils.js',
+    'shared/scheduleData.js',
+    'shared/SegmentedControl.vue',
+  ]) {
+    assert.ok(calPaths.includes(expected), `Expected ${expected} in AppointmentCalendar workspace`)
+  }
+  assert.deepEqual(calWs.externalDependencies, ['primevue/button', 'primevue/dialog', 'vue'])
+})
+
+test('collectWorkspaceFiles handles circular JS imports without infinite recursion', async () => {
+  const tmpDir = await mkdtemp(path.join(os.tmpdir(), 'snippet-cycle-'))
+  try {
+    await mkdir(path.join(tmpDir, 'comp'), { recursive: true })
+    await mkdir(path.join(tmpDir, 'shared'), { recursive: true })
+    await writeFile(
+      path.join(tmpDir, 'comp/Entry.vue'),
+      `<script setup>\nimport { a } from '../shared/a'\n</script>\n<template><div>{{ a }}</div></template>\n`,
+    )
+    await writeFile(path.join(tmpDir, 'shared/a.js'), `import { b } from './b.js'\nexport const a = b + 1\n`)
+    await writeFile(path.join(tmpDir, 'shared/b.js'), `import { a } from './a.js'\nexport const b = 2\n`)
+
+    const ws = await collectWorkspaceFiles(path.join(tmpDir, 'comp/Entry.vue'), { rootDir: tmpDir })
+    assert.deepEqual(
+      ws.workspaceFiles.map(file => file.path).sort(),
+      ['comp/Entry.vue', 'shared/a.js', 'shared/b.js'],
+    )
+  } finally {
+    await rm(tmpDir, { recursive: true, force: true })
+  }
 })
