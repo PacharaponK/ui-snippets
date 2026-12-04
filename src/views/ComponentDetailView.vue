@@ -1,5 +1,5 @@
 <script setup>
-import { computed, nextTick, ref, useTemplateRef, watch } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, ref, useTemplateRef, watch } from 'vue'
 import Button from 'primevue/button'
 import { useRoute } from 'vue-router'
 import CodeViewer from '../components/gallery/CodeViewer.vue'
@@ -23,6 +23,7 @@ const anatomy = computed(() => (isCustomize.value ? summarizeWorkspaceAnatomy(ex
 
 const sourceOpen = ref(isCustomize.value)
 const sourceExpanded = ref(false)
+const sourceFullscreen = ref(false)
 const activeCustomizeFile = ref(null)
 const previewViewport = ref('full')
 
@@ -43,6 +44,21 @@ const copyLabel = computed(() => {
     : 'Copy entry'
 })
 
+function toggleFullscreen() {
+  sourceFullscreen.value = !sourceFullscreen.value
+  if (sourceFullscreen.value) sourceOpen.value = true
+}
+
+function onKeydown(event) {
+  if (event.key === 'Escape' && sourceFullscreen.value) {
+    event.preventDefault()
+    sourceFullscreen.value = false
+  }
+}
+
+onMounted(() => window.addEventListener('keydown', onKeydown))
+onUnmounted(() => window.removeEventListener('keydown', onKeydown))
+
 async function handleInspectFile({ path, query = '' }) {
   sourceOpen.value = true
   await nextTick()
@@ -53,6 +69,7 @@ async function handleInspectFile({ path, query = '' }) {
 watch(() => route.params.id, () => {
   sourceOpen.value = isCustomize.value
   sourceExpanded.value = false
+  sourceFullscreen.value = false
   activeCustomizeFile.value = null
   previewViewport.value = 'full'
 })
@@ -135,16 +152,20 @@ watch(() => route.params.id, () => {
         id="detail-source-section"
         ref="sourceSection"
         class="detail-panel detail-source detail-source-customize"
-        :class="{ 'detail-source-expanded': sourceExpanded }"
+        :class="{ 'detail-source-expanded': sourceExpanded, 'detail-source-fullscreen': sourceFullscreen }"
+        :role="sourceFullscreen ? 'dialog' : undefined"
+        :aria-modal="sourceFullscreen ? 'true' : undefined"
         aria-labelledby="detail-source"
       >
         <header class="flex-wrap">
           <div class="d-flex align-items-center gap-2">
             <h2 id="detail-source"><i class="pi pi-code" aria-hidden="true"></i> Vue source</h2>
+            <span v-if="sourceFullscreen" class="detail-fullscreen-name">{{ example.name }}</span>
             <span v-if="hasWorkspace" class="detail-file-count">{{ example.workspaceFiles.length }} files</span>
           </div>
           <div class="d-flex flex-wrap align-items-center gap-2">
             <Button
+              v-if="!sourceFullscreen"
               unstyled
               type="button"
               :aria-expanded="sourceOpen"
@@ -156,7 +177,7 @@ watch(() => route.params.id, () => {
               <span>{{ sourceOpen ? 'Hide source' : 'Show source' }}</span>
             </Button>
             <Button
-              v-if="sourceOpen"
+              v-if="sourceOpen && !sourceFullscreen"
               unstyled
               type="button"
               aria-controls="detail-source-code"
@@ -165,6 +186,17 @@ watch(() => route.params.id, () => {
             >
               <i class="pi" :class="sourceExpanded ? 'pi-compress' : 'pi-expand'" aria-hidden="true"></i>
               <span>{{ sourceExpanded ? 'Collapse' : 'Expand' }}</span>
+            </Button>
+            <Button
+              unstyled
+              type="button"
+              class="text-button"
+              :aria-pressed="sourceFullscreen"
+              :title="sourceFullscreen ? 'Exit fullscreen (Esc)' : 'View source fullscreen'"
+              @click="toggleFullscreen"
+            >
+              <i class="pi" :class="sourceFullscreen ? 'pi-window-minimize' : 'pi-window-maximize'" aria-hidden="true"></i>
+              <span>{{ sourceFullscreen ? 'Exit fullscreen' : 'Fullscreen' }}</span>
             </Button>
             <CopyCodeButton
               :source="copySource"
@@ -203,13 +235,28 @@ watch(() => route.params.id, () => {
       </section>
       <section
         class="detail-panel detail-source"
+        :class="{ 'detail-source-fullscreen': sourceFullscreen }"
+        :role="sourceFullscreen ? 'dialog' : undefined"
+        :aria-modal="sourceFullscreen ? 'true' : undefined"
         aria-labelledby="detail-source"
       >
         <header class="flex-wrap">
           <div class="d-flex align-items-center gap-2">
             <h2 id="detail-source"><i class="pi pi-code" aria-hidden="true"></i> Vue source</h2>
+            <span v-if="sourceFullscreen" class="detail-fullscreen-name">{{ example.name }}</span>
           </div>
           <div class="d-flex flex-wrap align-items-center gap-2">
+            <Button
+              unstyled
+              type="button"
+              class="text-button"
+              :aria-pressed="sourceFullscreen"
+              :title="sourceFullscreen ? 'Exit fullscreen (Esc)' : 'View source fullscreen'"
+              @click="toggleFullscreen"
+            >
+              <i class="pi" :class="sourceFullscreen ? 'pi-window-minimize' : 'pi-window-maximize'" aria-hidden="true"></i>
+              <span>{{ sourceFullscreen ? 'Exit fullscreen' : 'Fullscreen' }}</span>
+            </Button>
             <CopyCodeButton
               :source="copySource"
               :label="copyLabel"

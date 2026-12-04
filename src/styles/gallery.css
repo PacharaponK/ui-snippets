@@ -1095,6 +1095,83 @@
   }
 }
 
+/* Fullscreen Vue Source Mode */
+html:has(.detail-source-fullscreen) {
+  overflow: hidden;
+}
+
+.detail-panel.detail-source-fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 1050;
+  display: flex;
+  flex-direction: column;
+  width: 100vw;
+  height: 100dvh;
+  max-height: 100dvh;
+  min-height: 0;
+  margin: 0;
+  padding: 0.85rem 1rem 1rem;
+  border: 0;
+  border-radius: 0;
+  background: var(--white);
+  overflow: hidden;
+}
+
+.detail-panel.detail-source-fullscreen > header {
+  flex: 0 0 auto;
+}
+
+.detail-fullscreen-name {
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.detail-source-fullscreen .customize-source-viewer {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.detail-source-fullscreen .workspace-toolbar {
+  flex: 0 0 auto;
+}
+
+.detail-source-fullscreen .workspace-shell {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: auto;
+  grid-template-rows: minmax(0, 1fr);
+}
+
+.detail-source-fullscreen .workspace-shell.has-tree {
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+.detail-source-fullscreen .workspace-code-pane,
+.detail-source-fullscreen > .code-viewer {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: 100%;
+}
+
+.detail-source-fullscreen .code-viewer > .source-code,
+.detail-source-fullscreen .source-code {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none;
+}
+
+@media (min-width: 992px) {
+  .detail-source-fullscreen .workspace-shell,
+  .detail-source-fullscreen .workspace-shell.has-tree {
+    height: auto;
+    grid-template-rows: minmax(0, 1fr);
+  }
+}
+
 .workspace-tree-mobile {
   padding: 0.5rem 0.6rem;
 }
