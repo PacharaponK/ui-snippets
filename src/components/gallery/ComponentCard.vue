@@ -1,6 +1,7 @@
 <script setup>
 import { computed, ref } from 'vue'
 import { categories, findFramework } from '../../data/componentRegistry'
+import { summarizeWorkspaceAnatomy } from '../../utils/workspaceAnatomy'
 import { downloadWorkspaceZip } from '../../utils/workspaceDownload'
 import ComponentPreview from './ComponentPreview.vue'
 import CodeViewer from './CodeViewer.vue'
@@ -15,6 +16,12 @@ const framework = computed(() => findFramework(props.example.framework))
 const category = computed(() => categories.find(item => item.id === props.example.category))
 const workspaceCount = computed(() => props.example.workspaceFiles?.length ?? 0)
 const isWorkspace = computed(() => workspaceCount.value > 1)
+const anatomy = computed(() => (isWorkspace.value ? summarizeWorkspaceAnatomy(props.example) : null))
+const stackLabel = computed(() => {
+  if (!anatomy.value) return ''
+  const hasBootstrap = anatomy.value.requirements.some(req => req.id === 'bootstrap')
+  return hasBootstrap ? `${framework.value.name} + Bootstrap` : framework.value.name
+})
 </script>
 
 <template>
@@ -29,6 +36,11 @@ const isWorkspace = computed(() => workspaceCount.value > 1)
       </div>
       <p>{{ example.description }}</p>
     </header>
+
+    <div v-if="anatomy" class="card-anatomy-strip">
+      <span v-for="chip in anatomy.chips" :key="chip" class="anatomy-chip">{{ chip }}</span>
+      <span class="anatomy-chip anatomy-chip-stack">{{ stackLabel }}</span>
+    </div>
 
     <div class="card-demo" :class="{ 'is-source': showSource }">
       <ComponentPreview :example="example" :aria-hidden="showSource" :inert="showSource" />
@@ -51,14 +63,14 @@ const isWorkspace = computed(() => workspaceCount.value > 1)
           <RouterLink
             class="text-button workspace-files-pill"
             :to="{ name: 'component', params: { id: example.id } }"
-            title="Inspect all files in workspace"
+            title="Inspect overview, edit guide, and workspace files"
           >
             <i class="pi pi-folder-open" aria-hidden="true"></i>
-            {{ workspaceCount }} files
+            Guide &amp; {{ workspaceCount }} files
           </RouterLink>
           <button
             type="button"
-            class="text-button copy-button"
+            class="text-button copy-button card-zip-button"
             @click="downloadWorkspaceZip(example)"
           >
             <i class="pi pi-download" aria-hidden="true"></i>

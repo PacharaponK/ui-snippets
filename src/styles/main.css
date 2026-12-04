@@ -11,7 +11,7 @@
 
 :root {
   color-scheme: light;
-  --font-ui: Inter, system-ui, sans-serif;
+  --font-ui: Inter, 'Google Sans', system-ui, sans-serif;
   --font-code: ui-monospace, SFMono-Regular, Consolas, monospace;
   --surface: #f7f8fc;
   --white: #fff;

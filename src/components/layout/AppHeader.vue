@@ -1,11 +1,14 @@
 <script setup>
 import { onMounted, onUnmounted, ref, useTemplateRef } from 'vue'
+import { customizeCategoryId } from '../../data/libraryAccess'
 import { signedIn, signOut } from '../../data/librarySession'
 import { galleryLocation } from '../../router/galleryLocation'
 
 defineProps({
   search: { type: String, required: true },
   detailName: { type: String, default: '' },
+  categoryId: { type: String, default: '' },
+  categoryName: { type: String, default: '' },
   signInPage: Boolean,
 })
 
@@ -70,8 +73,16 @@ onUnmounted(() => window.removeEventListener('keydown', focusSearch))
             <span>Library</span>
           </RouterLink>
           <i class="pi pi-angle-right" aria-hidden="true"></i>
-          <RouterLink v-if="detailName" :to="galleryLocation()">Components</RouterLink>
-          <span v-else aria-current="page">Components</span>
+          <template v-if="categoryId === customizeCategoryId">
+            <RouterLink v-if="detailName" :to="galleryLocation({ category: customizeCategoryId })">
+              {{ categoryName || 'Customize' }}
+            </RouterLink>
+            <span v-else aria-current="page">{{ categoryName || 'Customize' }}</span>
+          </template>
+          <template v-else>
+            <RouterLink v-if="detailName" :to="galleryLocation()">Components</RouterLink>
+            <span v-else aria-current="page">Components</span>
+          </template>
           <template v-if="detailName">
             <i class="pi pi-angle-right" aria-hidden="true"></i>
             <span aria-current="page">{{ detailName }}</span>

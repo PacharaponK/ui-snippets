@@ -112,6 +112,11 @@ const roleBadges = {
 
 <template>
   <aside class="workspace-tree" aria-label="Workspace files">
+    <div class="workspace-tree-header d-none d-lg-flex">
+      <span class="workspace-tree-title">Files</span>
+      <span class="workspace-tree-total">{{ files.length }}</span>
+    </div>
+
     <div class="workspace-tree-mobile d-lg-none">
       <label class="visually-hidden" for="workspace-file-select">Select file</label>
       <select
@@ -132,6 +137,7 @@ const roleBadges = {
           v-if="node.type === 'folder'"
           type="button"
           class="tree-row tree-folder"
+          :class="{ 'is-nested': node.depth > 0 }"
           role="treeitem"
           :aria-expanded="node.expanded"
           :style="{ '--tree-depth': node.depth }"
@@ -148,7 +154,7 @@ const roleBadges = {
           class="tree-row tree-file"
           role="treeitem"
           :aria-selected="selectedPath === node.path"
-          :class="{ 'is-selected': selectedPath === node.path }"
+          :class="{ 'is-selected': selectedPath === node.path, 'is-nested': node.depth > 0 }"
           :style="{ '--tree-depth': node.depth }"
           @click="emit('select', node.path)"
         >

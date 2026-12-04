@@ -1,7 +1,6 @@
 <script setup>
 import { computed, nextTick, ref, useTemplateRef, watch } from 'vue'
-import Button from 'primevue/button'
-import InputText from 'primevue/inputtext'
+import { buildFileGraph, ROLE_META } from '../../utils/workspaceAnatomy'
 import { parseSfcBlocks, splitTokensForMatches, tokenizeFileLines } from '../../utils/vueHighlight'
 import WorkspaceFileTree from './WorkspaceFileTree.vue'
 
@@ -10,12 +9,14 @@ const props = defineProps({
   sections: { type: Array, default: () => [] },
   files: { type: Array, default: () => [] },
   externalDependencies: { type: Array, default: () => [] },
+  fileNotes: { type: Object, default: () => ({}) },
   open: { type: Boolean, required: true },
 })
 
 const emit = defineEmits(['select-file'])
 
 const codeBlock = useTemplateRef('codeBlock')
+const searchInput = useTemplateRef('searchInput')
 const treeOpen = ref(true)
 const selectedPath = ref('')
 const activeTab = ref('all')
@@ -44,6 +45,17 @@ const activeFile = computed(
 )
 
 const isMultiFile = computed(() => effectiveFiles.value.length > 1)
+const fileGraph = computed(() => buildFileGraph(effectiveFiles.value))
+const activeFileRelation = computed(() => fileGraph.value[activeFile.value.path] ?? { uses: [], usedBy: [] })
+const activeFileRoleMeta = computed(() => ROLE_META[activeFile.value.role] ?? ROLE_META.module)
+const activeFileNote = computed(
+  () => props.fileNotes?.[activeFile.value.path] || activeFileRoleMeta.value.description,
+)
+
+function fileBasename(filePath) {
+  const parts = filePath.split('/')
+  return parts[parts.length - 1] || filePath
+}
 
 const dependencyChips = computed(() => {
   const chips = new Set()
@@ -122,6 +134,13 @@ const lineMatchMap = computed(() => {
   return map
 })
 
+function activeFileIconClass(file) {
+  if (file.language === 'vue') return 'pi-code tree-icon-vue'
+  if (file.language === 'css') return 'pi-palette tree-icon-css'
+  if (file.role === 'mock') return 'pi-database tree-icon-mock'
+  return 'pi-file tree-icon-js'
+}
+
 function tokensForLine(line) {
   const ranges = lineMatchMap.value.get(line.lineNumber)
   if (!ranges?.length) return line.tokens
@@ -144,6 +163,11 @@ function openFile(path) {
   selectedPath.value = path
   activeTab.value = 'all'
   if (codeBlock.value) codeBlock.value.scrollTop = 0
+}
+
+function clearQuery() {
+  query.value = ''
+  searchInput.value?.focus()
 }
 
 function scrollToLine(lineNumber) {
@@ -198,6 +222,35 @@ function blockLineCount(block) {
   return block.endLine - block.startLine + 1
 }
 
+let skipNextQueryWatch = false
+
+async function openFileAndSearch(targetPath, searchText = '') {
+  if (!effectiveFiles.value.some(file => file.path === targetPath)) return
+  selectedPath.value = targetPath
+  activeTab.value = 'all'
+
+  if (searchText) {
+    if (query.value !== searchText) {
+      skipNextQueryWatch = true
+      query.value = searchText
+    }
+    const targetIdx = allMatches.value.findIndex(match => match.filePath === targetPath)
+    matchIndex.value = targetIdx >= 0 ? targetIdx : 0
+    await nextTick()
+    await revealMatch()
+    return
+  }
+
+  if (query.value) {
+    skipNextQueryWatch = true
+    query.value = ''
+  }
+  await nextTick()
+  if (codeBlock.value) codeBlock.value.scrollTop = 0
+}
+
+defineExpose({ openFileAndSearch })
+
 watch(
   [() => props.source, () => props.files],
   () => {
@@ -223,6 +276,10 @@ watch(
 )
 
 watch(query, () => {
+  if (skipNextQueryWatch) {
+    skipNextQueryWatch = false
+    return
+  }
   matchIndex.value = 0
   revealMatch()
 })
@@ -230,41 +287,75 @@ watch(query, () => {
 
 <template>
   <div v-show="open" id="detail-source-code" class="customize-source-viewer">
-    <div class="workspace-toolbar d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
-      <div class="d-flex flex-wrap align-items-center gap-2">
+    <div class="workspace-toolbar">
+      <div class="workspace-toolbar-meta">
         <button
           v-if="isMultiFile"
           type="button"
           class="workspace-tree-toggle"
+          :class="{ 'is-open': treeOpen }"
           :aria-expanded="treeOpen"
           @click="treeOpen = !treeOpen"
         >
-          <i class="pi pi-bars" aria-hidden="true"></i>
-          <span>{{ treeOpen ? 'Hide files' : 'Show files' }}</span>
+          <i class="pi" :class="treeOpen ? 'pi-folder-open' : 'pi-folder'" aria-hidden="true"></i>
+          <span>Files</span>
           <span class="workspace-count-pill">{{ effectiveFiles.length }}</span>
         </button>
 
-        <div v-if="dependencyChips.length" class="d-flex flex-wrap align-items-center gap-1" aria-label="External dependencies">
+        <div v-if="dependencyChips.length" class="workspace-dep-list" aria-label="External dependencies">
           <span v-for="dep in dependencyChips" :key="dep" class="workspace-dep-chip">{{ dep }}</span>
         </div>
       </div>
 
-      <form role="search" aria-label="Vue workspace source" class="d-flex flex-wrap align-items-center gap-2" @submit.prevent="moveMatch(1)">
-        <label class="visually-hidden" for="source-search">Search workspace</label>
-        <InputText
-          id="source-search"
-          v-model="query"
-          type="search"
-          size="small"
-          :placeholder="isMultiFile ? 'Search all files...' : 'Search source...'"
-          autocomplete="off"
-          @keydown.shift.enter.prevent="moveMatch(-1)"
-        />
-        <Button type="button" label="Previous" size="small" text :disabled="!allMatches.length" @click="moveMatch(-1)" />
-        <Button type="submit" label="Next" size="small" text :disabled="!allMatches.length" />
-        <span v-if="query" role="status" class="small text-body-secondary">
-          {{ allMatches.length ? `${matchIndex + 1} of ${allMatches.length}` : 'No matches' }}
-        </span>
+      <form role="search" aria-label="Vue workspace source" class="workspace-search-group" @submit.prevent="moveMatch(1)">
+        <div class="workspace-search-field">
+          <i class="pi pi-search" aria-hidden="true"></i>
+          <label class="visually-hidden" for="source-search">Search workspace</label>
+          <input
+            id="source-search"
+            ref="searchInput"
+            v-model="query"
+            type="search"
+            :placeholder="isMultiFile ? 'Search all files…' : 'Search source…'"
+            autocomplete="off"
+            @keydown.shift.enter.prevent="moveMatch(-1)"
+            @keydown.esc.stop="clearQuery"
+          >
+          <span v-if="query" role="status" class="workspace-match-status">
+            {{ allMatches.length ? `${matchIndex + 1} / ${allMatches.length}` : '0' }}
+          </span>
+          <button
+            v-if="query"
+            type="button"
+            class="search-clear"
+            aria-label="Clear source search"
+            @click="clearQuery"
+          >
+            <i class="pi pi-times" aria-hidden="true"></i>
+          </button>
+        </div>
+
+        <div class="workspace-search-nav" role="group" aria-label="Search results navigation">
+          <button
+            type="button"
+            class="workspace-nav-btn"
+            aria-label="Previous match"
+            title="Previous match (Shift+Enter)"
+            :disabled="!allMatches.length"
+            @click="moveMatch(-1)"
+          >
+            <i class="pi pi-chevron-up" aria-hidden="true"></i>
+          </button>
+          <button
+            type="submit"
+            class="workspace-nav-btn"
+            aria-label="Next match"
+            title="Next match (Enter)"
+            :disabled="!allMatches.length"
+          >
+            <i class="pi pi-chevron-down" aria-hidden="true"></i>
+          </button>
+        </div>
       </form>
     </div>
 
@@ -278,38 +369,16 @@ watch(query, () => {
       />
 
       <div class="code-viewer workspace-code-pane">
-        <div class="code-viewer-bar">
-          <div class="d-flex flex-wrap align-items-center gap-2 min-w-0">
+        <div class="code-viewer-bar workspace-file-bar">
+          <div class="d-flex align-items-center gap-2 min-w-0">
+            <i class="pi workspace-file-icon" :class="activeFileIconClass(activeFile)" aria-hidden="true"></i>
             <nav class="workspace-breadcrumb" aria-label="Current file path">
               <template v-for="(part, index) in breadcrumbParts" :key="index">
                 <span v-if="index > 0" class="breadcrumb-sep" aria-hidden="true">/</span>
                 <span :class="{ 'breadcrumb-file': index === breadcrumbParts.length - 1 }">{{ part }}</span>
               </template>
-              <span class="workspace-line-count">{{ activeFile.lineCount }} lines</span>
             </nav>
-
-            <div v-if="blocks.length > 1" class="code-viewer-tabs" role="tablist" aria-label="Source sections">
-              <button
-                type="button"
-                role="tab"
-                class="code-tab"
-                :aria-selected="activeTab === 'all'"
-                @click="selectTab('all')"
-              >
-                All ({{ activeFile.lineCount }})
-              </button>
-              <button
-                v-for="block in blocks"
-                :key="block.id"
-                type="button"
-                role="tab"
-                class="code-tab"
-                :aria-selected="activeTab === block.id"
-                @click="selectTab(block.id)"
-              >
-                {{ block.label }} ({{ blockLineCount(block) }})
-              </button>
-            </div>
+            <span class="workspace-line-count">{{ activeFile.lineCount }} lines</span>
           </div>
 
           <button
@@ -322,6 +391,71 @@ watch(query, () => {
             <i class="pi pi-align-left" aria-hidden="true"></i>
             <span>Wrap</span>
           </button>
+        </div>
+
+        <div v-if="isMultiFile || activeFileNote" class="workspace-file-context">
+          <div class="d-flex flex-wrap align-items-center gap-2">
+            <span class="tree-role-badge" :data-role="activeFile.role">{{ activeFileRoleMeta.shortLabel }}</span>
+            <span class="workspace-file-note">{{ activeFileNote }}</span>
+          </div>
+          <div
+            v-if="activeFileRelation.uses.length || activeFileRelation.usedBy.length"
+            class="d-flex flex-wrap align-items-center gap-2 mt-1"
+          >
+            <div v-if="activeFileRelation.uses.length" class="context-dep-group">
+              <span class="context-dep-label">Uses:</span>
+              <button
+                v-for="targetPath in activeFileRelation.uses"
+                :key="`uses-${targetPath}`"
+                type="button"
+                class="context-dep-pill"
+                :title="`Open ${targetPath}`"
+                @click="openFile(targetPath)"
+              >
+                {{ fileBasename(targetPath) }}
+              </button>
+            </div>
+            <div v-if="activeFileRelation.usedBy.length" class="context-dep-group">
+              <span class="context-dep-label">Used by:</span>
+              <button
+                v-for="sourcePath in activeFileRelation.usedBy"
+                :key="`used-by-${sourcePath}`"
+                type="button"
+                class="context-dep-pill"
+                :title="`Open ${sourcePath}`"
+                @click="openFile(sourcePath)"
+              >
+                {{ fileBasename(sourcePath) }}
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div v-if="blocks.length > 1" class="workspace-tabs-bar">
+          <div class="code-viewer-tabs" role="tablist" aria-label="Source sections">
+            <button
+              type="button"
+              role="tab"
+              class="code-tab"
+              :aria-selected="activeTab === 'all'"
+              @click="selectTab('all')"
+            >
+              <span>All</span>
+              <span class="code-tab-count">{{ activeFile.lineCount }}</span>
+            </button>
+            <button
+              v-for="block in blocks"
+              :key="block.id"
+              type="button"
+              role="tab"
+              class="code-tab"
+              :aria-selected="activeTab === block.id"
+              @click="selectTab(block.id)"
+            >
+              <span>{{ block.label }}</span>
+              <span class="code-tab-count">{{ blockLineCount(block) }}</span>
+            </button>
+          </div>
         </div>
 
         <pre
@@ -354,7 +488,7 @@ watch(query, () => {
 }
 
 .source-line mark {
-  background: #ffe18a66;
+  background: #ffe18a59;
   color: #fff6d6;
   border-radius: 2px;
 }

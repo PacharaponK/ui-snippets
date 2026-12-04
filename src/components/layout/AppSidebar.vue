@@ -19,6 +19,10 @@ defineEmits(['navigate', 'close', 'toggle-collapse'])
 const customizeCategory = categories.find(item => item.id === customizeCategoryId)
 const standardCategories = categories.filter(item => item !== customizeCategory)
 
+const customizeCount = computed(
+  () => componentRegistry.value.filter(entry => entry.category === customizeCategoryId).length,
+)
+
 const categoryCounts = computed(() => {
   const available = props.framework === 'all'
     ? componentRegistry.value
@@ -100,6 +104,7 @@ const categoryCounts = computed(() => {
       >
         <i class="pi" :class="customizeCategory.icon" aria-hidden="true"></i>
         <span class="sidebar-text">{{ customizeCategory.name }}</span>
+        <span class="sidebar-count" aria-hidden="true">{{ customizeCount }}</span>
       </RouterLink>
     </nav>
 

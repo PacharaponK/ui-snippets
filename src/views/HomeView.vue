@@ -1,14 +1,35 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import ComponentCard from '../components/gallery/ComponentCard.vue'
 import { categories, componentRegistry, findFramework, frameworks } from '../data/componentRegistry'
+import { customizeCategoryId } from '../data/libraryAccess'
 import { galleryLocation, readGalleryFilters } from '../router/galleryLocation'
+import { summarizeCustomizeKit } from '../utils/workspaceAnatomy'
 
 const route = useRoute()
 const router = useRouter()
 const filters = computed(() => readGalleryFilters(route.query))
 const frameworkOptions = [{ id: 'all', name: 'All' }, ...frameworks]
+
+const isCustomizeGallery = computed(() => filters.value.category === customizeCategoryId)
+const customizeEntries = computed(() =>
+  componentRegistry.value.filter(entry => entry.category === customizeCategoryId),
+)
+const customizeKit = computed(() => summarizeCustomizeKit(customizeEntries.value))
+const activeTag = ref('all')
+
+watch(isCustomizeGallery, () => {
+  activeTag.value = 'all'
+})
+
+const topicOptions = computed(() => [
+  { id: 'all', name: 'All' },
+  ...customizeKit.value.filterTags.map(tag => ({
+    id: tag,
+    name: tag === 'kpi' ? 'KPI' : tag[0].toUpperCase() + tag.slice(1),
+  })),
+])
 
 const heading = computed(() => {
   const { category, framework } = filters.value
@@ -24,9 +45,12 @@ const results = computed(() => {
   return componentRegistry.value.filter(entry => {
     const matchesFramework = framework === 'all' || entry.framework === framework
     const matchesCategory = !category || entry.category === category
-    const searchable = [entry.name, ...entry.tags].join(' ').toLowerCase()
+    const matchesTopic = !isCustomizeGallery.value
+      || activeTag.value === 'all'
+      || entry.tags?.includes(activeTag.value)
+    const searchable = [entry.name, ...(entry.tags || [])].join(' ').toLowerCase()
 
-    return matchesFramework && matchesCategory && terms.every(term => searchable.includes(term))
+    return matchesFramework && matchesCategory && matchesTopic && terms.every(term => searchable.includes(term))
   })
 })
 
@@ -35,12 +59,58 @@ function selectFramework(framework) {
 }
 
 function clearFilters() {
-  router.push(galleryLocation())
+  activeTag.value = 'all'
+  router.push(isCustomizeGallery.value ? galleryLocation({ category: customizeCategoryId }) : galleryLocation())
 }
 </script>
 
 <template>
-  <section class="library-hero" aria-labelledby="library-title">
+  <section v-if="isCustomizeGallery" class="customize-overview-hero" aria-labelledby="customize-title">
+    <div class="d-flex flex-wrap align-items-start justify-content-between gap-3">
+      <div class="customize-hero-copy">
+        <div class="customize-eyebrow">
+          <i class="pi pi-sliders-h" aria-hidden="true"></i>
+          <span>Private Multi-File Workspace</span>
+        </div>
+        <h1 id="customize-title">Customize Workspace</h1>
+        <p>
+          Production-ready multi-file Vue components with auto-traced dependencies, shared design tokens, and guided edit maps.
+        </p>
+      </div>
+
+      <div class="d-flex flex-wrap gap-2 customize-stat-row">
+        <div class="customize-stat-pill">
+          <strong>{{ customizeKit.componentCount }}</strong>
+          <span>components</span>
+        </div>
+        <div class="customize-stat-pill">
+          <strong>{{ customizeKit.uniqueFileCount }}</strong>
+          <span>unique files</span>
+        </div>
+        <div class="customize-stat-pill">
+          <strong>{{ customizeKit.sharedFiles.length }}</strong>
+          <span>shared modules</span>
+        </div>
+      </div>
+    </div>
+
+    <div v-if="customizeKit.sharedFiles.length" class="shared-foundation-strip mt-3">
+      <span class="shared-foundation-label">Shared foundation:</span>
+      <div class="d-flex flex-wrap gap-2">
+        <span
+          v-for="shared in customizeKit.sharedFiles"
+          :key="shared.path"
+          class="shared-foundation-chip"
+          :title="`Used by: ${shared.usedByComponents.join(', ')}`"
+        >
+          <code>{{ shared.path }}</code>
+          <span class="shared-usage-count">used by {{ shared.usedByComponents.length }}</span>
+        </span>
+      </div>
+    </div>
+  </section>
+
+  <section v-else class="library-hero" aria-labelledby="library-title">
     <div class="hero-content">
       <h1 id="library-title">Component library</h1>
       <p>Browse live PrimeVue and Bootstrap examples, inspect the source, and copy reusable Vue snippets.</p>
@@ -68,7 +138,18 @@ function clearFilters() {
         <h2 id="gallery-heading">{{ heading }}</h2>
         <p aria-live="polite">{{ results.length }} {{ results.length === 1 ? 'component' : 'components' }}</p>
       </div>
-      <div class="framework-filter" role="group" aria-label="Filter by framework">
+      <div v-if="isCustomizeGallery" class="framework-filter" role="group" aria-label="Filter by topic">
+        <button
+          v-for="item in topicOptions"
+          :key="item.id"
+          type="button"
+          :aria-pressed="activeTag === item.id"
+          @click="activeTag = item.id"
+        >
+          {{ item.name }}
+        </button>
+      </div>
+      <div v-else class="framework-filter" role="group" aria-label="Filter by framework">
         <button
           v-for="item in frameworkOptions"
           :key="item.id"
@@ -81,7 +162,7 @@ function clearFilters() {
       </div>
     </div>
 
-    <div v-if="results.length" class="gallery-grid">
+    <div v-if="results.length" class="gallery-grid" :class="{ 'gallery-grid-customize': isCustomizeGallery }">
       <ComponentCard v-for="example in results" :key="example.id" :example="example" />
     </div>
     <div v-else class="empty-state">
