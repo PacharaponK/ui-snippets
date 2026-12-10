@@ -45,9 +45,18 @@ export const ROLE_META = {
 
 const ROLE_ORDER = Object.keys(ROLE_META)
 
+const PRIMEVUE_DISPLAY_NAMES = {
+  iconfield: 'IconField',
+  inputicon: 'InputIcon',
+  inputtext: 'InputText',
+  progressbar: 'ProgressBar',
+  selectbutton: 'SelectButton',
+}
+
 function formatPrimeVueName(specifier) {
   const slug = specifier.slice('primevue/'.length)
   if (!slug) return 'PrimeVue'
+  if (PRIMEVUE_DISPLAY_NAMES[slug]) return PRIMEVUE_DISPLAY_NAMES[slug]
   return slug
     .split(/[^a-zA-Z0-9]+/)
     .filter(Boolean)
@@ -145,6 +154,15 @@ export function extractRequirements(example = {}) {
       label: 'Bootstrap 5',
       detail: 'คลาสจัดวางเลย์เอาต์และระยะห่าง',
       kind: 'ui',
+    })
+  }
+
+  if (files.some(file => /\bbi-[a-z0-9-]+/.test(file.sourceCode || ''))) {
+    requirements.push({
+      id: 'bootstrap-icons',
+      label: 'Bootstrap Icons',
+      detail: 'ชุดไอคอน bi-*',
+      kind: 'icons',
     })
   }
 

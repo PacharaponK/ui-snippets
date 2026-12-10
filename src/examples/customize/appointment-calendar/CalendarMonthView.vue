@@ -1,4 +1,5 @@
 <script setup>
+import Tag from 'primevue/tag'
 import { monthDayFormat } from '../shared/dateUtils'
 
 // === Props & Events ===
@@ -12,7 +13,11 @@ const emit = defineEmits(['open-day'])
 
 <template>
   <div class="month-grid" role="grid" aria-label="สรุปตารางจองล่ามรายเดือน">
-    <div v-for="dayName in ['จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์', 'อาทิตย์']" :key="dayName" class="month-weekday">
+    <div
+      v-for="dayName in ['จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์', 'อาทิตย์']"
+      :key="dayName"
+      class="month-weekday px-3 py-2 bg-body-tertiary text-body-secondary fw-semibold small"
+    >
       {{ dayName }}
     </div>
     <button
@@ -21,7 +26,7 @@ const emit = defineEmits(['open-day'])
       type="button"
       class="month-cell"
       :class="{
-        'is-muted': !cell.inMonth,
+        'bg-body-tertiary text-body-secondary': !cell.inMonth,
         'is-today-cell': cell.key === todayKey && cell.inMonth,
         'is-holiday-cell': cell.isHoliday && cell.inMonth,
       }"
@@ -30,46 +35,48 @@ const emit = defineEmits(['open-day'])
       <div class="d-flex align-items-center justify-content-between w-100 gap-1">
         <div class="d-flex align-items-center gap-1">
           <span
-            class="month-day-num"
-            :class="{ 'is-today': cell.key === todayKey && cell.inMonth, 'is-holiday': cell.isHoliday && cell.inMonth }"
+            class="d-inline-flex align-items-center justify-content-center rounded-2 fw-bold"
+            :class="{
+              'bg-primary text-white': cell.key === todayKey && cell.inMonth,
+              'text-danger': cell.isHoliday && cell.inMonth,
+            }"
+            style="min-width: 1.45rem; height: 1.45rem; padding: 0 0.25rem; font-size: 0.74rem; font-variant-numeric: tabular-nums"
           >
             {{ !cell.inMonth ? monthDayFormat.format(cell.date) : cell.date.getDate() }}
           </span>
-          <span v-if="cell.key === todayKey && cell.inMonth" class="month-today-text">วันนี้</span>
+          <span v-if="cell.key === todayKey && cell.inMonth" class="text-primary fw-bold" style="font-size: 0.68rem">วันนี้</span>
         </div>
-        <span v-if="cell.inMonth && !cell.isWeekend && !cell.isHoliday" class="month-queue-badge">
-          {{ cell.queueCount }} คิว
-        </span>
+        <Tag v-if="cell.inMonth && !cell.isWeekend && !cell.isHoliday" :value="`${cell.queueCount} คิว`" severity="secondary" rounded />
       </div>
 
       <template v-if="cell.inMonth">
-        <div v-if="cell.isHoliday" class="month-center-badge">
-          <span class="holiday-pill"><span class="dot-red"></span>วันหยุดพิเศษ</span>
+        <div v-if="cell.isHoliday" class="d-flex flex-fill align-items-center justify-content-center w-100">
+          <Tag value="วันหยุดพิเศษ" severity="danger" rounded />
         </div>
-        <div v-else-if="cell.isWeekend" class="month-center-badge">
-          <span class="weekend-pill"><span class="dot-slate"></span>วันหยุด</span>
+        <div v-else-if="cell.isWeekend" class="d-flex flex-fill align-items-center justify-content-center w-100">
+          <Tag value="วันหยุด" severity="secondary" rounded />
         </div>
         <template v-else>
-          <div class="month-bar" aria-hidden="true">
-            <span v-if="cell.completed" class="month-seg-completed" :style="{ flexGrow: cell.completed }"></span>
-            <span v-if="cell.confirmed" class="month-seg-confirmed" :style="{ flexGrow: cell.confirmed }"></span>
-            <span v-if="cell.pending" class="month-seg-pending" :style="{ flexGrow: cell.pending }"></span>
-            <span v-if="cell.blocked" class="month-seg-blocked" :style="{ flexGrow: cell.blocked }"></span>
-            <span class="month-seg-track" :style="{ flexGrow: Math.max(1, 10 - cell.queueCount - cell.blocked) }"></span>
+          <div class="month-bar w-100 rounded-pill overflow-hidden" aria-hidden="true">
+            <span v-if="cell.completed" style="background: #a855f7" :style="{ flexGrow: cell.completed }"></span>
+            <span v-if="cell.confirmed" style="background: #10b981" :style="{ flexGrow: cell.confirmed }"></span>
+            <span v-if="cell.pending" style="background: #f59e0b" :style="{ flexGrow: cell.pending }"></span>
+            <span v-if="cell.blocked" style="background: #94a3b8" :style="{ flexGrow: cell.blocked }"></span>
+            <span style="background: #e2e8f0" :style="{ flexGrow: Math.max(1, 10 - cell.queueCount - cell.blocked) }"></span>
           </div>
-          <div class="month-stats-grid">
+          <div class="month-stats-grid w-100">
             <span v-if="cell.confirmed" class="month-stat" data-status="confirmed">ยืนยัน {{ cell.confirmed }}</span>
             <span v-if="cell.pending" class="month-stat" data-status="pending">รอยืนยัน {{ cell.pending }}</span>
             <span v-if="cell.completed" class="month-stat" data-status="completed">เสร็จสิ้น {{ cell.completed }}</span>
             <span v-if="cell.blocked" class="month-stat" data-status="blocked">ไม่ว่าง {{ cell.blocked }}</span>
-            <span v-if="cell.openWindows" class="month-stat month-stat-open">ว่าง {{ cell.openWindows }} ช่วง</span>
+            <span v-if="cell.openWindows" class="month-stat text-primary fw-semibold">ว่าง {{ cell.openWindows }} ช่วง</span>
           </div>
         </template>
       </template>
     </button>
   </div>
 
-  <footer class="schedule-footer d-flex align-items-center justify-content-between flex-wrap gap-2">
+  <footer class="schedule-footer d-flex align-items-center justify-content-between flex-wrap gap-2 px-3 py-2 border-top bg-white text-body-secondary" style="font-size: 0.72rem">
     <ul class="schedule-legend d-flex flex-wrap list-unstyled gap-3 mb-0">
       <li data-status="confirmed">ยืนยันแล้ว</li>
       <li data-status="pending">รอยืนยัน</li>
@@ -78,25 +85,18 @@ const emit = defineEmits(['open-day'])
       <li data-status="weekend">วันหยุด</li>
       <li data-status="holiday">วันหยุดพิเศษ</li>
     </ul>
-    <span class="schedule-empty">คลิกวันที่เพื่อดูตารางรายวัน · กรอบสีม่วงคือวันนี้</span>
+    <span>คลิกวันที่เพื่อดูตารางรายวัน · กรอบสีม่วงคือวันนี้</span>
   </footer>
 </template>
 
 <style scoped>
 /* === กริดภาพรวมรายเดือน === */
-.month-grid {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-}
+.month-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
 
-.month-weekday {
-  padding: 0.55rem 0.75rem;
-  border-right: 1px solid var(--sched-line);
-  border-bottom: 1px solid var(--sched-line);
-  background: var(--sched-surface-subtle);
-  color: var(--sched-muted);
-  font-size: 0.72rem;
-  font-weight: 600;
+.month-weekday,
+.month-cell {
+  border-right: 1px solid var(--p-surface-200, #e2e8f0);
+  border-bottom: 1px solid var(--p-surface-200, #e2e8f0);
 }
 
 .month-cell {
@@ -106,106 +106,30 @@ const emit = defineEmits(['open-day'])
   gap: 0.35rem;
   min-height: 7.25rem;
   padding: 0.55rem 0.65rem;
-  border: 0;
-  border-right: 1px solid var(--sched-line);
-  border-bottom: 1px solid var(--sched-line);
-  background: var(--sched-surface);
-  color: var(--sched-ink);
+  border-top: 0;
+  border-left: 0;
+  background: #fff;
   text-align: left;
   cursor: pointer;
 }
 
-.month-cell:hover {
-  background: var(--sched-surface-subtle);
-}
+.month-cell:hover { background: var(--p-surface-50, #f8fafc); }
+.month-cell.is-today-cell { background: #f5f7ff; box-shadow: inset 0 0 0 2px var(--sched-accent); }
+.month-cell.is-holiday-cell { border-top: 2px solid #ef4444; background: #fef2f2; }
 
-.month-cell.is-muted {
-  background: var(--sched-surface-subtle);
-  color: var(--sched-muted);
-}
-
-.month-cell.is-today-cell {
-  background: #f5f7ff;
-  box-shadow: inset 0 0 0 2px var(--sched-accent);
-}
-
-.month-cell.is-holiday-cell {
-  border-top: 2px solid #ef4444;
-  background: #fef2f2;
-}
-
-.month-day-num {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 1.45rem;
-  height: 1.45rem;
-  padding: 0 0.25rem;
-  border-radius: 0.35rem;
-  font-size: 0.74rem;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-
-.month-day-num.is-today {
-  background: var(--sched-accent);
-  color: #fff;
-}
-
-.month-day-num.is-holiday {
-  color: #dc2626;
-}
-
-.month-today-text {
-  color: var(--sched-accent);
-  font-size: 0.68rem;
-  font-weight: 700;
-}
-
-.month-queue-badge {
-  padding: 0.1rem 0.45rem;
-  border-radius: 999px;
-  background: var(--sched-surface-alt);
-  color: var(--sched-text);
-  font-size: 0.64rem;
-  font-weight: 700;
-}
-
-.month-center-badge {
-  display: flex;
-  flex: 1 1 auto;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-}
-
-.month-bar {
-  display: flex;
-  width: 100%;
-  height: 0.32rem;
-  overflow: hidden;
-  border-radius: 999px;
-  background: var(--sched-surface-alt);
-}
-
-.month-seg-completed { background: #a855f7; }
-.month-seg-confirmed { background: #10b981; }
-.month-seg-pending { background: #f59e0b; }
-.month-seg-blocked { background: #94a3b8; }
-.month-seg-track { background: #e2e8f0; }
+.month-bar { display: flex; height: 0.32rem; background: var(--p-surface-100, #f1f5f9); }
 
 .month-stats-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.15rem 0.35rem;
-  width: 100%;
 }
 
 .month-stat {
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
-  color: var(--sched-muted);
+  color: var(--p-surface-500, #64748b);
   font-size: 0.62rem;
   white-space: nowrap;
 }
@@ -216,10 +140,5 @@ const emit = defineEmits(['open-day'])
   border-radius: 50%;
   background: var(--status-dot, var(--sched-accent));
   content: '';
-}
-
-.month-stat-open {
-  color: var(--sched-accent);
-  font-weight: 600;
 }
 </style>

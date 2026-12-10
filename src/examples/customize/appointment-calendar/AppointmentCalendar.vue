@@ -1,8 +1,8 @@
 <script setup>
 import { computed, ref } from 'vue'
 import Button from 'primevue/button'
+import SelectButton from 'primevue/selectbutton'
 import '../shared/tokens.css'
-import SegmentedControl from '../shared/SegmentedControl.vue'
 import AppointmentDetailsDialog from './AppointmentDetailsDialog.vue'
 import AppointmentEditorDialog from './AppointmentEditorDialog.vue'
 import CalendarDayView from './CalendarDayView.vue'
@@ -64,30 +64,40 @@ function deleteFromDetails(id) {
 </script>
 
 <template>
-  <section class="appointment-calendar schedule-theme" :aria-label="`ตารางจองล่าม, ${dateLabel}`">
-    <div class="schedule-toolbar d-flex align-items-center justify-content-between flex-wrap gap-2">
+  <section
+    class="appointment-calendar schedule-theme border rounded-3 bg-white overflow-hidden w-100"
+    :aria-label="`ตารางจองล่าม, ${dateLabel}`"
+  >
+    <div class="schedule-toolbar d-flex align-items-center justify-content-between flex-wrap gap-2 p-3 border-bottom bg-white">
       <div class="d-flex align-items-center flex-wrap gap-2">
-        <h2 class="toolbar-date-title mb-0">{{ dateLabel }}</h2>
+        <h2 class="fs-6 fw-bold mb-0">{{ dateLabel }}</h2>
         <div class="d-flex align-items-center gap-1" role="group" aria-label="นำทางวันที่">
-          <Button unstyled class="schedule-button day-arrow" aria-label="ก่อนหน้า" @click="movePeriod(-1)">
-            <i class="pi pi-chevron-left" aria-hidden="true"></i>
+          <Button severity="secondary" outlined size="small" aria-label="ก่อนหน้า" @click="movePeriod(-1)">
+            <template #icon><i class="bi bi-chevron-left" aria-hidden="true"></i></template>
           </Button>
-          <Button unstyled class="schedule-button" label="วันนี้" @click="jumpToToday" />
-          <Button unstyled class="schedule-button day-arrow" aria-label="ถัดไป" @click="movePeriod(1)">
-            <i class="pi pi-chevron-right" aria-hidden="true"></i>
+          <Button severity="secondary" outlined size="small" label="วันนี้" @click="jumpToToday" />
+          <Button severity="secondary" outlined size="small" aria-label="ถัดไป" @click="movePeriod(1)">
+            <template #icon><i class="bi bi-chevron-right" aria-hidden="true"></i></template>
           </Button>
         </div>
       </div>
 
       <div class="d-flex align-items-center flex-wrap gap-2">
-        <SegmentedControl v-model="viewMode" :options="viewModes" aria-label="มุมมองปฏิทิน" />
-        <Button unstyled class="schedule-button" label="ปิดช่วงเวลา" @click="openCreateDialog('blocked')" />
-        <Button
-          unstyled
-          class="schedule-button schedule-primary"
-          label="+ จองล่ามใหม่"
-          @click="openCreateDialog('confirmed')"
+        <SelectButton
+          v-model="viewMode"
+          :options="viewModes"
+          option-label="label"
+          option-value="id"
+          :allow-empty="false"
+          size="small"
+          aria-label="มุมมองปฏิทิน"
         />
+        <Button severity="secondary" outlined size="small" label="ปิดช่วงเวลา" @click="openCreateDialog('blocked')">
+          <template #icon><i class="bi bi-slash-circle me-1" aria-hidden="true"></i></template>
+        </Button>
+        <Button size="small" label="จองล่ามใหม่" @click="openCreateDialog('confirmed')">
+          <template #icon><i class="bi bi-plus-lg me-1" aria-hidden="true"></i></template>
+        </Button>
       </div>
     </div>
 
@@ -139,36 +149,3 @@ function deleteFromDetails(id) {
     />
   </section>
 </template>
-
-<style scoped>
-.appointment-calendar {
-  width: 100%;
-  min-width: 0;
-  overflow: hidden;
-  border: 1px solid var(--sched-line);
-  border-radius: 0.75rem;
-  background: var(--sched-surface);
-}
-
-.schedule-toolbar {
-  padding: 0.75rem clamp(0.75rem, 2vw, 1.25rem);
-  border-bottom: 1px solid var(--sched-line);
-  background: var(--sched-surface);
-}
-
-.toolbar-date-title {
-  color: var(--sched-ink);
-  font-size: 1rem;
-  font-weight: 700;
-}
-
-.day-arrow {
-  width: 2.05rem;
-  padding-inline: 0;
-  color: var(--sched-accent);
-}
-
-.day-arrow .pi {
-  font-size: 0.72rem;
-}
-</style>

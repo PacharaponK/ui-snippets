@@ -2,6 +2,10 @@
 import { computed, ref, useId, watch } from 'vue'
 import Button from 'primevue/button'
 import Dialog from 'primevue/dialog'
+import InputText from 'primevue/inputtext'
+import Message from 'primevue/message'
+import Select from 'primevue/select'
+import SelectButton from 'primevue/selectbutton'
 import { formatTime } from '../shared/dateUtils'
 import { bookingStatuses, departments, meetingTopics, staff, statuses } from '../shared/scheduleData'
 import { lastMinute, lunchStart, times } from './calendarSeedData'
@@ -17,9 +21,12 @@ const emit = defineEmits(['update:visible'])
 
 // === สถานะฟอร์มและข้อความหัวข้อ ===
 const uid = useId()
-const dialogPt = { root: { class: 'schedule-theme', style: { fontFamily: 'var(--sched-font)' } } }
 const draft = ref(null)
 const error = ref('')
+
+const startTimeOptions = times.slice(0, -1).map(value => ({ label: formatTime(value), value }))
+const endTimeOptions = times.slice(1).map(value => ({ label: formatTime(value), value }))
+const statusOptions = bookingStatuses.map(value => ({ label: statuses[value], value }))
 
 watch(
   () => [props.visible, props.initialDraft],
@@ -87,164 +94,146 @@ function submit() {
     :visible="visible"
     modal
     :style="{ width: 'min(30rem, 94vw)' }"
-    :pt="dialogPt"
-    class="schedule-dialog"
     @update:visible="emit('update:visible', $event)"
   >
     <template #header>
       <div>
-        <div class="dialog-title-text">{{ editorTitle }}</div>
-        <div class="dialog-subtitle">{{ editorSubtitle }}</div>
+        <div class="fw-bold fs-6">{{ editorTitle }}</div>
+        <div class="small text-body-secondary">{{ editorSubtitle }}</div>
       </div>
     </template>
 
     <form v-if="draft" class="d-grid gap-3" @submit.prevent="submit">
       <template v-if="isBlock">
         <div>
-          <label class="form-label" :for="`${uid}-reason`">เหตุผล</label>
-          <input
+          <label class="form-label small fw-semibold" :for="`${uid}-reason`">เหตุผล</label>
+          <InputText
             :id="`${uid}-reason`"
             v-model="draft.name"
-            class="form-control"
+            size="small"
+            fluid
             placeholder="พักกลางวัน / เตรียมคำศัพท์ / แปลเอกสาร..."
             required
             autofocus
-          >
+          />
         </div>
       </template>
 
       <template v-else>
         <div>
-          <label class="form-label" :for="`${uid}-topic`">หัวข้อการประชุม / กิจกรรม</label>
-          <select
-            :id="`${uid}-topic`"
-            :value="draft.service"
-            class="form-select"
-            @change="onTopicChange($event.target.value)"
-          >
-            <option v-for="topic in meetingTopics" :key="topic.service" :value="topic.service">
-              {{ topic.label }}
-            </option>
-          </select>
+          <label class="form-label small fw-semibold" :for="`${uid}-topic`">หัวข้อการประชุม / กิจกรรม</label>
+          <Select
+            :input-id="`${uid}-topic`"
+            :model-value="draft.service"
+            :options="meetingTopics"
+            option-label="label"
+            option-value="service"
+            size="small"
+            fluid
+            @update:model-value="onTopicChange"
+          />
         </div>
         <div>
-          <label class="form-label" :for="`${uid}-name`">ชื่อผู้จอง</label>
-          <input
+          <label class="form-label small fw-semibold" :for="`${uid}-name`">ชื่อผู้จอง</label>
+          <InputText
             :id="`${uid}-name`"
             v-model="draft.name"
-            class="form-control"
+            size="small"
+            fluid
             placeholder="กรอกชื่อผู้จองหรือเบอร์ภายใน..."
             required
-          >
+          />
         </div>
       </template>
 
       <div class="row g-2">
         <div class="col">
-          <label class="form-label" :for="`${uid}-date`">วันที่</label>
-          <input :id="`${uid}-date`" v-model="draft.date" type="date" class="form-control" required>
+          <label class="form-label small fw-semibold" :for="`${uid}-date`">วันที่</label>
+          <InputText :id="`${uid}-date`" v-model="draft.date" type="date" size="small" fluid required />
         </div>
         <div class="col">
-          <label class="form-label" :for="`${uid}-staff`">ล่าม</label>
-          <select :id="`${uid}-staff`" v-model="draft.staffId" class="form-select">
-            <option v-for="person in staff" :key="person.id" :value="person.id">{{ person.name }}</option>
-          </select>
+          <label class="form-label small fw-semibold" :for="`${uid}-staff`">ล่าม</label>
+          <Select
+            :input-id="`${uid}-staff`"
+            v-model="draft.staffId"
+            :options="staff"
+            option-label="name"
+            option-value="id"
+            size="small"
+            fluid
+          />
         </div>
       </div>
 
       <div class="row g-2">
         <div class="col">
-          <label class="form-label" :for="`${uid}-start`">เวลาเริ่ม</label>
-          <select :id="`${uid}-start`" v-model="draft.start" class="form-select">
-            <option v-for="time in times.slice(0, -1)" :key="time" :value="time">{{ formatTime(time) }}</option>
-          </select>
+          <label class="form-label small fw-semibold" :for="`${uid}-start`">เวลาเริ่ม</label>
+          <Select
+            :input-id="`${uid}-start`"
+            v-model="draft.start"
+            :options="startTimeOptions"
+            option-label="label"
+            option-value="value"
+            size="small"
+            fluid
+          />
         </div>
         <div class="col">
-          <label class="form-label" :for="`${uid}-end`">เวลาสิ้นสุด</label>
-          <select :id="`${uid}-end`" v-model="draft.end" class="form-select">
-            <option v-for="time in times.slice(1)" :key="time" :value="time">{{ formatTime(time) }}</option>
-          </select>
+          <label class="form-label small fw-semibold" :for="`${uid}-end`">เวลาสิ้นสุด</label>
+          <Select
+            :input-id="`${uid}-end`"
+            v-model="draft.end"
+            :options="endTimeOptions"
+            option-label="label"
+            option-value="value"
+            size="small"
+            fluid
+          />
         </div>
       </div>
 
       <template v-if="!isBlock">
         <div class="row g-2">
           <div class="col">
-            <label class="form-label" :for="`${uid}-department`">แผนก</label>
-            <select :id="`${uid}-department`" v-model="draft.department" class="form-select">
-              <option v-for="dept in departments" :key="dept" :value="dept">{{ dept }}</option>
-            </select>
+            <label class="form-label small fw-semibold" :for="`${uid}-department`">แผนก</label>
+            <Select
+              :input-id="`${uid}-department`"
+              v-model="draft.department"
+              :options="departments"
+              size="small"
+              fluid
+            />
           </div>
           <div class="col">
-            <label class="form-label" :for="`${uid}-location`">ห้อง / สถานที่</label>
-            <input :id="`${uid}-location`" v-model="draft.location" class="form-control" placeholder="ROOM101">
+            <label class="form-label small fw-semibold" :for="`${uid}-location`">ห้อง / สถานที่</label>
+            <InputText :id="`${uid}-location`" v-model="draft.location" size="small" fluid placeholder="ROOM101" />
           </div>
         </div>
 
         <div>
-          <span class="form-label d-block">สถานะการจอง</span>
-          <div class="d-flex flex-wrap gap-2">
-            <button
-              v-for="status in bookingStatuses"
-              :key="status"
-              type="button"
-              class="status-toggle-pill"
-              :class="{ 'is-selected': draft.status === status }"
-              :data-status="status"
-              @click="draft.status = status"
-            >
-              <span class="status-toggle-dot"></span>
-              <span>{{ statuses[status] }}</span>
-            </button>
-          </div>
+          <span class="form-label small fw-semibold d-block">สถานะการจอง</span>
+          <SelectButton
+            v-model="draft.status"
+            :options="statusOptions"
+            option-label="label"
+            option-value="value"
+            :allow-empty="false"
+            size="small"
+            aria-label="สถานะการจอง"
+          />
         </div>
       </template>
 
-      <p v-else class="dialog-helper-text mb-0">
+      <p v-else class="small text-body-secondary mb-0">
         ช่วงเวลาที่ปิดจะแสดงเป็นแถบสีเทาและไม่สามารถจองซ้อนได้
       </p>
 
-      <p v-if="error" role="alert" class="text-danger small mb-0">{{ error }}</p>
+      <Message v-if="error" severity="error" size="small" :closable="false">{{ error }}</Message>
 
-      <div class="dialog-footer-bar d-flex justify-content-end flex-wrap gap-2">
-        <Button unstyled type="button" class="schedule-button" label="ยกเลิก" @click="emit('update:visible', false)" />
-        <Button unstyled type="submit" class="schedule-button schedule-primary" :label="saveLabel" />
+      <div class="d-flex justify-content-end flex-wrap gap-2 border-top pt-3">
+        <Button type="button" severity="secondary" outlined size="small" label="ยกเลิก" @click="emit('update:visible', false)" />
+        <Button type="submit" size="small" :label="saveLabel" />
       </div>
     </form>
   </Dialog>
 </template>
-
-<style scoped>
-/* === ปุ่มเลือกสถานะและคำอธิบาย === */
-.status-toggle-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.35rem 0.9rem;
-  border: 1px solid var(--sched-control-border);
-  border-radius: 999px;
-  background: var(--sched-surface);
-  color: var(--sched-text);
-  font-size: 0.78rem;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.status-toggle-pill.is-selected {
-  border-color: var(--status-dot);
-  background: var(--status-fill);
-  color: var(--status-title);
-}
-
-.status-toggle-dot {
-  width: 0.45rem;
-  height: 0.45rem;
-  border-radius: 50%;
-  background: var(--status-dot);
-}
-
-.dialog-helper-text {
-  color: var(--sched-muted);
-  font-size: 0.74rem;
-}
-</style>

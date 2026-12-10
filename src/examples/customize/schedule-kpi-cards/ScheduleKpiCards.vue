@@ -1,7 +1,9 @@
 <script setup>
 import { computed, ref } from 'vue'
-import '../shared/tokens.css'
-import SegmentedControl from '../shared/SegmentedControl.vue'
+import Card from 'primevue/card'
+import ProgressBar from 'primevue/progressbar'
+import SelectButton from 'primevue/selectbutton'
+import Tag from 'primevue/tag'
 import { defaultKpiPeriods } from './kpiSeedData'
 
 // === Props & สถานะช่วงเวลา ===
@@ -11,182 +13,142 @@ const props = defineProps({
 
 const selectedPeriod = ref('day')
 const metrics = computed(() => props.periods.find(item => item.id === selectedPeriod.value) ?? props.periods[0])
+
+const badgeSeverities = {
+  green: 'success',
+  neutral: 'secondary',
+}
+
+const progressPt = computed(() => (
+  metrics.value.utilization >= 85
+    ? { value: { style: { background: '#d97706' } } }
+    : undefined
+))
 </script>
 
 <template>
-  <section class="schedule-kpi-section schedule-theme" aria-label="สรุปสถิติการจองล่าม">
+  <section class="schedule-kpi-section w-100" aria-label="สรุปสถิติการจองล่าม">
     <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
-      <span class="kpi-section-caption">ภาพรวมตัวเลขสำคัญ</span>
-      <SegmentedControl v-model="selectedPeriod" :options="periods" aria-label="ช่วงเวลาสถิติ" />
+      <span class="small fw-semibold text-body-secondary">ภาพรวมตัวเลขสำคัญ</span>
+      <SelectButton
+        v-model="selectedPeriod"
+        :options="periods"
+        option-label="label"
+        option-value="id"
+        :allow-empty="false"
+        size="small"
+        aria-label="ช่วงเวลาสถิติ"
+      />
     </div>
 
-    <div class="kpi-grid">
-      <div class="kpi-card">
-        <div class="d-flex align-items-start justify-content-between gap-2">
-          <div>
-            <div class="kpi-label">{{ metrics.bookingTitle }}</div>
-            <div class="d-flex align-items-baseline flex-wrap gap-2 mt-1">
-              <span class="kpi-value">{{ metrics.bookingCount }}</span>
-              <span class="kpi-badge" :class="`kpi-badge-${metrics.bookingBadgeTone}`">{{ metrics.bookingBadge }}</span>
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-xl-4 g-3 kpi-grid">
+      <div class="col">
+        <Card class="h-100 border shadow-none" :pt="{ body: { class: 'p-3' } }">
+          <template #content>
+            <div class="d-flex align-items-start justify-content-between gap-2">
+              <div>
+                <div class="small text-body-secondary fw-medium">{{ metrics.bookingTitle }}</div>
+                <div class="d-flex align-items-baseline flex-wrap gap-2 mt-1">
+                  <span class="fs-4 fw-bold lh-1">{{ metrics.bookingCount }}</span>
+                  <Tag
+                    :value="metrics.bookingBadge"
+                    :severity="badgeSeverities[metrics.bookingBadgeTone] || 'secondary'"
+                    rounded
+                  />
+                </div>
+              </div>
+              <span
+                class="d-inline-flex align-items-center justify-content-center rounded-3 bg-primary-subtle text-primary flex-shrink-0"
+                style="width: 2rem; height: 2rem"
+                aria-hidden="true"
+              >
+                <i class="bi bi-calendar3"></i>
+              </span>
             </div>
-          </div>
-          <span class="kpi-icon kpi-icon-indigo" aria-hidden="true"><i class="pi pi-calendar"></i></span>
-        </div>
-        <div class="kpi-sub mt-2">{{ metrics.bookingSub }}</div>
+            <div class="text-body-secondary mt-2" style="font-size: 0.72rem">{{ metrics.bookingSub }}</div>
+          </template>
+        </Card>
       </div>
 
-      <div class="kpi-card">
-        <div class="d-flex align-items-start justify-content-between gap-2">
-          <div>
-            <div class="kpi-label">{{ metrics.utilTitle }}</div>
-            <div class="d-flex align-items-baseline flex-wrap gap-2 mt-1">
-              <span class="kpi-value">{{ metrics.utilization }}%</span>
-              <span class="kpi-badge kpi-badge-indigo">{{ metrics.utilBadge }}</span>
+      <div class="col">
+        <Card class="h-100 border shadow-none" :pt="{ body: { class: 'p-3' } }">
+          <template #content>
+            <div class="d-flex align-items-start justify-content-between gap-2">
+              <div>
+                <div class="small text-body-secondary fw-medium">{{ metrics.utilTitle }}</div>
+                <div class="d-flex align-items-baseline flex-wrap gap-2 mt-1">
+                  <span class="fs-4 fw-bold lh-1">{{ metrics.utilization }}%</span>
+                  <Tag :value="metrics.utilBadge" severity="info" rounded />
+                </div>
+              </div>
+              <span
+                class="d-inline-flex align-items-center justify-content-center rounded-3 bg-success-subtle text-success flex-shrink-0"
+                style="width: 2rem; height: 2rem"
+                aria-hidden="true"
+              >
+                <i class="bi bi-lightning-charge"></i>
+              </span>
             </div>
-          </div>
-          <span class="kpi-icon kpi-icon-green" aria-hidden="true"><i class="pi pi-bolt"></i></span>
-        </div>
-        <div class="kpi-progress mt-3" aria-hidden="true">
-          <div
-            class="kpi-progress-fill"
-            :class="{ 'is-high': metrics.utilization >= 85 }"
-            :style="{ width: `${metrics.utilization}%` }"
-          ></div>
-        </div>
+            <div class="kpi-progress mt-3">
+              <ProgressBar
+                :value="metrics.utilization"
+                :show-value="false"
+                :pt="progressPt"
+                style="height: 0.42rem"
+                aria-label="อัตราการใช้งานล่าม"
+              />
+            </div>
+          </template>
+        </Card>
       </div>
 
-      <div class="kpi-card">
-        <div class="d-flex align-items-start justify-content-between gap-2">
-          <div>
-            <div class="kpi-label">{{ metrics.hoursTitle }}</div>
-            <div class="d-flex align-items-baseline flex-wrap gap-2 mt-1">
-              <span class="kpi-value">{{ metrics.totalHours }}</span>
-              <span class="kpi-badge kpi-badge-green">{{ metrics.hoursBadge }}</span>
+      <div class="col">
+        <Card class="h-100 border shadow-none" :pt="{ body: { class: 'p-3' } }">
+          <template #content>
+            <div class="d-flex align-items-start justify-content-between gap-2">
+              <div>
+                <div class="small text-body-secondary fw-medium">{{ metrics.hoursTitle }}</div>
+                <div class="d-flex align-items-baseline flex-wrap gap-2 mt-1">
+                  <span class="fs-4 fw-bold lh-1">{{ metrics.totalHours }}</span>
+                  <Tag :value="metrics.hoursBadge" severity="success" rounded />
+                </div>
+              </div>
+              <span
+                class="d-inline-flex align-items-center justify-content-center rounded-3 bg-info-subtle text-info-emphasis flex-shrink-0"
+                style="width: 2rem; height: 2rem"
+                aria-hidden="true"
+              >
+                <i class="bi bi-clock"></i>
+              </span>
             </div>
-          </div>
-          <span class="kpi-icon kpi-icon-purple" aria-hidden="true"><i class="pi pi-clock"></i></span>
-        </div>
-        <div class="kpi-sub mt-2">{{ metrics.avgText }}</div>
+            <div class="text-body-secondary mt-2" style="font-size: 0.72rem">{{ metrics.avgText }}</div>
+          </template>
+        </Card>
       </div>
 
-      <div class="kpi-card">
-        <div class="d-flex align-items-start justify-content-between gap-2">
-          <div>
-            <div class="kpi-label">{{ metrics.pendingTitle }}</div>
-            <div class="d-flex align-items-baseline flex-wrap gap-2 mt-1">
-              <span class="kpi-value">{{ metrics.pendingValue }}</span>
-              <span class="kpi-badge kpi-badge-amber">{{ metrics.pendingBadge }}</span>
+      <div class="col">
+        <Card class="h-100 border shadow-none" :pt="{ body: { class: 'p-3' } }">
+          <template #content>
+            <div class="d-flex align-items-start justify-content-between gap-2">
+              <div>
+                <div class="small text-body-secondary fw-medium">{{ metrics.pendingTitle }}</div>
+                <div class="d-flex align-items-baseline flex-wrap gap-2 mt-1">
+                  <span class="fs-4 fw-bold lh-1">{{ metrics.pendingValue }}</span>
+                  <Tag :value="metrics.pendingBadge" severity="warn" rounded />
+                </div>
+              </div>
+              <span
+                class="d-inline-flex align-items-center justify-content-center rounded-3 bg-warning-subtle text-warning-emphasis flex-shrink-0"
+                style="width: 2rem; height: 2rem"
+                aria-hidden="true"
+              >
+                <i class="bi bi-hourglass-split"></i>
+              </span>
             </div>
-          </div>
-          <span class="kpi-icon kpi-icon-amber" aria-hidden="true"><i class="pi pi-hourglass"></i></span>
-        </div>
-        <div class="kpi-sub mt-2">{{ metrics.pendingSub }}</div>
+            <div class="text-body-secondary mt-2" style="font-size: 0.72rem">{{ metrics.pendingSub }}</div>
+          </template>
+        </Card>
       </div>
     </div>
   </section>
 </template>
-
-<style scoped>
-/* === กริดการ์ด KPI === */
-.schedule-kpi-section {
-  width: 100%;
-  min-width: 0;
-}
-
-.kpi-section-caption {
-  color: var(--sched-muted);
-  font-size: 0.78rem;
-  font-weight: 600;
-}
-
-.kpi-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0.75rem;
-}
-
-@media (max-width: 991px) {
-  .kpi-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 575px) {
-  .kpi-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
-.kpi-card {
-  padding: 0.9rem 1rem;
-  border: 1px solid var(--sched-line);
-  border-radius: 0.75rem;
-  background: var(--sched-surface);
-}
-
-.kpi-label {
-  color: var(--sched-muted);
-  font-size: 0.75rem;
-  font-weight: 500;
-}
-
-.kpi-value {
-  color: var(--sched-ink);
-  font-size: 1.35rem;
-  font-weight: 700;
-  line-height: 1.15;
-  font-variant-numeric: tabular-nums;
-}
-
-.kpi-badge {
-  display: inline-flex;
-  align-items: center;
-  padding: 0.125rem 0.45rem;
-  border-radius: 999px;
-  font-size: 0.68rem;
-  font-weight: 600;
-}
-
-.kpi-badge-green { background: #ecfdf5; color: #059669; }
-.kpi-badge-neutral { background: var(--sched-surface-alt); color: #475569; }
-.kpi-badge-indigo { background: var(--sched-tint); color: var(--sched-accent); }
-.kpi-badge-amber { background: #fffbeb; color: #b45309; }
-
-.kpi-icon {
-  display: grid;
-  flex: 0 0 auto;
-  place-items: center;
-  width: 2rem;
-  height: 2rem;
-  border-radius: 0.5rem;
-  font-size: 0.9rem;
-}
-
-.kpi-icon-indigo { background: var(--sched-tint); color: var(--sched-accent); }
-.kpi-icon-green { background: #ecfdf5; color: #059669; }
-.kpi-icon-purple { background: #faf5ff; color: #7e22ce; }
-.kpi-icon-amber { background: #fffbeb; color: #d97706; }
-
-.kpi-sub {
-  color: var(--sched-muted);
-  font-size: 0.7rem;
-}
-
-.kpi-progress {
-  height: 0.375rem;
-  overflow: hidden;
-  border-radius: 999px;
-  background: var(--sched-surface-alt);
-}
-
-.kpi-progress-fill {
-  height: 100%;
-  border-radius: 999px;
-  background: var(--sched-accent);
-  transition: width 0.2s ease;
-}
-
-.kpi-progress-fill.is-high {
-  background: #d97706;
-}
-</style>

@@ -33,6 +33,13 @@ export const statuses = {
   blocked: 'ไม่ว่าง',
 }
 
+export const statusSeverities = {
+  confirmed: 'success',
+  pending: 'warn',
+  completed: 'secondary',
+  blocked: 'contrast',
+}
+
 export const statusItems = [
   { key: 'confirmed', label: statuses.confirmed, dot: '#059669', count: 14 },
   { key: 'pending', label: statuses.pending, dot: '#d97706', count: 8 },

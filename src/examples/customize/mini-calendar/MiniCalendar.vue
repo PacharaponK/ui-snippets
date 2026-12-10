@@ -1,6 +1,9 @@
 <script setup>
 import { computed, ref } from 'vue'
-import '../shared/tokens.css'
+import Button from 'primevue/button'
+import Card from 'primevue/card'
+import SelectButton from 'primevue/selectbutton'
+import Tag from 'primevue/tag'
 import {
   addDays,
   dateKey,
@@ -12,7 +15,6 @@ import {
   startOfWeek,
   thaiShortMonths,
 } from '../shared/dateUtils'
-import SegmentedControl from '../shared/SegmentedControl.vue'
 
 // === สถานะวันที่ที่เลือกและตัวสลับโหมด ===
 const pickerModes = [
@@ -83,208 +85,113 @@ function selectMonthIndex(monthIndex) {
 </script>
 
 <template>
-  <section class="mini-calendar-wrap schedule-theme mx-auto" aria-label="ปฏิทินย่อ">
+  <section class="mini-calendar-wrap w-100 mx-auto" style="max-width: 17rem" aria-label="ปฏิทินย่อ">
     <div class="d-flex justify-content-center mb-2">
-      <SegmentedControl v-model="pickerMode" :options="pickerModes" aria-label="รูปแบบปฏิทินย่อ" size="sm" />
+      <SelectButton
+        v-model="pickerMode"
+        :options="pickerModes"
+        option-label="label"
+        option-value="id"
+        :allow-empty="false"
+        size="small"
+        aria-label="รูปแบบปฏิทินย่อ"
+      />
     </div>
 
-    <div class="sidebar-card">
-      <template v-if="pickerMode === 'month'">
-        <div class="d-flex align-items-center justify-content-between mb-2">
-          <span class="mini-title">พ.ศ. {{ selectedDate.getFullYear() + 543 }}</span>
-          <div class="d-flex gap-1">
-            <button type="button" class="mini-nav-btn" aria-label="ปีก่อนหน้า" @click="moveYear(-1)">
-              <i class="pi pi-angle-left" aria-hidden="true"></i>
-            </button>
-            <button type="button" class="mini-nav-btn" aria-label="ปีถัดไป" @click="moveYear(1)">
-              <i class="pi pi-angle-right" aria-hidden="true"></i>
+    <Card class="border shadow-none" :pt="{ body: { class: 'p-3' } }">
+      <template #content>
+        <template v-if="pickerMode === 'month'">
+          <div class="d-flex align-items-center justify-content-between mb-2">
+            <span class="small fw-bold">พ.ศ. {{ selectedDate.getFullYear() + 543 }}</span>
+            <div class="d-flex gap-1">
+              <Button text rounded size="small" aria-label="ปีก่อนหน้า" @click="moveYear(-1)">
+                <template #icon><i class="bi bi-chevron-left" aria-hidden="true"></i></template>
+              </Button>
+              <Button text rounded size="small" aria-label="ปีถัดไป" @click="moveYear(1)">
+                <template #icon><i class="bi bi-chevron-right" aria-hidden="true"></i></template>
+              </Button>
+            </div>
+          </div>
+          <div class="row row-cols-3 g-2">
+            <div v-for="(label, idx) in thaiShortMonths" :key="label" class="col">
+              <Button
+                size="small"
+                :label="label"
+                :outlined="selectedDate.getMonth() !== idx"
+                :severity="selectedDate.getMonth() === idx ? undefined : 'secondary'"
+                class="w-100"
+                @click="selectMonthIndex(idx)"
+              />
+            </div>
+          </div>
+          <div v-if="specialHolidayDaysLabel" class="mt-2">
+            <Tag :value="specialHolidayDaysLabel" severity="danger" rounded />
+          </div>
+        </template>
+
+        <template v-else>
+          <div class="d-flex align-items-center justify-content-between mb-2">
+            <span class="small fw-bold">{{ monthTitleFormat.format(cursorMonth) }}</span>
+            <div class="d-flex gap-1">
+              <Button text rounded size="small" aria-label="เดือนก่อนหน้า" @click="moveMonth(-1)">
+                <template #icon><i class="bi bi-chevron-left" aria-hidden="true"></i></template>
+              </Button>
+              <Button text rounded size="small" aria-label="เดือนถัดไป" @click="moveMonth(1)">
+                <template #icon><i class="bi bi-chevron-right" aria-hidden="true"></i></template>
+              </Button>
+            </div>
+          </div>
+          <div class="mini-weekdays text-center text-body-secondary fw-semibold mb-1">
+            <span v-for="wd in ['จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส', 'อา']" :key="wd">{{ wd }}</span>
+          </div>
+          <div class="mini-days-grid">
+            <button
+              v-for="cell in miniCalendarCells"
+              :key="cell.key"
+              type="button"
+              class="mini-day-btn"
+              :class="{
+                'text-body-tertiary': !cell.inMonth,
+                'text-danger': cell.isWeekend && cell.inMonth,
+                'is-holiday': cell.isHoliday && cell.inMonth,
+                'is-selected': cell.key === selectedDateKey,
+              }"
+              @click="selectDate(cell.date)"
+            >
+              {{ cell.date.getDate() }}
             </button>
           </div>
-        </div>
-        <div class="mini-months-grid">
-          <button
-            v-for="(label, idx) in thaiShortMonths"
-            :key="label"
-            type="button"
-            class="mini-month-btn"
-            :class="{ 'is-active': selectedDate.getMonth() === idx }"
-            @click="selectMonthIndex(idx)"
-          >
-            {{ label }}
-          </button>
-        </div>
-        <div v-if="specialHolidayDaysLabel" class="mini-holiday-note mt-2">
-          <span class="dot-red" aria-hidden="true"></span>
-          <span>{{ specialHolidayDaysLabel }}</span>
-        </div>
+        </template>
       </template>
+    </Card>
 
-      <template v-else>
-        <div class="d-flex align-items-center justify-content-between mb-2">
-          <span class="mini-title">{{ monthTitleFormat.format(cursorMonth) }}</span>
-          <div class="d-flex gap-1">
-            <button type="button" class="mini-nav-btn" aria-label="เดือนก่อนหน้า" @click="moveMonth(-1)">
-              <i class="pi pi-angle-left" aria-hidden="true"></i>
-            </button>
-            <button type="button" class="mini-nav-btn" aria-label="เดือนถัดไป" @click="moveMonth(1)">
-              <i class="pi pi-angle-right" aria-hidden="true"></i>
-            </button>
-          </div>
-        </div>
-        <div class="mini-weekdays">
-          <span v-for="wd in ['จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส', 'อา']" :key="wd">{{ wd }}</span>
-        </div>
-        <div class="mini-days-grid">
-          <button
-            v-for="cell in miniCalendarCells"
-            :key="cell.key"
-            type="button"
-            class="mini-day-btn"
-            :class="{
-              'is-outside': !cell.inMonth,
-              'is-weekend': cell.isWeekend && cell.inMonth,
-              'is-holiday': cell.isHoliday && cell.inMonth,
-              'is-selected': cell.key === selectedDateKey,
-            }"
-            @click="selectDate(cell.date)"
-          >
-            {{ cell.date.getDate() }}
-          </button>
-        </div>
-      </template>
-    </div>
-
-    <div class="selected-caption text-center mt-2">
+    <div class="text-center text-body-secondary mt-2" style="font-size: 0.75rem">
       เลือกอยู่: <strong>{{ fullDateFormat.format(selectedDate) }}</strong>
     </div>
   </section>
 </template>
 
 <style scoped>
-/* === สไตล์ปฏิทินขนาดย่อ === */
-.mini-calendar-wrap {
-  width: 100%;
-  max-width: 16rem;
-}
-
-.sidebar-card {
-  padding: 0.85rem;
-  border: 1px solid var(--sched-line);
-  border-radius: 0.75rem;
-  background: var(--sched-surface);
-}
-
-.mini-title {
-  color: var(--sched-ink);
-  font-size: 0.8rem;
-  font-weight: 700;
-}
-
-.mini-nav-btn {
-  display: grid;
-  place-items: center;
-  width: 1.45rem;
-  height: 1.45rem;
-  border: 0;
-  border-radius: 0.35rem;
-  background: transparent;
-  color: var(--sched-muted);
-  font-size: 0.75rem;
-  cursor: pointer;
-}
-
-.mini-nav-btn:hover {
-  background: var(--sched-surface-alt);
-  color: var(--sched-ink);
-}
-
+/* === กริดปฏิทิน 7 คอลัมน์ === */
 .mini-weekdays,
 .mini-days-grid {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  text-align: center;
-}
-
-.mini-weekdays span {
-  padding-bottom: 0.25rem;
-  color: var(--sched-muted);
-  font-size: 0.64rem;
-  font-weight: 600;
+  font-size: 0.72rem;
 }
 
 .mini-day-btn {
   display: grid;
   place-items: center;
-  height: 1.65rem;
+  height: 1.8rem;
   border: 0;
   border-radius: 999px;
   background: transparent;
-  color: var(--sched-text);
-  font-size: 0.7rem;
-  font-weight: 500;
+  color: inherit;
   cursor: pointer;
 }
 
-.mini-day-btn:hover {
-  background: var(--sched-surface-alt);
-}
-
-.mini-day-btn.is-outside {
-  color: var(--sched-control-border);
-}
-
-.mini-day-btn.is-weekend {
-  color: var(--sched-now);
-}
-
-.mini-day-btn.is-holiday {
-  border: 1px solid #fca5a5;
-  background: #fef2f2;
-  color: #dc2626;
-  font-weight: 700;
-}
-
-.mini-day-btn.is-selected {
-  border: 0;
-  background: var(--sched-accent);
-  color: #fff;
-  font-weight: 700;
-}
-
-.mini-months-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.35rem;
-}
-
-.mini-month-btn {
-  height: 1.9rem;
-  border: 1px solid var(--sched-line);
-  border-radius: 0.4rem;
-  background: var(--sched-surface);
-  color: var(--sched-text);
-  font-size: 0.72rem;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.mini-month-btn.is-active {
-  border-color: var(--sched-accent);
-  background: var(--sched-accent);
-  color: #fff;
-}
-
-.mini-holiday-note {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  color: #dc2626;
-  font-size: 0.68rem;
-  font-weight: 600;
-}
-
-.selected-caption {
-  color: var(--sched-muted);
-  font-size: 0.72rem;
-}
+.mini-day-btn:hover { background: var(--p-surface-100, #f1f5f9); }
+.mini-day-btn.is-holiday { border: 1px solid #fca5a5; background: #fef2f2; color: #dc2626; font-weight: 700; }
+.mini-day-btn.is-selected { background: var(--p-primary-600, #4f46e5); color: #fff; font-weight: 700; }
 </style>

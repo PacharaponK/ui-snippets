@@ -38,15 +38,12 @@ test('collectWorkspaceFiles auto-traces only dependencies used by each customize
   const miniPaths = miniWs.workspaceFiles.map(file => file.path)
 
   assert.ok(miniPaths.includes('mini-calendar/MiniCalendar.vue'))
-  assert.ok(miniPaths.includes('shared/tokens.css'))
   assert.ok(miniPaths.includes('shared/dateUtils.js'))
-  assert.ok(miniPaths.includes('shared/SegmentedControl.vue'))
   assert.equal(miniPaths.some(item => item.startsWith('appointment-calendar/')), false)
   assert.equal(miniPaths.includes('shared/scheduleData.js'), false)
 
   const miniEntry = miniWs.workspaceFiles.find(file => file.role === 'entry')
-  assert.equal(miniEntry.imports['../shared/tokens.css'], 'shared/tokens.css')
-  assert.equal(miniEntry.imports['../shared/SegmentedControl.vue'], 'shared/SegmentedControl.vue')
+  assert.equal(miniEntry.imports['../shared/dateUtils'], 'shared/dateUtils.js')
 
   const calPath = fileURLToPath(new URL('../src/examples/customize/appointment-calendar/AppointmentCalendar.vue', import.meta.url))
   const calWs = await collectWorkspaceFiles(calPath)
@@ -66,18 +63,33 @@ test('collectWorkspaceFiles auto-traces only dependencies used by each customize
     'shared/tokens.css',
     'shared/dateUtils.js',
     'shared/scheduleData.js',
-    'shared/SegmentedControl.vue',
   ]) {
     assert.ok(calPaths.includes(expected), `Expected ${expected} in AppointmentCalendar workspace`)
   }
-  assert.deepEqual(calWs.externalDependencies, ['primevue/button', 'primevue/dialog', 'vue'])
+  assert.deepEqual(calWs.externalDependencies, [
+    'primevue/avatar',
+    'primevue/button',
+    'primevue/dialog',
+    'primevue/divider',
+    'primevue/inputtext',
+    'primevue/message',
+    'primevue/select',
+    'primevue/selectbutton',
+    'primevue/tag',
+    'vue',
+  ])
 
   const kpiPath = fileURLToPath(new URL('../src/examples/customize/schedule-kpi-cards/ScheduleKpiCards.vue', import.meta.url))
   const kpiWs = await collectWorkspaceFiles(kpiPath)
   const kpiPaths = kpiWs.workspaceFiles.map(file => file.path)
-  assert.ok(kpiPaths.includes('schedule-kpi-cards/kpiSeedData.js'))
-  assert.ok(kpiPaths.includes('shared/SegmentedControl.vue'))
-  assert.ok(kpiPaths.includes('shared/tokens.css'))
+  assert.deepEqual(kpiPaths, ['schedule-kpi-cards/ScheduleKpiCards.vue', 'schedule-kpi-cards/kpiSeedData.js'])
+  assert.deepEqual(kpiWs.externalDependencies, [
+    'primevue/card',
+    'primevue/progressbar',
+    'primevue/selectbutton',
+    'primevue/tag',
+    'vue',
+  ])
 })
 
 test('collectWorkspaceFiles handles circular JS imports without infinite recursion', async () => {

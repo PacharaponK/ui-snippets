@@ -119,8 +119,13 @@ export function createZipBlob(files) {
   return new Blob([createZipBytes(files)], { type: 'application/zip' })
 }
 
-function summarizePackageNames(externalDependencies = []) {
-  const packages = new Set(['vue', 'bootstrap', 'primeicons'])
+function summarizePackageNames(externalDependencies = [], files = []) {
+  const hasBootstrapIcons = files.some(file => /\bbi-[a-z0-9-]+/.test(file.sourceCode || ''))
+  const hasPrimeIcons = files.some(file => /\bpi-[a-z0-9-]+/.test(file.sourceCode || ''))
+  const packages = new Set(['vue', 'bootstrap'])
+  if (hasBootstrapIcons) packages.add('bootstrap-icons')
+  if (hasPrimeIcons || !hasBootstrapIcons) packages.add('primeicons')
+
   for (const dep of externalDependencies) {
     const parts = dep.split('/')
     packages.add(dep.startsWith('@') ? parts.slice(0, 2).join('/') : parts[0])
@@ -135,9 +140,12 @@ export function generateWorkspaceReadme({
   files = [],
   externalDependencies = [],
 }) {
-  const packages = summarizePackageNames(externalDependencies)
+  const packages = summarizePackageNames(externalDependencies, files)
   const fileLines = files.map(file => `- \`${file.path}\` (${file.role}, ${file.lineCount} lines)`).join('\n')
   const entryName = entryPath ? entryPath.split('/').pop().replace(/\.vue$/i, '') : 'Component'
+  const cssImports = ["import 'bootstrap/dist/css/bootstrap.min.css'"]
+  if (packages.includes('bootstrap-icons')) cssImports.push("import 'bootstrap-icons/font/bootstrap-icons.css'")
+  if (packages.includes('primeicons')) cssImports.push("import 'primeicons/primeicons.css'")
 
   return [
     `# ${name}`,
@@ -154,11 +162,10 @@ export function generateWorkspaceReadme({
     `npm install ${packages.join(' ')}`,
     '```',
     '',
-    'Ensure Bootstrap CSS and PrimeIcons CSS are imported in your app entry (`main.js`):',
+    'Ensure CSS dependencies are imported in your app entry (`main.js`):',
     '',
     '```js',
-    "import 'bootstrap/dist/css/bootstrap.min.css'",
-    "import 'primeicons/primeicons.css'",
+    ...cssImports,
     '```',
     '',
     '## Usage',

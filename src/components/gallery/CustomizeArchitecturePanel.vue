@@ -52,6 +52,9 @@ const externalPackageList = computed(() => {
   if (props.example.tags?.includes('bootstrap')) {
     items.push({ name: 'bootstrap', detail: 'คลาสยูทิลิตี้ Bootstrap 5 (d-flex, gap-*, grid)' })
   }
+  if (anatomy.value.requirements.some(req => req.id === 'bootstrap-icons')) {
+    items.push({ name: 'bootstrap-icons', detail: 'ฟอนต์ไอคอน Bootstrap (bi bi-*)' })
+  }
   if (anatomy.value.requirements.some(req => req.id === 'primeicons')) {
     items.push({ name: 'primeicons', detail: 'ฟอนต์ไอคอน (pi pi-*)' })
   }

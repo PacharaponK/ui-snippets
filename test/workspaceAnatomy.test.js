@@ -48,15 +48,15 @@ test('groupWorkspaceFiles preserves canonical role order and omits empty groups'
 
   assert.deepEqual(
     groups.map(group => group.role),
-    ['entry', 'shared', 'tokens'],
+    ['entry', 'shared'],
   )
   assert.deepEqual(
     groups.find(group => group.role === 'shared').files.map(file => file.name),
-    ['dateUtils.js', 'SegmentedControl.vue'],
+    ['dateUtils.js'],
   )
 })
 
-test('extractRequirements detects PrimeVue components, Bootstrap, PrimeIcons, and shared tokens', async () => {
+test('extractRequirements detects PrimeVue components, Bootstrap, Bootstrap Icons, and shared tokens', async () => {
   const calWs = await loadWorkspace('../src/examples/customize/appointment-calendar/AppointmentCalendar.vue')
   const reqs = extractRequirements({
     ...calWs,
@@ -65,9 +65,11 @@ test('extractRequirements detects PrimeVue components, Bootstrap, PrimeIcons, an
 
   const byId = Object.fromEntries(reqs.map(item => [item.id, item]))
   assert.equal(byId.vue.label, 'Vue 3')
-  assert.equal(byId.primevue.detail, 'Button, Dialog')
+  assert.ok(byId.primevue.detail.includes('Button'))
+  assert.ok(byId.primevue.detail.includes('SelectButton'))
+  assert.ok(byId.primevue.detail.includes('Dialog'))
   assert.equal(byId.bootstrap.label, 'Bootstrap 5')
-  assert.equal(byId.primeicons.label, 'PrimeIcons')
+  assert.equal(byId['bootstrap-icons'].label, 'Bootstrap Icons')
   assert.equal(byId.tokens.detail, 'shared/tokens.css (.schedule-theme)')
 })
 
@@ -84,17 +86,17 @@ test('summarizeCustomizeKit counts unique files across components without double
 
   const kit = summarizeCustomizeKit(entries)
   assert.equal(kit.componentCount, 2)
-  // calWs has 14 files, miniWs adds mini-calendar/MiniCalendar.vue (the 3 shared files overlap)
-  assert.equal(kit.uniqueFileCount, 15)
+  // calWs has 13 files, miniWs adds mini-calendar/MiniCalendar.vue (shared/dateUtils.js overlaps)
+  assert.equal(kit.uniqueFileCount, 14)
 
-  const tokens = kit.sharedFiles.find(file => file.path === 'shared/tokens.css')
-  assert.deepEqual(tokens.usedByComponents, ['Appointment Calendar', 'Mini Calendar'])
+  const dateUtils = kit.sharedFiles.find(file => file.path === 'shared/dateUtils.js')
+  assert.deepEqual(dateUtils.usedByComponents, ['Appointment Calendar', 'Mini Calendar'])
   assert.equal(kit.filterTags.includes('bootstrap'), false)
   assert.equal(kit.filterTags[0], 'calendar')
 
   const miniAnatomy = summarizeWorkspaceAnatomy(entries[1])
-  assert.equal(miniAnatomy.totalFiles, 4)
-  assert.ok(miniAnatomy.chips.includes('ธีมใช้ร่วมกัน'))
+  assert.equal(miniAnatomy.totalFiles, 2)
+  assert.ok(miniAnatomy.chips.includes('1 ไฟล์ใช้ร่วมกัน'))
 })
 
 test('buildArchitectureLayers organizes workspace files into ordered dependency layers', async () => {

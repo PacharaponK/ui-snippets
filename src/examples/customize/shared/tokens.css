@@ -1,23 +1,7 @@
-@import url('https://fonts.googleapis.com/css2?family=Google+Sans:wght@400..700&display=swap');
-
-/* === ตัวแปรธีมหลัก (.schedule-theme) === */
+/* === ตัวแปรหลักของตาราง (.schedule-theme) === */
 .schedule-theme {
-  font-family: var(--sched-font);
-  --sched-font: 'Google Sans', var(--font-ui, system-ui, sans-serif);
-  --sched-ink: var(--p-surface-900, #0f172a);
-  --sched-text: var(--p-surface-700, #334155);
-  --sched-muted: var(--p-surface-500, #64748b);
-  --sched-line: var(--p-surface-200, var(--bs-border-color, #e2e8f0));
-  --sched-control-border: var(--p-surface-300, #cbd5e1);
-  --sched-surface: var(--p-surface-0, #fff);
-  --sched-surface-subtle: var(--p-surface-50, #f8fafc);
-  --sched-surface-alt: var(--p-surface-100, #f1f5f9);
   --sched-accent: var(--p-primary-600, #4f46e5);
-  --sched-accent-hover: var(--p-primary-700, #4338ca);
-  --sched-tint: var(--p-primary-50, #eef2ff);
-  --sched-now: var(--p-red-500, #ef4444);
   --sched-slot-height: 1.45rem;
-  color: var(--sched-ink);
 }
 
 /* === พาเลตต์สีตามสถานะ === */
@@ -55,137 +39,10 @@
   --status-title: #334155;
 }
 
-.schedule-theme [data-status='holiday'] {
-  --status-dot: #ef4444;
-}
+.schedule-theme [data-status='holiday'] { --status-dot: #ef4444; }
+.schedule-theme [data-status='weekend'] { --status-dot: #cbd5e1; }
 
-.schedule-theme [data-status='weekend'] {
-  --status-dot: #cbd5e1;
-}
-
-/* === ปุ่มและองค์ประกอบใช้ร่วมกัน === */
-.schedule-theme .schedule-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.35rem;
-  min-height: 2.05rem;
-  padding: 0.35rem 0.8rem;
-  border: 1px solid var(--sched-control-border);
-  border-radius: 0.5rem;
-  background: var(--sched-surface);
-  color: var(--sched-text);
-  font-size: 0.76rem;
-  font-weight: 600;
-  line-height: 1.2;
-  cursor: pointer;
-}
-
-.schedule-theme .schedule-button:hover {
-  background: var(--sched-surface-subtle);
-}
-
-.schedule-theme .schedule-primary {
-  border-color: var(--sched-accent);
-  background: var(--sched-accent);
-  color: #fff;
-}
-
-.schedule-theme .schedule-primary:hover {
-  border-color: var(--sched-accent-hover);
-  background: var(--sched-accent-hover);
-}
-
-.schedule-theme .schedule-danger-soft {
-  border-color: transparent;
-  background: #fef2f2;
-  color: #dc2626;
-}
-
-.schedule-theme .schedule-danger-soft:hover {
-  background: #fee2e2;
-}
-
-.schedule-theme .staff-avatar {
-  display: grid;
-  flex: 0 0 auto;
-  place-items: center;
-  width: 1.5rem;
-  height: 1.5rem;
-  border-radius: 50%;
-  color: var(--sched-ink);
-  font-size: 0.58rem;
-  font-weight: 700;
-}
-
-.schedule-theme .staff-avatar-sm {
-  width: 1.45rem;
-  height: 1.45rem;
-  font-size: 0.6rem;
-}
-
-.schedule-theme .staff-name {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 0.74rem;
-  font-weight: 700;
-}
-
-.schedule-theme .holiday-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  padding: 0.28rem 0.75rem;
-  border-radius: 999px;
-  background: #fee2e2;
-  color: #dc2626;
-  font-size: 0.7rem;
-  font-weight: 700;
-}
-
-.schedule-theme .weekend-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  padding: 0.24rem 0.7rem;
-  border-radius: 999px;
-  background: var(--sched-surface-alt);
-  color: var(--sched-muted);
-  font-size: 0.68rem;
-  font-weight: 600;
-}
-
-.schedule-theme .dot-red,
-.schedule-theme .dot-slate {
-  display: inline-block;
-  width: 0.38rem;
-  height: 0.38rem;
-  border-radius: 50%;
-}
-
-.schedule-theme .dot-red {
-  background: #ef4444;
-}
-
-.schedule-theme .dot-slate {
-  background: #94a3b8;
-}
-
-/* === แถบท้ายตารางและสัญลักษณ์สถานะ === */
-.schedule-theme .schedule-footer {
-  padding: 0.7rem clamp(0.75rem, 2vw, 1.25rem);
-  border-top: 1px solid var(--sched-line);
-  background: var(--sched-surface);
-}
-
-.schedule-theme .schedule-legend,
-.schedule-theme .schedule-empty {
-  color: var(--sched-muted);
-  font-size: 0.7rem;
-  font-weight: 500;
-}
-
+/* === สัญลักษณ์จุดสีในแถบท้ายตาราง === */
 .schedule-theme .schedule-legend li {
   display: inline-flex;
   align-items: center;
@@ -217,37 +74,5 @@
 .schedule-theme .schedule-legend li[data-week='available']::before {
   border: 1px solid #cbd5e1;
   border-radius: 0.15rem;
-  background: var(--sched-surface-alt);
-}
-
-.schedule-theme .schedule-scroll {
-  overflow: visible;
-}
-
-@media (max-width: 900px) {
-  .schedule-theme .schedule-scroll {
-    overflow-x: auto;
-  }
-
-  .schedule-theme .schedule-grid,
-  .schedule-theme .week-grid {
-    min-width: 60rem;
-  }
-}
-
-/* === สไตล์เสริมสำหรับ Dialog === */
-.schedule-theme .dialog-title-text {
-  color: var(--sched-ink);
-  font-size: 1.15rem;
-  font-weight: 700;
-}
-
-.schedule-theme .dialog-subtitle {
-  color: var(--sched-muted);
-  font-size: 0.78rem;
-}
-
-.schedule-theme .dialog-footer-bar {
-  padding-top: 0.85rem;
-  border-top: 1px solid var(--sched-line);
+  background: var(--p-surface-100, #f1f5f9);
 }
