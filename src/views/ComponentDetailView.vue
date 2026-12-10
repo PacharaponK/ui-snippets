@@ -139,8 +139,8 @@ async function handleInspectFile({ path, query = '', goal = '', hint = '' }) {
   } else {
     await customizeViewer.value?.openFileAndSearch(path, query)
   }
-  if (layoutMode.value === 'stacked') {
-    sourceSection.value?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+  if (layoutMode.value !== 'split') {
+    sourceSection.value?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }
 }
 
@@ -207,6 +207,7 @@ watch(() => route.params.id, () => {
             :key="mode.id"
             type="button"
             class="viewport-btn"
+            :class="{ 'd-none d-lg-inline-flex': mode.id === 'split' }"
             :aria-pressed="layoutMode === mode.id"
             @click="setLayoutMode(mode.id)"
           >
@@ -245,7 +246,7 @@ watch(() => route.params.id, () => {
                 <span>{{ inspectMode ? 'กำลังชี้จุดดูโค้ด' : 'ชี้จุดดูโค้ด' }}</span>
               </button>
 
-              <div v-if="example.widePreview" class="preview-viewport-switch" role="group" aria-label="Preview width">
+              <div v-if="example.widePreview && layoutMode !== 'split'" class="preview-viewport-switch" role="group" aria-label="Preview width">
                 <button
                   v-for="mode in viewportOptions"
                   :key="mode.id"
@@ -297,13 +298,6 @@ watch(() => route.params.id, () => {
           </div>
         </section>
 
-        <CustomizeArchitecturePanel
-          class="detail-area-guide"
-          :example="example"
-          :active-file-path="activeCustomizeFile?.path || ''"
-          @inspect-file="handleInspectFile"
-        />
-
         <section
           id="detail-source-section"
           ref="sourceSection"
@@ -321,7 +315,7 @@ watch(() => route.params.id, () => {
             </div>
             <div class="d-flex flex-wrap align-items-center gap-2">
               <Button
-                v-if="!sourceFullscreen"
+                v-if="!sourceFullscreen && layoutMode !== 'split'"
                 unstyled
                 type="button"
                 :aria-expanded="sourceOpen"
@@ -382,6 +376,13 @@ watch(() => route.params.id, () => {
             @select-file="activeCustomizeFile = $event"
           />
         </section>
+
+        <CustomizeArchitecturePanel
+          class="detail-area-guide"
+          :example="example"
+          :active-file-path="activeCustomizeFile?.path || ''"
+          @inspect-file="handleInspectFile"
+        />
       </div>
     </template>
 
