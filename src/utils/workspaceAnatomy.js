@@ -49,8 +49,13 @@ const PRIMEVUE_DISPLAY_NAMES = {
   iconfield: 'IconField',
   inputicon: 'InputIcon',
   inputtext: 'InputText',
+  overlaybadge: 'OverlayBadge',
+  popover: 'Popover',
   progressbar: 'ProgressBar',
+  rating: 'Rating',
   selectbutton: 'SelectButton',
+  textarea: 'Textarea',
+  toggleswitch: 'ToggleSwitch',
 }
 
 function formatPrimeVueName(specifier) {

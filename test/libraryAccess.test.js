@@ -29,7 +29,15 @@ test('guests cannot fetch Customize bundles', async () => {
 })
 
 test('customize component detail routes require a Customize session', () => {
-  for (const id of ['appointment-calendar', 'schedule-kpi-cards', 'mini-calendar', 'schedule-filter-panel']) {
+  for (const id of [
+    'appointment-calendar',
+    'schedule-kpi-cards',
+    'mini-calendar',
+    'schedule-filter-panel',
+    'workspace-app-shell',
+    'interpreter-evaluation',
+    'interpreter-management',
+  ]) {
     assert.equal(isCustomizeRoute({
       name: 'component',
       params: { id },

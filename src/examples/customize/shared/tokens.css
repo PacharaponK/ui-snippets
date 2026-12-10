@@ -39,6 +39,27 @@
   --status-title: #334155;
 }
 
+.schedule-theme [data-status='ot'] {
+  --status-dot: #4f46e5;
+  --status-fill: #eef2ff;
+  --status-border: #c7d2fe;
+  --status-title: #312e81;
+}
+
+.schedule-theme [data-status='leave'] {
+  --status-dot: #dc2626;
+  --status-fill: #fef2f2;
+  --status-border: #fecaca;
+  --status-title: #991b1b;
+}
+
+.schedule-theme [data-status='masked'] {
+  --status-dot: #64748b;
+  --status-fill: #f8fafc;
+  --status-border: #cbd5e1;
+  --status-title: #475569;
+}
+
 .schedule-theme [data-status='holiday'] { --status-dot: #ef4444; }
 .schedule-theme [data-status='weekend'] { --status-dot: #cbd5e1; }
 

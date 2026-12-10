@@ -9,17 +9,20 @@ import {
   entryLabel,
   isElapsedFull,
   isElapsedPartial,
+  offShiftBandsFor,
   openSlotsFor,
   rowAt,
 } from './scheduleLayout'
 
 // === Props & Events ===
-defineProps({
+const props = defineProps({
   staffSchedule: { type: Array, required: true },
   todayKey: { type: String, required: true },
   now: { type: Date, required: true },
   currentMinute: { type: Number, default: null },
   dragHoverTarget: { type: String, default: null },
+  roleMode: { type: String, default: 'manager' },
+  currentCustomerName: { type: String, default: 'Jordan Lee' },
 })
 
 const emit = defineEmits([
@@ -30,6 +33,24 @@ const emit = defineEmits([
   'drag-hover',
   'drop-slot',
 ])
+
+function isMaskedForCustomer(entry) {
+  if (props.roleMode !== 'customer') return false
+  if (entry.status === 'blocked') return false
+  return entry.name !== props.currentCustomerName
+}
+
+function staffSubtitle(person) {
+  if (person.onLeave) return { text: 'ลางาน', toneClass: 'text-danger fw-semibold' }
+  if (person.shiftType === 'flex') return { text: person.shiftLabel, toneClass: 'text-info-emphasis fw-semibold' }
+  if (person.isToday && person.otInfo) {
+    return { text: `${person.queueCount} คิว · OT 18:00`, toneClass: 'text-primary fw-semibold' }
+  }
+  if (person.openWindowsCount && person.id === 'maya') {
+    return { text: `${person.queueCount} คิว · ว่าง ${person.openWindowsCount}`, toneClass: 'text-primary fw-semibold' }
+  }
+  return { text: `${person.queueCount} คิว`, toneClass: 'text-body-secondary' }
+}
 </script>
 
 <template>
@@ -40,14 +61,13 @@ const emit = defineEmits([
         <Avatar
           :label="person.initials"
           shape="circle"
-          :style="{ width: '1.5rem', height: '1.5rem', fontSize: '0.58rem', fontWeight: '700', backgroundColor: person.color, color: '#0f172a', flex: '0 0 auto' }"
+          :style="{ width: '1.5rem', height: '1.5rem', fontSize: '0.58rem', fontWeight: '700', backgroundColor: person.color, color: person.textColor || '#0f172a', flex: '0 0 auto' }"
           aria-hidden="true"
         />
         <div class="min-w-0">
           <div class="text-truncate fw-bold" style="font-size: 0.74rem">{{ person.name }}</div>
-          <div class="text-body-secondary" style="font-size: 0.64rem">
-            <span>{{ person.queueCount }} คิว</span>
-            <span v-if="person.openWindowsCount" class="text-primary fw-semibold"> · ว่าง {{ person.openWindowsCount }}</span>
+          <div style="font-size: 0.64rem" :class="staffSubtitle(person).toneClass">
+            {{ staffSubtitle(person).text }}
           </div>
         </div>
       </div>
@@ -84,19 +104,42 @@ const emit = defineEmits([
         role="group"
         :aria-label="person.name"
       >
-        <button
-          v-for="slotStart in openSlotsFor(person)"
-          :key="slotStart"
-          type="button"
-          class="open-slot-target"
-          :class="{ 'is-drag-over': dragHoverTarget === `${person.id}-${slotStart}` }"
-          :style="{ gridRow: `${rowAt(slotStart)} / ${rowAt(slotStart + slotMinutes)}` }"
-          :aria-label="`จองล่าม ${person.name} เวลา ${formatTime(slotStart)}`"
-          @click="emit('select-slot', person.id, slotStart)"
-          @dragover.prevent="emit('drag-hover', `${person.id}-${slotStart}`)"
-          @dragleave="emit('drag-hover', null)"
-          @drop.prevent="emit('drop-slot', person.id, slotStart)"
-        />
+        <!-- ช่วงนอกเวลากะของล่าม (เช่น ก่อน 08:00, กะ Flex หรือหลัง 17:00) -->
+        <div
+          v-for="(band, bandIdx) in offShiftBandsFor(person, person.isToday)"
+          :key="`off-${bandIdx}`"
+          class="off-shift-band"
+          :style="{ gridRow: `${rowAt(band.start)} / ${rowAt(band.end)}` }"
+          aria-hidden="true"
+        ></div>
+
+        <!-- กรณีล่ามลางานทั้งวัน -->
+        <div
+          v-if="person.onLeave"
+          class="leave-full-band d-flex flex-column align-items-center justify-content-center text-center p-2"
+          :style="{ gridRow: `1 / ${slots + 1}` }"
+        >
+          <span class="badge text-bg-danger bg-danger-subtle text-danger-emphasis rounded-pill mb-1">
+            {{ person.leaveLabel || 'ลางาน' }}
+          </span>
+          <span class="text-body-secondary" style="font-size: 0.65rem">ไม่พร้อมให้บริการวันนี้</span>
+        </div>
+
+        <template v-else>
+          <button
+            v-for="slotStart in openSlotsFor(person, person.isToday)"
+            :key="slotStart"
+            type="button"
+            class="open-slot-target"
+            :class="{ 'is-drag-over': dragHoverTarget === `${person.id}-${slotStart}` }"
+            :style="{ gridRow: `${rowAt(slotStart)} / ${rowAt(slotStart + slotMinutes)}` }"
+            :aria-label="`จองล่าม ${person.name} เวลา ${formatTime(slotStart)}`"
+            @click="emit('select-slot', person.id, slotStart)"
+            @dragover.prevent="roleMode === 'manager' && emit('drag-hover', `${person.id}-${slotStart}`)"
+            @dragleave="roleMode === 'manager' && emit('drag-hover', null)"
+            @drop.prevent="roleMode === 'manager' && emit('drop-slot', person.id, slotStart)"
+          />
+        </template>
 
         <span
           v-if="currentMinute !== null"
@@ -109,42 +152,52 @@ const emit = defineEmits([
           v-for="entry in person.entries"
           :key="entry.id"
           type="button"
-          draggable="true"
+          :draggable="roleMode === 'manager' && !isMaskedForCustomer(entry)"
           class="appointment-entry"
           :class="{
             'appointment-compact': entry.end - entry.start <= 30,
             'is-elapsed-full': isElapsedFull(entry, todayKey, now),
           }"
-          :data-status="effectiveStatus(entry, todayKey, now)"
+          :data-status="isMaskedForCustomer(entry) ? 'masked' : effectiveStatus(entry, todayKey, now)"
           :style="{ gridRow: `${rowAt(entry.start)} / ${rowAt(entry.end)}` }"
-          :aria-label="entryLabel(entry, todayKey, now)"
-          @click="emit('inspect-entry', entry)"
-          @dragstart="emit('drag-start', $event, entry)"
+          :aria-label="isMaskedForCustomer(entry) ? `ไม่ว่าง ${formatRange(entry.start, entry.end)}` : entryLabel(entry, todayKey, now)"
+          @click="!isMaskedForCustomer(entry) && emit('inspect-entry', entry)"
+          @dragstart="roleMode === 'manager' && emit('drag-start', $event, entry)"
           @dragend="emit('drag-end')"
         >
           <span
-            v-if="isElapsedPartial(entry, todayKey, now)"
+            v-if="isElapsedPartial(entry, todayKey, now) && !isMaskedForCustomer(entry)"
             class="elapsed-overlay"
             :style="{ height: `${elapsedRatio(entry, todayKey, now) * 100}%` }"
             aria-hidden="true"
           ></span>
 
-          <span class="appointment-title text-truncate mw-100 fw-bold">{{ entry.status === 'blocked' ? entry.name : entry.service }}</span>
+          <template v-if="isMaskedForCustomer(entry)">
+            <span class="appointment-title text-truncate mw-100 fw-bold">ไม่ว่าง</span>
+            <span class="appointment-meta text-truncate mw-100 text-body-secondary">{{ formatRange(entry.start, entry.end) }}</span>
+          </template>
 
-          <span v-if="entry.status !== 'blocked'" class="d-inline-flex align-items-center gap-1 mw-100 mt-1">
-            <Avatar
-              :label="initialsFor(entry.name)"
-              shape="circle"
-              :style="{ width: '0.85rem', height: '0.85rem', fontSize: '0.44rem', fontWeight: '700', backgroundColor: avatarColorFor(entry.name), color: '#0f172a', flex: '0 0 auto' }"
-              aria-hidden="true"
-            />
-            <span class="text-truncate text-body-secondary" style="font-size: 0.62rem">{{ entry.name }}</span>
-          </span>
+          <template v-else>
+            <span class="appointment-title text-truncate mw-100 fw-bold d-inline-flex align-items-center gap-1">
+              <i v-if="entry.isPrivate && roleMode === 'manager'" class="bi bi-lock-fill text-primary" style="font-size: 0.62rem" aria-hidden="true"></i>
+              <span class="text-truncate">{{ entry.status === 'blocked' ? entry.name : entry.service }}</span>
+            </span>
 
-          <span class="appointment-meta text-truncate mw-100 text-body-secondary">{{ formatRange(entry.start, entry.end) }}</span>
-          <span v-if="entry.department || entry.location" class="appointment-meta text-truncate mw-100 text-body-secondary">
-            {{ [entry.department, entry.location].filter(Boolean).join(' · ') }}
-          </span>
+            <span v-if="entry.status !== 'blocked'" class="d-inline-flex align-items-center gap-1 mw-100 mt-1">
+              <Avatar
+                :label="initialsFor(entry.name)"
+                shape="circle"
+                :style="{ width: '0.85rem', height: '0.85rem', fontSize: '0.44rem', fontWeight: '700', backgroundColor: avatarColorFor(entry.name), color: '#0f172a', flex: '0 0 auto' }"
+                aria-hidden="true"
+              />
+              <span class="text-truncate text-body-secondary" style="font-size: 0.62rem">{{ entry.name }}</span>
+            </span>
+
+            <span class="appointment-meta text-truncate mw-100 text-body-secondary">{{ formatRange(entry.start, entry.end) }}</span>
+            <span v-if="entry.department || entry.location" class="appointment-meta text-truncate mw-100 text-body-secondary">
+              {{ [entry.department, entry.location].filter(Boolean).join(' · ') }}
+            </span>
+          </template>
         </button>
       </div>
     </div>
@@ -156,9 +209,10 @@ const emit = defineEmits([
       <li data-status="pending">รอยืนยัน</li>
       <li data-status="completed">เสร็จสิ้น</li>
       <li data-status="elapsed">เวลาที่ผ่านมา</li>
+      <li data-status="ot">OT ล่วงเวลา</li>
       <li data-status="blocked">ไม่ว่าง</li>
     </ul>
-    <span>คลิกช่องว่างเพื่อจองล่าม · ลากการ์ดเพื่อเลื่อนเวลา</span>
+    <span>{{ roleMode === 'customer' ? 'คลิกช่องว่างเพื่อส่งคำขอจองล่าม' : 'คลิกช่องว่างเพื่อจองล่าม · ลากการ์ดเพื่อเลื่อนเวลา' }}</span>
   </footer>
 </template>
 
@@ -217,13 +271,28 @@ const emit = defineEmits([
     #fff;
 }
 
-/* === ช่วงพักเที่ยงและเส้นเวลาปัจจุบัน === */
+.off-shift-band {
+  grid-column: 1;
+  background: rgba(241, 245, 249, 0.85);
+  pointer-events: none;
+}
+
+.leave-full-band {
+  grid-column: 1;
+  z-index: 2;
+  margin: 0.2rem;
+  border: 1px dashed #fca5a5;
+  border-radius: 0.45rem;
+  background: rgba(248, 250, 252, 0.92);
+}
+
+/* === ช่วงพักเที่ยงและเส้นเวลาปัจจุบัน (เริ่ม 07:00 → พัก 12:00 ที่ช่อง 20) === */
 .lunch-break-band {
   position: relative;
   z-index: 2;
   grid-row: 2;
   align-self: start;
-  margin-top: calc(16 * var(--sched-slot-height));
+  margin-top: calc(20 * var(--sched-slot-height));
   height: calc(4 * var(--sched-slot-height));
   border-block: 1px solid var(--p-surface-300, #cbd5e1);
   border-left: 3px solid #64748b;
@@ -277,6 +346,8 @@ const emit = defineEmits([
   line-height: 1.22;
   cursor: pointer;
 }
+
+.appointment-entry[data-status='masked'] { cursor: default; }
 
 .appointment-entry:hover,
 .appointment-entry:focus-visible { z-index: 2; border-color: var(--status-dot); }

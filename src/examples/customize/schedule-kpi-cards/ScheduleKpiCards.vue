@@ -77,7 +77,7 @@ const progressPt = computed(() => (
               <div>
                 <div class="small text-body-secondary fw-medium">{{ metrics.utilTitle }}</div>
                 <div class="d-flex align-items-baseline flex-wrap gap-2 mt-1">
-                  <span class="fs-4 fw-bold lh-1">{{ metrics.utilization }}%</span>
+                  <span class="fs-4 fw-bold lh-1">{{ metrics.utilDisplay || `${metrics.utilization}%` }}</span>
                   <Tag :value="metrics.utilBadge" severity="info" rounded />
                 </div>
               </div>

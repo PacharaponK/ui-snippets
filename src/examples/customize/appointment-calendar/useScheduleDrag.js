@@ -1,9 +1,9 @@
 import { ref } from 'vue'
-import { lastMinute, lunchEnd, lunchStart } from './calendarSeedData'
-import { hasScheduleConflict } from './scheduleLayout'
+import { lunchEnd, lunchStart } from './calendarSeedData'
+import { hasScheduleConflict, shiftBoundsFor } from './scheduleLayout'
 
 // === การลากวางเพื่อเลื่อนเวลาในมุมมองรายวัน ===
-export function useScheduleDrag(entries) {
+export function useScheduleDrag(entries, todayKeyRef, onMoved) {
   const draggingEntryId = ref(null)
   const dragHoverTarget = ref(null)
 
@@ -28,16 +28,21 @@ export function useScheduleDrag(entries) {
     if (targetIndex === -1) return
 
     const item = entries.value[targetIndex]
+    const bounds = shiftBoundsFor(staffId, item.date, todayKeyRef?.value)
+    if (bounds.onLeave) return
+
     const duration = item.end - item.start
     const newEnd = slotStart + duration
-    if (newEnd > lastMinute) return
+    if (slotStart < bounds.start || newEnd > bounds.end) return
     if (slotStart < lunchEnd && newEnd > lunchStart) return
 
     if (hasScheduleConflict(entries.value, { id: item.id, date: item.date, staffId, start: slotStart, end: newEnd })) {
       return
     }
 
-    entries.value[targetIndex] = { ...item, staffId, start: slotStart, end: newEnd }
+    const updated = { ...item, staffId, start: slotStart, end: newEnd }
+    entries.value[targetIndex] = updated
+    if (onMoved) onMoved(updated)
   }
 
   return {

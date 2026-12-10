@@ -33,7 +33,7 @@ test('extractFileApi parses Vue props/emits, JS exports, and CSS tokens with col
   const dayViewApi = extractFileApi(dayViewSrc, 'vue')
   assert.deepEqual(
     dayViewApi.props.map(prop => prop.name),
-    ['staffSchedule', 'todayKey', 'now', 'currentMinute', 'dragHoverTarget'],
+    ['staffSchedule', 'todayKey', 'now', 'currentMinute', 'dragHoverTarget', 'roleMode', 'currentCustomerName'],
   )
   assert.equal(dayViewApi.props.find(prop => prop.name === 'staffSchedule')?.required, true)
   assert.equal(dayViewApi.emits.length, 6)

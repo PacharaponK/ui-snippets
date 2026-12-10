@@ -8,21 +8,44 @@ import Divider from 'primevue/divider'
 import IconField from 'primevue/iconfield'
 import InputIcon from 'primevue/inputicon'
 import InputText from 'primevue/inputtext'
+import SelectButton from 'primevue/selectbutton'
+import Tag from 'primevue/tag'
 import { staff, statusItems } from '../shared/scheduleData'
 
 // === สถานะตัวกรองและการค้นหาล่าม ===
 const uid = useId()
+const roleMode = ref('manager')
+const roleOptions = [
+  { id: 'manager', label: 'ผู้จัดการ' },
+  { id: 'customer', label: 'ลูกค้า' },
+]
+
 const searchQuery = ref('')
 const selectedStatuses = ref(statusItems.map(item => item.key))
 const selectedStaffIds = ref(staff.map(person => person.id))
 
 const allStaffSelected = computed(() => selectedStaffIds.value.length === staff.length)
 
+const displayedStatusItems = computed(() =>
+  statusItems.map(item =>
+    item.key === 'blocked' && roleMode.value === 'customer'
+      ? { ...item, label: 'ปิดช่วงเวลา' }
+      : item,
+  ),
+)
+
 const visibleStaffList = computed(() => {
   const query = searchQuery.value.trim().toLowerCase()
   if (!query) return staff
   return staff.filter(person => person.name.toLowerCase().includes(query))
 })
+
+function shiftBadgeFor(person) {
+  if (person.shiftType === 'ot') return { label: 'OT', severity: 'info' }
+  if (person.shiftType === 'flex') return { label: 'Flex', severity: 'secondary' }
+  if (person.shiftType === 'leave') return { label: 'ลา', severity: 'danger' }
+  return null
+}
 
 // === คำสั่งเลือกทั้งหมดและรีเซ็ต ===
 function toggleAllStaff() {
@@ -41,6 +64,18 @@ function resetFilters() {
     <Card class="border shadow-none" :pt="{ body: { class: 'p-3' } }">
       <template #content>
         <div class="d-grid gap-3">
+          <div class="d-flex justify-content-center">
+            <SelectButton
+              v-model="roleMode"
+              :options="roleOptions"
+              option-label="label"
+              option-value="id"
+              :allow-empty="false"
+              size="small"
+              aria-label="บทบาทมุมมองตัวกรอง"
+            />
+          </div>
+
           <div>
             <label class="form-label small fw-bold mb-2" :for="`${uid}-search`">ค้นหา</label>
             <IconField class="sidebar-search">
@@ -51,7 +86,7 @@ function resetFilters() {
                 type="search"
                 size="small"
                 fluid
-                placeholder="ค้นหาผู้จองหรือล่าม..."
+                :placeholder="roleMode === 'customer' ? 'ค้นหาล่าม...' : 'ค้นหาผู้จองหรือล่าม...'"
               />
             </IconField>
           </div>
@@ -63,7 +98,7 @@ function resetFilters() {
             </div>
             <div class="d-grid gap-2">
               <div
-                v-for="item in statusItems"
+                v-for="item in displayedStatusItems"
                 :key="item.key"
                 class="filter-check-row d-flex align-items-center justify-content-between gap-2"
               >
@@ -122,6 +157,12 @@ function resetFilters() {
                     :style="{ width: '0.45rem', height: '0.45rem', backgroundColor: person.dot }"
                   ></span>
                   <span class="text-truncate">{{ person.name }}</span>
+                  <Tag
+                    v-if="shiftBadgeFor(person)"
+                    :value="shiftBadgeFor(person).label"
+                    :severity="shiftBadgeFor(person).severity"
+                    rounded
+                  />
                 </label>
                 <Badge :value="person.count" severity="secondary" size="small" />
               </div>

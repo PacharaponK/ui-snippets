@@ -58,6 +58,7 @@ test('collectWorkspaceFiles auto-traces only dependencies used by each customize
     'appointment-calendar/CalendarDayView.vue',
     'appointment-calendar/CalendarWeekView.vue',
     'appointment-calendar/CalendarMonthView.vue',
+    'appointment-calendar/CalendarOverviewView.vue',
     'appointment-calendar/AppointmentDetailsDialog.vue',
     'appointment-calendar/AppointmentEditorDialog.vue',
     'shared/tokens.css',
@@ -69,6 +70,7 @@ test('collectWorkspaceFiles auto-traces only dependencies used by each customize
   assert.deepEqual(calWs.externalDependencies, [
     'primevue/avatar',
     'primevue/button',
+    'primevue/checkbox',
     'primevue/dialog',
     'primevue/divider',
     'primevue/inputtext',
@@ -76,6 +78,7 @@ test('collectWorkspaceFiles auto-traces only dependencies used by each customize
     'primevue/select',
     'primevue/selectbutton',
     'primevue/tag',
+    'primevue/textarea',
     'vue',
   ])
 
@@ -90,6 +93,25 @@ test('collectWorkspaceFiles auto-traces only dependencies used by each customize
     'primevue/tag',
     'vue',
   ])
+
+  const shellPath = fileURLToPath(new URL('../src/examples/customize/workspace-app-shell/WorkspaceAppShell.vue', import.meta.url))
+  const shellWs = await collectWorkspaceFiles(shellPath)
+  assert.deepEqual(shellWs.workspaceFiles.map(file => file.path).sort(), [
+    'workspace-app-shell/NotificationPopover.vue',
+    'workspace-app-shell/WorkspaceAppShell.vue',
+    'workspace-app-shell/shellSeedData.js',
+  ])
+
+  const evalPath = fileURLToPath(new URL('../src/examples/customize/interpreter-evaluation/InterpreterEvaluation.vue', import.meta.url))
+  const evalWs = await collectWorkspaceFiles(evalPath)
+  assert.ok(evalWs.workspaceFiles.map(file => file.path).includes('shared/scheduleData.js'))
+  assert.ok(evalWs.workspaceFiles.map(file => file.path).includes('interpreter-evaluation/EvaluationFormCard.vue'))
+
+  const mgmtPath = fileURLToPath(new URL('../src/examples/customize/interpreter-management/InterpreterManagement.vue', import.meta.url))
+  const mgmtWs = await collectWorkspaceFiles(mgmtPath)
+  assert.ok(mgmtWs.workspaceFiles.map(file => file.path).includes('shared/scheduleData.js'))
+  assert.ok(mgmtWs.workspaceFiles.map(file => file.path).includes('interpreter-management/OtFlexTabPanel.vue'))
+  assert.ok(mgmtWs.workspaceFiles.map(file => file.path).includes('interpreter-management/LeaveTabPanel.vue'))
 })
 
 test('collectWorkspaceFiles handles circular JS imports without infinite recursion', async () => {

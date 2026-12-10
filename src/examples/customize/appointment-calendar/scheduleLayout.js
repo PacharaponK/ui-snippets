@@ -1,13 +1,44 @@
 import { formatDurationCompact, formatRange } from '../shared/dateUtils'
-import { statuses } from '../shared/scheduleData'
+import { staff, statuses } from '../shared/scheduleData'
 import {
   firstMinute,
   lastMinute,
   lunchEnd,
   lunchStart,
+  regularEndMinute,
+  regularStartMinute,
   slotMinutes,
   times,
 } from './calendarSeedData'
+
+const staffLookup = Object.fromEntries(staff.map(person => [person.id, person]))
+
+// === ขอบเขตเวลาปฏิบัติงานของล่ามแต่ละคน (รองรับ Flex, OT และวันลา) ===
+export function shiftBoundsFor(staffOrId, dayKey, todayKey) {
+  const person = typeof staffOrId === 'string' ? staffLookup[staffOrId] : staffOrId
+  if (!person) return { start: regularStartMinute, end: regularEndMinute, onLeave: false }
+  const isToday = todayKey ? dayKey === todayKey : false
+  if (isToday && person.status === 'leave') {
+    return { start: regularStartMinute, end: regularEndMinute, onLeave: true }
+  }
+  const start = person.shiftStart ?? regularStartMinute
+  const baseEnd = person.shiftEnd ?? regularEndMinute
+  const end = isToday && person.otInfo ? Math.max(baseEnd, person.otInfo.end) : baseEnd
+  return { start, end, onLeave: false }
+}
+
+export function offShiftBandsFor(person, isToday) {
+  if (isToday && person.status === 'leave') return []
+  const bounds = shiftBoundsFor(person, isToday ? 'today' : 'other', isToday ? 'today' : '')
+  const bands = []
+  if (bounds.start > firstMinute) {
+    bands.push({ start: firstMinute, end: bounds.start })
+  }
+  if (bounds.end < lastMinute) {
+    bands.push({ start: bounds.end, end: lastMinute })
+  }
+  return bands
+}
 
 // === ตำแหน่งแถวบนกริดและสถานะตามเวลาจริง ===
 export function rowAt(minutes) {
@@ -15,6 +46,7 @@ export function rowAt(minutes) {
 }
 
 export function effectiveStatus(entry, todayKey, nowDate) {
+  if (entry.isOt) return 'ot'
   if (entry.status === 'blocked' || entry.status === 'completed') return entry.status
   if (entry.date < todayKey) return 'completed'
   if (entry.date === todayKey) {
@@ -25,7 +57,7 @@ export function effectiveStatus(entry, todayKey, nowDate) {
 }
 
 export function elapsedRatio(entry, todayKey, nowDate) {
-  if (entry.status === 'blocked' || entry.status === 'completed') return 0
+  if (entry.status === 'blocked' || entry.status === 'completed' || entry.isOt) return 0
   if (entry.date < todayKey) return 1
   if (entry.date > todayKey) return 0
 
@@ -36,7 +68,7 @@ export function elapsedRatio(entry, todayKey, nowDate) {
 }
 
 export function isElapsedFull(entry, todayKey, nowDate) {
-  return entry.status !== 'blocked' && elapsedRatio(entry, todayKey, nowDate) >= 1
+  return entry.status !== 'blocked' && !entry.isOt && elapsedRatio(entry, todayKey, nowDate) >= 1
 }
 
 export function isElapsedPartial(entry, todayKey, nowDate) {
@@ -45,7 +77,10 @@ export function isElapsedPartial(entry, todayKey, nowDate) {
 }
 
 // === ช่วงเวลาว่างและการชนกันของคิว ===
-export function availableWindowsFor(entries, staffId, dayKey) {
+export function availableWindowsFor(entries, staffId, dayKey, todayKey = dayKey) {
+  const bounds = shiftBoundsFor(staffId, dayKey, todayKey)
+  if (bounds.onLeave) return []
+
   const busy = entries
     .filter(entry => entry.date === dayKey && entry.staffId === staffId)
     .map(entry => ({ start: entry.start, end: entry.end }))
@@ -53,16 +88,18 @@ export function availableWindowsFor(entries, staffId, dayKey) {
   busy.sort((first, second) => first.start - second.start)
 
   const windows = []
-  let cursor = firstMinute
+  let cursor = bounds.start
   for (const item of busy) {
-    if (item.start > cursor) windows.push({ start: cursor, end: item.start })
+    if (item.start > cursor) windows.push({ start: cursor, end: Math.min(item.start, bounds.end) })
     if (item.end > cursor) cursor = item.end
   }
-  if (cursor < lastMinute) windows.push({ start: cursor, end: lastMinute })
+  if (cursor < bounds.end) windows.push({ start: cursor, end: bounds.end })
   return windows
 }
 
-export function openSlotsFor(person) {
+export function openSlotsFor(person, isToday = false) {
+  if (isToday && person.status === 'leave') return []
+  const bounds = shiftBoundsFor(person, isToday ? 'today' : 'other', isToday ? 'today' : '')
   const taken = new Set()
   for (let minute = lunchStart; minute < lunchEnd; minute += slotMinutes) {
     taken.add(minute)
@@ -72,7 +109,9 @@ export function openSlotsFor(person) {
       taken.add(minute)
     }
   }
-  return times.slice(0, -1).filter(minute => !taken.has(minute))
+  return times
+    .slice(0, -1)
+    .filter(minute => minute >= bounds.start && minute < bounds.end && !taken.has(minute))
 }
 
 export function hasScheduleConflict(entries, candidate) {
@@ -98,25 +137,37 @@ export function entryLabel(entry, todayKey, nowDate) {
 }
 
 export function buildWeekCellData(entries, dayKey, staffId, todayKey, nowDate) {
+  const bounds = shiftBoundsFor(staffId, dayKey, todayKey)
+  if (bounds.onLeave) {
+    return {
+      segments: [{ kind: 'leave', start: regularStartMinute, end: regularEndMinute }],
+      queueCount: 0,
+      badge: { kind: 'leave', text: 'ลางาน' },
+      freeLabel: 'ลากิจเต็มวัน',
+    }
+  }
+
+  const windowStart = Math.min(regularStartMinute, bounds.start)
+  const windowEnd = Math.max(regularEndMinute, bounds.end)
   const dayItems = entries
     .filter(entry => entry.date === dayKey && entry.staffId === staffId)
     .sort((first, second) => first.start - second.start)
 
   const segments = []
-  let cursor = firstMinute
+  let cursor = windowStart
   for (const item of dayItems) {
     if (item.start > cursor) {
       segments.push({ kind: 'available', start: cursor, end: item.start })
     }
     segments.push({
       kind: effectiveStatus(item, todayKey, nowDate),
-      start: Math.max(firstMinute, item.start),
-      end: Math.min(lastMinute, item.end),
+      start: Math.max(windowStart, item.start),
+      end: Math.min(windowEnd, item.end),
     })
     cursor = Math.max(cursor, item.end)
   }
-  if (cursor < lastMinute) {
-    segments.push({ kind: 'available', start: cursor, end: lastMinute })
+  if (cursor < windowEnd) {
+    segments.push({ kind: 'available', start: cursor, end: windowEnd })
   }
 
   const bookings = dayItems.filter(item => item.status !== 'blocked')
@@ -131,7 +182,7 @@ export function buildWeekCellData(entries, dayKey, staffId, todayKey, nowDate) {
   else if (completedCount > 0) badge = { kind: 'completed', text: 'เสร็จสิ้น' }
   else if (blockedCount > 0) badge = { kind: 'blocked', text: `ไม่ว่าง ${blockedCount}` }
 
-  const freeMinutes = availableWindowsFor(entries, staffId, dayKey).reduce(
+  const freeMinutes = availableWindowsFor(entries, staffId, dayKey, todayKey).reduce(
     (sum, win) => sum + (win.end - win.start),
     0,
   )

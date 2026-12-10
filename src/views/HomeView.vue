@@ -32,6 +32,7 @@ const THAI_TOPIC_LABELS = {
   staff: 'ล่าม',
   booking: 'Booking',
   availability: 'เวลาว่าง',
+  overview: 'ภาพรวม',
   kpi: 'KPI',
   metrics: 'Metrics',
   summary: 'Summary',
@@ -43,6 +44,16 @@ const THAI_TOPIC_LABELS = {
   filter: 'Filter',
   search: 'Search',
   checkbox: 'Checkbox',
+  navigation: 'นำทาง',
+  notifications: 'แจ้งเตือน',
+  evaluation: 'ประเมินผล',
+  rating: 'Rating',
+  management: 'จัดการทีม',
+  shift: 'กะงาน',
+  leave: 'วันลา',
+  ot: 'OT',
+  customer: 'ลูกค้า',
+  manager: 'ผู้จัดการ',
 }
 
 const topicOptions = computed(() => [

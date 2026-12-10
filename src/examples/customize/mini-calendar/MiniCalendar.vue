@@ -142,7 +142,13 @@ function selectMonthIndex(monthIndex) {
             </div>
           </div>
           <div class="mini-weekdays text-center text-body-secondary fw-semibold mb-1">
-            <span v-for="wd in ['จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส', 'อา']" :key="wd">{{ wd }}</span>
+            <span
+              v-for="(wd, idx) in ['จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส', 'อา']"
+              :key="wd"
+              :class="{ 'text-danger': idx >= 5 }"
+            >
+              {{ wd }}
+            </span>
           </div>
           <div class="mini-days-grid">
             <button
