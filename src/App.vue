@@ -72,7 +72,7 @@ onUnmounted(() => desktop.removeEventListener('change', closeOnDesktop))
 
 watch([detail, () => route.name], () => {
   const title = detail.value?.name ?? (route.name === 'login' ? 'Sign in' : '')
-  document.title = title ? `${title} · Ready Components` : 'Ready Components'
+  document.title = title ? `${title} · UI Snippets` : 'UI Snippets'
 }, { immediate: true })
 
 watch(() => route.fullPath, closeNavigation)

@@ -67,7 +67,7 @@ onUnmounted(() => window.removeEventListener('keydown', focusSearch))
         </button>
         <RouterLink class="mobile-brand brand" :to="galleryLocation()">
           <img src="/favicon.png" width="31" height="31" alt="">
-          <span>Ready Components</span>
+          <span>UI Snippets</span>
         </RouterLink>
         <nav class="breadcrumbs" aria-label="Breadcrumb">
           <RouterLink :to="galleryLocation()" class="breadcrumb-home">

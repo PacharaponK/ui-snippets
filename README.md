@@ -1,6 +1,6 @@
-# Ready Components
+# UI Snippets
 
-Ready Components is a personal library of interactive PrimeVue 4 and Bootstrap 5.3 snippets for Vue 3. Browse the gallery, narrow it by framework or category, search names and tags, or open a component’s detail page. Use **Source** to view its Vue single-file component and **Copy code** to copy it.
+UI Snippets is a personal library of interactive PrimeVue 4 and Bootstrap 5.3 snippets for Vue 3. Browse the gallery, narrow it by framework or category, search names and tags, or open a component’s detail page. Use **Source** to view its Vue single-file component and **Copy code** to copy it.
 
 ## Run locally
 

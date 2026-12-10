@@ -41,11 +41,11 @@ const categoryCounts = computed(() => {
       <RouterLink
         class="brand"
         :to="galleryLocation()"
-        :title="collapsed && !mobile ? 'Ready Components' : undefined"
+        :title="collapsed && !mobile ? 'UI Snippets' : undefined"
         @click="$emit('navigate')"
       >
         <img src="/favicon.png" width="36" height="36" alt="">
-        <span class="sidebar-text">Ready Components</span>
+        <span class="sidebar-text">UI Snippets</span>
       </RouterLink>
       <button v-if="mobile" type="button" class="icon-button" aria-label="Close navigation" @click="$emit('close')">
         <i class="pi pi-times" aria-hidden="true"></i>
