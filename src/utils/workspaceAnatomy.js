@@ -1,45 +1,45 @@
 export const ROLE_META = {
   entry: {
-    label: 'Entry Component',
-    shortLabel: 'Entry',
+    label: 'คอมโพเนนต์หลัก',
+    shortLabel: 'หลัก',
     icon: 'pi-box',
-    description: 'Root Vue component mounted by the page',
+    description: 'ไฟล์ Vue หลักที่หน้าเว็บเรียกใช้งานโดยตรง',
   },
   component: {
-    label: 'UI Views & Dialogs',
-    shortLabel: 'UI view',
+    label: 'มุมมองและ Dialog',
+    shortLabel: 'มุมมอง',
     icon: 'pi-window-maximize',
-    description: 'Child views, dialogs, and presentational sub-components',
+    description: 'มุมมองย่อย, ตาราง และหน้าต่าง Dialog โต้ตอบ',
   },
   composable: {
-    label: 'State & Logic',
-    shortLabel: 'Composable',
+    label: 'สถานะและลอจิก',
+    shortLabel: 'ลอจิก',
     icon: 'pi-cog',
-    description: 'Reactive state, computed schedules, and interaction handlers',
+    description: 'จัดการ reactive state, การคำนวณตาราง และเหตุการณ์โต้ตอบ',
   },
   mock: {
-    label: 'Seed & Config Data',
-    shortLabel: 'Seed data',
+    label: 'ข้อมูลตัวอย่างและค่าตั้งต้น',
+    shortLabel: 'ข้อมูล',
     icon: 'pi-database',
-    description: 'Schedule constants and initial sample records',
+    description: 'ค่าคงที่ช่วงเวลาทำงานและชุดข้อมูลตัวอย่างเริ่มต้น',
   },
   shared: {
-    label: 'Shared Helpers & UI',
-    shortLabel: 'Shared',
+    label: 'ไฟล์ใช้ร่วมกัน',
+    shortLabel: 'ใช้ร่วม',
     icon: 'pi-share-alt',
-    description: 'Reusable utilities, shared lists, and cross-component controls',
+    description: 'ยูทิลิตี้ ข้อมูลกลาง และคอมโพเนนต์ย่อยที่ใช้ร่วมข้ามชุด',
   },
   tokens: {
-    label: 'Design Tokens & Theme',
-    shortLabel: 'Tokens',
+    label: 'ตัวแปรสีและธีม',
+    shortLabel: 'ธีม',
     icon: 'pi-palette',
-    description: 'Scoped CSS variables for colors, typography, and status palettes',
+    description: 'CSS variables สำหรับสี ฟอนต์ และพาเลตต์สถานะแบบกำหนดขอบเขต',
   },
   module: {
-    label: 'Support Modules',
-    shortLabel: 'Module',
+    label: 'โมดูลคำนวณเสริม',
+    shortLabel: 'โมดูล',
     icon: 'pi-file',
-    description: 'Supporting JavaScript or CSS modules',
+    description: 'โมดูล JavaScript สำหรับฟังก์ชันคำนวณหรือช่วยจัดรูปแบบ',
   },
 }
 
@@ -143,7 +143,7 @@ export function extractRequirements(example = {}) {
     requirements.push({
       id: 'bootstrap',
       label: 'Bootstrap 5',
-      detail: 'Layout & utility classes',
+      detail: 'คลาสจัดวางเลย์เอาต์และระยะห่าง',
       kind: 'ui',
     })
   }
@@ -152,7 +152,7 @@ export function extractRequirements(example = {}) {
     requirements.push({
       id: 'primeicons',
       label: 'PrimeIcons',
-      detail: 'pi-* icon classes',
+      detail: 'ชุดไอคอน pi-*',
       kind: 'icons',
     })
   }
@@ -160,7 +160,7 @@ export function extractRequirements(example = {}) {
   if (files.some(file => file.role === 'tokens' || file.path.endsWith('tokens.css'))) {
     requirements.push({
       id: 'tokens',
-      label: 'Shared Theme Tokens',
+      label: 'ธีมใช้ร่วมกัน',
       detail: 'shared/tokens.css (.schedule-theme)',
       kind: 'tokens',
     })
@@ -185,19 +185,22 @@ export function summarizeWorkspaceAnatomy(example = {}) {
 
   const chips = []
   if (roleCounts.component) {
-    chips.push(`${roleCounts.component} ${roleCounts.component === 1 ? 'UI view' : 'UI views'}`)
+    chips.push(`${roleCounts.component} มุมมอง UI`)
   }
   if (roleCounts.composable) {
-    chips.push(`${roleCounts.composable} ${roleCounts.composable === 1 ? 'composable' : 'composables'}`)
+    chips.push(`${roleCounts.composable} คอมโพซาเบิล`)
+  }
+  if (roleCounts.module) {
+    chips.push(`${roleCounts.module} โมดูลเสริม`)
   }
   if (roleCounts.mock) {
-    chips.push('Seed data')
+    chips.push('ข้อมูลตัวอย่าง')
   }
   if (roleCounts.shared) {
-    chips.push(`${roleCounts.shared} shared ${roleCounts.shared === 1 ? 'helper' : 'helpers'}`)
+    chips.push(`${roleCounts.shared} ไฟล์ใช้ร่วมกัน`)
   }
   if (roleCounts.tokens) {
-    chips.push('Shared tokens')
+    chips.push('ธีมใช้ร่วมกัน')
   }
 
   const sharedFiles = files
@@ -272,4 +275,61 @@ export function summarizeCustomizeKit(entries = []) {
     sharedFiles,
     filterTags,
   }
+}
+
+const ARCHITECTURE_LAYERS = [
+  {
+    id: 'entry',
+    title: '1. คอมโพเนนต์หลัก',
+    subtitle: 'จุดเริ่มต้นที่หน้าเว็บเรียกใช้',
+    roles: ['entry'],
+  },
+  {
+    id: 'views',
+    title: '2. มุมมองและ Dialog',
+    subtitle: 'ส่วนแสดงผล UI และหน้าต่างโต้ตอบ',
+    roles: ['component'],
+  },
+  {
+    id: 'logic',
+    title: '3. ลอจิกและการคำนวณ',
+    subtitle: 'จัดการ state, ลากวาง และคำนวณตาราง',
+    roles: ['composable', 'module'],
+  },
+  {
+    id: 'foundation',
+    title: '4. ข้อมูลและฐานกลาง',
+    subtitle: 'ข้อมูลตั้งต้น, ยูทิลิตี้ และธีมสี',
+    roles: ['mock', 'shared', 'tokens'],
+  },
+]
+
+/**
+ * Organizes workspace files into ordered architectural flow layers with dependency edges.
+ */
+export function buildArchitectureLayers(files = []) {
+  const graph = buildFileGraph(files)
+  return ARCHITECTURE_LAYERS.map(layer => {
+    const nodes = files
+      .filter(file => layer.roles.includes(file.role || 'module'))
+      .sort((a, b) => a.name.localeCompare(b.name))
+      .map(file => {
+        const roleMeta = ROLE_META[file.role] ?? ROLE_META.module
+        const edges = graph[file.path] ?? { uses: [], usedBy: [] }
+        return {
+          path: file.path,
+          name: file.name,
+          role: file.role || 'module',
+          shortLabel: roleMeta.shortLabel,
+          lineCount: file.lineCount || 0,
+          uses: edges.uses,
+          usedBy: edges.usedBy,
+        }
+      })
+
+    return {
+      ...layer,
+      nodes,
+    }
+  }).filter(layer => layer.nodes.length > 0)
 }

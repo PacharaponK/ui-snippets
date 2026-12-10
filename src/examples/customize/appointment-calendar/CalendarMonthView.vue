@@ -1,6 +1,7 @@
 <script setup>
 import { monthDayFormat } from '../shared/dateUtils'
 
+// === Props & Events ===
 defineProps({
   monthCells: { type: Array, required: true },
   todayKey: { type: String, required: true },
@@ -82,6 +83,7 @@ const emit = defineEmits(['open-day'])
 </template>
 
 <style scoped>
+/* === กริดภาพรวมรายเดือน === */
 .month-grid {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));

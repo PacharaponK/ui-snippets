@@ -1,7 +1,7 @@
 import { dateKey, isWeekend } from '../shared/dateUtils'
 import { departments, languagePairs, meetingTopics, staff } from '../shared/scheduleData'
 
-// Working hours: 08:00 – 17:00 with global lunch break 12:00 – 13:00
+// === ค่าคงที่เวลาทำงานและช่วงพักเที่ยง (08:00 – 17:00) ===
 export const firstMinute = 8 * 60
 export const lastMinute = 17 * 60
 export const lunchStart = 12 * 60
@@ -12,6 +12,7 @@ export const times = Array.from({ length: slots + 1 }, (_, index) => firstMinute
 export const hourMarks = times.filter(time => time % 60 === 0 && time < lastMinute)
 export const defaultSlotDuration = 60
 
+// === ข้อมูลคิวตัวอย่างของวันนี้ ===
 export const todaySeedEntries = [
   ['maya', 570, 630, 'Jordan Lee', 'ประชุมแผนการตลาด', 'completed', 'Marketing', 'ROOM101', 'EN ↔ TH', '089-412-8831', 'ประชุมวางแผนการตลาดไตรมาส 4 มีสไลด์ภาษาอังกฤษประกอบ'],
   ['maya', 645, 675, 'Avery Shaw', 'ประชุมด่วนทีมขาย', 'confirmed', 'Sales', 'ROOM204', 'EN ↔ TH', '081-234-5678', ''],
@@ -54,6 +55,7 @@ export const todaySeedEntries = [
   ['zara', 900, 1020, 'Luca Gray', 'เจรจาสัญญาคู่ค้า', 'confirmed', 'Legal', 'ROOM401', 'EN ↔ TH', '085-112-8899', ''],
 ]
 
+// === สร้างรายการจองเริ่มต้นทั้งเดือน ===
 export function buildInitialEntries(initialToday, specialHolidayKeys) {
   const list = []
   let seq = 842

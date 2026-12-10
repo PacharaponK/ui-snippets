@@ -55,6 +55,8 @@ test('collectWorkspaceFiles auto-traces only dependencies used by each customize
   for (const expected of [
     'appointment-calendar/AppointmentCalendar.vue',
     'appointment-calendar/useCalendarSchedule.js',
+    'appointment-calendar/scheduleLayout.js',
+    'appointment-calendar/useScheduleDrag.js',
     'appointment-calendar/calendarSeedData.js',
     'appointment-calendar/CalendarDayView.vue',
     'appointment-calendar/CalendarWeekView.vue',
@@ -69,6 +71,13 @@ test('collectWorkspaceFiles auto-traces only dependencies used by each customize
     assert.ok(calPaths.includes(expected), `Expected ${expected} in AppointmentCalendar workspace`)
   }
   assert.deepEqual(calWs.externalDependencies, ['primevue/button', 'primevue/dialog', 'vue'])
+
+  const kpiPath = fileURLToPath(new URL('../src/examples/customize/schedule-kpi-cards/ScheduleKpiCards.vue', import.meta.url))
+  const kpiWs = await collectWorkspaceFiles(kpiPath)
+  const kpiPaths = kpiWs.workspaceFiles.map(file => file.path)
+  assert.ok(kpiPaths.includes('schedule-kpi-cards/kpiSeedData.js'))
+  assert.ok(kpiPaths.includes('shared/SegmentedControl.vue'))
+  assert.ok(kpiPaths.includes('shared/tokens.css'))
 })
 
 test('collectWorkspaceFiles handles circular JS imports without infinite recursion', async () => {

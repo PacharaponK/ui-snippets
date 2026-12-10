@@ -3,6 +3,7 @@ import { computed, ref, useId } from 'vue'
 import '../shared/tokens.css'
 import { staff, statusItems } from '../shared/scheduleData'
 
+// === สถานะตัวกรองและการค้นหาล่าม ===
 const uid = useId()
 const searchQuery = ref('')
 const selectedStatuses = ref(statusItems.map(item => item.key))
@@ -16,6 +17,7 @@ const visibleStaffList = computed(() => {
   return staff.filter(person => person.name.toLowerCase().includes(query))
 })
 
+// === คำสั่งเลือกทั้งหมดและรีเซ็ต ===
 function toggleAllStaff() {
   selectedStaffIds.value = allStaffSelected.value ? [] : staff.map(person => person.id)
 }
@@ -89,6 +91,7 @@ function resetFilters() {
 </template>
 
 <style scoped>
+/* === สไตล์แผงตัวกรอง === */
 .filter-panel-wrap {
   width: 100%;
   max-width: 16rem;

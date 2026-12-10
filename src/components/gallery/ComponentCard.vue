@@ -1,6 +1,7 @@
 <script setup>
 import { computed, ref } from 'vue'
 import { categories, findFramework } from '../../data/componentRegistry'
+import { customizeCategoryId } from '../../data/libraryAccess'
 import { summarizeWorkspaceAnatomy } from '../../utils/workspaceAnatomy'
 import { downloadWorkspaceZip } from '../../utils/workspaceDownload'
 import ComponentPreview from './ComponentPreview.vue'
@@ -14,6 +15,7 @@ const props = defineProps({
 const showSource = ref(false)
 const framework = computed(() => findFramework(props.example.framework))
 const category = computed(() => categories.find(item => item.id === props.example.category))
+const isCustomize = computed(() => props.example.category === customizeCategoryId)
 const workspaceCount = computed(() => props.example.workspaceFiles?.length ?? 0)
 const isWorkspace = computed(() => workspaceCount.value > 1)
 const anatomy = computed(() => (isWorkspace.value ? summarizeWorkspaceAnatomy(props.example) : null))
@@ -48,14 +50,14 @@ const stackLabel = computed(() => {
     </div>
 
     <footer class="gallery-card-footer">
-      <div class="card-tabs" role="group" :aria-label="`${example.name} display`">
+      <div class="card-tabs" role="group" :aria-label="isCustomize ? `การแสดงผล ${example.name}` : `${example.name} display`">
         <button class="text-button" type="button" :aria-pressed="!showSource" @click="showSource = false">
           <i class="pi pi-eye" aria-hidden="true"></i>
-          Preview
+          {{ isCustomize ? 'ตัวอย่าง' : 'Preview' }}
         </button>
         <button class="text-button" type="button" :aria-pressed="showSource" @click="showSource = true">
           <i class="pi pi-code" aria-hidden="true"></i>
-          Source
+          {{ isCustomize ? 'โค้ด' : 'Source' }}
         </button>
       </div>
       <div class="card-actions">
@@ -63,10 +65,10 @@ const stackLabel = computed(() => {
           <RouterLink
             class="text-button workspace-files-pill"
             :to="{ name: 'component', params: { id: example.id } }"
-            title="Inspect overview, edit guide, and workspace files"
+            :title="isCustomize ? 'ดูภาพรวม คู่มือแก้ไข และไฟล์ทั้งหมด' : 'Inspect overview, edit guide, and workspace files'"
           >
             <i class="pi pi-folder-open" aria-hidden="true"></i>
-            Guide &amp; {{ workspaceCount }} files
+            {{ isCustomize ? `คู่มือ & ${workspaceCount} ไฟล์` : `Guide & ${workspaceCount} files` }}
           </RouterLink>
           <button
             type="button"
@@ -74,16 +76,22 @@ const stackLabel = computed(() => {
             @click="downloadWorkspaceZip(example)"
           >
             <i class="pi pi-download" aria-hidden="true"></i>
-            Download ZIP
+            {{ isCustomize ? 'ดาวน์โหลด ZIP' : 'Download ZIP' }}
           </button>
         </template>
-        <CopyCodeButton v-else :source="example.sourceCode" @failed="showSource = true" />
+        <CopyCodeButton
+          v-else
+          :source="example.sourceCode"
+          :label="isCustomize ? 'คัดลอกโค้ด' : 'Copy code'"
+          :copied-label="isCustomize ? 'คัดลอกแล้ว!' : 'Copied!'"
+          @failed="showSource = true"
+        />
         <a
           v-if="example.documentationUrl"
           class="icon-button docs-button"
           :href="example.documentationUrl"
-          :aria-label="`${framework.name} ${example.name} documentation`"
-          title="Official documentation"
+          :aria-label="isCustomize ? `เอกสารอ้างอิง ${example.name}` : `${framework.name} ${example.name} documentation`"
+          :title="isCustomize ? 'เอกสารอ้างอิง' : 'Official documentation'"
           target="_blank"
           rel="noopener noreferrer"
         >

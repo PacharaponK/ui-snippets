@@ -2,6 +2,7 @@
 import { monthShortFormat, weekdayShortFormat } from '../shared/dateUtils'
 import { staff } from '../shared/scheduleData'
 
+// === Props & Events ===
 defineProps({
   selectedDate: { type: Date, required: true },
   weekDays: { type: Array, required: true },
@@ -101,6 +102,7 @@ const emit = defineEmits(['open-day'])
 </template>
 
 <style scoped>
+/* === กริดภาพรวมรายสัปดาห์ === */
 .week-grid {
   display: grid;
   grid-template-columns: 5.25rem repeat(var(--staff-count), minmax(0, 1fr));

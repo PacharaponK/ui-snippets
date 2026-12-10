@@ -8,50 +8,29 @@ import AppointmentEditorDialog from './AppointmentEditorDialog.vue'
 import CalendarDayView from './CalendarDayView.vue'
 import CalendarMonthView from './CalendarMonthView.vue'
 import CalendarWeekView from './CalendarWeekView.vue'
+import { effectiveStatus } from './scheduleLayout'
 import { useCalendarSchedule } from './useCalendarSchedule'
 
+// === สถานะและข้อมูลจาก Composable ===
 const viewModes = [
   { id: 'day', label: 'วัน' },
   { id: 'week', label: 'สัปดาห์' },
   { id: 'month', label: 'เดือน' },
 ]
 
-const {
-  selectedDate,
-  viewMode,
-  staffMap,
-  todayKey,
-  weekDays,
-  staffSchedule,
-  monthCells,
-  dateLabel,
-  currentMinute,
-  isSpecialHoliday,
-  effectiveStatus,
-  elapsedRatio,
-  isElapsedFull,
-  isElapsedPartial,
-  openSlotsFor,
-  weekCellData,
-  rowAt,
-  entryLabel,
-  movePeriod,
-  jumpToToday,
-  openDayFromOverview,
-  dragHoverTarget,
-  onDragStart,
-  onDragEnd,
-  onDropSlot,
-  buildNewDraft,
-  buildSlotDraft,
-  saveEntry,
-  deleteEntry,
-} = useCalendarSchedule()
+const { state, views, drag, actions } = useCalendarSchedule()
+const { selectedDate, viewMode, todayKey, currentMinute, now, staffMap } = state
+const { dateLabel, weekDays, staffSchedule, monthCells, isSpecialHoliday, weekCellData } = views
+const { dragHoverTarget, onDragStart, onDragEnd, onDropSlot } = drag
+const { movePeriod, jumpToToday, openDayFromOverview, buildNewDraft, buildSlotDraft, saveEntry, deleteEntry } = actions
 
+// === การควบคุม Dialog รายละเอียดและฟอร์มแก้ไข ===
 const detailsVisible = ref(false)
 const inspectedEntry = ref(null)
 const inspectedStaff = computed(() => staffMap[inspectedEntry.value?.staffId])
-const inspectedStatus = computed(() => (inspectedEntry.value ? effectiveStatus(inspectedEntry.value) : 'confirmed'))
+const inspectedStatus = computed(() =>
+  inspectedEntry.value ? effectiveStatus(inspectedEntry.value, todayKey.value, now.value) : 'confirmed',
+)
 
 const editorVisible = ref(false)
 const editorDraft = ref(null)
@@ -115,15 +94,10 @@ function deleteFromDetails(id) {
     <CalendarDayView
       v-if="viewMode === 'day'"
       :staff-schedule="staffSchedule"
+      :today-key="todayKey"
+      :now="now"
       :current-minute="currentMinute"
       :drag-hover-target="dragHoverTarget"
-      :row-at="rowAt"
-      :open-slots-for="openSlotsFor"
-      :effective-status="effectiveStatus"
-      :elapsed-ratio="elapsedRatio"
-      :is-elapsed-full="isElapsedFull"
-      :is-elapsed-partial="isElapsedPartial"
-      :entry-label="entryLabel"
       @select-slot="openSlotDialog"
       @inspect-entry="inspectEntry"
       @drag-start="onDragStart"

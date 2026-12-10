@@ -6,6 +6,7 @@ import { formatTime } from '../shared/dateUtils'
 import { bookingStatuses, departments, meetingTopics, staff, statuses } from '../shared/scheduleData'
 import { lastMinute, lunchStart, times } from './calendarSeedData'
 
+// === Props & Events ===
 const props = defineProps({
   visible: { type: Boolean, required: true },
   initialDraft: { type: Object, default: null },
@@ -14,6 +15,7 @@ const props = defineProps({
 
 const emit = defineEmits(['update:visible'])
 
+// === สถานะฟอร์มและข้อความหัวข้อ ===
 const uid = useId()
 const dialogPt = { root: { class: 'schedule-theme', style: { fontFamily: 'var(--sched-font)' } } }
 const draft = ref(null)
@@ -52,6 +54,7 @@ const saveLabel = computed(() => {
   return isBlock.value ? 'บันทึกช่วงไม่ว่าง' : 'บันทึกการจอง'
 })
 
+// === การส่งข้อมูลและปรับเวลาอัตโนมัติ ===
 function onTopicChange(service) {
   if (!draft.value) return
   draft.value.service = service
@@ -212,6 +215,7 @@ function submit() {
 </template>
 
 <style scoped>
+/* === ปุ่มเลือกสถานะและคำอธิบาย === */
 .status-toggle-pill {
   display: inline-flex;
   align-items: center;

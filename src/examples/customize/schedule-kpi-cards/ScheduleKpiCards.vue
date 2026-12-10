@@ -2,72 +2,15 @@
 import { computed, ref } from 'vue'
 import '../shared/tokens.css'
 import SegmentedControl from '../shared/SegmentedControl.vue'
+import { defaultKpiPeriods } from './kpiSeedData'
 
-const periods = [
-  {
-    id: 'day',
-    label: 'วัน',
-    bookingTitle: 'การจองล่ามวันนี้',
-    bookingCount: 31,
-    bookingBadge: '+12% จากอังคารก่อน',
-    bookingBadgeTone: 'green',
-    bookingSub: 'ยืนยัน 13 · รอยืนยัน 7 · เสร็จสิ้น 11',
-    utilTitle: 'อัตราการใช้งานล่าม',
-    utilization: 40,
-    utilBadge: 'พร้อมปฏิบัติงาน 9 / 10 คน · ลา 1',
-    hoursTitle: 'ชั่วโมงล่ามรวมวันนี้',
-    totalHours: '28.5 ชม.',
-    hoursBadge: '+8.4% จากอังคารก่อน',
-    avgText: 'เฉลี่ย 55 นาทีต่อรอบ · จาก 72 ชม.',
-    pendingTitle: 'รายการรอยืนยันวันนี้',
-    pendingValue: '7 รายการ',
-    pendingBadge: 'เร่งด่วน 3 รายการ',
-    pendingSub: '3 รายการเริ่มใน 2 ชม. · รอจัดสรร 2',
-  },
-  {
-    id: 'week',
-    label: 'สัปดาห์',
-    bookingTitle: 'การจองล่ามสัปดาห์นี้',
-    bookingCount: 128,
-    bookingBadge: '4 วันทำการ · หยุดพิเศษ 1 วัน',
-    bookingBadgeTone: 'neutral',
-    bookingSub: 'ยืนยัน 56 · รอยืนยัน 26 · เสร็จสิ้น 46',
-    utilTitle: 'อัตราการใช้งานล่ามเฉลี่ย',
-    utilization: 34,
-    utilBadge: 'ปฏิบัติงาน 10 / 10 คน',
-    hoursTitle: 'ชั่วโมงล่ามรวมสัปดาห์นี้',
-    totalHours: '108 ชม.',
-    hoursBadge: '+6.4% จากสัปดาห์ก่อน',
-    avgText: 'เฉลี่ย 51 นาทีต่อรอบ · จาก 320 ชม.',
-    pendingTitle: 'รายการรอยืนยันสัปดาห์นี้',
-    pendingValue: '26 รายการ',
-    pendingBadge: 'วันนี้ 7 รายการ',
-    pendingSub: 'พรุ่งนี้ 9 · วันศุกร์ 10 รายการ',
-  },
-  {
-    id: 'month',
-    label: 'เดือน',
-    bookingTitle: 'การจองล่ามเดือนนี้',
-    bookingCount: 608,
-    bookingBadge: '19 วันทำการ · หยุดพิเศษ 2 วัน',
-    bookingBadgeTone: 'neutral',
-    bookingSub: 'ยืนยัน 74 · รอยืนยัน 40 · เสร็จสิ้น 494',
-    utilTitle: 'อัตราการใช้งานล่ามเฉลี่ย',
-    utilization: 34,
-    utilBadge: 'ปฏิบัติงาน 10 / 10 คน',
-    hoursTitle: 'ชั่วโมงล่ามรวมเดือนนี้',
-    totalHours: '512 ชม.',
-    hoursBadge: '+14.2% จากเดือนก่อน',
-    avgText: 'เฉลี่ย 51 นาทีต่อรอบ · จาก 1,520 ชม.',
-    pendingTitle: 'รายการรอยืนยันเดือนนี้',
-    pendingValue: '40 รายการ',
-    pendingBadge: 'สัปดาห์นี้ 26 รายการ',
-    pendingSub: 'สัปดาห์หน้าขึ้นไป 14 รายการ',
-  },
-]
+// === Props & สถานะช่วงเวลา ===
+const props = defineProps({
+  periods: { type: Array, default: () => defaultKpiPeriods },
+})
 
 const selectedPeriod = ref('day')
-const metrics = computed(() => periods.find(item => item.id === selectedPeriod.value) ?? periods[0])
+const metrics = computed(() => props.periods.find(item => item.id === selectedPeriod.value) ?? props.periods[0])
 </script>
 
 <template>
@@ -144,6 +87,7 @@ const metrics = computed(() => periods.find(item => item.id === selectedPeriod.v
 </template>
 
 <style scoped>
+/* === กริดการ์ด KPI === */
 .schedule-kpi-section {
   width: 100%;
   min-width: 0;

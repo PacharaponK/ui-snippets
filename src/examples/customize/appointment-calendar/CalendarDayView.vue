@@ -2,18 +2,23 @@
 import { formatRange, formatTime } from '../shared/dateUtils'
 import { avatarColorFor, initialsFor } from '../shared/scheduleData'
 import { hourMarks, slotMinutes, slots } from './calendarSeedData'
+import {
+  effectiveStatus,
+  elapsedRatio,
+  entryLabel,
+  isElapsedFull,
+  isElapsedPartial,
+  openSlotsFor,
+  rowAt,
+} from './scheduleLayout'
 
+// === Props & Events ===
 defineProps({
   staffSchedule: { type: Array, required: true },
+  todayKey: { type: String, required: true },
+  now: { type: Date, required: true },
   currentMinute: { type: Number, default: null },
   dragHoverTarget: { type: String, default: null },
-  rowAt: { type: Function, required: true },
-  openSlotsFor: { type: Function, required: true },
-  effectiveStatus: { type: Function, required: true },
-  elapsedRatio: { type: Function, required: true },
-  isElapsedFull: { type: Function, required: true },
-  isElapsedPartial: { type: Function, required: true },
-  entryLabel: { type: Function, required: true },
 })
 
 const emit = defineEmits([
@@ -104,19 +109,19 @@ const emit = defineEmits([
           class="appointment-entry"
           :class="{
             'appointment-compact': entry.end - entry.start <= 30,
-            'is-elapsed-full': isElapsedFull(entry),
+            'is-elapsed-full': isElapsedFull(entry, todayKey, now),
           }"
-          :data-status="effectiveStatus(entry)"
+          :data-status="effectiveStatus(entry, todayKey, now)"
           :style="{ gridRow: `${rowAt(entry.start)} / ${rowAt(entry.end)}` }"
-          :aria-label="entryLabel(entry)"
+          :aria-label="entryLabel(entry, todayKey, now)"
           @click="emit('inspect-entry', entry)"
           @dragstart="emit('drag-start', $event, entry)"
           @dragend="emit('drag-end')"
         >
           <span
-            v-if="isElapsedPartial(entry)"
+            v-if="isElapsedPartial(entry, todayKey, now)"
             class="elapsed-overlay"
-            :style="{ height: `${elapsedRatio(entry) * 100}%` }"
+            :style="{ height: `${elapsedRatio(entry, todayKey, now) * 100}%` }"
             aria-hidden="true"
           ></span>
 
@@ -155,6 +160,7 @@ const emit = defineEmits([
 </template>
 
 <style scoped>
+/* === โครงตารางรายวัน === */
 .schedule-grid {
   display: grid;
   grid-template-columns: 3.25rem repeat(var(--staff-count), minmax(0, 1fr));
@@ -236,6 +242,7 @@ const emit = defineEmits([
     var(--sched-surface);
 }
 
+/* === ช่วงพักเที่ยงและเส้นเวลาปัจจุบัน === */
 .lunch-break-band {
   position: relative;
   z-index: 2;
@@ -317,6 +324,7 @@ const emit = defineEmits([
   font-variant-numeric: tabular-nums;
 }
 
+/* === การ์ดรายการจอง === */
 .appointment-entry {
   position: relative;
   z-index: 1;

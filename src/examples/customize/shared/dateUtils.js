@@ -1,3 +1,4 @@
+// === ตัวจัดรูปแบบวันที่และเวลาภาษาไทย ===
 export const thaiShortMonths = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.']
 
 export const timeFormat = new Intl.DateTimeFormat('th-TH', { hour: '2-digit', minute: '2-digit', hour12: false })
@@ -8,6 +9,7 @@ export const monthShortFormat = new Intl.DateTimeFormat('th-TH', { month: 'short
 export const monthDayFormat = new Intl.DateTimeFormat('th-TH', { day: 'numeric', month: 'short' })
 export const weekdayShortFormat = new Intl.DateTimeFormat('th-TH', { weekday: 'short' })
 
+// === ฟังก์ชันคำนวณเวลาและคีย์วันที่ ===
 export function timeAt(minutes) {
   return new Date(2000, 0, 1, 0, minutes)
 }
@@ -52,9 +54,7 @@ export function isWeekend(date) {
   return day === 0 || day === 6
 }
 
-/**
- * Picks up to 2 weekday special holidays in the given month that are not `today`.
- */
+// === วันหยุดพิเศษประจำเดือน ===
 export function getSpecialHolidayKeys(year, month, today, { preferCurrentWeekThursday = false } = {}) {
   const daysInMonth = new Date(year, month + 1, 0).getDate()
   const todayStr = dateKey(today)

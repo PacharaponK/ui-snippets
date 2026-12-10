@@ -14,6 +14,7 @@ import {
 } from '../shared/dateUtils'
 import SegmentedControl from '../shared/SegmentedControl.vue'
 
+// === สถานะวันที่ที่เลือกและตัวสลับโหมด ===
 const pickerModes = [
   { id: 'date', label: 'รายวัน' },
   { id: 'month', label: 'รายเดือน' },
@@ -25,6 +26,7 @@ const selectedDate = ref(new Date(initialToday))
 const cursorMonth = ref(new Date(initialToday.getFullYear(), initialToday.getMonth(), 1))
 const pickerMode = ref('date')
 
+// === ช่องปฏิทิน 42 ช่องและวันหยุดพิเศษ ===
 const specialHolidayKeys = computed(() =>
   getSpecialHolidayKeys(cursorMonth.value.getFullYear(), cursorMonth.value.getMonth(), initialToday),
 )
@@ -57,6 +59,7 @@ const miniCalendarCells = computed(() => {
 
 const selectedDateKey = computed(() => dateKey(selectedDate.value))
 
+// === การเลือกวันที่และเลื่อนเดือน/ปี ===
 function selectDate(date) {
   selectedDate.value = new Date(date.getFullYear(), date.getMonth(), date.getDate())
   cursorMonth.value = new Date(date.getFullYear(), date.getMonth(), 1)
@@ -158,6 +161,7 @@ function selectMonthIndex(monthIndex) {
 </template>
 
 <style scoped>
+/* === สไตล์ปฏิทินขนาดย่อ === */
 .mini-calendar-wrap {
   width: 100%;
   max-width: 16rem;

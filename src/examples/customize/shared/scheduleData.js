@@ -1,3 +1,4 @@
+// === รายชื่อล่ามและข้อมูลตัวเลือก ===
 export const staff = [
   { id: 'maya', name: 'Maya Patel', initials: 'MP', color: '#dcfce7', dot: '#10b981', count: 4 },
   { id: 'leo', name: 'Leo Brooks', initials: 'LB', color: '#e0e7ff', dot: '#6366f1', count: 3 },
@@ -24,6 +25,7 @@ export const departments = ['Marketing', 'Engineering', 'Sales', 'Operations', '
 export const languagePairs = ['EN ↔ TH', 'JP ↔ TH', 'CN ↔ TH']
 export const customerSwatches = ['#e0e7ff', '#dcfce7', '#fef3c7', '#f3e8ff', '#ffe4e6', '#ccfbf1']
 
+// === สถานะการจอง ===
 export const statuses = {
   confirmed: 'ยืนยันแล้ว',
   pending: 'รอยืนยัน',
@@ -40,6 +42,7 @@ export const statusItems = [
 
 export const bookingStatuses = ['confirmed', 'pending']
 
+// === ยูทิลิตี้สร้างตัวย่อและสีอวาตาร์ ===
 export function initialsFor(name) {
   return name
     .trim()

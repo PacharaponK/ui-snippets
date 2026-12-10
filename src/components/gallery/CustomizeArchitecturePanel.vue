@@ -1,5 +1,5 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import Button from 'primevue/button'
 import Tab from 'primevue/tab'
 import TabList from 'primevue/tablist'
@@ -8,6 +8,7 @@ import TabPanels from 'primevue/tabpanels'
 import Tabs from 'primevue/tabs'
 import Tag from 'primevue/tag'
 import {
+  buildArchitectureLayers,
   buildFileGraph,
   groupWorkspaceFiles,
   ROLE_META,
@@ -21,9 +22,16 @@ const props = defineProps({
 
 const emit = defineEmits(['inspect-file'])
 
+const hoveredPath = ref('')
+
 const anatomy = computed(() => summarizeWorkspaceAnatomy(props.example))
 const groupedFiles = computed(() => groupWorkspaceFiles(props.example.workspaceFiles || []))
 const fileGraph = computed(() => buildFileGraph(props.example.workspaceFiles || []))
+const architectureLayers = computed(() => buildArchitectureLayers(props.example.workspaceFiles || []))
+
+const allLayerNodes = computed(() => architectureLayers.value.flatMap(layer => layer.nodes))
+const focusedNodePath = computed(() => hoveredPath.value || props.activeFilePath || anatomy.value.entryPath)
+const focusedNode = computed(() => allLayerNodes.value.find(node => node.path === focusedNodePath.value))
 
 const entryImportSnippet = computed(() => {
   const entryPath = anatomy.value.entryPath || 'Component.vue'
@@ -35,17 +43,17 @@ const externalPackageList = computed(() => {
   const deps = props.example.externalDependencies || []
   const items = []
   if (deps.includes('vue')) {
-    items.push({ name: 'vue', detail: 'Vue 3 runtime (ref, computed, watch)' })
+    items.push({ name: 'vue', detail: 'รันไทม์ Vue 3 (ref, computed, watch)' })
   }
   const primevueDeps = deps.filter(dep => dep.startsWith('primevue/')).sort()
   if (primevueDeps.length) {
     items.push({ name: 'primevue', detail: primevueDeps.join(', ') })
   }
   if (props.example.tags?.includes('bootstrap')) {
-    items.push({ name: 'bootstrap', detail: 'Bootstrap 5 CSS utilities (d-flex, gap-*, grid helpers)' })
+    items.push({ name: 'bootstrap', detail: 'คลาสยูทิลิตี้ Bootstrap 5 (d-flex, gap-*, grid)' })
   }
   if (anatomy.value.requirements.some(req => req.id === 'primeicons')) {
-    items.push({ name: 'primeicons', detail: 'Icon font classes (pi pi-*)' })
+    items.push({ name: 'primeicons', detail: 'ฟอนต์ไอคอน (pi pi-*)' })
   }
   return items
 })
@@ -59,14 +67,32 @@ function fileNoteFor(file) {
   return props.example.fileNotes?.[file.path] || ROLE_META[file.role]?.description || ''
 }
 
-function inspect(path, query = '') {
-  emit('inspect-file', { path, query })
+function inspect(path, query = '', goal = '', hint = '') {
+  emit('inspect-file', { path, query, goal, hint })
 }
 
 function requirementSeverity(kind) {
   if (kind === 'tokens') return 'warn'
   if (kind === 'ui') return 'info'
   return 'secondary'
+}
+
+function nodeStateClass(node) {
+  const hover = hoveredPath.value
+  const active = props.activeFilePath === node.path
+  if (!hover) {
+    return { 'is-active': active }
+  }
+  const hoveredNode = allLayerNodes.value.find(item => item.path === hover)
+  const isUses = hoveredNode?.uses.includes(node.path) ?? false
+  const isUsedBy = hoveredNode?.usedBy.includes(node.path) ?? false
+  return {
+    'is-active': active,
+    'is-hovered': hover === node.path,
+    'is-uses': isUses,
+    'is-used-by': isUsedBy,
+    'is-dimmed': hover !== node.path && !isUses && !isUsedBy,
+  }
 }
 </script>
 
@@ -76,7 +102,7 @@ function requirementSeverity(kind) {
       <div class="d-flex align-items-center gap-2">
         <h2 id="detail-architecture">
           <i class="pi pi-sitemap" aria-hidden="true"></i>
-          Code Overview &amp; Edit Guide
+          ภาพรวมโครงสร้างและคู่มือแก้ไข
         </h2>
         <Tag
           v-if="example.moduleGroup"
@@ -86,9 +112,9 @@ function requirementSeverity(kind) {
         />
       </div>
       <div class="d-flex align-items-center gap-2 arch-stats">
-        <span>{{ anatomy.totalFiles }} files</span>
+        <span>{{ anatomy.totalFiles }} ไฟล์</span>
         <span aria-hidden="true">·</span>
-        <span>{{ anatomy.totalLines.toLocaleString() }} lines</span>
+        <span>{{ anatomy.totalLines.toLocaleString() }} บรรทัด</span>
       </div>
     </header>
 
@@ -96,15 +122,19 @@ function requirementSeverity(kind) {
       <TabList>
         <Tab value="guide">
           <i class="pi pi-compass me-1" aria-hidden="true"></i>
-          Overview &amp; Where to Edit
+          ภาพรวมและจุดแก้ไข
+        </Tab>
+        <Tab value="diagram">
+          <i class="pi pi-share-alt me-1" aria-hidden="true"></i>
+          แผนผังความสัมพันธ์
         </Tab>
         <Tab value="structure">
           <i class="pi pi-folder-open me-1" aria-hidden="true"></i>
-          File Map ({{ anatomy.totalFiles }})
+          รายการไฟล์ ({{ anatomy.totalFiles }})
         </Tab>
         <Tab value="dependencies">
           <i class="pi pi-box me-1" aria-hidden="true"></i>
-          Dependencies &amp; Setup
+          แพ็กเกจและการติดตั้ง
         </Tab>
       </TabList>
 
@@ -112,12 +142,12 @@ function requirementSeverity(kind) {
         <TabPanel value="guide">
           <div class="d-grid gap-3 pt-2">
             <div v-if="example.howItWorks" class="arch-callout">
-              <div class="arch-section-label mb-1">How it works</div>
+              <div class="arch-section-label mb-1">หลักการทำงาน</div>
               <p class="mb-0 arch-callout-text">{{ example.howItWorks }}</p>
             </div>
 
             <div>
-              <div class="arch-section-label mb-2">What this component needs</div>
+              <div class="arch-section-label mb-2">สิ่งที่คอมโพเนนต์นี้ต้องใช้</div>
               <div class="d-flex flex-wrap gap-2">
                 <div
                   v-for="req in anatomy.requirements"
@@ -131,7 +161,7 @@ function requirementSeverity(kind) {
             </div>
 
             <div v-if="example.editGuide?.length">
-              <div class="arch-section-label mb-2">Where to edit</div>
+              <div class="arch-section-label mb-2">จุดที่แก้ไขบ่อย</div>
               <div class="d-grid gap-2">
                 <div
                   v-for="(item, index) in example.editGuide"
@@ -146,8 +176,8 @@ function requirementSeverity(kind) {
                     <button
                       type="button"
                       class="arch-file-chip"
-                      :title="`Open ${item.file}`"
-                      @click="inspect(item.file, item.query)"
+                      :title="`เปิดไฟล์ ${item.file}`"
+                      @click="inspect(item.file, item.query, item.goal, item.hint)"
                     >
                       <i class="pi pi-file-edit" aria-hidden="true"></i>
                       <span>{{ fileBasename(item.file) }}</span>
@@ -155,14 +185,90 @@ function requirementSeverity(kind) {
                     <Button
                       size="small"
                       outlined
-                      label="Inspect"
+                      label="เปิดดูจุดนี้"
                       icon="pi pi-arrow-right"
                       icon-pos="right"
                       class="arch-inspect-btn"
-                      @click="inspect(item.file, item.query)"
+                      @click="inspect(item.file, item.query, item.goal, item.hint)"
                     />
                   </div>
                 </div>
+              </div>
+            </div>
+          </div>
+        </TabPanel>
+
+        <TabPanel value="diagram">
+          <div class="d-grid gap-2 pt-2">
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+              <span class="arch-diagram-hint">วางเมาส์บนไฟล์เพื่อดูความเชื่อมโยง หรือคลิกเพื่อเปิดโค้ดทันที</span>
+              <div class="d-flex flex-wrap align-items-center gap-2 arch-diagram-legend">
+                <span class="legend-chip legend-active">กำลังเปิด</span>
+                <span class="legend-chip legend-uses">เรียกใช้</span>
+                <span class="legend-chip legend-used-by">ถูกใช้โดย</span>
+              </div>
+            </div>
+
+            <div class="arch-diagram-flow">
+              <template v-for="(layer, layerIdx) in architectureLayers" :key="layer.id">
+                <div class="arch-layer-card">
+                  <div class="d-flex flex-wrap align-items-baseline justify-content-between gap-2 mb-2">
+                    <span class="arch-layer-title">{{ layer.title }}</span>
+                    <span class="arch-layer-sub">{{ layer.subtitle }}</span>
+                  </div>
+                  <div class="arch-layer-nodes">
+                    <button
+                      v-for="node in layer.nodes"
+                      :key="node.path"
+                      type="button"
+                      class="arch-node-btn"
+                      :class="nodeStateClass(node)"
+                      @mouseenter="hoveredPath = node.path"
+                      @mouseleave="hoveredPath = ''"
+                      @focus="hoveredPath = node.path"
+                      @blur="hoveredPath = ''"
+                      @click="inspect(node.path)"
+                    >
+                      <div class="d-flex align-items-center justify-content-between gap-2 w-100">
+                        <span class="arch-node-name">{{ node.name }}</span>
+                        <span class="arch-node-role" :data-role="node.role">{{ node.shortLabel }}</span>
+                      </div>
+                      <div class="d-flex align-items-center justify-content-between gap-2 w-100 mt-1">
+                        <span class="arch-node-lines">{{ node.lineCount }} บรรทัด</span>
+                        <span v-if="node.uses.length || node.usedBy.length" class="arch-node-edges">
+                          <span v-if="node.uses.length">ใช้ {{ node.uses.length }}</span>
+                          <span v-if="node.uses.length && node.usedBy.length"> · </span>
+                          <span v-if="node.usedBy.length">ถูกใช้ {{ node.usedBy.length }}</span>
+                        </span>
+                      </div>
+                    </button>
+                  </div>
+                </div>
+
+                <div v-if="layerIdx < architectureLayers.length - 1" class="arch-layer-connector" aria-hidden="true">
+                  <i class="pi pi-arrow-down"></i>
+                </div>
+              </template>
+            </div>
+
+            <div v-if="focusedNode" class="arch-diagram-summary">
+              <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+                <code class="arch-diagram-summary-path">{{ focusedNode.path }}</code>
+                <button type="button" class="arch-file-chip" @click="inspect(focusedNode.path)">
+                  <i class="pi pi-code" aria-hidden="true"></i>
+                  <span>เปิดไฟล์นี้</span>
+                </button>
+              </div>
+              <p class="arch-map-note mb-0 mt-1">
+                {{ fileNoteFor(focusedNode) }}
+              </p>
+              <div v-if="focusedNode.uses.length || focusedNode.usedBy.length" class="d-flex flex-wrap gap-2 mt-1">
+                <span v-if="focusedNode.uses.length" class="arch-edge-label">
+                  เรียกใช้: {{ focusedNode.uses.map(fileBasename).join(', ') }}
+                </span>
+                <span v-if="focusedNode.usedBy.length" class="arch-edge-label">
+                  ถูกใช้โดย: {{ focusedNode.usedBy.map(fileBasename).join(', ') }}
+                </span>
               </div>
             </div>
           </div>
@@ -195,7 +301,7 @@ function requirementSeverity(kind) {
                       <span class="arch-map-name">{{ file.name }}</span>
                       <span class="arch-map-path">{{ file.path }}</span>
                     </button>
-                    <span class="arch-map-lines">{{ file.lineCount }} lines</span>
+                    <span class="arch-map-lines">{{ file.lineCount }} บรรทัด</span>
                   </div>
 
                   <p v-if="fileNoteFor(file)" class="arch-map-note mb-0 mt-1">
@@ -207,26 +313,26 @@ function requirementSeverity(kind) {
                     class="d-flex flex-wrap align-items-center gap-2 mt-2"
                   >
                     <div v-if="fileGraph[file.path]?.uses.length" class="d-flex flex-wrap align-items-center gap-1">
-                      <span class="arch-edge-label">Uses:</span>
+                      <span class="arch-edge-label">เรียกใช้:</span>
                       <button
                         v-for="target in fileGraph[file.path].uses"
                         :key="`u-${target}`"
                         type="button"
                         class="arch-edge-pill"
-                        :title="`Inspect ${target}`"
+                        :title="`เปิดดู ${target}`"
                         @click="inspect(target)"
                       >
                         {{ fileBasename(target) }}
                       </button>
                     </div>
                     <div v-if="fileGraph[file.path]?.usedBy.length" class="d-flex flex-wrap align-items-center gap-1">
-                      <span class="arch-edge-label">Used by:</span>
+                      <span class="arch-edge-label">ถูกใช้โดย:</span>
                       <button
                         v-for="source in fileGraph[file.path].usedBy"
                         :key="`ub-${source}`"
                         type="button"
                         class="arch-edge-pill"
-                        :title="`Inspect ${source}`"
+                        :title="`เปิดดู ${source}`"
                         @click="inspect(source)"
                       >
                         {{ fileBasename(source) }}
@@ -242,7 +348,7 @@ function requirementSeverity(kind) {
         <TabPanel value="dependencies">
           <div class="d-grid gap-3 pt-2">
             <div>
-              <div class="arch-section-label mb-2">External packages &amp; plugins</div>
+              <div class="arch-section-label mb-2">แพ็กเกจและปลั๊กอินภายนอก</div>
               <div class="d-grid gap-2">
                 <div
                   v-for="pkg in externalPackageList"
@@ -256,7 +362,7 @@ function requirementSeverity(kind) {
             </div>
 
             <div v-if="anatomy.sharedFiles.length">
-              <div class="arch-section-label mb-2">Shared files bundled with this snippet</div>
+              <div class="arch-section-label mb-2">ไฟล์ใช้ร่วมกันที่รวมในชุดนี้</div>
               <div class="d-grid gap-2">
                 <div
                   v-for="shared in anatomy.sharedFiles"
@@ -270,7 +376,7 @@ function requirementSeverity(kind) {
                   <Button
                     size="small"
                     text
-                    label="Open file"
+                    label="เปิดไฟล์"
                     icon="pi pi-code"
                     @click="inspect(shared.path)"
                   />
@@ -279,10 +385,10 @@ function requirementSeverity(kind) {
             </div>
 
             <div>
-              <div class="arch-section-label mb-2">Entry import</div>
+              <div class="arch-section-label mb-2">การ import ไฟล์หลัก</div>
               <pre class="arch-import-box mb-1"><code>{{ entryImportSnippet }}</code></pre>
               <p class="arch-guide-hint mb-0">
-                Use <strong>Download ZIP</strong> to export this entry file alongside all traced dependencies and an auto-generated README.
+                กดปุ่ม <strong>ดาวน์โหลด ZIP</strong> เพื่อส่งออกไฟล์หลักพร้อมไฟล์ที่เรียกใช้ทั้งหมดและคู่มือ README.md
               </p>
             </div>
           </div>
@@ -335,8 +441,7 @@ function requirementSeverity(kind) {
   color: var(--subtle);
   font-size: 0.68rem;
   font-weight: 750;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  letter-spacing: 0.04em;
 }
 
 .arch-callout {
@@ -411,6 +516,177 @@ function requirementSeverity(kind) {
 .arch-inspect-btn {
   font-size: 0.74rem;
   padding: 0.3rem 0.6rem;
+}
+
+.arch-diagram-hint {
+  color: var(--muted);
+  font-size: 0.73rem;
+}
+
+.arch-diagram-legend {
+  font-size: 0.68rem;
+  font-weight: 650;
+}
+
+.legend-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.12rem 0.45rem;
+  border-radius: 999px;
+}
+
+.legend-chip::before {
+  width: 0.42rem;
+  height: 0.42rem;
+  border-radius: 50%;
+  content: '';
+}
+
+.legend-active {
+  background: #f0eeff;
+  color: var(--accent-strong);
+}
+
+.legend-active::before { background: var(--accent-strong); }
+
+.legend-uses {
+  background: #eef2ff;
+  color: #4338ca;
+}
+
+.legend-uses::before { background: #4f46e5; }
+
+.legend-used-by {
+  background: #ecfdf5;
+  color: #047857;
+}
+
+.legend-used-by::before { background: #10b981; }
+
+.arch-diagram-flow {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.arch-layer-card {
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 0.55rem;
+  background: #fbfcfe;
+}
+
+.arch-layer-title {
+  color: var(--ink);
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.arch-layer-sub {
+  color: var(--subtle);
+  font-size: 0.69rem;
+}
+
+.arch-layer-nodes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+  gap: 0.45rem;
+}
+
+.arch-node-btn {
+  display: flex;
+  flex-direction: column;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 0.48rem;
+  background: var(--white);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 140ms ease, background-color 140ms ease, opacity 140ms ease;
+}
+
+.arch-node-btn:hover,
+.arch-node-btn.is-hovered {
+  border-color: var(--accent);
+  background: #f5f3ff;
+}
+
+.arch-node-btn.is-active {
+  border-color: #9e95f5;
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+.arch-node-btn.is-uses {
+  border-color: #6366f1;
+  background: #eef2ff;
+}
+
+.arch-node-btn.is-used-by {
+  border-color: #10b981;
+  background: #ecfdf5;
+}
+
+.arch-node-btn.is-dimmed {
+  opacity: 0.45;
+}
+
+.arch-node-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ink);
+  font-family: var(--font-code);
+  font-size: 0.71rem;
+  font-weight: 650;
+}
+
+.arch-node-role {
+  flex: 0 0 auto;
+  padding: 0.05rem 0.36rem;
+  border-radius: 999px;
+  background: #f1f3f9;
+  color: var(--muted);
+  font-size: 0.61rem;
+  font-weight: 700;
+}
+
+.arch-node-role[data-role='entry'] {
+  background: var(--accent-light);
+  color: var(--accent-strong);
+}
+
+.arch-node-role[data-role='tokens'] {
+  background: #e8f1ff;
+  color: #1d4ed8;
+}
+
+.arch-node-lines,
+.arch-node-edges {
+  color: var(--subtle);
+  font-size: 0.65rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.arch-layer-connector {
+  display: flex;
+  justify-content: center;
+  color: #b4b0d8;
+  font-size: 0.7rem;
+}
+
+.arch-diagram-summary {
+  padding: 0.6rem 0.78rem;
+  border: 1px solid #e2defc;
+  border-radius: 0.52rem;
+  background: #f7f6ff;
+}
+
+.arch-diagram-summary-path {
+  color: var(--accent-strong);
+  font-family: var(--font-code);
+  font-size: 0.73rem;
+  font-weight: 650;
 }
 
 .arch-role-group {

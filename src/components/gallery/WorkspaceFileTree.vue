@@ -103,22 +103,24 @@ function fileIconClass(file) {
 }
 
 const roleBadges = {
-  entry: 'entry',
-  tokens: 'tokens',
-  shared: 'shared',
-  mock: 'mock',
+  entry: 'หลัก',
+  tokens: 'ธีม',
+  shared: 'ใช้ร่วม',
+  mock: 'ข้อมูล',
+  composable: 'ลอจิก',
+  module: 'โมดูล',
 }
 </script>
 
 <template>
-  <aside class="workspace-tree" aria-label="Workspace files">
+  <aside class="workspace-tree" aria-label="ไฟล์ในชุดคอมโพเนนต์">
     <div class="workspace-tree-header d-none d-lg-flex">
-      <span class="workspace-tree-title">Files</span>
+      <span class="workspace-tree-title">โครงสร้างไฟล์</span>
       <span class="workspace-tree-total">{{ files.length }}</span>
     </div>
 
     <div class="workspace-tree-mobile d-lg-none">
-      <label class="visually-hidden" for="workspace-file-select">Select file</label>
+      <label class="visually-hidden" for="workspace-file-select">เลือกไฟล์</label>
       <select
         id="workspace-file-select"
         class="form-select form-select-sm workspace-mobile-select"
@@ -131,7 +133,7 @@ const roleBadges = {
       </select>
     </div>
 
-    <ul class="workspace-tree-list d-none d-lg-block" role="tree" aria-label="Component file tree">
+    <ul class="workspace-tree-list d-none d-lg-block" role="tree" aria-label="รายการไฟล์ในโปรเจกต์ย่อย">
       <li v-for="node in treeNodes" :key="node.path" role="none">
         <button
           v-if="node.type === 'folder'"

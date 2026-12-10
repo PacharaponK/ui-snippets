@@ -5,6 +5,7 @@ import Dialog from 'primevue/dialog'
 import { formatRange, fullDateFormat, parseDateKey } from '../shared/dateUtils'
 import { statuses } from '../shared/scheduleData'
 
+// === Props & Events ===
 const props = defineProps({
   visible: { type: Boolean, required: true },
   entry: { type: Object, default: null },
@@ -14,6 +15,7 @@ const props = defineProps({
 
 const emit = defineEmits(['update:visible', 'edit', 'delete'])
 
+// === สถานะช่วยแสดงผลใน Dialog ===
 const isBlock = computed(() => props.entry?.status === 'blocked')
 const dialogPt = { root: { class: 'schedule-theme', style: { fontFamily: 'var(--sched-font)' } } }
 </script>
@@ -115,6 +117,7 @@ const dialogPt = { root: { class: 'schedule-theme', style: { fontFamily: 'var(--
 </template>
 
 <style scoped>
+/* === การ์ดสรุปและข้อมูลรายละเอียด === */
 .details-summary-card {
   padding: 0.85rem 0.95rem;
   border: 1px solid var(--sched-line);

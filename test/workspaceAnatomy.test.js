@@ -3,6 +3,7 @@ import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { collectWorkspaceFiles } from '../server/snippetSource.js'
 import {
+  buildArchitectureLayers,
   buildFileGraph,
   extractRequirements,
   groupWorkspaceFiles,
@@ -28,7 +29,13 @@ test('buildFileGraph computes direct uses and reverse usedBy edges accurately', 
     ['appointment-calendar/AppointmentCalendar.vue'],
   )
   assert.ok(
-    graph['shared/dateUtils.js'].usedBy.includes('appointment-calendar/CalendarDayView.vue'),
+    graph['appointment-calendar/useCalendarSchedule.js'].uses.includes('appointment-calendar/useScheduleDrag.js'),
+  )
+  assert.ok(
+    graph['appointment-calendar/scheduleLayout.js'].usedBy.includes('appointment-calendar/CalendarDayView.vue'),
+  )
+  assert.ok(
+    graph['shared/dateUtils.js'].usedBy.includes('appointment-calendar/scheduleLayout.js'),
   )
   assert.ok(
     graph['shared/dateUtils.js'].usedBy.includes('appointment-calendar/useCalendarSchedule.js'),
@@ -77,8 +84,8 @@ test('summarizeCustomizeKit counts unique files across components without double
 
   const kit = summarizeCustomizeKit(entries)
   assert.equal(kit.componentCount, 2)
-  // calWs has 12 files, miniWs adds mini-calendar/MiniCalendar.vue (the 3 shared files overlap)
-  assert.equal(kit.uniqueFileCount, 13)
+  // calWs has 14 files, miniWs adds mini-calendar/MiniCalendar.vue (the 3 shared files overlap)
+  assert.equal(kit.uniqueFileCount, 15)
 
   const tokens = kit.sharedFiles.find(file => file.path === 'shared/tokens.css')
   assert.deepEqual(tokens.usedByComponents, ['Appointment Calendar', 'Mini Calendar'])
@@ -87,5 +94,19 @@ test('summarizeCustomizeKit counts unique files across components without double
 
   const miniAnatomy = summarizeWorkspaceAnatomy(entries[1])
   assert.equal(miniAnatomy.totalFiles, 4)
-  assert.ok(miniAnatomy.chips.includes('Shared tokens'))
+  assert.ok(miniAnatomy.chips.includes('ธีมใช้ร่วมกัน'))
+})
+
+test('buildArchitectureLayers organizes workspace files into ordered dependency layers', async () => {
+  const [calWs, miniWs] = await Promise.all([
+    loadWorkspace('../src/examples/customize/appointment-calendar/AppointmentCalendar.vue'),
+    loadWorkspace('../src/examples/customize/mini-calendar/MiniCalendar.vue'),
+  ])
+
+  const calLayers = buildArchitectureLayers(calWs.workspaceFiles)
+  assert.deepEqual(calLayers.map(layer => layer.id), ['entry', 'views', 'logic', 'foundation'])
+  assert.ok(calLayers.find(l => l.id === 'logic').nodes.some(n => n.name === 'scheduleLayout.js'))
+
+  const miniLayers = buildArchitectureLayers(miniWs.workspaceFiles)
+  assert.deepEqual(miniLayers.map(layer => layer.id), ['entry', 'foundation'])
 })

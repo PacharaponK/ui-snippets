@@ -3,41 +3,34 @@ import {
   addDays,
   dateKey,
   dayTitleFormat,
-  formatDurationCompact,
-  formatRange,
   getSpecialHolidayKeys,
   isWeekend,
   monthTitleFormat,
   parseDateKey,
   startOfWeek,
 } from '../shared/dateUtils'
-import { staff, statuses } from '../shared/scheduleData'
+import { staff } from '../shared/scheduleData'
 import {
   buildInitialEntries,
   defaultSlotDuration,
-  firstMinute,
   lastMinute,
   lunchEnd,
   lunchStart,
-  slotMinutes,
-  times,
 } from './calendarSeedData'
+import {
+  availableWindowsFor,
+  buildWeekCellData,
+  effectiveStatus,
+  hasScheduleConflict,
+} from './scheduleLayout'
+import { useScheduleDrag } from './useScheduleDrag'
 
 export function useCalendarSchedule() {
+  // === สถานะหลักของปฏิทิน ===
   const now = ref(new Date())
   const initialToday = new Date(now.value.getFullYear(), now.value.getMonth(), now.value.getDate())
   const selectedDate = ref(new Date(initialToday))
   const viewMode = ref('day')
-
-  const specialHolidayKeys = computed(() =>
-    getSpecialHolidayKeys(selectedDate.value.getFullYear(), selectedDate.value.getMonth(), initialToday, {
-      preferCurrentWeekThursday: true,
-    }),
-  )
-
-  function isSpecialHoliday(key) {
-    return specialHolidayKeys.value.has(key)
-  }
 
   const initialSeed = buildInitialEntries(
     initialToday,
@@ -52,6 +45,31 @@ export function useCalendarSchedule() {
   const todayKey = computed(() => dateKey(now.value))
   const selectedDateKey = computed(() => dateKey(selectedDate.value))
 
+  let clock
+  onMounted(() => {
+    clock = setInterval(() => {
+      now.value = new Date()
+    }, 60_000)
+  })
+  onUnmounted(() => clearInterval(clock))
+
+  const currentMinute = computed(() => {
+    if (selectedDateKey.value !== todayKey.value) return null
+    const minute = now.value.getHours() * 60 + now.value.getMinutes()
+    return minute >= 8 * 60 && minute < lastMinute ? minute : null
+  })
+
+  // === ข้อมูลคำนวณตามมุมมอง (วัน / สัปดาห์ / เดือน) ===
+  const specialHolidayKeys = computed(() =>
+    getSpecialHolidayKeys(selectedDate.value.getFullYear(), selectedDate.value.getMonth(), initialToday, {
+      preferCurrentWeekThursday: true,
+    }),
+  )
+
+  function isSpecialHoliday(key) {
+    return specialHolidayKeys.value.has(key)
+  }
+
   const weekDays = computed(() => {
     const start = startOfWeek(selectedDate.value)
     return Array.from({ length: 5 }, (_, offset) => {
@@ -59,46 +77,6 @@ export function useCalendarSchedule() {
       return { date, key: dateKey(date) }
     })
   })
-
-  function effectiveStatus(entry) {
-    if (entry.status === 'blocked' || entry.status === 'completed') return entry.status
-    if (entry.date < todayKey.value) return 'completed'
-    if (entry.date === todayKey.value) {
-      const minute = now.value.getHours() * 60 + now.value.getMinutes()
-      if (minute >= entry.end) return 'completed'
-    }
-    return entry.status
-  }
-
-  function availableWindowsFor(staffId, dayKey = selectedDateKey.value) {
-    const busy = entries.value
-      .filter(entry => entry.date === dayKey && entry.staffId === staffId)
-      .map(entry => ({ start: entry.start, end: entry.end }))
-    busy.push({ start: lunchStart, end: lunchEnd })
-    busy.sort((first, second) => first.start - second.start)
-
-    const windows = []
-    let cursor = firstMinute
-    for (const item of busy) {
-      if (item.start > cursor) windows.push({ start: cursor, end: item.start })
-      if (item.end > cursor) cursor = item.end
-    }
-    if (cursor < lastMinute) windows.push({ start: cursor, end: lastMinute })
-    return windows
-  }
-
-  function openSlotsFor(person) {
-    const taken = new Set()
-    for (let minute = lunchStart; minute < lunchEnd; minute += slotMinutes) {
-      taken.add(minute)
-    }
-    for (const item of person.entries) {
-      for (let minute = item.start; minute < item.end; minute += slotMinutes) {
-        taken.add(minute)
-      }
-    }
-    return times.slice(0, -1).filter(minute => !taken.has(minute))
-  }
 
   const dayEntries = computed(() => entries.value.filter(entry => entry.date === selectedDateKey.value))
 
@@ -108,7 +86,7 @@ export function useCalendarSchedule() {
         .filter(entry => entry.staffId === person.id)
         .sort((first, second) => first.start - second.start)
       const queueCount = items.filter(entry => entry.status !== 'blocked').length
-      const openWindowsCount = availableWindowsFor(person.id, selectedDateKey.value).length
+      const openWindowsCount = availableWindowsFor(entries.value, person.id, selectedDateKey.value).length
       return {
         ...person,
         entries: items,
@@ -128,9 +106,9 @@ export function useCalendarSchedule() {
       const key = dateKey(date)
       const items = entries.value.filter(entry => entry.date === key)
       const bookings = items.filter(entry => entry.status !== 'blocked')
-      const confirmed = bookings.filter(entry => effectiveStatus(entry) === 'confirmed').length
-      const pending = bookings.filter(entry => effectiveStatus(entry) === 'pending').length
-      const completed = bookings.filter(entry => effectiveStatus(entry) === 'completed').length
+      const confirmed = bookings.filter(entry => effectiveStatus(entry, todayKey.value, now.value) === 'confirmed').length
+      const pending = bookings.filter(entry => effectiveStatus(entry, todayKey.value, now.value) === 'pending').length
+      const completed = bookings.filter(entry => effectiveStatus(entry, todayKey.value, now.value) === 'completed').length
       const blocked = items.filter(entry => entry.status === 'blocked').length
       const openWindows = !isWeekend(date) && !isSpecialHoliday(key) && key >= todayKey.value
         ? Math.max(0, 12 - Math.min(8, bookings.length))
@@ -162,40 +140,11 @@ export function useCalendarSchedule() {
     return monthTitleFormat.format(selectedDate.value)
   })
 
-  let clock
-  onMounted(() => {
-    clock = setInterval(() => {
-      now.value = new Date()
-    }, 60_000)
-  })
-  onUnmounted(() => clearInterval(clock))
-
-  const currentMinute = computed(() => {
-    if (selectedDateKey.value !== todayKey.value) return null
-    const minute = now.value.getHours() * 60 + now.value.getMinutes()
-    return minute >= firstMinute && minute < lastMinute ? minute : null
-  })
-
-  function elapsedRatio(entry) {
-    if (entry.status === 'blocked' || entry.status === 'completed') return 0
-    if (entry.date < todayKey.value) return 1
-    if (entry.date > todayKey.value) return 0
-
-    const minute = now.value.getHours() * 60 + now.value.getMinutes()
-    if (minute <= entry.start) return 0
-    if (minute >= entry.end) return 1
-    return (minute - entry.start) / (entry.end - entry.start)
+  function weekCellData(dayKey, staffId) {
+    return buildWeekCellData(entries.value, dayKey, staffId, todayKey.value, now.value)
   }
 
-  function isElapsedFull(entry) {
-    return entry.status !== 'blocked' && elapsedRatio(entry) >= 1
-  }
-
-  function isElapsedPartial(entry) {
-    const ratio = elapsedRatio(entry)
-    return ratio > 0 && ratio < 1
-  }
-
+  // === การนำทางและเปลี่ยนช่วงเวลา ===
   function selectDate(date) {
     if (date instanceof Date) {
       selectedDate.value = new Date(date.getFullYear(), date.getMonth(), date.getDate())
@@ -223,106 +172,7 @@ export function useCalendarSchedule() {
     viewMode.value = 'day'
   }
 
-  function rowAt(minutes) {
-    return (minutes - firstMinute) / slotMinutes + 1
-  }
-
-  function entryLabel(entry) {
-    const parts = entry.status === 'blocked'
-      ? [entry.name, formatRange(entry.start, entry.end), statuses[entry.status]]
-      : [entry.service, entry.name, formatRange(entry.start, entry.end), statuses[effectiveStatus(entry)]]
-    if (entry.department || entry.location) {
-      parts.push([entry.department, entry.location].filter(Boolean).join(' · '))
-    }
-    return parts.filter(Boolean).join(', ')
-  }
-
-  // Drag & Drop rescheduling in Day view
-  const draggingEntryId = ref(null)
-  const dragHoverTarget = ref(null)
-
-  function onDragStart(event, entry) {
-    draggingEntryId.value = entry.id
-    event.dataTransfer.effectAllowed = 'move'
-    event.dataTransfer.setData('text/plain', String(entry.id))
-  }
-
-  function onDragEnd() {
-    draggingEntryId.value = null
-    dragHoverTarget.value = null
-  }
-
-  function onDropSlot(staffId, slotStart) {
-    const id = draggingEntryId.value
-    draggingEntryId.value = null
-    dragHoverTarget.value = null
-    if (!id) return
-
-    const targetIndex = entries.value.findIndex(item => item.id === id)
-    if (targetIndex === -1) return
-    const item = entries.value[targetIndex]
-    const duration = item.end - item.start
-    const newEnd = slotStart + duration
-    if (newEnd > lastMinute) return
-    if (slotStart < lunchEnd && newEnd > lunchStart) return
-
-    const conflict = entries.value.some(
-      existing =>
-        existing.id !== item.id &&
-        existing.date === item.date &&
-        existing.staffId === staffId &&
-        existing.start < newEnd &&
-        existing.end > slotStart,
-    )
-    if (conflict) return
-
-    entries.value[targetIndex] = { ...item, staffId, start: slotStart, end: newEnd }
-  }
-
-  function weekCellData(dayKey, staffId) {
-    const dayItems = entries.value
-      .filter(entry => entry.date === dayKey && entry.staffId === staffId)
-      .sort((first, second) => first.start - second.start)
-
-    const segments = []
-    let cursor = firstMinute
-    for (const item of dayItems) {
-      if (item.start > cursor) {
-        segments.push({ kind: 'available', start: cursor, end: item.start })
-      }
-      segments.push({
-        kind: effectiveStatus(item),
-        start: Math.max(firstMinute, item.start),
-        end: Math.min(lastMinute, item.end),
-      })
-      cursor = Math.max(cursor, item.end)
-    }
-    if (cursor < lastMinute) {
-      segments.push({ kind: 'available', start: cursor, end: lastMinute })
-    }
-
-    const bookings = dayItems.filter(item => item.status !== 'blocked')
-    const pendingCount = bookings.filter(item => effectiveStatus(item) === 'pending').length
-    const confirmedCount = bookings.filter(item => effectiveStatus(item) === 'confirmed').length
-    const completedCount = bookings.filter(item => effectiveStatus(item) === 'completed').length
-    const blockedCount = dayItems.filter(item => item.status === 'blocked').length
-
-    let badge = { kind: 'available', text: 'ว่าง' }
-    if (pendingCount > 0) badge = { kind: 'pending', text: `รอ ${pendingCount}` }
-    else if (confirmedCount > 0) badge = { kind: 'confirmed', text: 'ยืนยันแล้ว' }
-    else if (completedCount > 0) badge = { kind: 'completed', text: 'เสร็จสิ้น' }
-    else if (blockedCount > 0) badge = { kind: 'blocked', text: `ไม่ว่าง ${blockedCount}` }
-
-    const freeMinutes = availableWindowsFor(staffId, dayKey).reduce((sum, win) => sum + (win.end - win.start), 0)
-
-    return {
-      segments,
-      queueCount: bookings.length,
-      badge,
-      freeLabel: dayKey < todayKey.value ? '' : `ว่าง ${formatDurationCompact(freeMinutes)}`,
-    }
-  }
-
+  // === สร้าง แก้ไข และลบรายการจอง ===
   function buildNewDraft(status, staffId = staff[0].id, start = 645, end = 705) {
     const safeStart = start >= lunchStart && start < lunchEnd ? lunchEnd : start
     const safeEnd = Math.min(safeStart < lunchStart ? lunchStart : lastMinute, Math.max(safeStart + 30, end))
@@ -343,7 +193,7 @@ export function useCalendarSchedule() {
   }
 
   function buildSlotDraft(staffId, slotStart) {
-    const windows = availableWindowsFor(staffId)
+    const windows = availableWindowsFor(entries.value, staffId, selectedDateKey.value)
     const containing = windows.find(window => slotStart >= window.start && slotStart < window.end)
     const maxEnd = containing ? containing.end : lastMinute
     return buildNewDraft('confirmed', staffId, slotStart, Math.min(maxEnd, slotStart + defaultSlotDuration))
@@ -360,16 +210,7 @@ export function useCalendarSchedule() {
     if (entry.start < lunchEnd && entry.end > lunchStart) {
       return { ok: false, error: 'ไม่สามารถจองทับช่วงพักเที่ยง (12:00 – 13:00) ได้' }
     }
-
-    const conflict = entries.value.some(
-      existing =>
-        existing.id !== entry.id &&
-        existing.date === entry.date &&
-        existing.staffId === entry.staffId &&
-        existing.start < entry.end &&
-        existing.end > entry.start,
-    )
-    if (conflict) {
+    if (hasScheduleConflict(entries.value, entry)) {
       return { ok: false, error: 'ล่ามท่านนี้มีตารางงานในช่วงเวลาดังกล่าวแล้ว' }
     }
 
@@ -393,34 +234,9 @@ export function useCalendarSchedule() {
   }
 
   return {
-    selectedDate,
-    viewMode,
-    staffMap,
-    todayKey,
-    weekDays,
-    staffSchedule,
-    monthCells,
-    dateLabel,
-    currentMinute,
-    isSpecialHoliday,
-    effectiveStatus,
-    elapsedRatio,
-    isElapsedFull,
-    isElapsedPartial,
-    openSlotsFor,
-    weekCellData,
-    rowAt,
-    entryLabel,
-    movePeriod,
-    jumpToToday,
-    openDayFromOverview,
-    dragHoverTarget,
-    onDragStart,
-    onDragEnd,
-    onDropSlot,
-    buildNewDraft,
-    buildSlotDraft,
-    saveEntry,
-    deleteEntry,
+    state: { selectedDate, viewMode, todayKey, currentMinute, now, staffMap },
+    views: { dateLabel, weekDays, staffSchedule, monthCells, isSpecialHoliday, weekCellData },
+    drag: useScheduleDrag(entries),
+    actions: { movePeriod, jumpToToday, openDayFromOverview, buildNewDraft, buildSlotDraft, saveEntry, deleteEntry },
   }
 }

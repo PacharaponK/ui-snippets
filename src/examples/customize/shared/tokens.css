@@ -1,5 +1,6 @@
 @import url('https://fonts.googleapis.com/css2?family=Google+Sans:wght@400..700&display=swap');
 
+/* === ตัวแปรธีมหลัก (.schedule-theme) === */
 .schedule-theme {
   font-family: var(--sched-font);
   --sched-font: 'Google Sans', var(--font-ui, system-ui, sans-serif);
@@ -19,7 +20,7 @@
   color: var(--sched-ink);
 }
 
-/* Shared Status Palette */
+/* === พาเลตต์สีตามสถานะ === */
 .schedule-theme [data-status='confirmed'] {
   --status-dot: #059669;
   --status-fill: #ecfdf5;
@@ -62,7 +63,7 @@
   --status-dot: #cbd5e1;
 }
 
-/* Shared Schedule Controls & Indicators */
+/* === ปุ่มและองค์ประกอบใช้ร่วมกัน === */
 .schedule-theme .schedule-button {
   display: inline-flex;
   align-items: center;
@@ -171,6 +172,7 @@
   background: #94a3b8;
 }
 
+/* === แถบท้ายตารางและสัญลักษณ์สถานะ === */
 .schedule-theme .schedule-footer {
   padding: 0.7rem clamp(0.75rem, 2vw, 1.25rem);
   border-top: 1px solid var(--sched-line);
@@ -233,7 +235,7 @@
   }
 }
 
-/* Teleported Dialog Helpers */
+/* === สไตล์เสริมสำหรับ Dialog === */
 .schedule-theme .dialog-title-text {
   color: var(--sched-ink);
   font-size: 1.15rem;
