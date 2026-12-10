@@ -30,6 +30,10 @@ const lineDigits = computed(() => {
   const maxNumber = visibleLines.value[visibleLines.value.length - 1]?.lineNumber ?? 1
   return String(maxNumber).length
 })
+
+function blockLineCount(block) {
+  return block.endLine - block.startLine + 1
+}
 </script>
 
 <template>
@@ -43,7 +47,8 @@ const lineDigits = computed(() => {
           :aria-selected="activeTab === 'all'"
           @click="activeTab = 'all'"
         >
-          All
+          <span>All</span>
+          <span class="code-tab-count">{{ allLines.length }}</span>
         </button>
         <button
           v-for="block in blocks"
@@ -54,7 +59,8 @@ const lineDigits = computed(() => {
           :aria-selected="activeTab === block.id"
           @click="activeTab = block.id"
         >
-          {{ block.label }}
+          <span>{{ block.label }}</span>
+          <span class="code-tab-count">{{ blockLineCount(block) }}</span>
         </button>
       </div>
       <span v-else class="code-viewer-lang">Vue SFC</span>

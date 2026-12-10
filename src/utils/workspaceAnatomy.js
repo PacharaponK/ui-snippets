@@ -1,45 +1,45 @@
 export const ROLE_META = {
   entry: {
-    label: 'คอมโพเนนต์หลัก',
-    shortLabel: 'หลัก',
+    label: 'Entry Component',
+    shortLabel: 'entry',
     icon: 'pi-box',
     description: 'ไฟล์ Vue หลักที่หน้าเว็บเรียกใช้งานโดยตรง',
   },
   component: {
-    label: 'มุมมองและ Dialog',
-    shortLabel: 'มุมมอง',
+    label: 'UI Views & Dialogs',
+    shortLabel: 'view',
     icon: 'pi-window-maximize',
-    description: 'มุมมองย่อย, ตาราง และหน้าต่าง Dialog โต้ตอบ',
+    description: 'มุมมองย่อย, ตาราง และหน้าต่าง Dialog',
   },
   composable: {
-    label: 'สถานะและลอจิก',
-    shortLabel: 'ลอจิก',
+    label: 'State & Logic (Composable)',
+    shortLabel: 'logic',
     icon: 'pi-cog',
-    description: 'จัดการ reactive state, การคำนวณตาราง และเหตุการณ์โต้ตอบ',
+    description: 'จัดการ reactive state, การคำนวณตาราง และ interaction',
   },
   mock: {
-    label: 'ข้อมูลตัวอย่างและค่าตั้งต้น',
-    shortLabel: 'ข้อมูล',
+    label: 'Seed Data & Config',
+    shortLabel: 'seed',
     icon: 'pi-database',
     description: 'ค่าคงที่ช่วงเวลาทำงานและชุดข้อมูลตัวอย่างเริ่มต้น',
   },
   shared: {
-    label: 'ไฟล์ใช้ร่วมกัน',
-    shortLabel: 'ใช้ร่วม',
+    label: 'Shared Helpers',
+    shortLabel: 'shared',
     icon: 'pi-share-alt',
-    description: 'ยูทิลิตี้ ข้อมูลกลาง และคอมโพเนนต์ย่อยที่ใช้ร่วมข้ามชุด',
+    description: 'utility และข้อมูลกลางที่ใช้ร่วมกันข้าม component',
   },
   tokens: {
-    label: 'ตัวแปรสีและธีม',
-    shortLabel: 'ธีม',
+    label: 'Theme & Status Tokens',
+    shortLabel: 'tokens',
     icon: 'pi-palette',
-    description: 'CSS variables สำหรับสี ฟอนต์ และพาเลตต์สถานะแบบกำหนดขอบเขต',
+    description: 'ตัวแปรสีสถานะและจุดสัญลักษณ์ที่ใช้ในตาราง',
   },
   module: {
-    label: 'โมดูลคำนวณเสริม',
-    shortLabel: 'โมดูล',
+    label: 'Helper Modules',
+    shortLabel: 'helper',
     icon: 'pi-file',
-    description: 'โมดูล JavaScript สำหรับฟังก์ชันคำนวณหรือช่วยจัดรูปแบบ',
+    description: 'ฟังก์ชันคำนวณบริสุทธิ์ (pure helpers) เฉพาะ component',
   },
 }
 
@@ -152,7 +152,7 @@ export function extractRequirements(example = {}) {
     requirements.push({
       id: 'bootstrap',
       label: 'Bootstrap 5',
-      detail: 'คลาสจัดวางเลย์เอาต์และระยะห่าง',
+      detail: 'Layout & utility classes',
       kind: 'ui',
     })
   }
@@ -161,7 +161,7 @@ export function extractRequirements(example = {}) {
     requirements.push({
       id: 'bootstrap-icons',
       label: 'Bootstrap Icons',
-      detail: 'ชุดไอคอน bi-*',
+      detail: 'bi-* icons',
       kind: 'icons',
     })
   }
@@ -170,7 +170,7 @@ export function extractRequirements(example = {}) {
     requirements.push({
       id: 'primeicons',
       label: 'PrimeIcons',
-      detail: 'ชุดไอคอน pi-*',
+      detail: 'pi-* icons',
       kind: 'icons',
     })
   }
@@ -178,7 +178,7 @@ export function extractRequirements(example = {}) {
   if (files.some(file => file.role === 'tokens' || file.path.endsWith('tokens.css'))) {
     requirements.push({
       id: 'tokens',
-      label: 'ธีมใช้ร่วมกัน',
+      label: 'Status Tokens',
       detail: 'shared/tokens.css (.schedule-theme)',
       kind: 'tokens',
     })
@@ -203,22 +203,22 @@ export function summarizeWorkspaceAnatomy(example = {}) {
 
   const chips = []
   if (roleCounts.component) {
-    chips.push(`${roleCounts.component} มุมมอง UI`)
+    chips.push(`${roleCounts.component} ${roleCounts.component === 1 ? 'UI view' : 'UI views'}`)
   }
   if (roleCounts.composable) {
-    chips.push(`${roleCounts.composable} คอมโพซาเบิล`)
+    chips.push(`${roleCounts.composable} ${roleCounts.composable === 1 ? 'composable' : 'composables'}`)
   }
   if (roleCounts.module) {
-    chips.push(`${roleCounts.module} โมดูลเสริม`)
+    chips.push(`${roleCounts.module} ${roleCounts.module === 1 ? 'helper' : 'helpers'}`)
   }
   if (roleCounts.mock) {
-    chips.push('ข้อมูลตัวอย่าง')
+    chips.push('Seed data')
   }
   if (roleCounts.shared) {
-    chips.push(`${roleCounts.shared} ไฟล์ใช้ร่วมกัน`)
+    chips.push(`${roleCounts.shared} shared`)
   }
   if (roleCounts.tokens) {
-    chips.push('ธีมใช้ร่วมกัน')
+    chips.push('Status tokens')
   }
 
   const sharedFiles = files
@@ -298,26 +298,26 @@ export function summarizeCustomizeKit(entries = []) {
 const ARCHITECTURE_LAYERS = [
   {
     id: 'entry',
-    title: '1. คอมโพเนนต์หลัก',
+    title: '1. Entry Component',
     subtitle: 'จุดเริ่มต้นที่หน้าเว็บเรียกใช้',
     roles: ['entry'],
   },
   {
     id: 'views',
-    title: '2. มุมมองและ Dialog',
+    title: '2. UI Views & Dialogs',
     subtitle: 'ส่วนแสดงผล UI และหน้าต่างโต้ตอบ',
     roles: ['component'],
   },
   {
     id: 'logic',
-    title: '3. ลอจิกและการคำนวณ',
+    title: '3. Logic & Helpers',
     subtitle: 'จัดการ state, ลากวาง และคำนวณตาราง',
     roles: ['composable', 'module'],
   },
   {
     id: 'foundation',
-    title: '4. ข้อมูลและฐานกลาง',
-    subtitle: 'ข้อมูลตั้งต้น, ยูทิลิตี้ และธีมสี',
+    title: '4. Seed Data & Shared',
+    subtitle: 'ข้อมูลตั้งต้น, utility และตัวแปรสีสถานะ',
     roles: ['mock', 'shared', 'tokens'],
   },
 ]

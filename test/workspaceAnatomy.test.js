@@ -96,7 +96,7 @@ test('summarizeCustomizeKit counts unique files across components without double
 
   const miniAnatomy = summarizeWorkspaceAnatomy(entries[1])
   assert.equal(miniAnatomy.totalFiles, 2)
-  assert.ok(miniAnatomy.chips.includes('1 ไฟล์ใช้ร่วมกัน'))
+  assert.ok(miniAnatomy.chips.includes('1 shared'))
 })
 
 test('buildArchitectureLayers organizes workspace files into ordered dependency layers', async () => {

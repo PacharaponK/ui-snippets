@@ -1,6 +1,5 @@
 <script setup>
 import { onMounted, onUnmounted, ref, useTemplateRef } from 'vue'
-import { customizeCategoryId } from '../../data/libraryAccess'
 import { signedIn, signOut } from '../../data/librarySession'
 import { galleryLocation } from '../../router/galleryLocation'
 
@@ -34,11 +33,14 @@ function focusSearch(event) {
   const editing = event.target instanceof Element && event.target.closest(
     'input, textarea, select, [contenteditable]:not([contenteditable="false"])',
   )
-  if (event.defaultPrevented || event.key !== '/' || event.ctrlKey || event.metaKey || event.altKey || editing) return
+  const isSlash = event.key === '/' && !event.ctrlKey && !event.metaKey && !event.altKey && !editing
+  const isCommandK = event.key.toLowerCase() === 'k' && (event.ctrlKey || event.metaKey) && !event.altKey
+  if (event.defaultPrevented || (!isSlash && !isCommandK)) return
   if (document.querySelector('dialog[open], [aria-modal="true"]')) return
 
   event.preventDefault()
   input.value?.focus()
+  input.value?.select()
 }
 
 function clearSearch() {
@@ -73,11 +75,11 @@ onUnmounted(() => window.removeEventListener('keydown', focusSearch))
             <span>Library</span>
           </RouterLink>
           <i class="pi pi-angle-right" aria-hidden="true"></i>
-          <template v-if="categoryId === customizeCategoryId">
-            <RouterLink v-if="detailName" :to="galleryLocation({ category: customizeCategoryId })">
-              {{ categoryName || 'Customize' }}
+          <template v-if="categoryId">
+            <RouterLink v-if="detailName" :to="galleryLocation({ category: categoryId })">
+              {{ categoryName }}
             </RouterLink>
-            <span v-else aria-current="page">{{ categoryName || 'Customize' }}</span>
+            <span v-else aria-current="page">{{ categoryName }}</span>
           </template>
           <template v-else>
             <RouterLink v-if="detailName" :to="galleryLocation()">Components</RouterLink>

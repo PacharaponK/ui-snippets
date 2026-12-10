@@ -53,11 +53,11 @@ const stackLabel = computed(() => {
       <div class="card-tabs" role="group" :aria-label="isCustomize ? `การแสดงผล ${example.name}` : `${example.name} display`">
         <button class="text-button" type="button" :aria-pressed="!showSource" @click="showSource = false">
           <i class="pi pi-eye" aria-hidden="true"></i>
-          {{ isCustomize ? 'ตัวอย่าง' : 'Preview' }}
+          Preview
         </button>
         <button class="text-button" type="button" :aria-pressed="showSource" @click="showSource = true">
           <i class="pi pi-code" aria-hidden="true"></i>
-          {{ isCustomize ? 'โค้ด' : 'Source' }}
+          Source
         </button>
       </div>
       <div class="card-actions">
@@ -68,7 +68,7 @@ const stackLabel = computed(() => {
             :title="isCustomize ? 'ดูภาพรวม คู่มือแก้ไข และไฟล์ทั้งหมด' : 'Inspect overview, edit guide, and workspace files'"
           >
             <i class="pi pi-folder-open" aria-hidden="true"></i>
-            {{ isCustomize ? `คู่มือ & ${workspaceCount} ไฟล์` : `Guide & ${workspaceCount} files` }}
+            {{ isCustomize ? `Guide & ${workspaceCount} ไฟล์` : `Guide & ${workspaceCount} files` }}
           </RouterLink>
           <button
             type="button"
@@ -76,14 +76,12 @@ const stackLabel = computed(() => {
             @click="downloadWorkspaceZip(example)"
           >
             <i class="pi pi-download" aria-hidden="true"></i>
-            {{ isCustomize ? 'ดาวน์โหลด ZIP' : 'Download ZIP' }}
+            Download ZIP
           </button>
         </template>
         <CopyCodeButton
           v-else
           :source="example.sourceCode"
-          :label="isCustomize ? 'คัดลอกโค้ด' : 'Copy code'"
-          :copied-label="isCustomize ? 'คัดลอกแล้ว!' : 'Copied!'"
           @failed="showSource = true"
         />
         <a

@@ -1,5 +1,9 @@
 <script setup>
 import { ref } from 'vue'
+import Button from 'primevue/button'
+import InputText from 'primevue/inputtext'
+import Message from 'primevue/message'
+import Password from 'primevue/password'
 import { useRoute, useRouter } from 'vue-router'
 import { customizeCategoryId, isCustomizeRoute } from '../data/libraryAccess'
 import { signIn } from '../data/librarySession'
@@ -34,40 +38,43 @@ async function submit() {
 </script>
 
 <template>
-  <section class="sign-in-panel" aria-labelledby="sign-in-title">
+  <section class="sign-in-panel shadow-sm" aria-labelledby="sign-in-title">
+    <div class="sign-in-badge mb-3">
+      <i class="bi bi-shield-lock" aria-hidden="true"></i>
+      <span>Private Workspace</span>
+    </div>
     <h1 id="sign-in-title">Sign in</h1>
-    <p>Enter your ID and password to sign in.</p>
+    <p>Enter your ID and password to access Customize Components.</p>
     <form class="d-grid gap-3" @submit.prevent="submit">
       <div>
-        <label class="form-label" for="library-login-id">ID</label>
-        <input
+        <label class="form-label small fw-semibold" for="library-login-id">ID</label>
+        <InputText
           id="library-login-id"
           v-model="id"
-          class="form-control"
           type="text"
           autocomplete="username"
           maxlength="64"
+          fluid
           required
           :disabled="pending"
-        >
+        />
       </div>
       <div>
-        <label class="form-label" for="library-login-password">Password</label>
-        <input
-          id="library-login-password"
+        <label class="form-label small fw-semibold" for="library-login-password">Password</label>
+        <Password
           v-model="password"
-          class="form-control"
-          type="password"
-          autocomplete="current-password"
-          maxlength="64"
-          required
+          input-id="library-login-password"
+          :feedback="false"
+          toggle-mask
+          fluid
+          :input-props="{ autocomplete: 'current-password', maxlength: 64, required: true }"
           :disabled="pending"
-        >
+        />
       </div>
-      <p v-if="error" class="text-danger mb-0" role="alert"><span>{{ error }}</span></p>
-      <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+      <Message v-if="error" severity="error" size="small" :closable="false">{{ error }}</Message>
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 pt-1">
         <RouterLink class="text-button" :to="galleryLocation()">Continue as guest</RouterLink>
-        <button class="primary-action" type="submit" :disabled="pending">{{ pending ? 'Signing in…' : 'Sign in' }}</button>
+        <Button type="submit" :loading="pending" :label="pending ? 'Signing in…' : 'Sign in'" />
       </div>
     </form>
   </section>

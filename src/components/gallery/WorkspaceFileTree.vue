@@ -103,19 +103,19 @@ function fileIconClass(file) {
 }
 
 const roleBadges = {
-  entry: 'หลัก',
-  tokens: 'ธีม',
-  shared: 'ใช้ร่วม',
-  mock: 'ข้อมูล',
-  composable: 'ลอจิก',
-  module: 'โมดูล',
+  entry: 'entry',
+  tokens: 'tokens',
+  shared: 'shared',
+  mock: 'seed',
+  composable: 'logic',
+  module: 'helper',
 }
 </script>
 
 <template>
-  <aside class="workspace-tree" aria-label="ไฟล์ในชุดคอมโพเนนต์">
+  <aside class="workspace-tree" aria-label="Workspace files">
     <div class="workspace-tree-header d-none d-lg-flex">
-      <span class="workspace-tree-title">โครงสร้างไฟล์</span>
+      <span class="workspace-tree-title">Files</span>
       <span class="workspace-tree-total">{{ files.length }}</span>
     </div>
 

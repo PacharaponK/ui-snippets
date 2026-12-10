@@ -86,7 +86,7 @@ const fileApi = computed(() =>
 
 const apiButtonLabel = computed(() => {
   if (fileApi.value.tokens.length && !fileApi.value.props.length && !fileApi.value.exports.length) {
-    return `ตัวแปรสี (${fileApi.value.tokens.length})`
+    return `Tokens (${fileApi.value.tokens.length})`
   }
   if (fileApi.value.props.length || fileApi.value.emits.length) {
     return `Props / Emits (${fileApi.value.props.length + fileApi.value.emits.length})`
@@ -94,7 +94,7 @@ const apiButtonLabel = computed(() => {
   if (fileApi.value.exports.length) {
     return `Exports (${fileApi.value.exports.length})`
   }
-  return 'API / ธีม'
+  return 'API / Tokens'
 })
 
 const hasApiItems = computed(() =>
@@ -107,11 +107,11 @@ const hasApiItems = computed(() =>
 const outlineKindLabels = {
   section: 'หมวด',
   api: 'API',
-  export: 'ส่งออก',
-  function: 'ฟังก์ชัน',
-  computed: 'คำนวณ',
-  state: 'สถานะ',
-  style: 'สไตล์',
+  export: 'export',
+  function: 'fn',
+  computed: 'computed',
+  state: 'state',
+  style: 'CSS',
 }
 
 function fileBasename(filePath) {
@@ -439,10 +439,23 @@ watch(query, () => {
   matchIndex.value = 0
   revealMatch()
 })
+
+function onViewerKeydown(event) {
+  if ((event.ctrlKey || event.metaKey) && !event.altKey && event.key.toLowerCase() === 'f') {
+    event.preventDefault()
+    searchInput.value?.focus()
+    searchInput.value?.select()
+    return
+  }
+  if (event.key === 'Escape' && event.target !== searchInput.value && activeFocus.value) {
+    event.stopPropagation()
+    focusContext.value = null
+  }
+}
 </script>
 
 <template>
-  <div v-show="open" id="detail-source-code" class="customize-source-viewer">
+  <div v-show="open" id="detail-source-code" class="customize-source-viewer" @keydown="onViewerKeydown">
     <div class="workspace-toolbar">
       <div class="workspace-toolbar-meta">
         <button
@@ -454,7 +467,7 @@ watch(query, () => {
           @click="treeOpen = !treeOpen"
         >
           <i class="pi" :class="treeOpen ? 'pi-folder-open' : 'pi-folder'" aria-hidden="true"></i>
-          <span>ไฟล์</span>
+          <span>Files</span>
           <span class="workspace-count-pill">{{ effectiveFiles.length }}</span>
         </button>
 
@@ -601,18 +614,18 @@ watch(query, () => {
               type="button"
               class="code-tab code-wrap-toggle"
               :aria-pressed="inspectorMode === 'outline'"
-              title="เปิด/ปิดสารบัญโค้ดของไฟล์นี้"
+              title="เปิด/ปิด Outline ของไฟล์นี้"
               @click="toggleInspector('outline')"
             >
               <i class="pi pi-list" aria-hidden="true"></i>
-              <span>สารบัญ ({{ outlineItems.length }})</span>
+              <span>Outline ({{ outlineItems.length }})</span>
             </button>
             <button
               v-if="hasApiItems"
               type="button"
               class="code-tab code-wrap-toggle"
               :aria-pressed="inspectorMode === 'api'"
-              title="ดู Props, Emits, Exports หรือตัวแปรสีธีม"
+              title="ดู Props, Emits, Exports หรือ CSS Tokens"
               @click="toggleInspector('api')"
             >
               <i class="pi pi-sliders-h" aria-hidden="true"></i>
@@ -622,11 +635,11 @@ watch(query, () => {
               type="button"
               class="code-tab code-wrap-toggle"
               :aria-pressed="wrap"
-              title="สลับการตัดบรรทัดอัตโนมัติ"
+              title="สลับการตัดบรรทัด (Word wrap)"
               @click="wrap = !wrap"
             >
               <i class="pi pi-align-left" aria-hidden="true"></i>
-              <span>ตัดบรรทัด</span>
+              <span>Wrap</span>
             </button>
           </div>
         </div>
@@ -697,7 +710,7 @@ watch(query, () => {
               :aria-selected="activeTab === 'all'"
               @click="selectTab('all')"
             >
-              <span>ทั้งหมด</span>
+              <span>All</span>
               <span class="code-tab-count">{{ activeFile.lineCount }}</span>
             </button>
             <button
@@ -745,7 +758,7 @@ watch(query, () => {
               :class="{ 'is-active': inspectorMode === 'outline' }"
               @click="inspectorMode = 'outline'"
             >
-              สารบัญโค้ด
+              Outline
             </button>
             <button
               type="button"
@@ -753,7 +766,7 @@ watch(query, () => {
               :class="{ 'is-active': inspectorMode === 'api' }"
               @click="inspectorMode = 'api'"
             >
-              API / ธีม
+              API / Tokens
             </button>
           </div>
           <button type="button" class="workspace-inspector-close" aria-label="ปิดแผงตัวช่วย" @click="inspectorMode = ''">
@@ -797,9 +810,9 @@ watch(query, () => {
                 >
                   <div class="d-flex align-items-center justify-content-between gap-2">
                     <code class="api-item-name">{{ prop.name }}</code>
-                    <span class="api-item-type">{{ prop.type }}{{ prop.required ? ' · บังคับ' : '' }}</span>
+                    <span class="api-item-type">{{ prop.type }}{{ prop.required ? ' · required' : '' }}</span>
                   </div>
-                  <div v-if="prop.defaultValue" class="api-item-sub">ค่าเริ่มต้น: {{ prop.defaultValue }}</div>
+                  <div v-if="prop.defaultValue" class="api-item-sub">default: {{ prop.defaultValue }}</div>
                 </button>
               </div>
             </div>
@@ -838,14 +851,14 @@ watch(query, () => {
             </div>
 
             <div v-if="fileApi.tokens.length">
-              <div class="inspector-section-title">ตัวแปร CSS ธีม ({{ fileApi.tokens.length }})</div>
+              <div class="inspector-section-title">CSS Tokens ({{ fileApi.tokens.length }})</div>
               <div class="d-grid gap-1">
                 <button
                   v-for="(token, tIdx) in fileApi.tokens"
                   :key="`${token.name}-${tIdx}`"
                   type="button"
                   class="token-swatch-row"
-                  :title="`คลิกเพื่อคัดลอก var(${token.name}) และกระโดดไปบรรทัด ${token.lineNumber}`"
+                  :title="`คลิกเพื่อ copy var(${token.name}) และกระโดดไปบรรทัด ${token.lineNumber}`"
                   @click="copyTokenVar(token)"
                 >
                   <span
@@ -857,7 +870,7 @@ watch(query, () => {
                   <span class="token-swatch-meta">
                     <span class="token-swatch-name">{{ token.name }}</span>
                     <span class="token-swatch-scope">
-                      {{ copiedToken === token.name ? 'คัดลอก var(...) แล้ว!' : token.scope }}
+                      {{ copiedToken === token.name ? 'Copied var(...)!' : token.scope }}
                     </span>
                   </span>
                   <span class="outline-line">:{{ token.lineNumber }}</span>

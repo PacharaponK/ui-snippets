@@ -95,6 +95,15 @@ a {
   line-height: 1;
   text-decoration: none;
   white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .icon-button,
+  .text-button {
+    transition: none;
+  }
 }
 
 .icon-button {

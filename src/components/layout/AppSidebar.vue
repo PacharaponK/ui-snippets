@@ -10,6 +10,7 @@ const props = defineProps({
   category: { type: String, required: true },
   search: { type: String, required: true },
   galleryActive: { type: Boolean, required: true },
+  activeCategoryId: { type: String, default: '' },
   mobile: Boolean,
   collapsed: Boolean,
 })
@@ -65,10 +66,9 @@ const categoryCounts = computed(() => {
     <nav class="sidebar-section" aria-label="Library">
       <p class="sidebar-label">Library</p>
       <RouterLink
-        v-if="signedIn"
         class="sidebar-link"
         :class="{ 'is-active': galleryActive && framework === 'all' && !category }"
-        :aria-current-value="galleryActive && framework === 'all' && !category ? 'page' : 'false'"
+        :aria-current="galleryActive && framework === 'all' && !category ? 'page' : undefined"
         :aria-label="collapsed && !mobile ? 'All Components' : undefined"
         :title="collapsed && !mobile ? 'All Components' : undefined"
         :to="galleryLocation()"
@@ -83,7 +83,7 @@ const categoryCounts = computed(() => {
         :key="item.id"
         class="sidebar-link"
         :class="{ 'is-active': galleryActive && framework === item.id }"
-        :aria-current-value="galleryActive && framework === item.id ? 'page' : 'false'"
+        :aria-current="galleryActive && framework === item.id ? 'page' : undefined"
         :aria-label="collapsed && !mobile ? item.name : undefined"
         :title="collapsed && !mobile ? item.name : undefined"
         :to="galleryLocation({ framework: item.id })"
@@ -95,8 +95,8 @@ const categoryCounts = computed(() => {
       <RouterLink
         v-if="signedIn"
         class="sidebar-link"
-        :class="{ 'is-active': galleryActive && category === customizeCategory.id }"
-        :aria-current-value="galleryActive && category === customizeCategory.id ? 'true' : 'false'"
+        :class="{ 'is-active': (galleryActive && category === customizeCategory.id) || (!galleryActive && activeCategoryId === customizeCategory.id) }"
+        :aria-current="(galleryActive && category === customizeCategory.id) || (!galleryActive && activeCategoryId === customizeCategory.id) ? 'page' : undefined"
         :aria-label="collapsed && !mobile ? customizeCategory.name : undefined"
         :title="collapsed && !mobile ? customizeCategory.name : undefined"
         :to="galleryLocation({ category: customizeCategory.id })"
@@ -114,8 +114,8 @@ const categoryCounts = computed(() => {
         v-for="item in standardCategories"
         :key="item.id"
         class="sidebar-link"
-        :class="{ 'is-active': galleryActive && category === item.id }"
-        :aria-current-value="galleryActive && category === item.id ? 'true' : 'false'"
+        :class="{ 'is-active': (galleryActive && category === item.id) || (!galleryActive && activeCategoryId === item.id) }"
+        :aria-current="(galleryActive && category === item.id) || (!galleryActive && activeCategoryId === item.id) ? 'page' : undefined"
         :aria-label="collapsed && !mobile ? item.name : undefined"
         :title="collapsed && !mobile ? item.name : undefined"
         :to="galleryLocation({ framework, category: category === item.id ? '' : item.id, search })"

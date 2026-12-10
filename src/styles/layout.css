@@ -170,7 +170,11 @@
 }
 
 .app-header {
-  background: var(--white);
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: rgb(255 255 255 / 92%);
+  backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--line);
 }
 
@@ -293,6 +297,7 @@
   background: transparent;
   color: var(--muted);
   font-size: 0.68rem;
+  cursor: pointer;
 }
 
 .search-clear:hover {
@@ -328,10 +333,23 @@
 .sign-in-panel {
   width: min(100%, 26rem);
   margin: clamp(1rem, 8vh, 5rem) auto;
-  padding: clamp(1.15rem, 4vw, 1.75rem);
+  padding: clamp(1.25rem, 4vw, 1.9rem);
   border: 1px solid var(--line);
-  border-radius: 0.75rem;
+  border-radius: 0.85rem;
   background: var(--white);
+}
+
+.sign-in-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.22rem 0.6rem;
+  border: 1px solid #dfdafa;
+  border-radius: 999px;
+  background: var(--accent-light);
+  color: var(--accent-strong);
+  font-size: 0.7rem;
+  font-weight: 700;
 }
 
 .sign-in-panel h1 {

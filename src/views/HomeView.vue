@@ -18,29 +18,31 @@ const customizeEntries = computed(() =>
 )
 const customizeKit = computed(() => summarizeCustomizeKit(customizeEntries.value))
 const activeTag = ref('all')
+const activeSharedFile = ref('')
 
 watch(isCustomizeGallery, () => {
   activeTag.value = 'all'
+  activeSharedFile.value = ''
 })
 
 const THAI_TOPIC_LABELS = {
   all: 'ทั้งหมด',
-  calendar: 'ปฏิทิน',
-  schedule: 'ตารางงาน',
+  calendar: 'Calendar',
+  schedule: 'Schedule',
   staff: 'ล่าม',
-  booking: 'การจอง',
+  booking: 'Booking',
   availability: 'เวลาว่าง',
   kpi: 'KPI',
-  metrics: 'ตัวชี้วัด',
-  summary: 'สรุปผล',
-  cards: 'การ์ด',
-  mini: 'ขนาดย่อ',
-  datepicker: 'ตัวเลือกวันที่',
-  sidebar: 'แถบข้าง',
+  metrics: 'Metrics',
+  summary: 'Summary',
+  cards: 'Cards',
+  mini: 'Mini',
+  datepicker: 'DatePicker',
+  sidebar: 'Sidebar',
   holiday: 'วันหยุด',
-  filter: 'ตัวกรอง',
-  search: 'ค้นหา',
-  checkbox: 'ตัวเลือก',
+  filter: 'Filter',
+  search: 'Search',
+  checkbox: 'Checkbox',
 }
 
 const topicOptions = computed(() => [
@@ -53,10 +55,18 @@ const topicOptions = computed(() => [
 
 const heading = computed(() => {
   const { category, framework } = filters.value
-  if (category === customizeCategoryId) return 'คอมโพเนนต์ Customize'
+  if (category === customizeCategoryId) return 'Customize Components'
   if (category) return categories.find(item => item.id === category).name
   if (framework !== 'all') return `${findFramework(framework).name} components`
   return 'All components'
+})
+
+const hasActiveFilters = computed(() => {
+  if (filters.value.search.trim()) return true
+  if (isCustomizeGallery.value) {
+    return activeTag.value !== 'all' || Boolean(activeSharedFile.value)
+  }
+  return filters.value.framework !== 'all'
 })
 
 const results = computed(() => {
@@ -69,11 +79,21 @@ const results = computed(() => {
     const matchesTopic = !isCustomizeGallery.value
       || activeTag.value === 'all'
       || entry.tags?.includes(activeTag.value)
-    const searchable = [entry.name, ...(entry.tags || [])].join(' ').toLowerCase()
+    const matchesShared = !isCustomizeGallery.value
+      || !activeSharedFile.value
+      || entry.workspaceFiles?.some(file => file.path === activeSharedFile.value)
+    const searchable = [entry.name, entry.description, entry.moduleGroup, ...(entry.tags || [])]
+      .filter(Boolean)
+      .join(' ')
+      .toLowerCase()
 
-    return matchesFramework && matchesCategory && matchesTopic && terms.every(term => searchable.includes(term))
+    return matchesFramework && matchesCategory && matchesTopic && matchesShared && terms.every(term => searchable.includes(term))
   })
 })
+
+function toggleSharedFile(path) {
+  activeSharedFile.value = activeSharedFile.value === path ? '' : path
+}
 
 function selectFramework(framework) {
   router.push(galleryLocation({ ...filters.value, framework }))
@@ -81,6 +101,7 @@ function selectFramework(framework) {
 
 function clearFilters() {
   activeTag.value = 'all'
+  activeSharedFile.value = ''
   router.push(isCustomizeGallery.value ? galleryLocation({ category: customizeCategoryId }) : galleryLocation())
 }
 </script>
@@ -91,18 +112,18 @@ function clearFilters() {
       <div class="customize-hero-copy">
         <div class="customize-eyebrow">
           <i class="pi pi-sliders-h" aria-hidden="true"></i>
-          <span>พื้นที่ทำงานเฉพาะสมาชิก · หลายไฟล์</span>
+          <span>เฉพาะสมาชิก · Multi-file Workspace</span>
         </div>
-        <h1 id="customize-title">Customize คอมโพเนนต์</h1>
+        <h1 id="customize-title">Customize Components</h1>
         <p>
-          ชุดคอมโพเนนต์ Vue แบบหลายไฟล์พร้อมใช้งานจริง ติดตามไฟล์ที่เรียกใช้อัตโนมัติ มีธีมตัวแปรกลาง และคู่มือชี้จุดแก้ไขแบบครบวงจร
+          ชุด Vue component แบบ multi-file พร้อมใช้งานจริง รองรับ auto-trace dependencies และคู่มือชี้จุดแก้ไขครบทุกไฟล์
         </p>
       </div>
 
       <div class="d-flex flex-wrap gap-2 customize-stat-row">
         <div class="customize-stat-pill">
           <strong>{{ customizeKit.componentCount }}</strong>
-          <span>คอมโพเนนต์</span>
+          <span>Components</span>
         </div>
         <div class="customize-stat-pill">
           <strong>{{ customizeKit.uniqueFileCount }}</strong>
@@ -110,23 +131,26 @@ function clearFilters() {
         </div>
         <div class="customize-stat-pill">
           <strong>{{ customizeKit.sharedFiles.length }}</strong>
-          <span>ไฟล์ใช้ร่วมกัน</span>
+          <span>Shared modules</span>
         </div>
       </div>
     </div>
 
     <div v-if="customizeKit.sharedFiles.length" class="shared-foundation-strip mt-3">
-      <span class="shared-foundation-label">ไฟล์ฐานใช้ร่วมกัน:</span>
+      <span class="shared-foundation-label">Shared modules:</span>
       <div class="d-flex flex-wrap gap-2">
-        <span
+        <button
           v-for="shared in customizeKit.sharedFiles"
           :key="shared.path"
+          type="button"
           class="shared-foundation-chip"
-          :title="`ถูกใช้โดย: ${shared.usedByComponents.join(', ')}`"
+          :aria-pressed="activeSharedFile === shared.path"
+          :title="`กรองเฉพาะ component ที่ใช้ ${shared.path} (ใช้ร่วมโดย: ${shared.usedByComponents.join(', ')})`"
+          @click="toggleSharedFile(shared.path)"
         >
           <code>{{ shared.path }}</code>
           <span class="shared-usage-count">ใช้ร่วม {{ shared.usedByComponents.length }} ชุด</span>
-        </span>
+        </button>
       </div>
     </div>
   </section>
@@ -157,12 +181,23 @@ function clearFilters() {
     <div class="gallery-toolbar">
       <div class="gallery-heading">
         <h2 id="gallery-heading">{{ heading }}</h2>
-        <p aria-live="polite">
-          <template v-if="isCustomizeGallery">{{ results.length }} คอมโพเนนต์</template>
-          <template v-else>{{ results.length }} {{ results.length === 1 ? 'component' : 'components' }}</template>
-        </p>
+        <div class="d-flex flex-wrap align-items-center gap-2">
+          <p aria-live="polite">
+            <template v-if="isCustomizeGallery">{{ results.length }} รายการ</template>
+            <template v-else>{{ results.length }} {{ results.length === 1 ? 'component' : 'components' }}</template>
+          </p>
+          <button
+            v-if="hasActiveFilters"
+            type="button"
+            class="gallery-clear-pill"
+            @click="clearFilters"
+          >
+            <i class="pi pi-times" aria-hidden="true"></i>
+            <span>{{ isCustomizeGallery ? (activeSharedFile ? `ล้างตัวกรอง (${activeSharedFile.split('/').pop()})` : 'ล้าง Filter') : 'Clear filters' }}</span>
+          </button>
+        </div>
       </div>
-      <div v-if="isCustomizeGallery" class="framework-filter" role="group" aria-label="กรองตามหมวดหมู่ย่อย">
+      <div v-if="isCustomizeGallery" class="framework-filter" role="group" aria-label="กรองตาม tag">
         <button
           v-for="item in topicOptions"
           :key="item.id"
@@ -191,10 +226,10 @@ function clearFilters() {
     </div>
     <div v-else class="empty-state">
       <span class="empty-icon"><i class="pi pi-search" aria-hidden="true"></i></span>
-      <h3>{{ isCustomizeGallery ? 'ไม่พบคอมโพเนนต์ที่ตรงกัน' : 'No components found' }}</h3>
-      <p>{{ isCustomizeGallery ? 'ลองเปลี่ยนคำค้นหาหรือล้างตัวกรองปัจจุบัน' : 'Try another search term or clear the current filters.' }}</p>
+      <h3>{{ isCustomizeGallery ? 'ไม่พบ Component ที่ตรงกัน' : 'No components found' }}</h3>
+      <p>{{ isCustomizeGallery ? 'ลองเปลี่ยนคำค้นหาหรือล้าง filter ปัจจุบัน' : 'Try another search term or clear the current filters.' }}</p>
       <button class="primary-action" type="button" @click="clearFilters">
-        {{ isCustomizeGallery ? 'ล้างตัวกรอง' : 'Clear filters' }}
+        {{ isCustomizeGallery ? 'ล้าง Filter' : 'Clear filters' }}
       </button>
     </div>
   </section>

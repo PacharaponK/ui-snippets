@@ -16,7 +16,13 @@ const router = createRouter({
   ],
   scrollBehavior(to, from, savedPosition) {
     if (savedPosition) return savedPosition
-    if (to.path !== from.path) return { top: 0 }
+    if (
+      to.path !== from.path
+      || to.query.category !== from.query.category
+      || to.query.framework !== from.query.framework
+    ) {
+      return { top: 0 }
+    }
   },
 })
 

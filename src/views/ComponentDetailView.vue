@@ -35,23 +35,23 @@ const sourceSection = useTemplateRef('sourceSection')
 const previewFrame = useTemplateRef('previewFrame')
 
 const viewportOptions = [
-  { id: 'full', label: 'เต็มจอ', icon: 'pi-desktop' },
-  { id: 'tablet', label: 'แท็บเล็ต', icon: 'pi-tablet' },
-  { id: 'mobile', label: 'มือถือ', icon: 'pi-mobile' },
+  { id: 'full', label: 'Full', icon: 'pi-desktop' },
+  { id: 'tablet', label: 'Tablet', icon: 'pi-tablet' },
+  { id: 'mobile', label: 'Mobile', icon: 'pi-mobile' },
 ]
 
 const layoutOptions = [
   { id: 'stacked', label: 'มุมมองรวม', icon: 'pi-th-large' },
-  { id: 'split', label: 'เทียบตัวอย่างกับโค้ด', icon: 'pi-objects-column' },
-  { id: 'code', label: 'โฟกัสคู่มือและโค้ด', icon: 'pi-code' },
+  { id: 'split', label: 'Preview + Code', icon: 'pi-objects-column' },
+  { id: 'code', label: 'Guide + Code', icon: 'pi-code' },
 ]
 
 const copySource = computed(() => activeCustomizeFile.value?.sourceCode ?? example.value?.sourceCode ?? '')
 const copyLabel = computed(() => {
-  if (!hasWorkspace.value) return isCustomize.value ? 'คัดลอกโค้ด' : 'Copy code'
+  if (!hasWorkspace.value) return 'Copy code'
   return sourceOpen.value && activeCustomizeFile.value
-    ? `คัดลอก ${activeCustomizeFile.value.name}`
-    : 'คัดลอกไฟล์หลัก'
+    ? `Copy ${activeCustomizeFile.value.name}`
+    : 'Copy entry'
 })
 
 function toggleFullscreen() {
@@ -184,7 +184,7 @@ watch(() => route.params.id, () => {
           @click="downloadWorkspaceZip(example)"
         >
           <i class="pi pi-download" aria-hidden="true"></i>
-          <span>ดาวน์โหลด ZIP</span>
+          <span>Download ZIP</span>
         </Button>
         <a
           v-if="example.documentationUrl"
@@ -193,14 +193,14 @@ watch(() => route.params.id, () => {
           target="_blank"
           rel="noopener noreferrer"
         >
-          {{ isCustomize ? 'เอกสารอ้างอิง' : 'Official documentation' }} <i class="pi pi-arrow-up-right" aria-hidden="true"></i>
+          Official documentation <i class="pi pi-arrow-up-right" aria-hidden="true"></i>
         </a>
       </div>
     </div>
 
     <template v-if="isCustomize">
       <div class="detail-layout-bar d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
-        <span class="detail-layout-label">รูปแบบการดู:</span>
+        <span class="detail-layout-label">มุมมองหน้าจอ:</span>
         <div class="preview-viewport-switch" role="group" aria-label="รูปแบบหน้าจอรายละเอียด">
           <button
             v-for="mode in layoutOptions"
@@ -230,7 +230,7 @@ watch(() => route.params.id, () => {
           aria-labelledby="detail-preview"
         >
           <header class="flex-wrap">
-            <h2 id="detail-preview"><i class="pi pi-eye" aria-hidden="true"></i> ตัวอย่างแบบโต้ตอบ</h2>
+            <h2 id="detail-preview"><i class="pi pi-eye" aria-hidden="true"></i> Live Preview</h2>
             <div class="d-flex flex-wrap align-items-center gap-2">
               <button
                 v-if="example.inspectRegions?.length"
@@ -238,14 +238,14 @@ watch(() => route.params.id, () => {
                 class="text-button inspect-mode-btn"
                 :class="{ 'is-active': inspectMode }"
                 :aria-pressed="inspectMode"
-                title="เปิดโหมดชี้จุดบนตัวอย่างเพื่อกระโดดไปยังไฟล์โค้ดที่เกี่ยวข้อง"
+                title="เปิดโหมดชี้จุดบน Preview เพื่อกระโดดไปยังไฟล์โค้ดที่เกี่ยวข้อง"
                 @click="toggleInspectMode"
               >
                 <i class="pi pi-crosshairs" aria-hidden="true"></i>
                 <span>{{ inspectMode ? 'กำลังชี้จุดดูโค้ด' : 'ชี้จุดดูโค้ด' }}</span>
               </button>
 
-              <div v-if="example.widePreview" class="preview-viewport-switch" role="group" aria-label="ความกว้างตัวอย่าง">
+              <div v-if="example.widePreview" class="preview-viewport-switch" role="group" aria-label="Preview width">
                 <button
                   v-for="mode in viewportOptions"
                   :key="mode.id"
@@ -315,7 +315,7 @@ watch(() => route.params.id, () => {
         >
           <header class="flex-wrap">
             <div class="d-flex align-items-center gap-2">
-              <h2 id="detail-source"><i class="pi pi-code" aria-hidden="true"></i> ซอร์สโค้ด Vue</h2>
+              <h2 id="detail-source"><i class="pi pi-code" aria-hidden="true"></i> Vue Source</h2>
               <span v-if="sourceFullscreen" class="detail-fullscreen-name">{{ example.name }}</span>
               <span v-if="hasWorkspace" class="detail-file-count">{{ example.workspaceFiles.length }} ไฟล์</span>
             </div>
@@ -348,18 +348,15 @@ watch(() => route.params.id, () => {
                 type="button"
                 class="text-button"
                 :aria-pressed="sourceFullscreen"
-                :title="sourceFullscreen ? 'ออกจากเต็มหน้าจอ (Esc)' : 'ดูซอร์สโค้ดเต็มหน้าจอ'"
+                :title="sourceFullscreen ? 'Exit fullscreen (Esc)' : 'View source fullscreen'"
                 @click="toggleFullscreen"
               >
                 <i class="pi" :class="sourceFullscreen ? 'pi-window-minimize' : 'pi-window-maximize'" aria-hidden="true"></i>
-                <span>{{ sourceFullscreen ? 'ออกจากเต็มหน้าจอ' : 'เต็มหน้าจอ' }}</span>
+                <span>{{ sourceFullscreen ? 'Exit Fullscreen' : 'Fullscreen' }}</span>
               </Button>
               <CopyCodeButton
                 :source="copySource"
                 :label="copyLabel"
-                copied-label="คัดลอกแล้ว!"
-                copied-announcement="คัดลอกซอร์สโค้ดไปยังคลิปบอร์ดแล้ว"
-                error-label="ไม่สามารถเข้าถึงคลิปบอร์ดได้ กรุณาเลือกและคัดลอกโค้ดด้วยตนเอง"
                 @failed="sourceOpen = true"
               />
               <Button
@@ -370,7 +367,7 @@ watch(() => route.params.id, () => {
                 @click="downloadWorkspaceZip(example)"
               >
                 <i class="pi pi-download" aria-hidden="true"></i>
-                <span>ดาวน์โหลด ZIP</span>
+                <span>Download ZIP</span>
               </Button>
             </div>
           </header>

@@ -43,20 +43,20 @@ const externalPackageList = computed(() => {
   const deps = props.example.externalDependencies || []
   const items = []
   if (deps.includes('vue')) {
-    items.push({ name: 'vue', detail: 'รันไทม์ Vue 3 (ref, computed, watch)' })
+    items.push({ name: 'vue', detail: 'Vue 3 runtime (ref, computed, watch)' })
   }
   const primevueDeps = deps.filter(dep => dep.startsWith('primevue/')).sort()
   if (primevueDeps.length) {
     items.push({ name: 'primevue', detail: primevueDeps.join(', ') })
   }
   if (props.example.tags?.includes('bootstrap')) {
-    items.push({ name: 'bootstrap', detail: 'คลาสยูทิลิตี้ Bootstrap 5 (d-flex, gap-*, grid)' })
+    items.push({ name: 'bootstrap', detail: 'Bootstrap 5 utility classes (d-flex, gap-*, grid)' })
   }
   if (anatomy.value.requirements.some(req => req.id === 'bootstrap-icons')) {
-    items.push({ name: 'bootstrap-icons', detail: 'ฟอนต์ไอคอน Bootstrap (bi bi-*)' })
+    items.push({ name: 'bootstrap-icons', detail: 'Bootstrap Icons (bi bi-*)' })
   }
   if (anatomy.value.requirements.some(req => req.id === 'primeicons')) {
-    items.push({ name: 'primeicons', detail: 'ฟอนต์ไอคอน (pi pi-*)' })
+    items.push({ name: 'primeicons', detail: 'PrimeIcons (pi pi-*)' })
   }
   return items
 })
@@ -105,7 +105,7 @@ function nodeStateClass(node) {
       <div class="d-flex align-items-center gap-2">
         <h2 id="detail-architecture">
           <i class="pi pi-sitemap" aria-hidden="true"></i>
-          ภาพรวมโครงสร้างและคู่มือแก้ไข
+          ภาพรวมโครงสร้าง &amp; คู่มือแก้ไข
         </h2>
         <Tag
           v-if="example.moduleGroup"
@@ -121,15 +121,15 @@ function nodeStateClass(node) {
       </div>
     </header>
 
-    <Tabs value="guide" class="arch-tabs">
+    <Tabs value="guide" scrollable class="arch-tabs">
       <TabList>
         <Tab value="guide">
           <i class="pi pi-compass me-1" aria-hidden="true"></i>
-          ภาพรวมและจุดแก้ไข
+          ภาพรวม &amp; จุดแก้ไข
         </Tab>
         <Tab value="diagram">
           <i class="pi pi-share-alt me-1" aria-hidden="true"></i>
-          แผนผังความสัมพันธ์
+          แผนผังไฟล์
         </Tab>
         <Tab value="structure">
           <i class="pi pi-folder-open me-1" aria-hidden="true"></i>
@@ -137,7 +137,7 @@ function nodeStateClass(node) {
         </Tab>
         <Tab value="dependencies">
           <i class="pi pi-box me-1" aria-hidden="true"></i>
-          แพ็กเกจและการติดตั้ง
+          Dependencies &amp; ติดตั้ง
         </Tab>
       </TabList>
 
@@ -150,7 +150,7 @@ function nodeStateClass(node) {
             </div>
 
             <div>
-              <div class="arch-section-label mb-2">สิ่งที่คอมโพเนนต์นี้ต้องใช้</div>
+              <div class="arch-section-label mb-2">Dependencies ที่ต้องใช้</div>
               <div class="d-flex flex-wrap gap-2">
                 <div
                   v-for="req in anatomy.requirements"
@@ -351,7 +351,7 @@ function nodeStateClass(node) {
         <TabPanel value="dependencies">
           <div class="d-grid gap-3 pt-2">
             <div>
-              <div class="arch-section-label mb-2">แพ็กเกจและปลั๊กอินภายนอก</div>
+              <div class="arch-section-label mb-2">External Packages</div>
               <div class="d-grid gap-2">
                 <div
                   v-for="pkg in externalPackageList"
@@ -365,7 +365,7 @@ function nodeStateClass(node) {
             </div>
 
             <div v-if="anatomy.sharedFiles.length">
-              <div class="arch-section-label mb-2">ไฟล์ใช้ร่วมกันที่รวมในชุดนี้</div>
+              <div class="arch-section-label mb-2">Shared files ในชุดนี้</div>
               <div class="d-grid gap-2">
                 <div
                   v-for="shared in anatomy.sharedFiles"
@@ -388,10 +388,10 @@ function nodeStateClass(node) {
             </div>
 
             <div>
-              <div class="arch-section-label mb-2">การ import ไฟล์หลัก</div>
+              <div class="arch-section-label mb-2">Entry Import</div>
               <pre class="arch-import-box mb-1"><code>{{ entryImportSnippet }}</code></pre>
               <p class="arch-guide-hint mb-0">
-                กดปุ่ม <strong>ดาวน์โหลด ZIP</strong> เพื่อส่งออกไฟล์หลักพร้อมไฟล์ที่เรียกใช้ทั้งหมดและคู่มือ README.md
+                กดปุ่ม <strong>Download ZIP</strong> เพื่อส่งออกไฟล์หลักพร้อมไฟล์ที่เรียกใช้ทั้งหมดและ README.md
               </p>
             </div>
           </div>

@@ -30,7 +30,11 @@ const activeCategory = computed(() => {
   const id = detail.value?.category || filters.value.category
   return categories.find(item => item.id === id) ?? null
 })
-const sidebarProps = computed(() => ({ ...filters.value, galleryActive: galleryActive.value }))
+const sidebarProps = computed(() => ({
+  ...filters.value,
+  galleryActive: galleryActive.value,
+  activeCategoryId: activeCategory.value?.id || '',
+}))
 
 function toggleSidebar() {
   sidebarCollapsed.value = !sidebarCollapsed.value
@@ -71,7 +75,7 @@ watch([detail, () => route.name], () => {
   document.title = title ? `${title} · Ready Components` : 'Ready Components'
 }, { immediate: true })
 
-watch(() => route.path, closeNavigation)
+watch(() => route.fullPath, closeNavigation)
 watch(signedIn, value => {
   if (!value && isCustomizeRoute(route)) router.replace(galleryLocation())
 })
