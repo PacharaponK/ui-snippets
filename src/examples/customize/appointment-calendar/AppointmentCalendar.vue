@@ -191,7 +191,9 @@ function deleteFromDetails(id) {
       :selected-date="selectedDate"
       :overview-weeks="overviewWeeks"
       :today-key="todayKey"
+      :now="now"
       @open-day="openDayFromOverview"
+      @inspect-entry="inspectEntry"
     />
 
     <AppointmentDetailsDialog

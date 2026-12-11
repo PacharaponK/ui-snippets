@@ -173,6 +173,8 @@ export function useCalendarSchedule() {
   })
 
   // === ข้อมูลมุมมองภาพรวมรายวันทั้งเดือน (จ.–ศ. แยกเป็นสัปดาห์) ===
+  const monthOnlyFormat = new Intl.DateTimeFormat('th-TH', { month: 'long' })
+
   const overviewWeeks = computed(() => {
     const year = selectedDate.value.getFullYear()
     const month = selectedDate.value.getMonth()
@@ -188,8 +190,11 @@ export function useCalendarSchedule() {
         const key = dateKey(date)
         const inMonth = date.getMonth() === month
         const isHoliday = isSpecialHoliday(key)
-        const items = entries.value.filter(entry => entry.date === key)
+        const items = entries.value
+          .filter(entry => entry.date === key)
+          .sort((first, second) => first.start - second.start)
         const bookings = items.filter(entry => entry.status !== 'blocked')
+        const confirmedCount = bookings.filter(entry => effectiveStatus(entry, todayKey.value, now.value) === 'confirmed').length
         const completedCount = bookings.filter(entry => effectiveStatus(entry, todayKey.value, now.value) === 'completed').length
         const pendingCount = bookings.filter(entry => effectiveStatus(entry, todayKey.value, now.value) === 'pending').length
 
@@ -197,15 +202,20 @@ export function useCalendarSchedule() {
           date,
           key,
           inMonth,
+          isPrevMonth: date < firstOfMonth,
+          isNextMonth: date > lastOfMonth,
           isToday: key === todayKey.value,
           isHoliday,
           queueCount: bookings.length,
+          confirmedCount,
           completedCount,
           pendingCount,
           staffEntries: staff.map(person => ({
             id: person.id,
             initials: person.initials,
             shortName: person.name.split(' ')[0],
+            color: person.color,
+            textColor: person.textColor,
             onLeave: key === todayKey.value && person.status === 'leave',
             entries: items
               .filter(item => item.staffId === person.id)
@@ -220,9 +230,17 @@ export function useCalendarSchedule() {
       if (days.some(day => day.inMonth)) {
         const firstDay = days[0].date
         const lastDay = days[4].date
+        let rangeLabel
+        if (firstDay.getFullYear() !== lastDay.getFullYear()) {
+          rangeLabel = `${firstDay.getDate()} ${monthTitleFormat.format(firstDay)} – ${lastDay.getDate()} ${monthTitleFormat.format(lastDay)}`
+        } else if (firstDay.getMonth() !== lastDay.getMonth()) {
+          rangeLabel = `${firstDay.getDate()} ${monthOnlyFormat.format(firstDay)} – ${lastDay.getDate()} ${monthTitleFormat.format(lastDay)}`
+        } else {
+          rangeLabel = `${firstDay.getDate()} – ${lastDay.getDate()} ${monthTitleFormat.format(lastDay)}`
+        }
         weeks.push({
           weekNumber: index,
-          label: `สัปดาห์ที่ ${index} · ${firstDay.getDate()} – ${lastDay.getDate()} ${monthTitleFormat.format(lastDay)}`,
+          label: `สัปดาห์ที่ ${index} · ${rangeLabel}`,
           days,
         })
         index += 1
