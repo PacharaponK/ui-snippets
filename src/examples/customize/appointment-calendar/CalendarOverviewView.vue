@@ -4,6 +4,7 @@ import Avatar from 'primevue/avatar'
 import Tag from 'primevue/tag'
 import { dayTitleFormat, formatTime, monthShortFormat, monthTitleFormat } from '../shared/dateUtils'
 import { regularEndMinute, regularStartMinute } from './calendarSeedData'
+import { lunchSegmentsFor } from './scheduleLayout'
 
 // === Props & Events ===
 const props = defineProps({
@@ -190,9 +191,15 @@ function daySummaryText(day) {
                     </span>
                   </div>
 
-                  <!-- แถบพักเที่ยง 12:00 – 13:00 พาดเต็มทุกคอลัมน์ -->
-                  <div class="overview-lunch-band d-flex align-items-center justify-content-center" aria-hidden="true">
-                    <span class="text-body-secondary fw-medium" style="font-size: 0.68rem">พักเที่ยง · 12:00–13:00</span>
+                  <!-- แถบพักเที่ยง 12:00 – 13:00 พาดทุกคอลัมน์ ยกเว้นล่ามที่ลางาน -->
+                  <div
+                    v-for="segment in lunchSegmentsFor(day.staffEntries)"
+                    :key="`lunch-${segment.start}`"
+                    class="overview-lunch-band d-flex align-items-center justify-content-center"
+                    :style="{ gridColumn: `${segment.start + 2} / span ${segment.span}` }"
+                    aria-hidden="true"
+                  >
+                    <span v-if="segment.showLabel" class="text-body-secondary fw-medium" style="font-size: 0.68rem">พักเที่ยง · 12:00–13:00</span>
                   </div>
 
                   <!-- เส้นเวลาปัจจุบันเฉพาะการ์ดวันนี้ -->
@@ -383,9 +390,10 @@ function daySummaryText(day) {
 }
 
 /* === แถบพักเที่ยง 12:00 – 13:00 === */
+/* วางด้วย grid-column จึงอ้างอิงความกว้างจากคอลัมน์ล่าม (absolute ภายใน grid) */
 .overview-lunch-band {
   position: absolute;
-  left: 3rem;
+  left: 0;
   right: 0;
   top: calc(4 * var(--overview-hour-height));
   height: var(--overview-hour-height);

@@ -194,3 +194,18 @@ export function buildWeekCellData(entries, dayKey, staffId, todayKey, nowDate) {
     freeLabel: dayKey < todayKey ? '' : `ว่าง ${formatDurationCompact(freeMinutes)}`,
   }
 }
+
+// แบ่งแถบพักเที่ยงเป็นช่วงคอลัมน์ต่อเนื่อง โดยข้ามล่ามที่ลางานทั้งวัน
+// คืนค่า [{ start: index คอลัมน์แรก (เริ่ม 0), span, showLabel }] — ป้ายแสดงเฉพาะช่วงที่กว้างที่สุด
+export function lunchSegmentsFor(people) {
+  const segments = []
+  people.forEach((person, index) => {
+    if (person.onLeave) return
+    const last = segments[segments.length - 1]
+    if (last && last.start + last.span === index) last.span += 1
+    else segments.push({ start: index, span: 1, showLabel: false })
+  })
+  const widest = segments.reduce((best, item) => (!best || item.span > best.span ? item : best), null)
+  if (widest) widest.showLabel = true
+  return segments
+}

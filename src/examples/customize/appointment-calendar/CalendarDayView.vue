@@ -1,4 +1,5 @@
 <script setup>
+import { computed } from 'vue'
 import Avatar from 'primevue/avatar'
 import { formatRange, formatTime } from '../shared/dateUtils'
 import { avatarColorFor, initialsFor, staffAvatarStyle } from '../shared/scheduleData'
@@ -9,6 +10,7 @@ import {
   entryLabel,
   isElapsedFull,
   isElapsedPartial,
+  lunchSegmentsFor,
   offShiftBandsFor,
   openSlotsFor,
   rowAt,
@@ -33,6 +35,9 @@ const emit = defineEmits([
   'drag-hover',
   'drop-slot',
 ])
+
+// แถบพักเที่ยงไม่พาดทับคอลัมน์ของล่ามที่ลางาน
+const lunchSegments = computed(() => lunchSegmentsFor(props.staffSchedule))
 
 function isMaskedForCustomer(entry) {
   if (props.roleMode !== 'customer') return false
@@ -97,12 +102,14 @@ function isOwnEntry(entry) {
         </span>
       </div>
 
-      <!-- แถบพักเที่ยง 12:00 – 13:00 -->
+      <!-- แถบพักเที่ยง 12:00 – 13:00 (ข้ามคอลัมน์ล่ามที่ลางาน) -->
       <div
+        v-for="segment in lunchSegments"
+        :key="`lunch-${segment.start}`"
         class="lunch-break-band d-flex align-items-center justify-content-center"
-        :style="{ gridColumn: `2 / span ${staffSchedule.length}` }"
+        :style="{ gridColumn: `${segment.start + 2} / span ${segment.span}` }"
       >
-        <span class="d-inline-flex align-items-center gap-2 px-3 py-1 border rounded-pill bg-white shadow-sm fw-semibold" style="font-size: 0.72rem">
+        <span v-if="segment.showLabel" class="d-inline-flex align-items-center gap-2 px-3 py-1 border rounded-pill bg-white shadow-sm fw-semibold" style="font-size: 0.72rem">
           <span class="rounded-circle bg-secondary" style="width: 0.4rem; height: 0.4rem"></span>
           ปิดช่วงเวลา · พักเที่ยง 12:00 – 13:00
         </span>
