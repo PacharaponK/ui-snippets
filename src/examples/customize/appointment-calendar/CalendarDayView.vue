@@ -1,7 +1,7 @@
 <script setup>
 import Avatar from 'primevue/avatar'
 import { formatRange, formatTime } from '../shared/dateUtils'
-import { avatarColorFor, initialsFor } from '../shared/scheduleData'
+import { avatarColorFor, initialsFor, staffAvatarStyle } from '../shared/scheduleData'
 import { hourMarks, slotMinutes, slots } from './calendarSeedData'
 import {
   effectiveStatus,
@@ -45,16 +45,16 @@ function displayStatus(entry) {
   return isMaskedForCustomer(entry) && status === 'ot' ? 'blocked' : status
 }
 
+// หัวคอลัมน์แสดงคำอธิบายเฉพาะกรณีพิเศษ: ลางาน, กะ Flex หรือ OT วันนี้
 function staffSubtitle(person) {
-  if (person.onLeave) return { text: 'ลางาน', toneClass: 'text-danger fw-semibold' }
-  if (person.shiftType === 'flex') return { text: person.shiftLabel, toneClass: 'text-info-emphasis fw-semibold' }
-  if (person.isToday && person.otInfo) {
-    return { text: `${person.queueCount} คิว · OT 18:00`, toneClass: 'text-ot fw-semibold' }
-  }
-  if (person.openWindowsCount && person.id === 'maya') {
-    return { text: `${person.queueCount} คิว · ว่าง ${person.openWindowsCount}`, toneClass: 'text-primary fw-semibold' }
-  }
-  return { text: `${person.queueCount} คิว`, toneClass: 'text-body-secondary' }
+  if (person.onLeave) return { text: 'ลางาน', color: '#64748b' }
+  if (person.shiftType === 'flex') return { text: person.shiftLabel.replace(/\s*–\s*/, '–'), color: '#0284c7' }
+  if (person.isToday && person.otInfo) return { text: 'OT 18:00', color: 'var(--ot-solid)' }
+  return null
+}
+
+function isOwnEntry(entry) {
+  return props.roleMode === 'customer' && entry.status !== 'blocked' && entry.name === props.currentCustomerName
 }
 </script>
 
@@ -66,24 +66,31 @@ function staffSubtitle(person) {
         <Avatar
           :label="person.initials"
           shape="circle"
-          :style="{ width: '1.5rem', height: '1.5rem', fontSize: '0.58rem', fontWeight: '700', backgroundColor: person.color, color: person.textColor || '#0f172a', flex: '0 0 auto' }"
+          class="staff-avatar"
+          :style="staffAvatarStyle(person, '1.75rem', '0.62rem')"
           aria-hidden="true"
         />
         <div class="min-w-0">
-          <div class="text-truncate fw-bold" style="font-size: 0.74rem">{{ person.name }}</div>
-          <div style="font-size: 0.64rem" :class="staffSubtitle(person).toneClass">
+          <div class="text-truncate fw-semibold" style="font-size: 0.75rem; color: #0f172a">{{ person.name }}</div>
+          <div v-if="staffSubtitle(person)" style="font-size: 0.63rem" :style="{ color: staffSubtitle(person).color }">
             {{ staffSubtitle(person).text }}
           </div>
         </div>
       </div>
 
       <div class="time-rail bg-body-tertiary">
-        <span v-for="time in hourMarks" :key="time" class="time-label text-body-secondary" :style="{ gridRow: rowAt(time) }">
+        <span
+          v-for="(time, timeIdx) in hourMarks"
+          :key="time"
+          class="time-label"
+          :class="timeIdx === 0 || timeIdx === hourMarks.length - 1 ? 'is-edge' : ''"
+          :style="{ gridRow: rowAt(time) }"
+        >
           {{ formatTime(time) }}
         </span>
         <span
           v-if="currentMinute !== null"
-          class="current-time-label bg-danger text-white fw-bold rounded-1"
+          class="current-time-label text-white fw-bold rounded-pill"
           :style="{ '--time-row': rowAt(currentMinute) - 1 }"
         >
           {{ formatTime(currentMinute) }}
@@ -119,15 +126,18 @@ function staffSubtitle(person) {
         ></div>
 
         <!-- กรณีล่ามลางานทั้งวัน -->
+        <!-- ผู้จัดการ: กรอบเส้นประสีเทา + ป้าย "ลางาน" กลางคอลัมน์ · ลูกค้า: กรอบเส้นประสีแดง + ป้ายแจ้งไม่พร้อมให้บริการ -->
         <div
           v-if="person.onLeave"
-          class="leave-full-band d-flex flex-column align-items-center justify-content-center text-center p-2"
+          class="leave-full-band d-flex flex-column align-items-center text-center p-2"
+          :class="roleMode === 'customer' ? 'is-customer justify-content-start' : 'justify-content-center'"
           :style="{ gridRow: `1 / ${slots + 1}` }"
         >
-          <span class="badge text-bg-danger bg-danger-subtle text-danger-emphasis rounded-pill mb-1">
-            {{ person.leaveLabel || 'ลางาน' }}
+          <span v-if="roleMode === 'customer'" class="leave-badge leave-badge-customer rounded-2 px-3 py-1">
+            <span class="d-block" style="color: #dc2626; font-size: 0.69rem">ลางานทั้งวัน</span>
+            <span class="d-block" style="color: #991b1b; font-size: 0.63rem">ไม่พร้อมให้บริการ</span>
           </span>
-          <span class="text-body-secondary" style="font-size: 0.65rem">ไม่พร้อมให้บริการวันนี้</span>
+          <span v-else class="leave-badge rounded-pill px-4 py-1" style="color: #475569; font-size: 0.69rem">ลางาน</span>
         </div>
 
         <template v-else>
@@ -148,7 +158,7 @@ function staffSubtitle(person) {
 
         <span
           v-if="currentMinute !== null"
-          class="current-time-line border-top border-2 border-danger"
+          class="current-time-line"
           :style="{ '--time-row': rowAt(currentMinute) - 1 }"
           aria-hidden="true"
         ></span>
@@ -165,6 +175,7 @@ function staffSubtitle(person) {
           }"
           :data-status="displayStatus(entry)"
           :data-masked="isMaskedForCustomer(entry) || null"
+          :data-own="isOwnEntry(entry) || null"
           :style="{ gridRow: `${rowAt(entry.start)} / ${rowAt(entry.end)}` }"
           :aria-label="isMaskedForCustomer(entry) ? `ไม่ว่าง ${formatRange(entry.start, entry.end)}` : entryLabel(entry, todayKey, now)"
           @click="!isMaskedForCustomer(entry) && emit('inspect-entry', entry)"
@@ -200,7 +211,7 @@ function staffSubtitle(person) {
             </span>
 
             <span class="appointment-meta text-truncate mw-100 text-body-secondary">{{ formatRange(entry.start, entry.end) }}</span>
-            <span v-if="entry.department || entry.location" class="appointment-meta text-truncate mw-100 text-body-secondary">
+            <span v-if="isOwnEntry(entry) && (entry.department || entry.location)" class="appointment-meta text-truncate mw-100 text-body-secondary">
               {{ [entry.department, entry.location].filter(Boolean).join(' · ') }}
             </span>
           </template>
@@ -214,8 +225,9 @@ function staffSubtitle(person) {
       <li data-status="confirmed">ยืนยันแล้ว</li>
       <li data-status="pending">รอยืนยัน</li>
       <li data-status="completed">เสร็จสิ้น</li>
-      <li data-status="blocked">ไม่ว่าง</li>
       <li data-status="elapsed">เวลาที่ผ่านมา</li>
+      <li data-status="blocked">{{ roleMode === 'customer' ? 'ปิดช่วงเวลา' : 'ไม่ว่าง' }}</li>
+      <li v-if="roleMode === 'customer'" data-status="own">คิวของคุณ</li>
     </ul>
     <span>{{ roleMode === 'customer' ? 'คลิกช่องว่างเพื่อส่งคำขอจองล่าม' : 'คลิกช่องว่างเพื่อจองล่าม · ลากการ์ดเพื่อเลื่อนเวลา' }}</span>
   </footer>
@@ -264,10 +276,13 @@ function staffSubtitle(person) {
   grid-column: 1;
   padding: 0.2rem 0.45rem;
   border-top: 1px solid var(--p-surface-200, #e2e8f0);
+  color: #64748b;
   text-align: right;
-  font-size: 0.66rem;
+  font-size: 0.69rem;
   font-variant-numeric: tabular-nums;
 }
+
+.time-label.is-edge { color: #94a3b8; }
 
 .staff-lane {
   background:
@@ -285,11 +300,20 @@ function staffSubtitle(person) {
 .leave-full-band {
   grid-column: 1;
   z-index: 2;
-  margin: 0.2rem;
-  border: 1px dashed #fca5a5;
-  border-radius: 0.45rem;
-  background: rgba(248, 250, 252, 0.92);
+  margin: 0.15rem;
+  border: 1px dashed #cbd5e1;
+  border-radius: 0.5rem;
+  background: rgb(248 250 252 / 0.96);
 }
+
+.leave-full-band.is-customer {
+  padding-top: calc(8 * var(--sched-slot-height)) !important;
+  border-color: #fecaca;
+  background: rgb(254 242 242 / 0.95);
+}
+
+.leave-badge { border: 1px solid #cbd5e1; background: #fff; }
+.leave-badge-customer { border-color: #fca5a5; }
 
 /* === ช่วงพักเที่ยงและเส้นเวลาปัจจุบัน (เริ่ม 07:00 → พัก 12:00 ที่ช่อง 20) === */
 .lunch-break-band {
@@ -316,7 +340,7 @@ function staffSubtitle(person) {
   pointer-events: none;
 }
 
-.current-time-line { z-index: 3; inset-inline: 0; }
+.current-time-line { z-index: 3; inset-inline: 0; border-top: 2px solid #ef4444; }
 
 .current-time-label {
   right: 0.25rem;
@@ -324,8 +348,9 @@ function staffSubtitle(person) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 2.9rem;
-  height: 1.2rem;
+  min-width: 3rem;
+  height: 1.25rem;
+  background: #ef4444;
   transform: translateY(-50%);
   font-size: 0.65rem;
   font-variant-numeric: tabular-nums;
@@ -354,6 +379,15 @@ function staffSubtitle(person) {
 
 .appointment-entry[data-masked] { cursor: default; }
 
+/* คิวของลูกค้าเอง (มุมมองลูกค้า) ใช้โทน Indigo */
+.appointment-entry[data-own] {
+  --status-dot: #4f46e5;
+  --status-fill: #eef2ff;
+  --status-border: #818cf8;
+  --status-title: #312e81;
+  border-width: 1.5px;
+}
+
 .appointment-entry:hover,
 .appointment-entry:focus-visible { z-index: 2; border-color: var(--status-dot); }
 
@@ -374,9 +408,9 @@ function staffSubtitle(person) {
   top: 0.35rem;
   right: 0.32rem;
   z-index: 1;
-  width: 0.32rem;
-  height: 0.32rem;
-  border-radius: 50%;
+  width: 0.375rem;
+  height: 0.375rem;
+  border-radius: 2px;
   background: var(--status-dot);
   content: '';
 }

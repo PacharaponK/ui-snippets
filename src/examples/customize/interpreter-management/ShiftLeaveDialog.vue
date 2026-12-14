@@ -71,65 +71,67 @@ function submit() {
   <Dialog
     :visible="visible"
     modal
-    class="rounded-4 overflow-hidden"
+    class="sched-dialog sched-dialog--lg"
     :style="{ width: 'min(30rem, 94vw)' }"
     @update:visible="emit('update:visible', $event)"
   >
     <template #header>
       <div>
-        <div class="fw-bold fs-6">จัดการเวลาทำงาน / OT / วันลา</div>
-        <div class="small text-body-secondary">กำหนดสิทธิ์ OT, Flex Time หรือบันทึกวันลาของล่าม</div>
+        <div class="dialog-title">จัดการเวลาทำงาน / OT / วันลา</div>
+        <div class="dialog-subtitle mt-1">กำหนดสิทธิ์ OT, Flex Time หรือบันทึกวันลาของล่าม</div>
       </div>
     </template>
 
-    <form class="d-grid gap-3" @submit.prevent="submit">
+    <form :id="`${uid}-form`" class="d-grid gap-3" @submit.prevent="submit">
       <div>
-        <label class="form-label small fw-semibold" :for="`${uid}-staff`">เลือกล่าม</label>
+        <label class="form-label" :for="`${uid}-staff`">เลือกล่าม</label>
         <Select
           :input-id="`${uid}-staff`"
           v-model="staffId"
           :options="interpreters"
           option-label="name"
           option-value="id"
-          size="small"
           fluid
         />
       </div>
 
       <div>
-        <span class="form-label small fw-semibold d-block">ประเภทการตั้งค่า</span>
+        <span class="form-label d-block">ประเภทการตั้งค่า</span>
         <SelectButton
           v-model="settingType"
           :options="shiftSettingTypes"
           option-label="label"
           option-value="id"
           :allow-empty="false"
-          size="small"
-          fluid
+          class="choice-pills choice-pills-fluid"
           aria-label="ประเภทการตั้งค่า"
-        />
+        >
+          <template #option="{ option }">
+            <span class="choice-option" :data-tone="option.id" data-dot="selected">{{ option.label }}</span>
+          </template>
+        </SelectButton>
       </div>
 
-      <div class="row g-2">
-        <div class="col">
-          <label class="form-label small fw-semibold" :for="`${uid}-date`">วันที่</label>
-          <Select :input-id="`${uid}-date`" v-model="dateLabel" :options="dateOptions" size="small" fluid />
+      <div class="row g-3">
+        <div class="col-6">
+          <label class="form-label" :for="`${uid}-date`">วันที่</label>
+          <Select :input-id="`${uid}-date`" v-model="dateLabel" :options="dateOptions" fluid />
         </div>
-        <div class="col">
-          <label class="form-label small fw-semibold" :for="`${uid}-range`">ช่วงเวลา</label>
-          <Select :input-id="`${uid}-range`" v-model="timeRange" :options="timeRangeOptions" size="small" fluid />
+        <div class="col-6">
+          <label class="form-label" :for="`${uid}-range`">ช่วงเวลา</label>
+          <Select :input-id="`${uid}-range`" v-model="timeRange" :options="timeRangeOptions" fluid />
         </div>
       </div>
 
       <div>
-        <label class="form-label small fw-semibold" :for="`${uid}-reason`">เหตุผล / หมายเหตุ</label>
-        <InputText :id="`${uid}-reason`" v-model="reason" size="small" fluid />
-      </div>
-
-      <div class="d-flex justify-content-end gap-2 border-top pt-3">
-        <Button type="button" severity="secondary" outlined size="small" label="ยกเลิก" @click="emit('update:visible', false)" />
-        <Button type="submit" size="small" label="บันทึกการตั้งค่า" />
+        <label class="form-label" :for="`${uid}-reason`">เหตุผล / หมายเหตุ</label>
+        <InputText :id="`${uid}-reason`" v-model="reason" fluid />
       </div>
     </form>
+
+    <template #footer>
+      <Button type="button" size="small" class="btn-plain" label="ยกเลิก" @click="emit('update:visible', false)" />
+      <Button type="submit" size="small" :form="`${uid}-form`" label="บันทึกการตั้งค่า" />
+    </template>
   </Dialog>
 </template>

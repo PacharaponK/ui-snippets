@@ -3,10 +3,9 @@ import { computed } from 'vue'
 import Avatar from 'primevue/avatar'
 import Button from 'primevue/button'
 import Dialog from 'primevue/dialog'
-import Divider from 'primevue/divider'
 import Tag from 'primevue/tag'
 import { formatRange, fullDateFormat, parseDateKey } from '../shared/dateUtils'
-import { statuses, statusSeverities } from '../shared/scheduleData'
+import { staffAvatarStyle, statuses } from '../shared/scheduleData'
 
 // === Props & Events ===
 const props = defineProps({
@@ -35,12 +34,13 @@ const dialogSubtitle = computed(() => {
   return `รหัสการจอง ${props.entry.code}`
 })
 
-const statusBorders = {
-  confirmed: 'border-success',
-  pending: 'border-warning',
-  completed: 'border-secondary',
-  blocked: 'border-dark-subtle',
-  ot: 'border-primary',
+// สีแถบด้านซ้ายของกล่องสรุปบริการ (ตามสถานะ)
+const accentColors = {
+  confirmed: '#059669',
+  pending: '#f59e0b',
+  completed: '#64748b',
+  blocked: '#475569',
+  ot: 'var(--ot-solid)',
 }
 </script>
 
@@ -48,154 +48,143 @@ const statusBorders = {
   <Dialog
     :visible="visible"
     modal
-    class="rounded-4 overflow-hidden"
+    class="sched-dialog"
     :style="{ width: 'min(30rem, 94vw)' }"
     @update:visible="emit('update:visible', $event)"
   >
     <template #header>
-      <div class="d-flex align-items-center justify-content-between gap-2 w-100 pe-2">
+      <div class="d-flex align-items-center justify-content-between gap-2 flex-fill pe-3">
         <div>
-          <div class="fw-bold fs-6">{{ dialogTitle }}</div>
-          <div v-if="entry" class="small text-body-secondary">{{ dialogSubtitle }}</div>
+          <div class="dialog-title">{{ dialogTitle }}</div>
+          <div v-if="entry" class="dialog-subtitle mt-1">{{ dialogSubtitle }}</div>
         </div>
-        <Tag
-          v-if="entry"
-          :value="statuses[status]"
-          :severity="statusSeverities[status] || 'secondary'"
-          :class="{ 'tone-ot border': status === 'ot' }"
-          rounded
-        />
+        <Tag v-if="entry" :value="statuses[status]" class="status-pill" :data-tone="status" />
       </div>
     </template>
 
     <div v-if="entry" class="d-grid gap-3">
+      <!-- กล่องสรุปบริการ: แถบสีซ้ายตามสถานะ -->
       <div
-        class="border rounded-3 bg-body-tertiary p-3 border-start border-4"
-        :class="statusBorders[status] || 'border-secondary'"
+        class="service-summary rounded-3 px-3 py-3"
+        :style="{ '--summary-accent': accentColors[status] || '#64748b' }"
       >
-        <div class="d-flex align-items-start justify-content-between gap-2">
-          <div>
-            <h3 class="fs-6 fw-bold mb-1">
-              {{ isBlock ? entry.name : entry.service }}
-            </h3>
-            <div v-if="!isBlock" class="small text-body-secondary">
-              ผู้จอง: {{ entry.name }}<span v-if="entry.phone"> · {{ entry.phone }}</span>
-            </div>
-          </div>
-          <Tag v-if="!isBlock" :value="entry.langPair || 'EN ↔ TH'" severity="info" />
+        <h3 class="fw-bold mb-1" style="font-size: 0.94rem">{{ isBlock ? entry.name : entry.service }}</h3>
+        <div v-if="!isBlock" class="small" style="color: #475569">
+          ผู้จอง: {{ entry.name }}<span v-if="entry.phone"> · {{ entry.phone }}</span>
         </div>
+        <div v-else class="small" style="color: #475569">ช่วงเวลาที่ล่ามไม่พร้อมรับงาน</div>
       </div>
 
       <div class="row g-3">
         <div class="col-6">
-          <div class="small text-body-secondary">วันที่</div>
-          <div class="small fw-semibold mt-1">{{ fullDateFormat.format(parseDateKey(entry.date)) }}</div>
+          <div class="detail-label">วันที่</div>
+          <div class="detail-value">{{ fullDateFormat.format(parseDateKey(entry.date)) }}</div>
         </div>
         <div class="col-6">
-          <div class="small text-body-secondary">เวลา &amp; ระยะเวลา</div>
-          <div class="small fw-semibold mt-1">
+          <div class="detail-label">เวลา &amp; ระยะเวลา</div>
+          <div class="detail-value">
             {{ formatRange(entry.start, entry.end) }} ({{ entry.end - entry.start }} นาที)
           </div>
         </div>
         <div class="col-6">
-          <div class="small text-body-secondary">ล่ามผู้ปฏิบัติงาน</div>
-          <div class="small fw-semibold d-flex align-items-center gap-2 mt-1">
+          <div class="detail-label">ล่ามผู้ปฏิบัติงาน</div>
+          <div class="detail-value d-flex align-items-center gap-2">
             <Avatar
               v-if="staffMember"
               :label="staffMember.initials"
               shape="circle"
-              :style="{ width: '1.5rem', height: '1.5rem', fontSize: '0.62rem', backgroundColor: staffMember.color, color: staffMember.textColor || '#0f172a' }"
+              class="staff-avatar"
+              :style="staffAvatarStyle(staffMember, '1.625rem', '0.62rem')"
             />
             <span>{{ staffMember?.name }}</span>
           </div>
         </div>
         <div v-if="!isBlock" class="col-6">
-          <div class="small text-body-secondary">แผนก · ห้อง</div>
-          <div class="small fw-semibold mt-1">
+          <div class="detail-label">แผนก · ห้อง</div>
+          <div class="detail-value">
             {{ [entry.department, entry.location].filter(Boolean).join(' · ') || '—' }}
           </div>
         </div>
       </div>
 
-      <div v-if="entry.note" class="small text-body-secondary border-top pt-2">
+      <div v-if="entry.note" class="border-top pt-3" style="border-color: #f1f5f9 !important; color: #475569; font-size: 0.72rem">
         หมายเหตุ: {{ entry.note }}
       </div>
 
       <!-- แถบแจ้งสถานะรออนุมัติ (Manager Pending Approval) -->
       <div
         v-if="isPendingApproval"
-        class="d-flex align-items-center justify-content-between gap-2 rounded-3 border border-warning-subtle bg-warning-subtle px-3 py-2"
+        class="info-strip d-flex align-items-center justify-content-between gap-2 rounded-3 px-3 py-2"
+        style="--strip-fill: #fffbeb; --strip-border: #fde68a; --strip-icon: #d97706"
       >
-        <div class="small fw-semibold text-warning-emphasis">
-          <i class="bi bi-hourglass-split me-1" aria-hidden="true"></i>
-          คำขอจองใหม่ · รอผู้จัดการอนุมัติ
+        <div class="fw-semibold" style="color: #92400e; font-size: 0.72rem">
+          <i class="bi bi-hourglass-split me-2" aria-hidden="true"></i>คำขอจองใหม่ · รอผู้จัดการอนุมัติ
         </div>
-        <span class="text-warning-emphasis" style="font-size: 0.72rem">จะแจ้งเตือนผู้จองอัตโนมัติ</span>
+        <span class="fw-medium" style="color: #b45309; font-size: 0.66rem">จะแจ้งเตือนผู้จองอัตโนมัติ</span>
       </div>
 
       <!-- แถบแสดงความเป็นส่วนตัว (Privacy Indicator) -->
       <div
-        v-if="entry.isPrivate && !isBlock"
-        class="d-flex align-items-center justify-content-between gap-2 rounded-3 border border-primary-subtle bg-primary-subtle px-3 py-2"
+        v-else-if="entry.isPrivate && !isBlock"
+        class="info-strip d-flex align-items-center justify-content-between gap-2 rounded-3 px-3 py-2"
+        style="--strip-fill: #f5f7ff; --strip-border: #c7d2fe; --strip-icon: #4f46e5"
       >
-        <div class="small fw-semibold text-primary-emphasis">
-          <i class="bi bi-eye-slash me-1" aria-hidden="true"></i>
-          ซ่อนรายละเอียดจากผู้ใช้อื่น
+        <div class="fw-semibold" style="color: #312e81; font-size: 0.72rem">
+          <i class="bi bi-eye-slash me-2" aria-hidden="true"></i>ซ่อนรายละเอียดจากผู้ใช้อื่น
         </div>
-        <span class="text-primary" style="font-size: 0.72rem">แสดงเฉพาะผู้จัดการและล่าม</span>
+        <span class="fw-medium" style="color: #4f46e5; font-size: 0.66rem">แสดงเฉพาะผู้จัดการและล่าม</span>
       </div>
+    </div>
 
-      <Divider class="my-0" />
-
-      <div v-if="isPendingApproval" class="d-flex align-items-center justify-content-between flex-wrap gap-2">
-        <Button
-          type="button"
-          severity="danger"
-          text
-          size="small"
-          label="ปฏิเสธคำขอ"
-          @click="emit('reject', entry.id)"
-        >
-          <template #icon><i class="bi bi-x-circle me-1" aria-hidden="true"></i></template>
-        </Button>
-        <div class="d-flex flex-wrap gap-2">
-          <Button type="button" severity="secondary" outlined size="small" label="แก้ไข" @click="emit('edit', entry)" />
-          <Button
-            type="button"
-            severity="success"
-            size="small"
-            label="อนุมัติการจอง"
-            @click="emit('approve', entry.id)"
-          >
-            <template #icon><i class="bi bi-check-lg me-1" aria-hidden="true"></i></template>
-          </Button>
+    <template #footer>
+      <div v-if="entry && isPendingApproval" class="d-flex align-items-center justify-content-between gap-2 w-100">
+        <Button type="button" size="small" class="btn-soft-danger" label="ปฏิเสธคำขอ" @click="emit('reject', entry.id)" />
+        <div class="d-flex gap-2">
+          <Button type="button" size="small" class="btn-plain" label="แก้ไข" @click="emit('edit', entry)" />
+          <Button type="button" size="small" class="btn-solid-success" label="อนุมัติการจอง" @click="emit('approve', entry.id)" />
         </div>
       </div>
 
-      <div v-else class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+      <div v-else-if="entry" class="d-flex align-items-center justify-content-between gap-2 w-100">
         <Button
+          v-if="roleMode === 'manager'"
           type="button"
-          severity="danger"
-          text
           size="small"
+          class="btn-soft-danger"
           :label="isBlock ? 'ลบช่วงไม่ว่าง' : 'ยกเลิกการจอง'"
           @click="emit('delete', entry.id)"
-        >
-          <template #icon><i class="bi bi-trash3 me-1" aria-hidden="true"></i></template>
-        </Button>
-        <div class="d-flex flex-wrap gap-2">
-          <Button type="button" severity="secondary" outlined size="small" label="ปิด" @click="emit('update:visible', false)" />
+        />
+        <span v-else></span>
+        <div class="d-flex gap-2">
+          <Button type="button" size="small" class="btn-plain" label="ปิด" @click="emit('update:visible', false)" />
           <Button
             v-if="roleMode === 'manager'"
             type="button"
             size="small"
             :label="isBlock ? 'แก้ไขช่วงไม่ว่าง' : 'แก้ไขการจอง'"
             @click="emit('edit', entry)"
-          >
-            <template #icon><i class="bi bi-pencil me-1" aria-hidden="true"></i></template>
-          </Button>
+          />
         </div>
       </div>
-    </div>
+    </template>
   </Dialog>
 </template>
+
+<style scoped>
+/* กล่องสรุปบริการ: พื้นเทาอ่อน ขอบ #e2e8f0 และแถบสถานะ 4px ด้านซ้าย */
+.service-summary {
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+  box-shadow: inset 4px 0 0 var(--summary-accent);
+}
+
+.detail-label { color: #64748b; font-size: 0.69rem; font-weight: 500; }
+.detail-value { margin-top: 0.3rem; color: #0f172a; font-size: 0.8rem; font-weight: 600; }
+
+.info-strip {
+  border: 1px solid var(--strip-border);
+  background: var(--strip-fill);
+}
+
+.info-strip .bi { color: var(--strip-icon); }
+</style>

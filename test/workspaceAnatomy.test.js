@@ -48,7 +48,7 @@ test('groupWorkspaceFiles preserves canonical role order and omits empty groups'
 
   assert.deepEqual(
     groups.map(group => group.role),
-    ['entry', 'shared'],
+    ['entry', 'shared', 'tokens'],
   )
   assert.deepEqual(
     groups.find(group => group.role === 'shared').files.map(file => file.name),
@@ -95,7 +95,8 @@ test('summarizeCustomizeKit counts unique files across components without double
   assert.equal(kit.filterTags[0], 'calendar')
 
   const miniAnatomy = summarizeWorkspaceAnatomy(entries[1])
-  assert.equal(miniAnatomy.totalFiles, 2)
+  // MiniCalendar.vue + shared/dateUtils.js + shared/tokens.css (ธีม indigo)
+  assert.equal(miniAnatomy.totalFiles, 3)
   assert.ok(miniAnatomy.chips.includes('1 shared'))
 })
 

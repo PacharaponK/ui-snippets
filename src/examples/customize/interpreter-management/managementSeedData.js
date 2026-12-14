@@ -74,13 +74,13 @@ export const initialApprovedLeaves = [
 
 export const staffTodayQueues = {
   kai: [
-    { time: '08:30 – 09:30', title: 'ตรวจเยี่ยมโรงงาน · Drew Adams' },
+    { time: '08:30 – 09:30', title: 'ตรวจเยี่ยมโรงงาน · Drew Adams', done: true },
     { time: '10:30 – 11:30', title: 'ประชุมแผนการตลาด · Cameron Price' },
     { time: '14:30 – 16:30', title: 'ประชุมออนไลน์ · Jamie Hill (รอยืนยัน)' },
     { time: '17:00 – 18:00', title: 'OT · ประชุมคู่ค้าต่างประเทศ' },
   ],
   maya: [
-    { time: '09:30 – 10:30', title: 'ประชุมแผนการตลาด · Jordan Lee' },
+    { time: '09:30 – 10:30', title: 'ประชุมแผนการตลาด · Jordan Lee', done: true },
     { time: '10:45 – 11:15', title: 'ประชุมด่วนทีมขาย · Avery Shaw' },
     { time: '13:00 – 14:00', title: 'นำเที่ยวชมเมือง · Elena Rossi (รอยืนยัน)' },
     { time: '15:00 – 17:00', title: 'ประชุมแผนการตลาด · Noah Banks' },

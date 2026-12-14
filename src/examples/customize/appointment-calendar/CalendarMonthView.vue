@@ -29,6 +29,7 @@ const emit = defineEmits(['open-day'])
         'bg-body-tertiary text-body-secondary': !cell.inMonth,
         'is-today-cell': cell.key === todayKey && cell.inMonth,
         'is-holiday-cell': cell.isHoliday && cell.inMonth,
+        'is-weekend-cell': cell.isWeekend && cell.inMonth && !cell.isHoliday,
       }"
       @click="emit('open-day', cell.date)"
     >
@@ -46,15 +47,15 @@ const emit = defineEmits(['open-day'])
           </span>
           <span v-if="cell.key === todayKey && cell.inMonth" class="text-primary fw-bold" style="font-size: 0.68rem">วันนี้</span>
         </div>
-        <Tag v-if="cell.inMonth && !cell.isWeekend && !cell.isHoliday" :value="`${cell.queueCount} คิว`" severity="secondary" rounded />
+        <Tag v-if="cell.inMonth && !cell.isWeekend && !cell.isHoliday" :value="`${cell.queueCount} คิว`" class="status-pill" data-tone="neutral" data-variant="soft" data-dot="false" style="color: #334155" />
       </div>
 
       <template v-if="cell.inMonth">
         <div v-if="cell.isHoliday" class="d-flex flex-fill align-items-center justify-content-center w-100">
-          <Tag value="วันหยุดพิเศษ" severity="danger" rounded />
+          <Tag value="วันหยุดพิเศษ" class="status-pill px-3 py-1" data-tone="holiday" />
         </div>
         <div v-else-if="cell.isWeekend" class="d-flex flex-fill align-items-center justify-content-center w-100">
-          <Tag value="วันหยุด" severity="secondary" rounded />
+          <Tag value="วันหยุด" class="status-pill px-3 py-1" data-tone="neutral" style="--pill-border: #e2e8f0; --pill-text: #64748b; font-weight: 500" />
         </div>
         <template v-else>
           <div class="month-bar w-100 rounded-pill overflow-hidden" aria-hidden="true">
@@ -117,7 +118,9 @@ const emit = defineEmits(['open-day'])
 .month-cell.is-today-cell { background: #f5f7ff; box-shadow: inset 0 0 0 2px var(--sched-accent); }
 .month-cell.is-holiday-cell { border-top: 2px solid #ef4444; background: #fef2f2; }
 
-.month-bar { display: flex; height: 0.32rem; background: var(--p-surface-100, #f1f5f9); }
+.month-cell.is-weekend-cell { background: #f8fafc; color: #64748b; }
+
+.month-bar { display: flex; height: 0.375rem; background: var(--p-surface-100, #f1f5f9); }
 
 .month-stats-grid {
   display: grid;

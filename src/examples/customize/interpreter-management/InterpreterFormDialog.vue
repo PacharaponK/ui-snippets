@@ -73,71 +73,56 @@ function submit() {
   <Dialog
     :visible="visible"
     modal
-    class="rounded-4 overflow-hidden"
+    class="sched-dialog sched-dialog--lg"
     :style="{ width: 'min(30rem, 94vw)' }"
     @update:visible="emit('update:visible', $event)"
   >
     <template #header>
       <div>
-        <div class="fw-bold fs-6">{{ isEditing ? 'แก้ไขข้อมูลล่าม' : 'เพิ่มล่ามใหม่' }}</div>
-        <div class="small text-body-secondary">สร้างโปรไฟล์ล่ามและกำหนดเวลาปฏิบัติงานในระบบ</div>
+        <div class="dialog-title">{{ isEditing ? 'แก้ไขข้อมูลล่าม' : 'เพิ่มล่ามใหม่' }}</div>
+        <div class="dialog-subtitle mt-1">สร้างโปรไฟล์ล่ามและกำหนดเวลาปฏิบัติงานในระบบ</div>
       </div>
     </template>
 
-    <form class="d-grid gap-3" @submit.prevent="submit">
+    <form :id="`${uid}-form`" class="d-grid gap-3" @submit.prevent="submit">
       <div>
-        <label class="form-label small fw-semibold" :for="`${uid}-name`">ชื่อ-นามสกุล</label>
-        <InputText
-          :id="`${uid}-name`"
-          v-model="name"
-          size="small"
-          fluid
-          placeholder="Hannah Sato"
-          required
-          autofocus
-        />
+        <label class="form-label" :for="`${uid}-name`">ชื่อ-นามสกุล</label>
+        <InputText :id="`${uid}-name`" v-model="name" fluid placeholder="Hannah Sato" required autofocus />
       </div>
 
       <div>
-        <label class="form-label small fw-semibold" :for="`${uid}-pattern`">รูปแบบเวลาทำงาน</label>
+        <label class="form-label" :for="`${uid}-pattern`">รูปแบบเวลาทำงาน</label>
         <Select
           :input-id="`${uid}-pattern`"
           :model-value="pattern"
           :options="workPatternOptions"
           option-label="label"
           option-value="value"
-          size="small"
           fluid
           @update:model-value="onPatternChange"
         />
       </div>
 
-      <div class="row g-2">
-        <div class="col">
-          <label class="form-label small fw-semibold" :for="`${uid}-start`">เวลาเริ่มงาน</label>
-          <Select :input-id="`${uid}-start`" v-model="startTime" :options="timeOptions" size="small" fluid />
+      <div class="row g-3">
+        <div class="col-6">
+          <label class="form-label" :for="`${uid}-start`">เวลาเริ่มงาน</label>
+          <Select :input-id="`${uid}-start`" v-model="startTime" :options="timeOptions" fluid />
         </div>
-        <div class="col">
-          <label class="form-label small fw-semibold" :for="`${uid}-end`">เวลาเลิกงาน</label>
-          <Select :input-id="`${uid}-end`" v-model="endTime" :options="timeOptions" size="small" fluid />
+        <div class="col-6">
+          <label class="form-label" :for="`${uid}-end`">เวลาเลิกงาน</label>
+          <Select :input-id="`${uid}-end`" v-model="endTime" :options="timeOptions" fluid />
         </div>
       </div>
 
       <div>
-        <label class="form-label small fw-semibold" :for="`${uid}-note`">หมายเหตุเพิ่มเติม</label>
-        <InputText
-          :id="`${uid}-note`"
-          v-model="note"
-          size="small"
-          fluid
-          placeholder="พร้อมรับงานแปลเอกสารและประชุมโรงงาน..."
-        />
-      </div>
-
-      <div class="d-flex justify-content-end gap-2 border-top pt-3">
-        <Button type="button" severity="secondary" outlined size="small" label="ยกเลิก" @click="emit('update:visible', false)" />
-        <Button type="submit" size="small" :label="isEditing ? 'บันทึกการแก้ไข' : 'เพิ่มล่ามใหม่'" />
+        <label class="form-label" :for="`${uid}-note`">หมายเหตุเพิ่มเติม</label>
+        <InputText :id="`${uid}-note`" v-model="note" fluid placeholder="พร้อมรับงานแปลเอกสารและประชุมโรงงาน..." />
       </div>
     </form>
+
+    <template #footer>
+      <Button type="button" size="small" class="btn-plain" label="ยกเลิก" @click="emit('update:visible', false)" />
+      <Button type="submit" size="small" :form="`${uid}-form`" :label="isEditing ? 'บันทึกการแก้ไข' : 'เพิ่มล่ามใหม่'" />
+    </template>
   </Dialog>
 </template>

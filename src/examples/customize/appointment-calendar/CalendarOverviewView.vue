@@ -65,11 +65,11 @@ function daySummaryText(day) {
 <template>
   <div class="overview-view p-3 bg-body-tertiary">
     <!-- แถบอธิบายมุมมองภาพรวมทั้งเดือน -->
-    <div class="overview-banner rounded-3 border border-primary-subtle bg-primary-subtle p-3 mb-3">
-      <div class="fw-bold text-primary-emphasis" style="font-size: 0.9rem">
+    <div class="overview-banner rounded-3 px-4 py-3 mb-3">
+      <div class="fw-bold" style="font-size: 0.94rem; color: #1e1b4b">
         ภาพรวมตารางรายวันทั้งเดือน · {{ monthTitleFormat.format(selectedDate) }}
       </div>
-      <div class="small text-primary mt-1">
+      <div class="mt-1" style="font-size: 0.75rem; color: #4338ca">
         แสดงตารางรายวันแบบละเอียด 5 วันทำการ/แถว (จ.–ศ.) ครบทั้ง {{ overviewWeeks.length }} สัปดาห์ · คลิกหัววันเพื่อเจาะดูหน้ารายวัน
       </div>
     </div>
@@ -126,8 +126,8 @@ function daySummaryText(day) {
                     >
                       {{ dayTitleFormat.format(day.date) }}
                     </span>
-                    <Tag v-if="day.isToday" value="วันนี้" severity="info" rounded />
-                    <Tag v-else-if="!day.inMonth" :value="monthShortFormat.format(day.date)" severity="secondary" rounded />
+                    <Tag v-if="day.isToday" value="วันนี้" class="status-pill" data-dot="false" style="--pill-fill: #4f46e5; --pill-text: #fff" />
+                    <Tag v-else-if="!day.inMonth" :value="monthShortFormat.format(day.date)" class="status-pill" data-tone="neutral" data-variant="soft" data-dot="false" />
                   </span>
                   <span
                     class="flex-shrink-0 fw-semibold"

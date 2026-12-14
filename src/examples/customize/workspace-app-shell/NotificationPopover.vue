@@ -1,7 +1,6 @@
 <script setup>
 import { computed, ref } from 'vue'
 import Button from 'primevue/button'
-import Divider from 'primevue/divider'
 import Popover from 'primevue/popover'
 import Tag from 'primevue/tag'
 
@@ -27,56 +26,65 @@ defineExpose({ toggle, hide })
 </script>
 
 <template>
-  <Popover ref="popoverRef" :pt="{ content: { class: 'p-0' } }">
+  <Popover ref="popoverRef" class="notification-popover indigo-theme" :pt="{ content: { class: 'p-0' } }">
     <div style="width: min(23.75rem, 90vw)">
-      <div class="d-flex align-items-center justify-content-between gap-2 px-3 py-2 border-bottom">
+      <div class="popover-header d-flex align-items-center justify-content-between gap-2 px-3">
         <div class="d-flex align-items-center gap-2">
-          <span class="fw-bold small">การแจ้งเตือน ({{ notifications.length }})</span>
-          <Tag v-if="pendingCount" :value="`รอยืนยัน ${pendingCount}`" severity="warn" rounded />
+          <span class="fw-bold" style="color: #0f172a; font-size: 0.94rem">การแจ้งเตือน ({{ notifications.length }})</span>
+          <Tag v-if="pendingCount" :value="`รอยืนยัน ${pendingCount}`" class="status-pill px-2" data-tone="pending" data-dot="false" />
         </div>
-        <div class="d-flex align-items-center gap-1">
-          <Button text size="small" label="อ่านทั้งหมด" class="p-1" @click="emit('mark-all-read')" />
-          <Button text rounded size="small" aria-label="ปิดรายการแจ้งเตือน" @click="hide">
-            <template #icon><i class="bi bi-x-lg" aria-hidden="true"></i></template>
-          </Button>
-        </div>
+        <Button class="btn-plain popover-close" aria-label="ปิดรายการแจ้งเตือน" @click="hide">
+          <template #icon><i class="bi bi-x-lg" aria-hidden="true"></i></template>
+        </Button>
       </div>
 
-      <div class="d-grid">
+      <div class="d-grid gap-2 p-3">
         <button
           v-for="item in notifications"
           :key="item.id"
           type="button"
-          class="d-flex align-items-start justify-content-between gap-2 px-3 py-2 border-0 border-bottom text-start bg-transparent"
-          :class="{ 'bg-primary-subtle': item.unread }"
+          class="notif-card d-flex align-items-start gap-2 rounded-3 px-3 py-2 text-start"
+          :data-tone="item.severity"
+          :data-unread="item.unread"
+          :aria-label="`${item.title} · ${item.tagLabel}${item.unread ? ' (ยังไม่อ่าน)' : ''}`"
           @click="emit('mark-read', item.id)"
         >
-          <div class="min-w-0">
-            <div class="d-flex align-items-center gap-2">
-              <span
-                v-if="item.unread"
-                class="rounded-circle bg-primary flex-shrink-0"
-                style="width: 0.45rem; height: 0.45rem"
-              ></span>
-              <span class="fw-semibold text-truncate" style="font-size: 0.8rem">{{ item.title }}</span>
-            </div>
-            <div class="text-body-secondary text-truncate mt-1" style="font-size: 0.72rem">{{ item.sub }}</div>
-          </div>
-          <Tag :value="item.tagLabel" :severity="item.severity" rounded class="flex-shrink-0" />
+          <span class="notif-dot flex-shrink-0" aria-hidden="true"></span>
+          <span class="min-w-0 d-grid gap-1">
+            <span class="fw-semibold text-truncate" style="color: #0f172a; font-size: 0.8rem">{{ item.title }}</span>
+            <span class="text-truncate" style="color: #64748b; font-size: 0.69rem">{{ item.sub }}</span>
+            <span>
+              <Tag :value="item.tagLabel" class="status-pill notif-pill px-2" :data-tone="item.severity === 'danger' ? 'holiday' : 'pending'" data-dot="false" />
+            </span>
+          </span>
         </button>
       </div>
 
-      <Divider class="my-0" />
-
-      <div class="p-2 text-center">
-        <Button
-          text
-          size="small"
-          label="ดูรายการจัดการทั้งหมด →"
-          class="w-100"
-          @click="emit('open-all'); hide()"
-        />
+      <div class="popover-footer d-flex align-items-center justify-content-between gap-2 px-3">
+        <Button text size="small" label="อ่านทั้งหมด" class="footer-link is-muted" @click="emit('mark-all-read')" />
+        <Button text size="small" label="ดูรายการจัดการทั้งหมด →" class="footer-link" @click="emit('open-all'); hide()" />
       </div>
     </div>
   </Popover>
 </template>
+
+<style scoped>
+.notification-popover.p-popover { overflow: hidden; border: 1px solid #cbd5e1; border-radius: 1rem; }
+.popover-header { min-height: 3.375rem; border-bottom: 1px solid #e2e8f0; background: #f8fafc; }
+.popover-close.p-button { width: 1.75rem; height: 1.75rem; padding: 0; border-color: #e2e8f0; border-radius: 0.5rem; color: #64748b; font-size: 0.7rem; }
+.popover-footer { min-height: 2.625rem; border-top: 1px solid #e2e8f0; background: #f8fafc; }
+.footer-link.p-button { padding: 0.25rem 0; color: #4f46e5; font-size: 0.75rem; font-weight: 600; }
+.footer-link.is-muted.p-button { color: #64748b; font-weight: 500; }
+
+/* การ์ดแจ้งเตือน: รออนุมัติ = เหลืองอำพัน, วันลา = เทาอ่อน; อ่านแล้วเป็นพื้นขาว */
+.notif-card { width: 100%; min-height: 4.875rem; border: 1px solid #e2e8f0; background: #fff; }
+.notif-card[data-tone='warn'][data-unread='true'] { border-color: #fde68a; background: #fffbeb; }
+.notif-card[data-tone='danger'][data-unread='true'] { background: #f8fafc; }
+.notif-card:hover { border-color: #c7d2fe; }
+.notif-card:focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; }
+.notif-dot { width: 0.5rem; height: 0.5rem; margin-top: 0.35rem; border-radius: 50%; background: #cbd5e1; }
+.notif-card[data-unread='true'][data-tone='warn'] .notif-dot { background: #f59e0b; }
+.notif-card[data-unread='true'][data-tone='danger'] .notif-dot { background: #ef4444; }
+.notif-pill.p-tag { border-color: transparent; font-size: 0.63rem; }
+.notif-pill[data-tone='pending'] { --pill-fill: #fef3c7; }
+</style>

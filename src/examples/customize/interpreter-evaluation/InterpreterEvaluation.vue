@@ -4,6 +4,7 @@ import Message from 'primevue/message'
 import EvaluationFormCard from './EvaluationFormCard.vue'
 import MeetingQueuePanel from './MeetingQueuePanel.vue'
 import { initialEvaluationSessions } from './evaluationSeedData'
+import '../shared/tokens.css'
 
 // === สถานะรายการประชุมและการส่งผลประเมิน ===
 const sessions = ref(initialEvaluationSessions.map(item => ({ ...item, scores: { ...item.scores } })))
@@ -75,7 +76,7 @@ function skipToNext() {
 </script>
 
 <template>
-  <section class="interpreter-evaluation w-100" aria-label="ระบบประเมินผลงานล่าม">
+  <section class="interpreter-evaluation indigo-theme w-100" aria-label="ระบบประเมินผลงานล่าม">
     <Message v-if="feedbackBanner" severity="success" class="mb-3" closable @close="feedbackBanner = ''">
       {{ feedbackBanner }}
     </Message>

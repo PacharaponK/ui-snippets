@@ -70,24 +70,22 @@ test('collectWorkspaceFiles auto-traces only dependencies used by each customize
   assert.deepEqual(calWs.externalDependencies, [
     'primevue/avatar',
     'primevue/button',
-    'primevue/checkbox',
     'primevue/dialog',
-    'primevue/divider',
     'primevue/inputtext',
     'primevue/message',
     'primevue/select',
     'primevue/selectbutton',
     'primevue/tag',
     'primevue/textarea',
+    'primevue/toggleswitch',
     'vue',
   ])
 
   const kpiPath = fileURLToPath(new URL('../src/examples/customize/schedule-kpi-cards/ScheduleKpiCards.vue', import.meta.url))
   const kpiWs = await collectWorkspaceFiles(kpiPath)
   const kpiPaths = kpiWs.workspaceFiles.map(file => file.path)
-  assert.deepEqual(kpiPaths, ['schedule-kpi-cards/ScheduleKpiCards.vue', 'schedule-kpi-cards/kpiSeedData.js'])
+  assert.deepEqual(kpiPaths, ['schedule-kpi-cards/ScheduleKpiCards.vue', 'schedule-kpi-cards/kpiSeedData.js', 'shared/tokens.css'])
   assert.deepEqual(kpiWs.externalDependencies, [
-    'primevue/card',
     'primevue/progressbar',
     'primevue/selectbutton',
     'primevue/tag',
@@ -97,6 +95,7 @@ test('collectWorkspaceFiles auto-traces only dependencies used by each customize
   const shellPath = fileURLToPath(new URL('../src/examples/customize/workspace-app-shell/WorkspaceAppShell.vue', import.meta.url))
   const shellWs = await collectWorkspaceFiles(shellPath)
   assert.deepEqual(shellWs.workspaceFiles.map(file => file.path).sort(), [
+    'shared/tokens.css',
     'workspace-app-shell/NotificationPopover.vue',
     'workspace-app-shell/WorkspaceAppShell.vue',
     'workspace-app-shell/shellSeedData.js',
@@ -112,6 +111,8 @@ test('collectWorkspaceFiles auto-traces only dependencies used by each customize
   assert.ok(mgmtWs.workspaceFiles.map(file => file.path).includes('shared/scheduleData.js'))
   assert.ok(mgmtWs.workspaceFiles.map(file => file.path).includes('interpreter-management/OtFlexTabPanel.vue'))
   assert.ok(mgmtWs.workspaceFiles.map(file => file.path).includes('interpreter-management/LeaveTabPanel.vue'))
+  assert.ok(mgmtWs.workspaceFiles.map(file => file.path).includes('interpreter-management/ManagementKpiCards.vue'))
+  assert.ok(mgmtWs.workspaceFiles.map(file => file.path).includes('interpreter-management/ManagementTabs.vue'))
 
   const reportPath = fileURLToPath(new URL('../src/examples/customize/interpreter-report/InterpreterReport.vue', import.meta.url))
   const reportWs = await collectWorkspaceFiles(reportPath)

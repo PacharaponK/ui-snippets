@@ -31,7 +31,7 @@ const barOption = computed(() => {
 </script>
 
 <template>
-  <section class="interpreter-report w-100 d-grid gap-3" :aria-label="`รายงานชั่วโมงปฏิบัติงานล่าม (${report.titleSuffix})`">
+  <section class="interpreter-report indigo-theme w-100 d-grid gap-3" :aria-label="`รายงานชั่วโมงปฏิบัติงานล่าม (${report.titleSuffix})`">
     <ReportKpiCards :kpis="report.kpis" />
 
     <ReportToolbar

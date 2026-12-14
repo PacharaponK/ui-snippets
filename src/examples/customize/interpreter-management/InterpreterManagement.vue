@@ -1,11 +1,12 @@
 <script setup>
-import { ref } from 'vue'
-import Button from 'primevue/button'
+import { computed, ref } from 'vue'
 import Message from 'primevue/message'
 import DeleteInterpreterDialog from './DeleteInterpreterDialog.vue'
 import DirectoryTabPanel from './DirectoryTabPanel.vue'
 import InterpreterFormDialog from './InterpreterFormDialog.vue'
 import LeaveTabPanel from './LeaveTabPanel.vue'
+import ManagementKpiCards from './ManagementKpiCards.vue'
+import ManagementTabs from './ManagementTabs.vue'
 import OtFlexTabPanel from './OtFlexTabPanel.vue'
 import ShiftLeaveDialog from './ShiftLeaveDialog.vue'
 import { useInterpreterManagement } from './useInterpreterManagement'
@@ -39,6 +40,13 @@ const {
   saveShiftOrLeave,
 } = actions
 
+// === แท็บหัวการ์ด (รายชื่อล่าม / OT & Flex / วันลา) ===
+const tabs = computed(() => [
+  { value: 'directory', label: 'รายชื่อล่าม', count: interpreters.value.length },
+  { value: 'ot-flex', label: 'OT & Flex', count: activeOtFlex.value.length },
+  { value: 'leave', label: 'วันลา', count: approvedLeaves.value.length },
+])
+
 // === Dialog States ===
 const formVisible = ref(false)
 const editingInterpreter = ref(null)
@@ -69,43 +77,15 @@ function openDeleteDialog(person) {
 </script>
 
 <template>
-  <section class="interpreter-management w-100" aria-label="หน้าจัดการล่าม กะงาน OT และวันลา">
-    <!-- Toolbar Tabs & Actions -->
-    <div class="management-toolbar d-flex align-items-center justify-content-between flex-wrap gap-2 bg-white border rounded-3 p-2 mb-3">
-      <div class="d-flex flex-wrap align-items-center gap-1" role="tablist" aria-label="หมวดหมู่การจัดการล่าม">
-        <Button
-          type="button"
-          size="small"
-          :text="activeTab !== 'directory'"
-          :severity="activeTab === 'directory' ? undefined : 'secondary'"
-          :label="`รายชื่อล่าม ${interpreters.length}`"
-          @click="activeTab = 'directory'"
-        />
-        <Button
-          type="button"
-          size="small"
-          :text="activeTab !== 'ot-flex'"
-          :severity="activeTab === 'ot-flex' ? undefined : 'secondary'"
-          :label="`OT & Flex ${activeOtFlex.length}`"
-          @click="activeTab = 'ot-flex'"
-        />
-        <Button
-          type="button"
-          size="small"
-          :text="activeTab !== 'leave'"
-          :severity="activeTab === 'leave' ? undefined : 'secondary'"
-          :label="`วันลา ${approvedLeaves.length}`"
-          @click="activeTab = 'leave'"
-        />
-      </div>
-
-      <div class="d-flex flex-wrap align-items-center gap-2">
-        <Button severity="secondary" outlined size="small" label="ตั้งค่า OT / Flex / ลา" @click="openShiftDialog()">
-          <template #icon><i class="bi bi-sliders me-1" aria-hidden="true"></i></template>
-        </Button>
-        <Button size="small" label="+ เพิ่มล่ามใหม่" @click="openAddDialog" />
-      </div>
-    </div>
+  <section class="interpreter-management indigo-theme w-100" aria-label="หน้าจัดการล่าม กะงาน OT และวันลา">
+    <!-- สรุปตัวเลขภาพรวมด้านบน -->
+    <ManagementKpiCards
+      :interpreters="interpreters"
+      :interpreter-map="interpreterMap"
+      :active-ot-flex="activeOtFlex"
+      :approved-leaves="approvedLeaves"
+      :ot-hours-approved="otHoursApproved"
+    />
 
     <Message v-if="feedbackMessage" severity="success" class="mb-3" closable @close="feedbackMessage = ''">
       {{ feedbackMessage }}
@@ -127,7 +107,11 @@ function openDeleteDialog(person) {
       @open-shift="openShiftDialog"
       @open-edit="openEditDialog"
       @open-delete="openDeleteDialog"
-    />
+    >
+      <template #tabs>
+        <ManagementTabs v-model:active-tab="activeTab" :tabs="tabs" @open-shift="openShiftDialog()" @open-add="openAddDialog" />
+      </template>
+    </DirectoryTabPanel>
 
     <OtFlexTabPanel
       v-else-if="activeTab === 'ot-flex'"
@@ -137,7 +121,11 @@ function openDeleteDialog(person) {
       :team-ot-limit="teamOtLimit"
       :ot-timeline-rows="otTimelineRows"
       @open-shift="openShiftDialog"
-    />
+    >
+      <template #tabs>
+        <ManagementTabs v-model:active-tab="activeTab" :tabs="tabs" @open-shift="openShiftDialog()" @open-add="openAddDialog" />
+      </template>
+    </OtFlexTabPanel>
 
     <LeaveTabPanel
       v-else
@@ -145,7 +133,11 @@ function openDeleteDialog(person) {
       :approved-leaves="approvedLeaves"
       :total-staff-count="interpreters.length"
       @open-shift="openShiftDialog"
-    />
+    >
+      <template #tabs>
+        <ManagementTabs v-model:active-tab="activeTab" :tabs="tabs" @open-shift="openShiftDialog()" @open-add="openAddDialog" />
+      </template>
+    </LeaveTabPanel>
 
     <InterpreterFormDialog
       v-model:visible="formVisible"

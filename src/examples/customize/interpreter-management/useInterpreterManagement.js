@@ -49,7 +49,7 @@ export function useInterpreterManagement() {
     if (staffTodayQueues[target.id]) return staffTodayQueues[target.id]
     return Array.from({ length: Math.min(3, target.count || 0) }, (_, idx) => ({
       time: ['09:00 – 10:00', '13:30 – 14:30', '15:00 – 16:00'][idx],
-      title: `คิวงานล่าม (${target.langPair || 'EN ↔ TH'})`,
+      title: ['ประชุมแผนการตลาด', 'ประชุมด่วนทีมขาย', 'เจรจาสัญญาคู่ค้า'][idx],
     }))
   })
 
@@ -97,7 +97,9 @@ export function useInterpreterManagement() {
         })
       }
     }
-    return rows
+    // เรียงตามแบบ: กะปกติ → Flex (เริ่มเช้าก่อน) → OT
+    const toneOrder = { regular: 0, flex: 1, ot: 2 }
+    return rows.sort((a, b) => toneOrder[a.tone] - toneOrder[b.tone] || a.startHour - b.startHour)
   })
 
   // === จัดการรายชื่อล่าม ===
@@ -145,7 +147,6 @@ export function useInterpreterManagement() {
       shiftLabel,
       status: 'available',
       hoursToday: 0,
-      langPair: 'EN ↔ TH',
       roleLabel: 'ล่ามภาษาอังกฤษ–ไทย',
       note: payload.note || '',
     }

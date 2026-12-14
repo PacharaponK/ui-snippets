@@ -15,6 +15,7 @@ import {
   startOfWeek,
   thaiShortMonths,
 } from '../shared/dateUtils'
+import '../shared/tokens.css'
 
 // === สถานะวันที่ที่เลือกและตัวสลับโหมด ===
 const pickerModes = [
@@ -85,7 +86,7 @@ function selectMonthIndex(monthIndex) {
 </script>
 
 <template>
-  <section class="mini-calendar-wrap w-100 mx-auto" style="max-width: 17rem" aria-label="ปฏิทินย่อ">
+  <section class="mini-calendar-wrap indigo-theme w-100 mx-auto" style="max-width: 17rem" aria-label="ปฏิทินย่อ">
     <div class="d-flex justify-content-center mb-2">
       <SelectButton
         v-model="pickerMode"
@@ -98,16 +99,16 @@ function selectMonthIndex(monthIndex) {
       />
     </div>
 
-    <Card class="border shadow-none" :pt="{ body: { class: 'p-3' } }">
+    <Card class="mini-card shadow-none" :pt="{ body: { class: 'p-3' } }">
       <template #content>
         <template v-if="pickerMode === 'month'">
           <div class="d-flex align-items-center justify-content-between mb-2">
             <span class="small fw-bold">พ.ศ. {{ selectedDate.getFullYear() + 543 }}</span>
             <div class="d-flex gap-1">
-              <Button text rounded size="small" aria-label="ปีก่อนหน้า" @click="moveYear(-1)">
+              <Button text rounded size="small" class="mini-nav" aria-label="ปีก่อนหน้า" @click="moveYear(-1)">
                 <template #icon><i class="bi bi-chevron-left" aria-hidden="true"></i></template>
               </Button>
-              <Button text rounded size="small" aria-label="ปีถัดไป" @click="moveYear(1)">
+              <Button text rounded size="small" class="mini-nav" aria-label="ปีถัดไป" @click="moveYear(1)">
                 <template #icon><i class="bi bi-chevron-right" aria-hidden="true"></i></template>
               </Button>
             </div>
@@ -131,21 +132,21 @@ function selectMonthIndex(monthIndex) {
 
         <template v-else>
           <div class="d-flex align-items-center justify-content-between mb-2">
-            <span class="small fw-bold">{{ monthTitleFormat.format(cursorMonth) }}</span>
+            <span class="fw-bold" style="color: #0f172a; font-size: 0.75rem">{{ monthTitleFormat.format(cursorMonth) }}</span>
             <div class="d-flex gap-1">
-              <Button text rounded size="small" aria-label="เดือนก่อนหน้า" @click="moveMonth(-1)">
+              <Button text rounded size="small" class="mini-nav" aria-label="เดือนก่อนหน้า" @click="moveMonth(-1)">
                 <template #icon><i class="bi bi-chevron-left" aria-hidden="true"></i></template>
               </Button>
-              <Button text rounded size="small" aria-label="เดือนถัดไป" @click="moveMonth(1)">
+              <Button text rounded size="small" class="mini-nav" aria-label="เดือนถัดไป" @click="moveMonth(1)">
                 <template #icon><i class="bi bi-chevron-right" aria-hidden="true"></i></template>
               </Button>
             </div>
           </div>
-          <div class="mini-weekdays text-center text-body-secondary fw-semibold mb-1">
+          <div class="mini-weekdays text-center fw-semibold mb-1" style="color: #94a3b8">
             <span
               v-for="(wd, idx) in ['จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส', 'อา']"
               :key="wd"
-              :class="{ 'text-danger': idx >= 5 }"
+              :class="{ 'is-weekend': idx >= 5 }"
             >
               {{ wd }}
             </span>
@@ -157,14 +158,17 @@ function selectMonthIndex(monthIndex) {
               type="button"
               class="mini-day-btn"
               :class="{
-                'text-body-tertiary': !cell.inMonth,
-                'text-danger': cell.isWeekend && cell.inMonth,
+                'is-outside': !cell.inMonth,
+                'is-weekend': cell.isWeekend,
                 'is-holiday': cell.isHoliday && cell.inMonth,
                 'is-selected': cell.key === selectedDateKey,
               }"
+              :tabindex="cell.inMonth ? undefined : -1"
+              :aria-hidden="cell.inMonth ? undefined : 'true'"
+              :aria-label="cell.isHoliday && cell.inMonth ? `${cell.date.getDate()} (วันหยุด)` : undefined"
               @click="selectDate(cell.date)"
             >
-              {{ cell.date.getDate() }}
+              <span class="mini-day-mark">{{ cell.date.getDate() }}</span>
             </button>
           </div>
         </template>
@@ -178,26 +182,59 @@ function selectMonthIndex(monthIndex) {
 </template>
 
 <style scoped>
+/* === การ์ดปฏิทิน: ขอบ #e2e8f0 มุม 12px === */
+.mini-card.p-card { border: 1px solid #e2e8f0; border-radius: 0.75rem; }
+.mini-nav.p-button.p-button-text { width: 1.75rem; height: 1.75rem; padding: 0; color: #64748b; }
+
 /* === กริดปฏิทิน 7 คอลัมน์ === */
 .mini-weekdays,
 .mini-days-grid {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  font-size: 0.72rem;
 }
 
+.mini-weekdays { font-size: 0.6rem; }
+.mini-weekdays .is-weekend { color: #dc2626; }
+
 .mini-day-btn {
+  position: relative;
   display: grid;
   place-items: center;
-  height: 1.8rem;
+  height: 1.75rem;
+  padding: 0;
   border: 0;
-  border-radius: 999px;
   background: transparent;
-  color: inherit;
+  color: #334155;
+  font-size: 0.66rem;
   cursor: pointer;
 }
 
-.mini-day-btn:hover { background: var(--p-surface-100, #f1f5f9); }
-.mini-day-btn.is-holiday { border: 1px solid #fca5a5; background: #fef2f2; color: #dc2626; font-weight: 700; }
-.mini-day-btn.is-selected { background: var(--p-primary-600, #4f46e5); color: #fff; font-weight: 700; }
+/* วงกลม 20px สำหรับวันที่เลือก/วันหยุด */
+.mini-day-mark {
+  display: grid;
+  place-items: center;
+  width: 1.375rem;
+  height: 1.375rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+}
+
+.mini-day-btn:hover .mini-day-mark { background: #f1f5f9; }
+.mini-day-btn:focus-visible { outline: none; }
+.mini-day-btn:focus-visible .mini-day-mark { outline: 2px solid #4f46e5; outline-offset: 1px; }
+.mini-day-btn.is-weekend { color: #dc2626; }
+.mini-day-btn.is-outside { visibility: hidden; pointer-events: none; }
+.mini-day-btn.is-holiday .mini-day-mark { border-color: #fecaca; background: #fef2f2; color: #b91c1c; font-weight: 700; }
+.mini-day-btn.is-holiday::after {
+  position: absolute;
+  bottom: 0.1rem;
+  left: 50%;
+  width: 0.19rem;
+  height: 0.19rem;
+  border-radius: 50%;
+  background: #ef4444;
+  content: '';
+  transform: translateX(-50%);
+}
+.mini-day-btn.is-selected .mini-day-mark { border-color: #4f46e5; background: #4f46e5; color: #fff; font-weight: 700; }
 </style>

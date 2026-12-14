@@ -100,18 +100,18 @@ function deleteFromDetails(id) {
 
 <template>
   <section
-    class="appointment-calendar schedule-theme position-relative border rounded-3 bg-white overflow-hidden w-100"
+    class="appointment-calendar schedule-theme indigo-theme position-relative border rounded-3 bg-white overflow-hidden w-100"
     :aria-label="`ตารางจองล่าม, ${dateLabel}`"
   >
-    <div class="schedule-toolbar d-flex align-items-center justify-content-between flex-wrap gap-2 p-3 border-bottom bg-white">
+    <div class="schedule-toolbar d-flex align-items-center justify-content-between flex-wrap gap-2 px-3 py-2 border-bottom">
       <div class="d-flex align-items-center flex-wrap gap-2">
-        <h2 class="fs-6 fw-bold mb-0">{{ dateLabel }}</h2>
+        <h2 class="fw-bold mb-0 me-2" style="font-size: 1rem; color: #0f172a">{{ dateLabel }}</h2>
         <div class="d-flex align-items-center gap-1" role="group" aria-label="นำทางวันที่">
-          <Button severity="secondary" outlined size="small" aria-label="ก่อนหน้า" @click="movePeriod(-1)">
+          <Button class="btn-plain nav-icon-button" size="small" aria-label="ก่อนหน้า" @click="movePeriod(-1)">
             <template #icon><i class="bi bi-chevron-left" aria-hidden="true"></i></template>
           </Button>
-          <Button severity="secondary" outlined size="small" label="วันนี้" @click="jumpToToday" />
-          <Button severity="secondary" outlined size="small" aria-label="ถัดไป" @click="movePeriod(1)">
+          <Button class="btn-plain" size="small" label="วันนี้" @click="jumpToToday" />
+          <Button class="btn-plain nav-icon-button" size="small" aria-label="ถัดไป" @click="movePeriod(1)">
             <template #icon><i class="bi bi-chevron-right" aria-hidden="true"></i></template>
           </Button>
         </div>
@@ -134,21 +134,17 @@ function deleteFromDetails(id) {
           option-value="id"
           :allow-empty="false"
           size="small"
+          class="view-switch"
           aria-label="มุมมองปฏิทิน"
         />
         <Button
           v-if="roleMode === 'manager'"
-          severity="secondary"
-          outlined
+          class="btn-plain"
           size="small"
           label="ปิดช่วงเวลา"
           @click="openCreateDialog('blocked')"
-        >
-          <template #icon><i class="bi bi-slash-circle me-1" aria-hidden="true"></i></template>
-        </Button>
-        <Button size="small" label="จองล่ามใหม่" @click="openCreateDialog('confirmed')">
-          <template #icon><i class="bi bi-plus-lg me-1" aria-hidden="true"></i></template>
-        </Button>
+        />
+        <Button size="small" class="fw-bold px-4" label="+ จองล่ามใหม่" @click="openCreateDialog('confirmed')" />
       </div>
     </div>
 

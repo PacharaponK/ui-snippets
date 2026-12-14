@@ -14,6 +14,7 @@ import {
   keyboardShortcuts,
   managerNavItems,
 } from './shellSeedData'
+import '../shared/tokens.css'
 
 // === สถานะบทบาท เมนูหลัก และการแจ้งเตือน ===
 const roleOptions = [
@@ -63,17 +64,17 @@ function openManagementFromNotifications() {
 </script>
 
 <template>
-  <section class="workspace-app-shell border rounded-3 overflow-hidden bg-body-tertiary w-100" aria-label="โครงสร้างระบบหลัก">
+  <section class="workspace-app-shell indigo-theme border rounded-3 overflow-hidden bg-body-tertiary w-100" aria-label="โครงสร้างระบบหลัก">
     <!-- Global Topbar -->
-    <header class="shell-topbar d-flex align-items-center justify-content-between gap-2 text-white pe-3" style="background: #0f172a; min-height: 3.75rem">
+    <header class="shell-topbar d-flex align-items-center justify-content-between gap-2 text-white pe-3" style="background: #0f172a; min-height: 4rem">
       <div class="d-flex align-items-center gap-3 min-w-0">
         <div
           class="d-flex align-items-center justify-content-center fw-bold text-white flex-shrink-0"
-          style="width: 4.5rem; height: 3.75rem; background: #4f46e5"
+          style="width: 4.5rem; height: 4rem; background: #4f46e5"
         >
           AM
         </div>
-        <span class="fw-semibold text-truncate" style="font-size: 0.95rem">{{ currentNav.breadcrumb }}</span>
+        <span class="fw-semibold text-truncate" style="font-size: 1rem">{{ currentNav.breadcrumb }}</span>
       </div>
 
       <div class="d-flex align-items-center flex-wrap gap-2">
@@ -84,73 +85,53 @@ function openManagementFromNotifications() {
           option-value="id"
           :allow-empty="false"
           size="small"
+          class="role-switch"
           aria-label="สลับบทบาทผู้ใช้งาน"
         />
 
         <div class="position-relative">
           <Button
             type="button"
-            size="small"
-            severity="secondary"
-            class="border-0 text-white"
-            style="background: #1e293b"
-            aria-label="การแจ้งเตือน"
+            class="topbar-icon-button"
+            :aria-label="unreadCount ? `การแจ้งเตือน (${unreadCount} รายการยังไม่อ่าน)` : 'การแจ้งเตือน'"
             @click="toggleNotifications"
           >
             <template #icon><i class="bi bi-bell" aria-hidden="true"></i></template>
           </Button>
-          <Badge
-            v-if="unreadCount"
-            :value="unreadCount"
-            severity="danger"
-            size="small"
-            class="position-absolute top-0 start-100 translate-middle"
-          />
+          <Badge v-if="unreadCount" :value="unreadCount" class="topbar-count" aria-hidden="true" />
         </div>
 
         <Button
           type="button"
-          size="small"
-          severity="secondary"
-          class="border-0 text-white"
-          style="background: #1e293b"
+          class="topbar-icon-button"
           aria-label="คีย์ลัดและศูนย์ช่วยเหลือ"
           @click="helpDialogVisible = true"
         >
           <template #icon><i class="bi bi-question-circle" aria-hidden="true"></i></template>
         </Button>
 
-        <div class="d-flex align-items-center gap-2 rounded-2 px-2 py-1" style="background: #1e293b">
-          <Avatar
-            :label="profileUser.initials"
-            shape="circle"
-            :style="{ width: '1.65rem', height: '1.65rem', fontSize: '0.62rem', fontWeight: '700', backgroundColor: profileUser.color, color: profileUser.textColor }"
-          />
-          <span class="small fw-medium text-white d-none d-sm-inline">{{ profileUser.name }}</span>
+        <div class="topbar-profile d-flex align-items-center gap-2 px-2">
+          <Avatar icon="bi bi-people" shape="circle" class="topbar-profile-avatar" aria-hidden="true" />
+          <span class="text-white d-none d-sm-inline" style="font-size: 0.75rem">{{ profileUser.name }}</span>
         </div>
       </div>
     </header>
 
     <!-- Body: App Sidebar + Workspace Canvas -->
     <div class="d-flex" style="min-height: 22rem">
-      <nav class="shell-sidebar d-flex flex-column align-items-center gap-2 bg-white border-end py-3 flex-shrink-0" style="width: 4.5rem" aria-label="เมนูหลัก">
+      <nav class="shell-sidebar d-flex flex-column align-items-center gap-2 bg-white py-3 flex-shrink-0" style="width: 4.5rem; border-right: 1px solid #e2e8f0" aria-label="เมนูหลัก">
         <button
           v-for="item in navItems"
           :key="item.id"
           type="button"
-          class="position-relative d-flex flex-column align-items-center justify-content-center gap-1 border-0 rounded-3 px-1 py-2 w-75"
-          :class="activeNavId === item.id ? 'bg-primary-subtle text-primary fw-semibold' : 'bg-transparent text-body-secondary'"
+          class="rail-item position-relative d-flex flex-column align-items-center justify-content-center gap-1"
+          :class="{ 'is-active': activeNavId === item.id }"
+          :aria-current="activeNavId === item.id ? 'page' : undefined"
           @click="activeNavId = item.id"
         >
-          <i class="bi fs-6" :class="item.icon" aria-hidden="true"></i>
-          <span style="font-size: 0.65rem">{{ item.label }}</span>
-          <Badge
-            v-if="item.badgeCount"
-            :value="item.badgeCount"
-            severity="danger"
-            size="small"
-            class="position-absolute top-0 end-0"
-          />
+          <i class="bi" :class="item.icon" aria-hidden="true"></i>
+          <span class="rail-label">{{ item.label }}</span>
+          <Badge v-if="item.badgeCount" :value="item.badgeCount" class="rail-count" />
         </button>
       </nav>
 
@@ -159,7 +140,7 @@ function openManagementFromNotifications() {
           <template #content>
             <div class="d-flex align-items-start justify-content-between flex-wrap gap-2 mb-3">
               <div>
-                <Tag :value="profileUser.role" severity="info" rounded class="mb-2" />
+                <Tag :value="profileUser.role" class="status-pill mb-2 px-3" data-tone="primary" data-variant="soft" data-dot="false" />
                 <h3 class="fs-5 fw-bold mb-1">{{ currentNav.breadcrumb }}</h3>
                 <p class="small text-body-secondary mb-0">
                   พื้นที่แสดงผลหลักของระบบจองและจัดการล่าม · รองรับทั้งมุมมองผู้จัดการและลูกค้า
@@ -200,13 +181,13 @@ function openManagementFromNotifications() {
     </div>
 
     <!-- App Footer -->
-    <footer class="shell-footer d-flex align-items-center justify-content-between flex-wrap gap-2 px-3 py-2 text-white-50" style="background: #0f172a; font-size: 0.72rem">
+    <footer class="shell-footer d-flex align-items-center justify-content-between flex-wrap gap-2 px-3 py-1" style="min-height: 2.25rem; background: #0f172a; color: #94a3b8; font-size: 0.69rem">
       <div class="d-flex align-items-center gap-2">
-        <span class="rounded-circle bg-success" style="width: 0.45rem; height: 0.45rem"></span>
+        <span class="rounded-circle" style="width: 0.45rem; height: 0.45rem; background: #22c55e"></span>
         <span>ซิงค์ข้อมูลอัตโนมัติ · อัปเดตเมื่อ 2 วินาทีก่อน · ศูนย์ล่ามสำนักงานใหญ่</span>
       </div>
       <div class="d-flex align-items-center gap-2">
-        <button type="button" class="btn btn-link btn-sm p-0 text-white-50 text-decoration-none" style="font-size: 0.72rem" @click="helpDialogVisible = true">
+        <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none" style="color: #94a3b8; font-size: 0.69rem" @click="helpDialogVisible = true">
           คีย์ลัด (?)
         </button>
         <span>·</span>
@@ -238,3 +219,66 @@ function openManagementFromNotifications() {
     </Dialog>
   </section>
 </template>
+
+<style scoped>
+/* === Topbar: ปุ่มไอคอน 36px พื้น #1e293b ขอบ #cbd5e1 === */
+.topbar-icon-button.p-button {
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  border: 1px solid #cbd5e1;
+  border-radius: 0.375rem;
+  background: #1e293b;
+  color: #f1f5f9;
+}
+.topbar-icon-button.p-button:not(:disabled):hover { border-color: #e2e8f0; background: #334155; color: #fff; }
+.topbar-count.p-badge {
+  position: absolute;
+  top: 0.25rem;
+  right: 0.2rem;
+  min-width: 0.8rem;
+  height: 0.8rem;
+  padding: 0 0.15rem;
+  background: #ef4444;
+  font-size: 0.55rem;
+  line-height: 0.8rem;
+  pointer-events: none;
+}
+.topbar-profile { height: 2.25rem; border: 1px solid #cbd5e1; border-radius: 0.375rem; background: #1e293b; }
+.topbar-profile-avatar.p-avatar { width: 1.375rem; height: 1.375rem; background: #4f46e5; color: #fff; font-size: 0.75rem; }
+
+/* สวิตช์บทบาท (เดโม) โทนเข้มให้กลืนกับ Topbar */
+.role-switch.p-selectbutton { padding: 0.15rem; border: 1px solid #334155; border-radius: 0.375rem; background: #1e293b; }
+.role-switch :deep(.p-togglebutton) { border: 0; background: transparent; color: #cbd5e1; font-size: 0.72rem; }
+.role-switch :deep(.p-togglebutton-content) { background: transparent; box-shadow: none; }
+.role-switch :deep(.p-togglebutton-checked) { color: #fff; font-weight: 600; }
+.role-switch :deep(.p-togglebutton-checked .p-togglebutton-content) { background: #4f46e5; }
+
+/* === แถบเมนูซ้าย: ปุ่ม 56×52 มุม 6px === */
+.rail-item {
+  width: 3.5rem;
+  height: 3.25rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0.375rem;
+  background: transparent;
+  color: #64748b;
+}
+.rail-item .bi { font-size: 1.125rem; line-height: 1; }
+.rail-label { font-size: 0.63rem; font-weight: 500; }
+.rail-item:hover { background: #f8fafc; color: #334155; }
+.rail-item.is-active { background: #eef2ff; color: #4338ca; }
+.rail-item.is-active .rail-label { font-weight: 600; }
+.rail-item:focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; }
+.rail-count.p-badge {
+  position: absolute;
+  top: 0.25rem;
+  right: 0.75rem;
+  min-width: 0.95rem;
+  height: 0.875rem;
+  padding: 0 0.2rem;
+  background: #f59e0b;
+  font-size: 0.56rem;
+  line-height: 0.875rem;
+}
+</style>

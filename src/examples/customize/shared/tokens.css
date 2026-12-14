@@ -95,8 +95,8 @@
 }
 
 .schedule-theme .schedule-legend li::before {
-  width: 0.45rem;
-  height: 0.45rem;
+  width: 0.5rem;
+  height: 0.5rem;
   border-radius: 50%;
   background: var(--status-dot);
   content: '';
@@ -105,19 +105,21 @@
 .schedule-theme .schedule-legend li[data-status='completed']::before { background: #cbd5e1; }
 
 .schedule-theme .schedule-legend li[data-status='elapsed']::before {
-  width: 0.6rem;
-  height: 0.6rem;
+  width: 0.625rem;
+  height: 0.625rem;
   border: 1px solid var(--sched-elapsed-border);
   border-radius: 0.15rem;
   background: var(--sched-elapsed-fill);
 }
 
 .schedule-theme .schedule-legend li[data-status='blocked']::before {
-  width: 0.6rem;
-  height: 0.6rem;
+  width: 0.625rem;
+  height: 0.625rem;
   border-radius: 0.15rem;
   background: var(--status-dot);
 }
+
+.schedule-theme .schedule-legend li[data-status='own']::before { background: #4f46e5; }
 
 .schedule-theme .schedule-legend li[data-week='available']::before {
   border: 1px solid #cbd5e1;
@@ -168,3 +170,263 @@
 .tone-load-high { --tone-fill: var(--load-high-fill); --tone-border: var(--load-high-border); --tone-text: var(--load-high-text); --tone-solid: var(--load-high-solid); }
 .tone-load-normal { --tone-fill: var(--load-normal-fill); --tone-border: var(--load-normal-border); --tone-text: var(--load-normal-text); --tone-solid: var(--load-normal-solid); }
 .tone-load-low { --tone-fill: var(--load-low-fill); --tone-border: var(--load-low-border); --tone-text: var(--load-low-text); --tone-solid: var(--load-low-solid); }
+
+/* =====================================================================
+   ส่วนประกอบร่วมตามดีไซน์ Penpot (Dec 13) — ใช้กับ PrimeVue Dialog / Tag / SelectButton / Button
+   ===================================================================== */
+
+/* === Dialog: หัวและท้ายสีเทาอ่อน + ปุ่มปิดทรงสี่เหลี่ยมมุมมน === */
+.sched-dialog.p-dialog {
+  overflow: hidden;
+  border: 1px solid #cbd5e1;
+  border-radius: 1rem;
+  box-shadow: 0 12px 32px -4px rgb(15 23 42 / 0.14);
+}
+
+.sched-dialog .p-dialog-header {
+  align-items: flex-start;
+  padding: 0.85rem 1.5rem;
+  border-bottom: 1px solid #e2e8f0;
+  background: #f8fafc;
+}
+
+.sched-dialog .p-dialog-header-actions { align-self: center; }
+
+.sched-dialog .p-dialog-close-button.p-button {
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.5rem;
+  background: #fff;
+  color: #64748b;
+}
+.sched-dialog .p-dialog-close-button.p-button:not(:disabled):hover { border-color: #cbd5e1; background: #f8fafc; color: #334155; }
+.sched-dialog .p-dialog-close-button .p-button-icon,
+.sched-dialog .p-dialog-close-button svg { width: 0.75rem; height: 0.75rem; }
+
+.sched-dialog .p-dialog-content { padding: 1.25rem 1.5rem; }
+
+.sched-dialog .p-dialog-footer {
+  gap: 0.6rem;
+  padding: 0.85rem 1.5rem;
+  border-top: 1px solid #e2e8f0;
+  background: #f8fafc;
+}
+
+.sched-dialog .dialog-title { color: #0f172a; font-size: 1rem; font-weight: 700; }
+.sched-dialog .dialog-subtitle { color: #64748b; font-size: 0.72rem; }
+
+/* ฟอร์มในไดอะล็อก: ป้ายชื่อ 12/600 และช่องกรอกสูง 38px มุม 8px */
+.sched-dialog .form-label { margin-bottom: 0.35rem; color: #334155; font-size: 0.75rem; font-weight: 600; }
+
+.sched-dialog .p-inputtext,
+.sched-dialog .p-select,
+.sched-dialog .p-textarea {
+  border-color: #cbd5e1;
+  border-radius: 0.5rem;
+  font-size: 0.8rem;
+}
+
+.sched-dialog .p-inputtext:not(.p-select-label),
+.sched-dialog .p-select { min-height: 2.375rem; }
+.sched-dialog .p-select .p-select-label { display: flex; align-items: center; padding: 0.45rem 0.75rem; font-size: 0.8rem; }
+.sched-dialog .p-select .p-select-dropdown { width: 2.25rem; color: #64748b; }
+.sched-dialog .p-select .p-select-dropdown svg { width: 0.75rem; height: 0.75rem; }
+
+/* ปุ่มท้ายไดอะล็อก: สูง 38px ตัวหนา 600 */
+.sched-dialog .p-dialog-footer .p-button {
+  min-height: 2.375rem;
+  padding-inline: 1.25rem;
+  border-radius: 0.5rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+/* ไดอะล็อกฝั่งลูกค้า: หัวขาว ช่องกรอกพื้นเทาอ่อน */
+.sched-dialog--customer .p-dialog-header { background: #fff; }
+.sched-dialog--customer .p-dialog-footer { background: #fff; }
+.sched-dialog--customer .p-inputtext,
+.sched-dialog--customer .p-select,
+.sched-dialog--customer .p-textarea { background: #f8fafc; font-weight: 500; }
+
+/* === ปุ่มโทนพิเศษ === */
+/* ปุ่มลบแบบพื้นแดงอ่อน ไม่มีขอบ (เช่น "ยกเลิกการจอง", "ปฏิเสธคำขอ") */
+.btn-soft-danger.p-button,
+.btn-soft-danger.p-button:not(:disabled):hover {
+  border-color: #fef2f2;
+  background: #fef2f2;
+  color: #dc2626;
+}
+.btn-soft-danger.p-button:not(:disabled):hover { border-color: #fecaca; background: #fee2e2; }
+
+/* ปุ่มลบแบบขอบแดงอ่อน (เช่น "ลบรายชื่อล่ามออกจากระบบ") */
+.btn-outline-danger-soft.p-button,
+.btn-outline-danger-soft.p-button:not(:disabled):hover {
+  border-color: #fecaca;
+  background: #fff;
+  color: #dc2626;
+}
+.btn-outline-danger-soft.p-button:not(:disabled):hover { background: #fef2f2; }
+
+/* ปุ่มยืนยันลบ (แดง #dc2626) และอนุมัติ (เขียว #059669) */
+.btn-solid-danger.p-button { border-color: #dc2626; background: #dc2626; color: #fff; }
+.btn-solid-danger.p-button:not(:disabled):hover { border-color: #b91c1c; background: #b91c1c; }
+.btn-solid-success.p-button { border-color: #059669; background: #059669; color: #fff; }
+.btn-solid-success.p-button:not(:disabled):hover { border-color: #047857; background: #047857; }
+
+/* ปุ่มรองโทน Indigo อ่อน (เช่น "แก้ไข / ตั้งค่า" ในตาราง) */
+.btn-soft-primary.p-button,
+.btn-soft-primary.p-button:not(:disabled):hover {
+  border-color: #c7d2fe;
+  background: #eef2ff;
+  color: #4338ca;
+}
+.btn-soft-primary.p-button:not(:disabled):hover { background: #e0e7ff; }
+
+/* ปุ่มรองขาวขอบเทา (ปิด / ยกเลิก) */
+.btn-plain.p-button,
+.btn-plain.p-button:not(:disabled):hover {
+  border-color: #cbd5e1;
+  background: #fff;
+  color: #334155;
+}
+.btn-plain.p-button:not(:disabled):hover { background: #f8fafc; }
+
+/* === ป้ายสถานะทรงแคปซูลพร้อมจุดสี (PrimeVue Tag + data-tone) === */
+.status-pill.p-tag {
+  gap: 0.3rem;
+  padding: 0.12rem 0.55rem;
+  border: 1px solid var(--pill-border, transparent);
+  border-radius: 999px;
+  background: var(--pill-fill, #f1f5f9);
+  color: var(--pill-text, #475569);
+  font-size: 0.69rem;
+  font-weight: 600;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+.status-pill.p-tag::before {
+  flex: 0 0 auto;
+  width: 0.375rem;
+  height: 0.375rem;
+  border-radius: 50%;
+  background: var(--pill-dot, currentColor);
+  content: '';
+}
+
+.status-pill.p-tag[data-dot='false']::before { display: none; }
+.status-pill.p-tag[data-variant='soft'] { border-color: transparent; }
+.status-pill.status-pill-xs.p-tag { gap: 0.25rem; padding: 0.06rem 0.45rem; font-size: 0.6rem; }
+.status-pill.status-pill-xs.p-tag::before { width: 0.31rem; height: 0.31rem; }
+
+.status-pill[data-tone='confirmed'] { --pill-fill: #ecfdf5; --pill-border: #a7f3d0; --pill-dot: #10b981; --pill-text: #047857; }
+.status-pill[data-tone='available'] { --pill-fill: #ecfdf5; --pill-border: #a7f3d0; --pill-dot: #059669; --pill-text: #047857; }
+.status-pill[data-tone='pending'] { --pill-fill: #fffbeb; --pill-border: #fde68a; --pill-dot: #f59e0b; --pill-text: #b45309; }
+.status-pill[data-tone='completed'] { --pill-fill: #f1f5f9; --pill-border: #cbd5e1; --pill-dot: #64748b; --pill-text: #475569; }
+.status-pill[data-tone='blocked'] { --pill-fill: #e2e8f0; --pill-border: #94a3b8; --pill-dot: #475569; --pill-text: #0f172a; }
+.status-pill[data-tone='neutral'] { --pill-fill: #f1f5f9; --pill-border: #cbd5e1; --pill-dot: #94a3b8; --pill-text: #475569; }
+.status-pill[data-tone='leave'] { --pill-fill: #fef2f2; --pill-border: #fecaca; --pill-dot: #ef4444; --pill-text: #b91c1c; }
+.status-pill[data-tone='holiday'] { --pill-fill: #fee2e2; --pill-border: #fecaca; --pill-dot: #ef4444; --pill-text: #b91c1c; }
+.status-pill[data-tone='ot'] { --pill-fill: var(--ot-fill); --pill-border: var(--ot-border); --pill-dot: var(--ot-solid); --pill-text: var(--ot-text); }
+.status-pill[data-tone='flex'] { --pill-fill: #ecfeff; --pill-border: #a5f3fc; --pill-dot: #0891b2; --pill-text: #0e7490; }
+.status-pill[data-tone='primary'] { --pill-fill: #eef2ff; --pill-border: #c7d2fe; --pill-dot: #4f46e5; --pill-text: #4338ca; }
+
+/* === ตัวเลือกแบบแคปซูลแยกชิ้น (PrimeVue SelectButton + .choice-pills) === */
+.choice-pills.p-selectbutton {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.choice-pills .p-togglebutton {
+  min-height: 1.875rem;
+  padding: 0.3rem 1.4rem;
+  border: 1px solid #cbd5e1 !important;
+  border-radius: 999px !important;
+  background: #fff;
+  color: #475569;
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.choice-pills .p-togglebutton-content {
+  padding: 0;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: inherit !important;
+}
+
+.choice-pills.choice-pills-fluid .p-togglebutton { flex: 1 1 0; min-height: 2.25rem; }
+
+.choice-option { display: inline-flex; align-items: center; gap: 0.4rem; }
+.choice-option[data-dot]::before {
+  width: 0.44rem;
+  height: 0.44rem;
+  border-radius: 50%;
+  background: var(--choice-dot);
+  content: '';
+}
+
+.choice-option[data-tone='confirmed'] { --choice-dot: #059669; --choice-fill: #ecfdf5; --choice-text: #065f46; }
+.choice-option[data-tone='pending'] { --choice-dot: #d97706; --choice-fill: #fffbeb; --choice-text: #92400e; }
+.choice-option[data-tone='ot'] { --choice-dot: var(--ot-solid); --choice-fill: var(--ot-fill); --choice-text: var(--ot-text); }
+.choice-option[data-tone='flex'] { --choice-dot: #0891b2; --choice-fill: #ecfeff; --choice-text: #0e7490; }
+.choice-option[data-tone='leave'] { --choice-dot: #dc2626; --choice-fill: #fef2f2; --choice-text: #b91c1c; }
+
+/* ตัวเลือกที่ถูกเลือก: ใช้สีจาก data-tone ของ .choice-option ภายใน */
+.choice-pills .p-togglebutton-checked:has(.choice-option) {
+  border-color: var(--choice-sel-border) !important;
+  background: var(--choice-sel-fill);
+  color: var(--choice-sel-text);
+  font-weight: 600;
+}
+.choice-pills .p-togglebutton-checked:has([data-tone='confirmed']) { --choice-sel-border: #059669; --choice-sel-fill: #ecfdf5; --choice-sel-text: #065f46; }
+.choice-pills .p-togglebutton-checked:has([data-tone='pending']) { --choice-sel-border: #d97706; --choice-sel-fill: #fffbeb; --choice-sel-text: #92400e; }
+.choice-pills .p-togglebutton-checked:has([data-tone='ot']) { --choice-sel-border: var(--ot-solid); --choice-sel-fill: var(--ot-fill); --choice-sel-text: var(--ot-text); }
+.choice-pills .p-togglebutton-checked:has([data-tone='flex']) { --choice-sel-border: #0891b2; --choice-sel-fill: #ecfeff; --choice-sel-text: #0e7490; }
+.choice-pills .p-togglebutton-checked:has([data-tone='leave']) { --choice-sel-border: #dc2626; --choice-sel-fill: #fef2f2; --choice-sel-text: #b91c1c; }
+/* แสดงจุดเฉพาะเมื่อเลือก (ใช้กับประเภท OT / Flex / ลา) */
+.choice-pills .p-togglebutton:not(.p-togglebutton-checked) .choice-option[data-dot='selected']::before { display: none; }
+
+/* === อวาตาร์ล่ามพร้อมขอบสีประจำตัว === */
+.staff-avatar.p-avatar {
+  flex: 0 0 auto;
+  border: 1px solid var(--avatar-ring, transparent);
+  background: var(--avatar-fill, #e2e8f0);
+  color: var(--avatar-text, #0f172a);
+  font-weight: 700;
+}
+
+/* === แถบเครื่องมือของตาราง (พื้นเทาอ่อน + ปุ่มลูกศร Indigo + สวิตช์มุมมอง) === */
+.schedule-theme .schedule-toolbar { min-height: 3.5rem; background: #f8fafc; }
+.schedule-theme .schedule-toolbar .p-button { font-size: 0.75rem; font-weight: 600; }
+.schedule-theme .nav-icon-button.p-button { width: 2.25rem; padding-inline: 0; }
+.schedule-theme .nav-icon-button .bi { color: #4338ca; }
+.view-switch.p-selectbutton { padding: 0.2rem; border: 1px solid #e2e8f0; border-radius: 0.4rem; background: #f1f5f9; }
+.view-switch .p-togglebutton { min-width: 4rem; font-size: 0.75rem; color: #64748b; }
+.view-switch .p-togglebutton-checked { color: #4f46e5; font-weight: 600; }
+
+/* === ธีม Indigo ให้ยูทิลิตี Bootstrap (text-primary, bg-primary-subtle ฯลฯ) ตรงกับดีไซน์ ===
+   ใส่ class "indigo-theme" ที่ root ของคอมโพเนนต์ (Dialog ใช้ .sched-dialog ซึ่งรวมไว้แล้ว) */
+.indigo-theme,
+.sched-dialog {
+  --bs-primary: #4f46e5;
+  --bs-primary-rgb: 79, 70, 229;
+  --bs-primary-text-emphasis: #3730a3;
+  --bs-primary-bg-subtle: #eef2ff;
+  --bs-primary-border-subtle: #c7d2fe;
+  --bs-link-color: #4f46e5;
+  --bs-link-color-rgb: 79, 70, 229;
+  --bs-link-hover-color: #4338ca;
+  --bs-link-hover-color-rgb: 67, 56, 202;
+}
+
+/* ไดอะล็อกฝั่งจัดการล่าม: ช่องกรอกสูง 40px มุม 10px และหัวข้อ 17px */
+.sched-dialog--lg .dialog-title { font-size: 1.06rem; }
+.sched-dialog--lg .p-inputtext:not(.p-select-label),
+.sched-dialog--lg .p-select { min-height: 2.5rem; border-radius: 0.625rem; }
+.sched-dialog--lg .p-dialog-footer .p-button { border-radius: 0.625rem; }

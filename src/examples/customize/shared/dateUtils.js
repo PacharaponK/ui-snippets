@@ -79,3 +79,22 @@ export function getSpecialHolidayKeys(year, month, today, { preferCurrentWeekThu
 
   return result
 }
+
+// === วันที่แบบย่อภาษาไทยตามดีไซน์ เช่น "อ. 24 พ.ย. 2569" / "อ. 24 พฤศจิกายน 2569" ===
+export const thaiShortWeekdays = ['อา.', 'จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.']
+export const thaiLongMonths = [
+  'มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน',
+  'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม',
+]
+
+export function shortThaiDate(date) {
+  return `${thaiShortWeekdays[date.getDay()]} ${date.getDate()} ${thaiShortMonths[date.getMonth()]} ${date.getFullYear() + 543}`
+}
+
+export function longThaiDate(date) {
+  return `${thaiShortWeekdays[date.getDay()]} ${date.getDate()} ${thaiLongMonths[date.getMonth()]} ${date.getFullYear() + 543}`
+}
+
+export function weekdayDayLabel(date) {
+  return `${thaiShortWeekdays[date.getDay()]} ${date.getDate()}`
+}

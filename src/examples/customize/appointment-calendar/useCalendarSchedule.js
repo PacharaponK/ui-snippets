@@ -310,7 +310,6 @@ export function useCalendarSchedule() {
       status: targetStatus,
       department: targetStatus === 'blocked' ? '' : 'Marketing',
       location: targetStatus === 'blocked' ? '' : 'ROOM101',
-      langPair: 'EN ↔ TH',
       phone: roleMode.value === 'customer' ? '089-412-8831' : '',
       note: '',
       isPrivate: false,

@@ -1,14 +1,14 @@
 // === เมนูนำทางและรายการแจ้งเตือนเริ่มต้นของระบบ ===
 export const managerNavItems = [
-  { id: 'schedule', label: 'หน้าหลัก', icon: 'bi-calendar3', breadcrumb: 'หน้าหลัก / ตารางจองล่าม' },
-  { id: 'manage', label: 'จัดการ', icon: 'bi-people', breadcrumb: 'หน้าหลัก / จัดการล่าม' },
-  { id: 'reports', label: 'รายงาน', icon: 'bi-bar-chart', breadcrumb: 'รายงาน / รายงานชั่วโมงปฏิบัติงานล่าม' },
-  { id: 'settings', label: 'ตั้งค่า', icon: 'bi-gear', breadcrumb: 'หน้าหลัก / ตั้งค่าระบบ' },
+  { id: 'schedule', label: 'หน้าหลัก', icon: 'bi-house', breadcrumb: 'หน้าหลัก / ตารางจองล่าม' },
+  { id: 'manage', label: 'จัดการ', icon: 'bi-grid', breadcrumb: 'จัดการ / จัดการล่ามและตารางปฏิบัติงาน' },
+  { id: 'reports', label: 'รายงาน', icon: 'bi-speedometer2', breadcrumb: 'รายงาน / รายงานชั่วโมงปฏิบัติงานล่าม' },
+  { id: 'settings', label: 'ตั้งค่า', icon: 'bi-gear-fill', breadcrumb: 'หน้าหลัก / ตั้งค่าระบบ' },
 ]
 
 export const customerNavItems = [
-  { id: 'schedule', label: 'หน้าหลัก', icon: 'bi-calendar3', breadcrumb: 'หน้าหลัก / ตารางจองล่าม' },
-  { id: 'evaluate', label: 'ประเมินล่าม', icon: 'bi-star', badgeCount: 3, breadcrumb: 'หน้าหลัก / ประเมินล่าม' },
+  { id: 'schedule', label: 'หน้าหลัก', icon: 'bi-house', breadcrumb: 'หน้าหลัก / ตารางจองล่าม' },
+  { id: 'evaluate', label: 'ประเมินล่าม', icon: 'bi-star-fill', badgeCount: 3, breadcrumb: 'หน้าหลัก / ประเมินล่าม' },
 ]
 
 export const initialNotifications = [

@@ -7,6 +7,7 @@ export const staff = [
     initials: 'MP',
     color: '#dcfce7',
     textColor: '#166534',
+    ring: '#86efac',
     dot: '#10b981',
     count: 4,
     shiftStart: 480,
@@ -15,7 +16,6 @@ export const staff = [
     shiftLabel: '08:00 – 17:00',
     status: 'available',
     hoursToday: 4.5,
-    langPair: 'EN ↔ TH',
     roleLabel: 'ล่ามภาษาอังกฤษ–ไทย',
     annualLeave: { left: 9, total: 10 },
     personalLeave: { left: 5, total: 6 },
@@ -27,6 +27,7 @@ export const staff = [
     initials: 'LB',
     color: '#e0e7ff',
     textColor: '#3730a3',
+    ring: '#a5b4fc',
     dot: '#6366f1',
     count: 3,
     shiftStart: 480,
@@ -35,7 +36,6 @@ export const staff = [
     shiftLabel: '08:00 – 17:00',
     status: 'available',
     hoursToday: 3.5,
-    langPair: 'JP ↔ TH',
     roleLabel: 'ล่ามภาษาญี่ปุ่น–ไทย',
     annualLeave: { left: 7, total: 10 },
     personalLeave: { left: 6, total: 6 },
@@ -47,6 +47,7 @@ export const staff = [
     initials: 'NR',
     color: '#fef3c7',
     textColor: '#92400e',
+    ring: '#fcd34d',
     dot: '#f59e0b',
     count: 3,
     shiftStart: 480,
@@ -55,7 +56,6 @@ export const staff = [
     shiftLabel: '08:00 – 17:00',
     status: 'available',
     hoursToday: 4.0,
-    langPair: 'EN ↔ TH',
     roleLabel: 'ล่ามภาษาอังกฤษ–ไทย',
     annualLeave: { left: 8, total: 10 },
     personalLeave: { left: 5, total: 6 },
@@ -67,6 +67,7 @@ export const staff = [
     initials: 'KM',
     color: '#ccfbf1',
     textColor: '#115e59',
+    ring: '#5eead4',
     dot: '#14b8a6',
     count: 4,
     shiftStart: 480,
@@ -75,7 +76,6 @@ export const staff = [
     shiftLabel: '08:00 – 17:00',
     status: 'available',
     hoursToday: 5.0,
-    langPair: 'JP / CN ↔ TH',
     roleLabel: 'ล่ามภาษาญี่ปุ่น/จีน–ไทย',
     otInfo: {
       start: 1020,
@@ -94,6 +94,7 @@ export const staff = [
     initials: 'RA',
     color: '#ffe4e6',
     textColor: '#9f1239',
+    ring: '#fda4af',
     dot: '#f43f5e',
     count: 4,
     shiftStart: 480,
@@ -102,7 +103,6 @@ export const staff = [
     shiftLabel: '08:00 – 17:00',
     status: 'available',
     hoursToday: 4.5,
-    langPair: 'CN ↔ TH',
     roleLabel: 'ล่ามภาษาจีน–ไทย',
     annualLeave: { left: 10, total: 10 },
     personalLeave: { left: 6, total: 6 },
@@ -113,7 +113,8 @@ export const staff = [
     name: 'Iris Chen',
     initials: 'IC',
     color: '#e0f2fe',
-    textColor: '#0369a1',
+    textColor: '#075985',
+    ring: '#7dd3fc',
     dot: '#0ea5e9',
     count: 4,
     shiftStart: 540,
@@ -122,7 +123,6 @@ export const staff = [
     shiftLabel: '09:00 – 18:00',
     status: 'available',
     hoursToday: 4.0,
-    langPair: 'JP ↔ TH',
     roleLabel: 'ล่ามภาษาญี่ปุ่น–ไทย',
     annualLeave: { left: 9, total: 10 },
     personalLeave: { left: 4, total: 6 },
@@ -133,7 +133,8 @@ export const staff = [
     name: 'Owen Park',
     initials: 'OP',
     color: '#f3e8ff',
-    textColor: '#5b21b6',
+    textColor: '#6b21a8',
+    ring: '#d8b4fe',
     dot: '#a855f7',
     count: 3,
     shiftStart: 480,
@@ -142,7 +143,6 @@ export const staff = [
     shiftLabel: '08:00 – 17:00',
     status: 'available',
     hoursToday: 4.0,
-    langPair: 'EN ↔ TH',
     roleLabel: 'ล่ามภาษาอังกฤษ–ไทย',
     annualLeave: { left: 6, total: 10 },
     personalLeave: { left: 5, total: 6 },
@@ -154,6 +154,7 @@ export const staff = [
     initials: 'LS',
     color: '#ffedd5',
     textColor: '#9a3412',
+    ring: '#fdba74',
     dot: '#f97316',
     count: 3,
     shiftStart: 480,
@@ -162,7 +163,6 @@ export const staff = [
     shiftLabel: '08:00 – 17:00',
     status: 'available',
     hoursToday: 3.5,
-    langPair: 'JP ↔ TH',
     roleLabel: 'ล่ามภาษาญี่ปุ่น–ไทย',
     annualLeave: { left: 8, total: 10 },
     personalLeave: { left: 3, total: 6 },
@@ -174,6 +174,7 @@ export const staff = [
     initials: 'TG',
     color: '#cffafe',
     textColor: '#155e75',
+    ring: '#67e8f9',
     dot: '#06b6d4',
     count: 3,
     shiftStart: 420,
@@ -182,7 +183,6 @@ export const staff = [
     shiftLabel: '07:00 – 16:00',
     status: 'available',
     hoursToday: 4.0,
-    langPair: 'CN ↔ TH',
     roleLabel: 'ล่ามภาษาจีน–ไทย',
     annualLeave: { left: 7, total: 10 },
     personalLeave: { left: 5, total: 6 },
@@ -194,6 +194,7 @@ export const staff = [
     initials: 'ZS',
     color: '#fae8ff',
     textColor: '#86198f',
+    ring: '#f0abfc',
     dot: '#d946ef',
     count: 0,
     shiftStart: 480,
@@ -203,7 +204,6 @@ export const staff = [
     status: 'leave',
     leaveLabel: 'ลากิจเต็มวัน',
     hoursToday: 0,
-    langPair: 'EN ↔ TH',
     roleLabel: 'ล่ามภาษาอังกฤษ–ไทย',
     annualLeave: { left: 8, total: 10 },
     personalLeave: { left: 3, total: 6 },
@@ -221,7 +221,6 @@ export const meetingTopics = [
 ]
 
 export const departments = ['Marketing', 'Engineering', 'Sales', 'Operations', 'Tourism', 'HR', 'Legal']
-export const languagePairs = ['EN ↔ TH', 'JP ↔ TH', 'CN ↔ TH']
 export const customerSwatches = ['#e0e7ff', '#dcfce7', '#fef3c7', '#f3e8ff', '#ffe4e6', '#ccfbf1']
 
 // === สถานะการจอง ===
@@ -268,4 +267,16 @@ export function avatarColorFor(name) {
     hash = (hash * 31 + name.charCodeAt(index)) >>> 0
   }
   return customerSwatches[hash % customerSwatches.length]
+}
+
+// === สไตล์อวาตาร์ล่าม (สีพื้น ตัวอักษร และขอบประจำตัว) ใช้คู่กับ class="staff-avatar" ===
+export function staffAvatarStyle(person, size = '1.75rem', fontSize = '0.62rem') {
+  return {
+    '--avatar-fill': person?.color,
+    '--avatar-text': person?.textColor,
+    '--avatar-ring': person?.ring,
+    width: size,
+    height: size,
+    fontSize,
+  }
 }

@@ -1,8 +1,8 @@
 <script setup>
 import Avatar from 'primevue/avatar'
 import Tag from 'primevue/tag'
-import { monthShortFormat, weekdayShortFormat } from '../shared/dateUtils'
-import { staff, statusSeverities } from '../shared/scheduleData'
+import { monthShortFormat, weekdayDayLabel } from '../shared/dateUtils'
+import { staff, staffAvatarStyle } from '../shared/scheduleData'
 
 // === Props & Events ===
 defineProps({
@@ -15,33 +15,40 @@ defineProps({
 
 const emit = defineEmits(['open-day'])
 
-const badgeSeverities = {
-  ...statusSeverities,
-  available: 'info',
+// ขีดบอกชั่วโมง 08–17 (แสดงตัวเลขเฉพาะชั่วโมงคู่) และช่วงพักเที่ยง 12–13
+const hourTicks = Array.from({ length: 10 }, (_, index) => {
+  const hour = 8 + index
+  return { hour, label: hour % 2 === 0 && hour < 17 ? String(hour).padStart(2, '0') : '', isLunch: hour === 12 || hour === 13 }
+})
+
+// ป้ายสถานะ "ว่าง" ใช้โทนกลาง ส่วนสถานะอื่นใช้สีตามสถานะ
+function badgeTone(kind) {
+  if (kind === 'available' || kind === 'leave') return 'neutral'
+  return kind
 }
 </script>
 
 <template>
   <div class="schedule-scroll" role="region" aria-label="ภาพรวมตารางรายสัปดาห์" tabindex="0">
     <div class="week-grid" :style="{ '--staff-count': staff.length }">
-      <div class="week-corner bg-body-tertiary fw-bold">
-        <span>วันที่</span>
-        <span class="text-body-secondary fw-normal" style="font-size: 0.64rem">{{ monthShortFormat.format(selectedDate) }}</span>
+      <div class="week-corner">
+        <span class="fw-bold" style="font-size: 0.8rem; color: #0f172a">วันที่</span>
+        <span style="font-size: 0.64rem; color: #64748b">{{ monthShortFormat.format(selectedDate) }}</span>
       </div>
-      <div v-for="person in staff" :key="person.id" class="week-staff-heading bg-body-tertiary">
+      <div v-for="person in staff" :key="person.id" class="week-staff-heading">
         <div class="d-flex align-items-center gap-2">
           <Avatar
             :label="person.initials"
-            shape="circle"
-            :style="{ width: '1.5rem', height: '1.5rem', fontSize: '0.58rem', fontWeight: '700', backgroundColor: person.color, color: '#0f172a', flex: '0 0 auto' }"
+            class="staff-avatar"
+            :style="{ ...staffAvatarStyle(person, '1.625rem', '0.62rem'), borderRadius: '0.45rem' }"
             aria-hidden="true"
           />
-          <span class="text-truncate fw-bold" style="font-size: 0.74rem">{{ person.name }}</span>
+          <span class="text-truncate fw-semibold" style="font-size: 0.75rem; color: #0f172a">{{ person.name }}</span>
         </div>
-        <div class="d-flex justify-content-between text-body-secondary mt-2" style="font-size: 0.62rem; font-variant-numeric: tabular-nums" aria-hidden="true">
-          <span>08:00</span>
-          <span>12:30</span>
-          <span>17:00</span>
+        <div class="hour-ticks" aria-hidden="true">
+          <span v-for="tick in hourTicks" :key="tick.hour" class="hour-tick" :class="{ 'is-lunch': tick.isLunch }">
+            <span v-if="tick.label" class="hour-tick-label">{{ tick.label }}</span>
+          </span>
         </div>
       </div>
 
@@ -52,17 +59,17 @@ const badgeSeverities = {
           :class="{ 'is-today': day.key === todayKey, 'is-holiday': isSpecialHoliday(day.key) }"
           @click="emit('open-day', day.date)"
         >
-          <span>{{ weekdayShortFormat.format(day.date) }} {{ day.date.getDate() }}</span>
-          <Tag v-if="day.key === todayKey" value="วันนี้" severity="info" class="mt-1" />
-          <Tag v-else-if="isSpecialHoliday(day.key)" value="วันหยุดพิเศษ" severity="danger" class="mt-1" />
+          <span>{{ weekdayDayLabel(day.date) }}</span>
+          <span v-if="day.key === todayKey" class="week-day-note">วันนี้</span>
+          <span v-else-if="isSpecialHoliday(day.key)" class="week-day-note">วันหยุดพิเศษ</span>
         </button>
 
         <div
           v-if="isSpecialHoliday(day.key)"
-          class="week-holiday-banner d-flex align-items-center justify-content-center bg-danger-subtle"
+          class="week-holiday-banner d-flex align-items-center justify-content-center"
           :style="{ gridColumn: `2 / span ${staff.length}` }"
         >
-          <Tag value="วันหยุดพิเศษ" severity="danger" rounded />
+          <Tag value="วันหยุดพิเศษ" class="status-pill px-3 py-1" data-tone="holiday" style="font-size: 0.75rem; font-weight: 500" />
         </div>
 
         <template v-else>
@@ -74,7 +81,11 @@ const badgeSeverities = {
             :class="{ 'is-today': day.key === todayKey }"
             @click="emit('open-day', day.date)"
           >
-            <div class="week-timeline-bar w-100 rounded-1 overflow-hidden" aria-hidden="true">
+            <div
+              class="week-timeline-bar w-100"
+              :class="{ 'is-leave': weekCellData(day.key, person.id).badge.kind === 'leave' }"
+              aria-hidden="true"
+            >
               <span
                 v-for="(seg, index) in weekCellData(day.key, person.id).segments"
                 :key="index"
@@ -83,14 +94,14 @@ const badgeSeverities = {
               ></span>
             </div>
             <div class="d-flex align-items-center justify-content-between gap-1 mt-2 w-100">
-              <span class="fw-bold" style="font-size: 0.7rem">{{ weekCellData(day.key, person.id).queueCount }} คิว</span>
+              <span class="fw-bold" style="font-size: 0.72rem; color: #475569">{{ weekCellData(day.key, person.id).queueCount }} คิว</span>
               <Tag
                 :value="weekCellData(day.key, person.id).badge.text"
-                :severity="badgeSeverities[weekCellData(day.key, person.id).badge.kind] || 'secondary'"
-                rounded
+                class="status-pill status-pill-xs"
+                :data-tone="badgeTone(weekCellData(day.key, person.id).badge.kind)"
               />
             </div>
-            <span v-if="weekCellData(day.key, person.id).freeLabel" class="text-body-secondary mt-1" style="font-size: 0.64rem">
+            <span v-if="weekCellData(day.key, person.id).freeLabel" class="mt-2" style="font-size: 0.66rem; color: #64748b">
               {{ weekCellData(day.key, person.id).freeLabel }}
             </span>
           </button>
@@ -99,16 +110,21 @@ const badgeSeverities = {
     </div>
   </div>
 
-  <footer class="schedule-footer d-flex align-items-center justify-content-between flex-wrap gap-2 px-3 py-2 border-top bg-white text-body-secondary" style="font-size: 0.72rem">
-    <ul class="schedule-legend d-flex flex-wrap list-unstyled gap-3 mb-0">
-      <li data-week="available">ว่าง</li>
-      <li data-status="confirmed">ยืนยันแล้ว</li>
-      <li data-status="pending">รอยืนยัน</li>
-      <li data-status="completed">เสร็จสิ้น</li>
-      <li data-status="blocked">ไม่ว่าง</li>
-      <li data-status="holiday">วันหยุดพิเศษ</li>
-    </ul>
-    <span>คลิกที่ช่องเพื่อดูตารางรายวัน · ป้ายส้มคือรายการรอยืนยัน</span>
+  <footer class="schedule-footer d-flex align-items-center justify-content-between flex-wrap gap-2 px-3 py-2 border-top" style="font-size: 0.75rem; color: #475569; background: #f8fafc">
+    <div class="d-flex align-items-center flex-wrap gap-4">
+      <ul class="schedule-legend d-flex flex-wrap list-unstyled gap-3 mb-0">
+        <li data-week="available">ว่าง</li>
+        <li data-status="confirmed">ยืนยันแล้ว</li>
+        <li data-status="pending">รอยืนยัน</li>
+        <li data-status="completed">เสร็จสิ้น</li>
+        <li data-status="blocked">ไม่ว่าง</li>
+        <li data-status="holiday" style="color: #b91c1c">วันหยุดพิเศษ</li>
+      </ul>
+      <span class="d-inline-flex align-items-center gap-2" style="font-size: 0.69rem; color: #64748b">
+        <span class="hourly-guide-swatch" aria-hidden="true"></span>แบ่งรายชั่วโมง (08:00–17:00)
+      </span>
+    </div>
+    <span style="font-size: 0.69rem; color: #94a3b8">คลิกที่ช่องเพื่อดูตารางรายวัน · ป้ายสีส้มคือรายการรอยืนยัน</span>
   </footer>
 </template>
 
@@ -118,7 +134,7 @@ const badgeSeverities = {
 
 .week-grid {
   display: grid;
-  grid-template-columns: 5.25rem repeat(var(--staff-count), minmax(0, 1fr));
+  grid-template-columns: 7rem repeat(var(--staff-count), minmax(0, 1fr));
   width: 100%;
 }
 
@@ -128,13 +144,21 @@ const badgeSeverities = {
   top: 0;
   z-index: 2;
   min-width: 0;
-  padding: 0.45rem;
-  border-right: 1px solid var(--p-surface-200, #e2e8f0);
-  border-bottom: 1px solid var(--p-surface-200, #e2e8f0);
-  font-size: 0.74rem;
+  padding: 0.5rem 0.6rem 0;
+  border-right: 1px solid #e2e8f0;
+  border-bottom: 1px solid #e2e8f0;
+  background: #f1f5f9;
 }
 
-.week-corner { left: 0; z-index: 3; display: flex; flex-direction: column; justify-content: center; }
+.week-corner { left: 0; z-index: 3; display: flex; flex-direction: column; justify-content: center; padding-bottom: 0.5rem; }
+
+/* ขีดบอกชั่วโมงใต้ชื่อล่าม */
+.hour-ticks { display: flex; justify-content: space-between; margin-top: 0.3rem; }
+.hour-tick { position: relative; width: 1px; height: 1.05rem; }
+.hour-tick::after { position: absolute; bottom: 0; left: 0; width: 1px; height: 0.25rem; background: #cbd5e1; content: ''; }
+.hour-tick.is-lunch::after { background: #94a3b8; }
+.hour-tick-label { position: absolute; top: 0; left: 50%; transform: translateX(-50%); color: #64748b; font-size: 0.53rem; font-weight: 500; line-height: 1; }
+.hour-tick.is-lunch .hour-tick-label { color: #334155; font-weight: 600; }
 
 .week-day-label {
   position: sticky;
@@ -144,20 +168,24 @@ const badgeSeverities = {
   flex-direction: column;
   align-items: flex-start;
   justify-content: center;
-  padding: 0.85rem 0.75rem;
+  gap: 0.25rem;
+  padding: 0.85rem 1.25rem;
   border: 0;
-  border-right: 1px solid var(--p-surface-200, #e2e8f0);
-  border-bottom: 1px solid var(--p-surface-200, #e2e8f0);
-  background: var(--p-surface-50, #f8fafc);
-  font-size: 0.76rem;
+  border-right: 1px solid #e2e8f0;
+  border-bottom: 1px solid #e2e8f0;
+  background: #f8fafc;
+  color: #0f172a;
+  font-size: 0.8rem;
   font-weight: 700;
   text-align: left;
   cursor: pointer;
 }
 
-.week-day-label.is-today { border-left: 3px solid var(--sched-accent); background: #eef2ff; color: var(--sched-accent); }
-.week-day-label.is-holiday { background: #fef2f2; color: #dc2626; }
-.week-holiday-banner { min-height: 5.5rem; border-bottom: 1px solid var(--p-surface-200, #e2e8f0); }
+.week-day-note { font-size: 0.69rem; font-weight: 600; }
+.week-day-label.is-today { box-shadow: inset 3px 0 0 #4f46e5; background: #eef2ff; color: #4f46e5; }
+.week-day-label.is-holiday { box-shadow: inset 3px 0 0 #ef4444; background: #fef2f2; color: #b91c1c; }
+.week-day-label.is-holiday .week-day-note { color: #dc2626; }
+.week-holiday-banner { min-height: 7.5rem; border-bottom: 1px solid #e2e8f0; background: #fff5f5; }
 
 .week-cell {
   display: flex;
@@ -165,28 +193,58 @@ const badgeSeverities = {
   align-items: flex-start;
   justify-content: center;
   min-width: 0;
-  min-height: 5.75rem;
-  padding: 0.45rem;
+  min-height: 7.5rem;
+  padding: 0.6rem;
   border: 0;
-  border-right: 1px solid var(--p-surface-200, #e2e8f0);
-  border-bottom: 1px solid var(--p-surface-200, #e2e8f0);
+  border-right: 1px solid #e2e8f0;
+  border-bottom: 1px solid #e2e8f0;
   background: #fff;
   text-align: left;
   cursor: pointer;
 }
 
-.week-cell:hover { background: var(--p-surface-50, #f8fafc); }
-.week-cell.is-today { background: #f5f7ff; }
+.week-cell:hover { background: #f8fafc; }
+.week-cell.is-today { background: #eef2ff; }
 
-.week-timeline-bar { display: flex; height: 0.55rem; background: var(--p-surface-100, #f1f5f9); }
-.week-seg-available { background: #e2e8f0; }
-.week-seg-confirmed { background: #059669; }
-.week-seg-pending { background: #d97706; }
-.week-seg-completed { background: #94a3b8; }
-.week-seg-blocked { background: #475569; }
+/* แถบเวลา 08–17: ขีดรายชั่วโมง + แรเงาพักเที่ยง (12–13 = ช่วง 4/9 – 5/9) */
+.week-timeline-bar {
+  position: relative;
+  display: flex;
+  height: 0.875rem;
+  overflow: hidden;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.25rem;
+  background: #f1f5f9;
+}
+
+.week-timeline-bar::after {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to right, transparent calc(400% / 9), rgb(203 213 225 / 0.45) calc(400% / 9) calc(500% / 9), transparent calc(500% / 9)),
+    repeating-linear-gradient(to right, transparent 0 calc(100% / 9 - 1px), rgb(203 213 225 / 0.5) calc(100% / 9 - 1px) calc(100% / 9));
+  pointer-events: none;
+  content: '';
+}
+
+.week-timeline-bar.is-leave { border-style: dashed; border-color: #cbd5e1; background: #f8fafc; }
+.week-timeline-bar.is-leave::after { display: none; }
+
+.week-seg-available,
+.week-seg-leave { background: transparent; }
+.week-seg-confirmed { background: #10b981; }
+.week-seg-pending { background: #f59e0b; }
+.week-seg-completed { background: #cbd5e1; }
+.week-seg-ot { background: var(--ot-solid); }
+.week-seg-blocked {
+  box-shadow: inset 2px 0 0 #334155;
+  background: repeating-linear-gradient(135deg, #475569 0 3px, #64748b 3px 4px);
+}
+
+.hourly-guide-swatch { display: inline-block; width: 1px; height: 0.75rem; background: #94a3b8; }
 
 @media (max-width: 900px) {
   .schedule-scroll { overflow-x: auto; }
-  .week-grid { min-width: 60rem; }
+  .week-grid { min-width: 70rem; }
 }
 </style>

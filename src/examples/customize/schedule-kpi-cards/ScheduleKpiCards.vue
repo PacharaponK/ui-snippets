@@ -1,10 +1,10 @@
 <script setup>
 import { computed, ref } from 'vue'
-import Card from 'primevue/card'
 import ProgressBar from 'primevue/progressbar'
 import SelectButton from 'primevue/selectbutton'
 import Tag from 'primevue/tag'
 import { defaultKpiPeriods } from './kpiSeedData'
+import '../shared/tokens.css'
 
 // === Props & สถานะช่วงเวลา ===
 const props = defineProps({
@@ -14,11 +14,61 @@ const props = defineProps({
 const selectedPeriod = ref('day')
 const metrics = computed(() => props.periods.find(item => item.id === selectedPeriod.value) ?? props.periods[0])
 
-const badgeSeverities = {
-  green: 'success',
-  neutral: 'secondary',
+// โทนสีของ pill และกล่องไอคอนตามแบบ (พื้น soft + ตัวอักษรเข้ม)
+const pillTones = {
+  green: { '--pill-fill': '#f0fdf4', '--pill-text': '#15803d' },
+  neutral: { '--pill-fill': '#f1f5f9', '--pill-text': '#475569' },
+  indigo: { '--pill-fill': '#eef2ff', '--pill-text': '#4338ca' },
+  amber: { '--pill-fill': '#fffbeb', '--pill-text': '#b45309' },
 }
 
+const cards = computed(() => {
+  const m = metrics.value
+  return [
+    {
+      id: 'bookings',
+      title: m.bookingTitle,
+      value: m.bookingCount,
+      pill: m.bookingBadge,
+      pillTone: pillTones[m.bookingBadgeTone] || pillTones.neutral,
+      icon: 'bi-calendar-event',
+      iconTone: { background: '#eef2ff', color: '#4338ca' },
+      note: m.bookingSub,
+    },
+    {
+      id: 'utilization',
+      title: m.utilTitle,
+      value: m.utilDisplay || `${m.utilization}%`,
+      pill: m.utilBadge,
+      pillTone: pillTones.indigo,
+      icon: 'bi-lightning-charge',
+      iconTone: { background: '#f0fdf4', color: '#16a34a' },
+      progress: m.utilization,
+    },
+    {
+      id: 'hours',
+      title: m.hoursTitle,
+      value: m.totalHours,
+      pill: m.hoursBadge,
+      pillTone: pillTones.green,
+      icon: 'bi-clock',
+      iconTone: { background: '#f1f5f9', color: '#475569' },
+      note: m.avgText,
+    },
+    {
+      id: 'pending',
+      title: m.pendingTitle,
+      value: m.pendingValue,
+      pill: m.pendingBadge,
+      pillTone: pillTones.amber,
+      icon: 'bi-hourglass-split',
+      iconTone: { background: '#fffbeb', color: '#d97706' },
+      note: m.pendingSub,
+    },
+  ]
+})
+
+// อัตราใช้งานสูง (≥ 85%) เปลี่ยนแถบเป็นสีเหลืองอำพันเพื่อเตือน
 const progressPt = computed(() => (
   metrics.value.utilization >= 85
     ? { value: { style: { background: '#d97706' } } }
@@ -27,9 +77,9 @@ const progressPt = computed(() => (
 </script>
 
 <template>
-  <section class="schedule-kpi-section w-100" aria-label="สรุปสถิติการจองล่าม">
+  <section class="schedule-kpi-section indigo-theme w-100" aria-label="สรุปสถิติการจองล่าม">
     <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
-      <span class="small fw-semibold text-body-secondary">ภาพรวมตัวเลขสำคัญ</span>
+      <span class="fw-semibold" style="color: #64748b; font-size: 0.75rem">ภาพรวมตัวเลขสำคัญ</span>
       <SelectButton
         v-model="selectedPeriod"
         :options="periods"
@@ -37,118 +87,44 @@ const progressPt = computed(() => (
         option-value="id"
         :allow-empty="false"
         size="small"
+        class="view-switch"
         aria-label="ช่วงเวลาสถิติ"
       />
     </div>
 
     <div class="row row-cols-1 row-cols-sm-2 row-cols-xl-4 g-3 kpi-grid">
-      <div class="col">
-        <Card class="h-100 border shadow-none" :pt="{ body: { class: 'p-3' } }">
-          <template #content>
-            <div class="d-flex align-items-start justify-content-between gap-2">
-              <div>
-                <div class="small text-body-secondary fw-medium">{{ metrics.bookingTitle }}</div>
-                <div class="d-flex align-items-baseline flex-wrap gap-2 mt-1">
-                  <span class="fs-4 fw-bold lh-1">{{ metrics.bookingCount }}</span>
-                  <Tag
-                    :value="metrics.bookingBadge"
-                    :severity="badgeSeverities[metrics.bookingBadgeTone] || 'secondary'"
-                    rounded
-                  />
-                </div>
+      <div v-for="card in cards" :key="card.id" class="col">
+        <div class="kpi-card h-100 bg-white rounded-3 px-3 py-3">
+          <div class="d-flex align-items-start justify-content-between gap-2">
+            <div class="min-w-0">
+              <div style="color: #64748b; font-size: 0.75rem; font-weight: 500">{{ card.title }}</div>
+              <div class="d-flex align-items-center flex-wrap gap-2 mt-2">
+                <span class="fw-bold lh-1" style="color: #0f172a; font-size: 1.375rem">{{ card.value }}</span>
+                <Tag :value="card.pill" class="status-pill kpi-pill" data-dot="false" :style="card.pillTone" />
               </div>
-              <span
-                class="d-inline-flex align-items-center justify-content-center rounded-3 bg-primary-subtle text-primary flex-shrink-0"
-                style="width: 2rem; height: 2rem"
-                aria-hidden="true"
-              >
-                <i class="bi bi-calendar3"></i>
-              </span>
             </div>
-            <div class="text-body-secondary mt-2" style="font-size: 0.72rem">{{ metrics.bookingSub }}</div>
-          </template>
-        </Card>
-      </div>
-
-      <div class="col">
-        <Card class="h-100 border shadow-none" :pt="{ body: { class: 'p-3' } }">
-          <template #content>
-            <div class="d-flex align-items-start justify-content-between gap-2">
-              <div>
-                <div class="small text-body-secondary fw-medium">{{ metrics.utilTitle }}</div>
-                <div class="d-flex align-items-baseline flex-wrap gap-2 mt-1">
-                  <span class="fs-4 fw-bold lh-1">{{ metrics.utilDisplay || `${metrics.utilization}%` }}</span>
-                  <Tag :value="metrics.utilBadge" severity="info" rounded />
-                </div>
-              </div>
-              <span
-                class="d-inline-flex align-items-center justify-content-center rounded-3 bg-success-subtle text-success flex-shrink-0"
-                style="width: 2rem; height: 2rem"
-                aria-hidden="true"
-              >
-                <i class="bi bi-lightning-charge"></i>
-              </span>
-            </div>
-            <div class="kpi-progress mt-3">
-              <ProgressBar
-                :value="metrics.utilization"
-                :show-value="false"
-                :pt="progressPt"
-                style="height: 0.42rem"
-                aria-label="อัตราการใช้งานล่าม"
-              />
-            </div>
-          </template>
-        </Card>
-      </div>
-
-      <div class="col">
-        <Card class="h-100 border shadow-none" :pt="{ body: { class: 'p-3' } }">
-          <template #content>
-            <div class="d-flex align-items-start justify-content-between gap-2">
-              <div>
-                <div class="small text-body-secondary fw-medium">{{ metrics.hoursTitle }}</div>
-                <div class="d-flex align-items-baseline flex-wrap gap-2 mt-1">
-                  <span class="fs-4 fw-bold lh-1">{{ metrics.totalHours }}</span>
-                  <Tag :value="metrics.hoursBadge" severity="success" rounded />
-                </div>
-              </div>
-              <span
-                class="d-inline-flex align-items-center justify-content-center rounded-3 bg-info-subtle text-info-emphasis flex-shrink-0"
-                style="width: 2rem; height: 2rem"
-                aria-hidden="true"
-              >
-                <i class="bi bi-clock"></i>
-              </span>
-            </div>
-            <div class="text-body-secondary mt-2" style="font-size: 0.72rem">{{ metrics.avgText }}</div>
-          </template>
-        </Card>
-      </div>
-
-      <div class="col">
-        <Card class="h-100 border shadow-none" :pt="{ body: { class: 'p-3' } }">
-          <template #content>
-            <div class="d-flex align-items-start justify-content-between gap-2">
-              <div>
-                <div class="small text-body-secondary fw-medium">{{ metrics.pendingTitle }}</div>
-                <div class="d-flex align-items-baseline flex-wrap gap-2 mt-1">
-                  <span class="fs-4 fw-bold lh-1">{{ metrics.pendingValue }}</span>
-                  <Tag :value="metrics.pendingBadge" severity="warn" rounded />
-                </div>
-              </div>
-              <span
-                class="d-inline-flex align-items-center justify-content-center rounded-3 bg-warning-subtle text-warning-emphasis flex-shrink-0"
-                style="width: 2rem; height: 2rem"
-                aria-hidden="true"
-              >
-                <i class="bi bi-hourglass-split"></i>
-              </span>
-            </div>
-            <div class="text-body-secondary mt-2" style="font-size: 0.72rem">{{ metrics.pendingSub }}</div>
-          </template>
-        </Card>
+            <span class="kpi-icon d-inline-flex align-items-center justify-content-center rounded-2 flex-shrink-0" :style="card.iconTone" aria-hidden="true">
+              <i class="bi" :class="card.icon"></i>
+            </span>
+          </div>
+          <ProgressBar
+            v-if="card.progress !== undefined"
+            :value="card.progress"
+            :show-value="false"
+            :pt="progressPt"
+            class="kpi-progress mt-3"
+            style="height: 0.44rem"
+            :aria-label="`${card.title} ${card.progress}%`"
+          />
+          <div v-else class="mt-2" style="color: #64748b; font-size: 0.75rem">{{ card.note }}</div>
+        </div>
       </div>
     </div>
   </section>
 </template>
+
+<style scoped>
+.kpi-card { border: 1px solid #e2e8f0; }
+.kpi-icon { width: 2rem; height: 2rem; }
+.kpi-pill.p-tag { border-color: transparent; border-radius: 0.375rem; }
+</style>

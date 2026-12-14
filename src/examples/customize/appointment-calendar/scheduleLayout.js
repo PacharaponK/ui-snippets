@@ -143,7 +143,7 @@ export function buildWeekCellData(entries, dayKey, staffId, todayKey, nowDate) {
       segments: [{ kind: 'leave', start: regularStartMinute, end: regularEndMinute }],
       queueCount: 0,
       badge: { kind: 'leave', text: 'ลางาน' },
-      freeLabel: 'ลากิจเต็มวัน',
+      freeLabel: '',
     }
   }
 
