@@ -246,8 +246,8 @@ export const statusSeverities = {
 export const statusItems = [
   { key: 'confirmed', label: statuses.confirmed, dot: '#059669', count: 13 },
   { key: 'pending', label: statuses.pending, dot: '#d97706', count: 7 },
-  { key: 'completed', label: statuses.completed, dot: '#9333ea', count: 11 },
-  { key: 'blocked', label: statuses.blocked, dot: '#64748b', count: 5 },
+  { key: 'completed', label: statuses.completed, dot: '#94a3b8', count: 11 },
+  { key: 'blocked', label: statuses.blocked, dot: '#475569', count: 5 },
 ]
 
 export const bookingStatuses = ['confirmed', 'pending']

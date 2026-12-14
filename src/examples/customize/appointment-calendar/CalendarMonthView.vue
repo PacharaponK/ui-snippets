@@ -58,10 +58,10 @@ const emit = defineEmits(['open-day'])
         </div>
         <template v-else>
           <div class="month-bar w-100 rounded-pill overflow-hidden" aria-hidden="true">
-            <span v-if="cell.completed" style="background: #a855f7" :style="{ flexGrow: cell.completed }"></span>
-            <span v-if="cell.confirmed" style="background: #10b981" :style="{ flexGrow: cell.confirmed }"></span>
-            <span v-if="cell.pending" style="background: #f59e0b" :style="{ flexGrow: cell.pending }"></span>
-            <span v-if="cell.blocked" style="background: #94a3b8" :style="{ flexGrow: cell.blocked }"></span>
+            <span v-if="cell.completed" style="background: #94a3b8" :style="{ flexGrow: cell.completed }"></span>
+            <span v-if="cell.confirmed" style="background: #059669" :style="{ flexGrow: cell.confirmed }"></span>
+            <span v-if="cell.pending" style="background: #d97706" :style="{ flexGrow: cell.pending }"></span>
+            <span v-if="cell.blocked" style="background: #475569" :style="{ flexGrow: cell.blocked }"></span>
             <span style="background: #e2e8f0" :style="{ flexGrow: Math.max(1, 10 - cell.queueCount - cell.blocked) }"></span>
           </div>
           <div class="month-stats-grid w-100">

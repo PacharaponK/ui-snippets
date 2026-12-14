@@ -40,11 +40,16 @@ function isMaskedForCustomer(entry) {
   return entry.name !== props.currentCustomerName
 }
 
+function displayStatus(entry) {
+  const status = effectiveStatus(entry, props.todayKey, props.now)
+  return isMaskedForCustomer(entry) && status === 'ot' ? 'blocked' : status
+}
+
 function staffSubtitle(person) {
   if (person.onLeave) return { text: 'ลางาน', toneClass: 'text-danger fw-semibold' }
   if (person.shiftType === 'flex') return { text: person.shiftLabel, toneClass: 'text-info-emphasis fw-semibold' }
   if (person.isToday && person.otInfo) {
-    return { text: `${person.queueCount} คิว · OT 18:00`, toneClass: 'text-primary fw-semibold' }
+    return { text: `${person.queueCount} คิว · OT 18:00`, toneClass: 'text-ot fw-semibold' }
   }
   if (person.openWindowsCount && person.id === 'maya') {
     return { text: `${person.queueCount} คิว · ว่าง ${person.openWindowsCount}`, toneClass: 'text-primary fw-semibold' }
@@ -158,7 +163,8 @@ function staffSubtitle(person) {
             'appointment-compact': entry.end - entry.start <= 30,
             'is-elapsed-full': isElapsedFull(entry, todayKey, now),
           }"
-          :data-status="isMaskedForCustomer(entry) ? 'masked' : effectiveStatus(entry, todayKey, now)"
+          :data-status="displayStatus(entry)"
+          :data-masked="isMaskedForCustomer(entry) || null"
           :style="{ gridRow: `${rowAt(entry.start)} / ${rowAt(entry.end)}` }"
           :aria-label="isMaskedForCustomer(entry) ? `ไม่ว่าง ${formatRange(entry.start, entry.end)}` : entryLabel(entry, todayKey, now)"
           @click="!isMaskedForCustomer(entry) && emit('inspect-entry', entry)"
@@ -173,7 +179,7 @@ function staffSubtitle(person) {
           ></span>
 
           <template v-if="isMaskedForCustomer(entry)">
-            <span class="appointment-title text-truncate mw-100 fw-bold">ไม่ว่าง</span>
+            <span class="appointment-title text-truncate mw-100 fw-bold">{{ entry.isOt ? 'ไม่ว่าง (OT)' : 'ไม่ว่าง' }}</span>
             <span class="appointment-meta text-truncate mw-100 text-body-secondary">{{ formatRange(entry.start, entry.end) }}</span>
           </template>
 
@@ -208,9 +214,8 @@ function staffSubtitle(person) {
       <li data-status="confirmed">ยืนยันแล้ว</li>
       <li data-status="pending">รอยืนยัน</li>
       <li data-status="completed">เสร็จสิ้น</li>
-      <li data-status="elapsed">เวลาที่ผ่านมา</li>
-      <li data-status="ot">OT ล่วงเวลา</li>
       <li data-status="blocked">ไม่ว่าง</li>
+      <li data-status="elapsed">เวลาที่ผ่านมา</li>
     </ul>
     <span>{{ roleMode === 'customer' ? 'คลิกช่องว่างเพื่อส่งคำขอจองล่าม' : 'คลิกช่องว่างเพื่อจองล่าม · ลากการ์ดเพื่อเลื่อนเวลา' }}</span>
   </footer>
@@ -294,15 +299,15 @@ function staffSubtitle(person) {
   align-self: start;
   margin-top: calc(20 * var(--sched-slot-height));
   height: calc(4 * var(--sched-slot-height));
-  border-block: 1px solid var(--p-surface-300, #cbd5e1);
-  border-left: 3px solid #64748b;
-  background: repeating-linear-gradient(135deg, #f1f5f9 0 6px, #e2e8f0 6px 7px);
+  border-block: 1px solid #94a3b8;
+  border-left: 3px solid #475569;
+  background: repeating-linear-gradient(135deg, #e2e8f0 0 6px, var(--sched-hour-line) 6px 7px);
   pointer-events: none;
 }
 
 .open-slot-target { grid-column: 1; border: 0; padding: 0; background: transparent; cursor: pointer; }
 .open-slot-target:hover,
-.open-slot-target.is-drag-over { background: #eef2ffbf; }
+.open-slot-target.is-drag-over { background: rgb(238 242 255 / 0.75); }
 
 .current-time-label,
 .current-time-line {
@@ -347,7 +352,7 @@ function staffSubtitle(person) {
   cursor: pointer;
 }
 
-.appointment-entry[data-status='masked'] { cursor: default; }
+.appointment-entry[data-masked] { cursor: default; }
 
 .appointment-entry:hover,
 .appointment-entry:focus-visible { z-index: 2; border-color: var(--status-dot); }
@@ -356,9 +361,9 @@ function staffSubtitle(person) {
   position: absolute;
   inset: 0 0 auto 0;
   z-index: 0;
-  border-bottom: 1px solid #d8b4fe;
-  background: #faf5ff;
-  box-shadow: inset 3px 0 0 #9333ea;
+  border-bottom: 1px solid var(--sched-elapsed-border);
+  background: var(--sched-elapsed-fill);
+  box-shadow: inset 3px 0 0 var(--sched-elapsed-accent);
   pointer-events: none;
 }
 

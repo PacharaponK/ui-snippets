@@ -2,6 +2,30 @@
 .schedule-theme {
   --sched-accent: var(--p-primary-600, #4f46e5);
   --sched-slot-height: 1.45rem;
+  --sched-hour-line: rgb(148 163 184 / 0.35);
+  --sched-elapsed-fill: #f1f5f9;
+  --sched-elapsed-border: #cbd5e1;
+  --sched-elapsed-accent: #475569;
+}
+
+/* === OT ล่วงเวลา (Teal) — ใช้ร่วมกันทุกหน้า ทั้งตาราง, จัดการล่าม และรายงาน === */
+:root {
+  --ot-solid: #0d9488;
+  --ot-fill: #f0fdfa;
+  --ot-border: #99f6e4;
+  --ot-border-strong: #5eead4;
+  --ot-text: #0f766e;
+  --ot-title: #115e59;
+}
+
+.text-ot { color: var(--ot-text) !important; }
+.bg-ot { background-color: var(--ot-solid) !important; }
+
+/* ใส่คู่กับ .border ของ Bootstrap เมื่อต้องการเส้นขอบ (สีขอบมาจาก --bs-border-color) */
+.tone-ot {
+  --bs-border-color: var(--ot-border);
+  background-color: var(--ot-fill) !important;
+  color: var(--ot-text) !important;
 }
 
 /* === พาเลตต์สีตามสถานะ === */
@@ -21,29 +45,29 @@
 
 .schedule-theme [data-status='completed'],
 .schedule-theme .appointment-entry.is-elapsed-full {
-  --status-dot: #9333ea;
-  --status-fill: #faf5ff;
-  --status-border: #e9d5ff;
-  --status-title: #581c87;
-}
-
-.schedule-theme [data-status='elapsed'] {
-  --status-dot: #9333ea;
-  --status-fill: #f3e8ff;
-}
-
-.schedule-theme [data-status='blocked'] {
-  --status-dot: #64748b;
-  --status-fill: repeating-linear-gradient(135deg, #f1f5f9 0 5px, #e2e8f0 5px 6px);
+  --status-dot: #94a3b8;
+  --status-fill: #f1f5f9;
   --status-border: #cbd5e1;
   --status-title: #334155;
 }
 
+.schedule-theme [data-status='elapsed'] {
+  --status-dot: #475569;
+  --status-fill: var(--sched-elapsed-fill);
+}
+
+.schedule-theme [data-status='blocked'] {
+  --status-dot: #475569;
+  --status-fill: repeating-linear-gradient(135deg, #e2e8f0 0 6px, var(--sched-hour-line) 6px 7px);
+  --status-border: #94a3b8;
+  --status-title: #0f172a;
+}
+
 .schedule-theme [data-status='ot'] {
-  --status-dot: #4f46e5;
-  --status-fill: #eef2ff;
-  --status-border: #c7d2fe;
-  --status-title: #312e81;
+  --status-dot: var(--ot-solid);
+  --status-fill: var(--ot-fill);
+  --status-border: var(--ot-border-strong);
+  --status-title: var(--ot-title);
 }
 
 .schedule-theme [data-status='leave'] {
@@ -78,18 +102,21 @@
   content: '';
 }
 
+.schedule-theme .schedule-legend li[data-status='completed']::before { background: #cbd5e1; }
+
 .schedule-theme .schedule-legend li[data-status='elapsed']::before {
   width: 0.6rem;
-  height: 0.5rem;
-  border: 1px solid #d8b4fe;
+  height: 0.6rem;
+  border: 1px solid var(--sched-elapsed-border);
   border-radius: 0.15rem;
-  background: #faf5ff;
+  background: var(--sched-elapsed-fill);
 }
 
 .schedule-theme .schedule-legend li[data-status='blocked']::before {
-  border: 1px solid #cbd5e1;
+  width: 0.6rem;
+  height: 0.6rem;
   border-radius: 0.15rem;
-  background: var(--status-fill);
+  background: var(--status-dot);
 }
 
 .schedule-theme .schedule-legend li[data-week='available']::before {
@@ -97,3 +124,47 @@
   border-radius: 0.15rem;
   background: var(--p-surface-100, #f1f5f9);
 }
+
+/* === โทนข้อมูลทั่วไป: primary (Indigo ตาม PrimeVue preset) และ info (Sky) === */
+.tone-primary {
+  --bs-border-color: var(--p-primary-200, #c7d2fe);
+  background-color: var(--p-primary-50, #eef2ff) !important;
+  color: var(--p-primary-700, #4338ca) !important;
+}
+
+.tone-info {
+  --bs-border-color: #bae6fd;
+  background-color: #f0f9ff !important;
+  color: #0369a1 !important;
+}
+
+/* === เกณฑ์ภาระงาน (หน้ารายงาน) — ≥ 7 ชม./WL ≥ 80% แดงอ่อน · 5–<7 ชม. เขียวอ่อน · < 5 ชม./WL < 80% เหลืองอ่อน === */
+:root {
+  --load-high-fill: #fef2f2;
+  --load-high-border: #fecaca;
+  --load-high-bar: #fca5a5;
+  --load-high-solid: #dc2626;
+  --load-high-text: #b91c1c;
+  --load-normal-fill: #ecfdf5;
+  --load-normal-border: #a7f3d0;
+  --load-normal-bar: #6ee7b7;
+  --load-normal-solid: #059669;
+  --load-normal-text: #047857;
+  --load-low-fill: #fffbeb;
+  --load-low-border: #fde68a;
+  --load-low-bar: #fcd34d;
+  --load-low-solid: #d97706;
+  --load-low-text: #92400e;
+}
+
+.tone-load-high,
+.tone-load-normal,
+.tone-load-low {
+  --bs-border-color: var(--tone-border);
+  background-color: var(--tone-fill) !important;
+  color: var(--tone-text) !important;
+}
+
+.tone-load-high { --tone-fill: var(--load-high-fill); --tone-border: var(--load-high-border); --tone-text: var(--load-high-text); --tone-solid: var(--load-high-solid); }
+.tone-load-normal { --tone-fill: var(--load-normal-fill); --tone-border: var(--load-normal-border); --tone-text: var(--load-normal-text); --tone-solid: var(--load-normal-solid); }
+.tone-load-low { --tone-fill: var(--load-low-fill); --tone-border: var(--load-low-border); --tone-text: var(--load-low-text); --tone-solid: var(--load-low-solid); }

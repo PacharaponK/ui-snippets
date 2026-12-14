@@ -11,6 +11,7 @@ import InputText from 'primevue/inputtext'
 import SelectButton from 'primevue/selectbutton'
 import Tag from 'primevue/tag'
 import { staff, statusItems } from '../shared/scheduleData'
+import '../shared/tokens.css'
 
 // === สถานะตัวกรองและการค้นหาล่าม ===
 const uid = useId()
@@ -41,7 +42,7 @@ const visibleStaffList = computed(() => {
 })
 
 function shiftBadgeFor(person) {
-  if (person.shiftType === 'ot') return { label: 'OT', severity: 'info' }
+  if (person.shiftType === 'ot') return { label: 'OT', severity: 'secondary', toneClass: 'tone-ot border' }
   if (person.shiftType === 'flex') return { label: 'Flex', severity: 'secondary' }
   if (person.shiftType === 'leave') return { label: 'ลา', severity: 'danger' }
   return null
@@ -161,6 +162,7 @@ function resetFilters() {
                     v-if="shiftBadgeFor(person)"
                     :value="shiftBadgeFor(person).label"
                     :severity="shiftBadgeFor(person).severity"
+                    :class="shiftBadgeFor(person).toneClass"
                     rounded
                   />
                 </label>

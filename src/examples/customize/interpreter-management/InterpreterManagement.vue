@@ -1,6 +1,5 @@
 <script setup>
-import { computed, ref } from 'vue'
-import Badge from 'primevue/badge'
+import { ref } from 'vue'
 import Button from 'primevue/button'
 import Message from 'primevue/message'
 import DeleteInterpreterDialog from './DeleteInterpreterDialog.vue'
@@ -10,6 +9,7 @@ import LeaveTabPanel from './LeaveTabPanel.vue'
 import OtFlexTabPanel from './OtFlexTabPanel.vue'
 import ShiftLeaveDialog from './ShiftLeaveDialog.vue'
 import { useInterpreterManagement } from './useInterpreterManagement'
+import '../shared/tokens.css'
 
 // === สถานะและตัวควบคุมจาก Composable ===
 const { state, views, actions } = useInterpreterManagement()
@@ -21,9 +21,7 @@ const {
   shiftFilter,
   statusFilter,
   selectedId,
-  otRequests,
   activeOtFlex,
-  leaveRequests,
   approvedLeaves,
   feedbackMessage,
   teamOtLimit,
@@ -33,15 +31,11 @@ const {
   selectedInterpreter,
   selectedQueues,
   otHoursApproved,
-  otHoursPending,
   otTimelineRows,
 } = views
 const {
   saveInterpreter,
   deleteInterpreter,
-  approveOtRequest,
-  approveLeaveRequest,
-  rejectLeaveRequest,
   saveShiftOrLeave,
 } = actions
 
@@ -52,9 +46,6 @@ const shiftVisible = ref(false)
 const shiftTargetId = ref('kai')
 const deleteVisible = ref(false)
 const deletingInterpreter = ref(null)
-
-const otFlexCount = computed(() => otRequests.value.length + activeOtFlex.value.length)
-const leaveTotalCount = computed(() => leaveRequests.value.length + approvedLeaves.value.length)
 
 function openAddDialog() {
   editingInterpreter.value = null
@@ -95,7 +86,7 @@ function openDeleteDialog(person) {
           size="small"
           :text="activeTab !== 'ot-flex'"
           :severity="activeTab === 'ot-flex' ? undefined : 'secondary'"
-          :label="`OT & Flex ${otFlexCount}`"
+          :label="`OT & Flex ${activeOtFlex.length}`"
           @click="activeTab = 'ot-flex'"
         />
         <Button
@@ -103,13 +94,9 @@ function openDeleteDialog(person) {
           size="small"
           :text="activeTab !== 'leave'"
           :severity="activeTab === 'leave' ? undefined : 'secondary'"
+          :label="`วันลา ${approvedLeaves.length}`"
           @click="activeTab = 'leave'"
-        >
-          <span class="d-inline-flex align-items-center gap-2">
-            <span>วันลา {{ leaveTotalCount }}</span>
-            <Badge v-if="leaveRequests.length" :value="leaveRequests.length" severity="warn" size="small" />
-          </span>
-        </Button>
+        />
       </div>
 
       <div class="d-flex flex-wrap align-items-center gap-2">
@@ -145,24 +132,18 @@ function openDeleteDialog(person) {
     <OtFlexTabPanel
       v-else-if="activeTab === 'ot-flex'"
       :interpreter-map="interpreterMap"
-      :ot-requests="otRequests"
       :active-ot-flex="activeOtFlex"
       :ot-hours-approved="otHoursApproved"
-      :ot-hours-pending="otHoursPending"
       :team-ot-limit="teamOtLimit"
       :ot-timeline-rows="otTimelineRows"
-      @approve-ot="approveOtRequest"
       @open-shift="openShiftDialog"
     />
 
     <LeaveTabPanel
       v-else
       :interpreter-map="interpreterMap"
-      :leave-requests="leaveRequests"
       :approved-leaves="approvedLeaves"
       :total-staff-count="interpreters.length"
-      @approve-leave="approveLeaveRequest"
-      @reject-leave="rejectLeaveRequest"
       @open-shift="openShiftDialog"
     />
 

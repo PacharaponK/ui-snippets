@@ -1,0 +1,105 @@
+<script setup>
+import { computed } from 'vue'
+import Button from 'primevue/button'
+import MultiSelect from 'primevue/multiselect'
+import SelectButton from 'primevue/selectbutton'
+import { periodOptions } from './reportSeedData'
+import { toneMeta } from './reportMetrics'
+
+// === Props & Events ===
+const props = defineProps({
+  period: { type: String, required: true },
+  rangeLabel: { type: String, required: true },
+  canPrev: { type: Boolean, default: false },
+  canNext: { type: Boolean, default: false },
+  interpreterOptions: { type: Array, required: true },
+  selectedIds: { type: Array, required: true },
+  legend: { type: Array, required: true },
+})
+
+const emit = defineEmits(['update:period', 'update:selectedIds', 'shift-range', 'export'])
+
+const filterLabel = computed(() => {
+  const total = props.interpreterOptions.length
+  const count = props.selectedIds.length
+  return count === total ? `ล่าม: ทั้งหมด (${total})` : `ล่าม: ${count}/${total} คน`
+})
+</script>
+
+<template>
+  <div class="report-toolbar d-flex align-items-center flex-wrap gap-2 bg-white border rounded-3 p-2">
+    <SelectButton
+      :model-value="period"
+      :options="periodOptions"
+      option-label="label"
+      option-value="value"
+      :allow-empty="false"
+      size="small"
+      aria-label="ช่วงเวลารายงาน"
+      @update:model-value="emit('update:period', $event)"
+    />
+
+    <div class="d-inline-flex align-items-center border rounded-2 bg-white" role="group" aria-label="เลือกช่วงวันที่">
+      <Button
+        icon="bi bi-chevron-left"
+        text
+        severity="secondary"
+        size="small"
+        :disabled="!canPrev"
+        aria-label="ช่วงก่อนหน้า"
+        @click="emit('shift-range', -1)"
+      />
+      <span class="small fw-semibold text-body-emphasis text-center text-nowrap px-2" style="min-width: 11.5rem">
+        {{ rangeLabel }}
+      </span>
+      <Button
+        icon="bi bi-chevron-right"
+        text
+        severity="secondary"
+        size="small"
+        :disabled="!canNext"
+        aria-label="ช่วงถัดไป"
+        @click="emit('shift-range', 1)"
+      />
+    </div>
+
+    <MultiSelect
+      :model-value="selectedIds"
+      :options="interpreterOptions"
+      option-label="name"
+      option-value="id"
+      filter
+      filter-placeholder="ค้นหาล่าม"
+      :show-toggle-all="true"
+      size="small"
+      class="report-interpreter-filter"
+      aria-label="กรองล่าม"
+      @update:model-value="emit('update:selectedIds', $event)"
+    >
+      <template #value>
+        <span class="small fw-medium">{{ filterLabel }}</span>
+      </template>
+    </MultiSelect>
+
+    <Button severity="secondary" outlined size="small" label="ส่งออก CSV" @click="emit('export')">
+      <template #icon><i class="bi bi-download me-1" aria-hidden="true"></i></template>
+    </Button>
+
+    <ul class="d-flex flex-wrap align-items-center gap-2 list-unstyled mb-0 ms-xl-auto" aria-label="เกณฑ์สีภาระงาน">
+      <li
+        v-for="item in legend"
+        :key="item.text"
+        class="d-inline-flex align-items-center gap-1 border rounded-2 px-2 py-1 fw-semibold"
+        :class="toneMeta[item.tone].className"
+        style="font-size: 0.7rem"
+      >
+        <i class="bi bi-circle-fill" style="font-size: 0.45rem" aria-hidden="true"></i>
+        {{ item.text }}
+      </li>
+    </ul>
+  </div>
+</template>
+
+<style scoped>
+.report-interpreter-filter { min-width: 10.5rem; }
+</style>

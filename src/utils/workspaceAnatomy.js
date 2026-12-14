@@ -46,9 +46,12 @@ export const ROLE_META = {
 const ROLE_ORDER = Object.keys(ROLE_META)
 
 const PRIMEVUE_DISPLAY_NAMES = {
+  columngroup: 'ColumnGroup',
+  datatable: 'DataTable',
   iconfield: 'IconField',
   inputicon: 'InputIcon',
   inputtext: 'InputText',
+  multiselect: 'MultiSelect',
   overlaybadge: 'OverlayBadge',
   popover: 'Popover',
   progressbar: 'ProgressBar',
@@ -149,6 +152,17 @@ export function extractRequirements(example = {}) {
       label: 'PrimeVue v4',
       detail: primevueImports.map(formatPrimeVueName).join(', '),
       imports: primevueImports,
+      kind: 'ui',
+    })
+  }
+
+  const echartsImports = deps.filter(dep => dep === 'echarts' || dep.startsWith('echarts/')).sort()
+  if (echartsImports.length) {
+    requirements.push({
+      id: 'echarts',
+      label: 'Apache ECharts',
+      detail: 'Bar charts & markLine (echarts/core tree-shaken)',
+      imports: echartsImports,
       kind: 'ui',
     })
   }

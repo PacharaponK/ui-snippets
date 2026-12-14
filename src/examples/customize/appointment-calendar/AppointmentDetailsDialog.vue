@@ -48,6 +48,7 @@ const statusBorders = {
   <Dialog
     :visible="visible"
     modal
+    class="rounded-4 overflow-hidden"
     :style="{ width: 'min(30rem, 94vw)' }"
     @update:visible="emit('update:visible', $event)"
   >
@@ -61,6 +62,7 @@ const statusBorders = {
           v-if="entry"
           :value="statuses[status]"
           :severity="statusSeverities[status] || 'secondary'"
+          :class="{ 'tone-ot border': status === 'ot' }"
           rounded
         />
       </div>

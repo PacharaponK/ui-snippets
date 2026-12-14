@@ -257,7 +257,7 @@ function daySummaryText(day) {
       <li data-status="confirmed">ยืนยันแล้ว</li>
       <li data-status="pending">รอยืนยัน</li>
       <li data-status="completed">เสร็จสิ้น</li>
-      <li data-status="blocked">พักเที่ยง / ไม่ว่าง</li>
+      <li data-status="blocked">ไม่ว่าง</li>
       <li data-status="holiday">วันหยุดพิเศษ</li>
     </ul>
     <span>เลื่อนแนวนอนดูครบ 5 วันต่อแถว (จ.–ศ.) · คลิกหัววันเพื่อเปิดมุมมองรายวันเต็ม</span>

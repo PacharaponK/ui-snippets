@@ -112,6 +112,22 @@ test('collectWorkspaceFiles auto-traces only dependencies used by each customize
   assert.ok(mgmtWs.workspaceFiles.map(file => file.path).includes('shared/scheduleData.js'))
   assert.ok(mgmtWs.workspaceFiles.map(file => file.path).includes('interpreter-management/OtFlexTabPanel.vue'))
   assert.ok(mgmtWs.workspaceFiles.map(file => file.path).includes('interpreter-management/LeaveTabPanel.vue'))
+
+  const reportPath = fileURLToPath(new URL('../src/examples/customize/interpreter-report/InterpreterReport.vue', import.meta.url))
+  const reportWs = await collectWorkspaceFiles(reportPath)
+  const reportFiles = reportWs.workspaceFiles.map(file => file.path)
+  for (const expected of [
+    'interpreter-report/ReportChart.vue',
+    'interpreter-report/ReportHoursTable.vue',
+    'interpreter-report/reportMetrics.js',
+    'interpreter-report/reportSeedData.js',
+    'shared/scheduleData.js',
+    'shared/tokens.css',
+  ]) {
+    assert.ok(reportFiles.includes(expected), expected)
+  }
+  assert.ok(reportWs.externalDependencies.includes('echarts/core'))
+  assert.ok(reportWs.externalDependencies.includes('primevue/datatable'))
 })
 
 test('collectWorkspaceFiles handles circular JS imports without infinite recursion', async () => {

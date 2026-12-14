@@ -6,7 +6,6 @@ import Card from 'primevue/card'
 import IconField from 'primevue/iconfield'
 import InputIcon from 'primevue/inputicon'
 import InputText from 'primevue/inputtext'
-import ProgressBar from 'primevue/progressbar'
 import Select from 'primevue/select'
 import Tag from 'primevue/tag'
 import { shiftFilterOptions, statusFilterOptions } from './managementSeedData'
@@ -36,7 +35,7 @@ const uid = useId()
 
 function shiftTagFor(person) {
   if (person.shiftType === 'ot' && person.otInfo) {
-    return { label: `OT 17:00–18:00`, severity: 'info' }
+    return { label: `OT 17:00–18:00`, severity: 'secondary', toneClass: 'tone-ot border' }
   }
   if (person.shiftType === 'flex') return { label: 'Flex Shift', severity: 'info' }
   if (person.shiftType === 'leave') return { label: person.leaveLabel || 'ลางาน', severity: 'danger' }
@@ -125,6 +124,7 @@ function shiftTagFor(person) {
                         v-if="shiftTagFor(person)"
                         :value="shiftTagFor(person).label"
                         :severity="shiftTagFor(person).severity"
+                        :class="shiftTagFor(person).toneClass"
                         rounded
                       />
                       <span v-else class="text-body-tertiary">· กะปกติ</span>
@@ -213,37 +213,11 @@ function shiftTagFor(person) {
               <div class="small text-body-secondary mb-2">
                 เวลาปฏิบัติงานมาตรฐาน: {{ selectedInterpreter.shiftLabel }} น. ({{ selectedInterpreter.shiftType === 'flex' ? 'Flex Shift' : 'กะปกติ' }})
               </div>
-              <div v-if="selectedInterpreter.otInfo" class="border border-primary-subtle bg-primary-subtle rounded-3 p-2">
-                <div class="small fw-semibold text-primary-emphasis">
+              <div v-if="selectedInterpreter.otInfo" class="tone-ot border rounded-3 p-2">
+                <div class="small fw-semibold" style="color: var(--ot-title)">
                   ● OT ล่วงเวลาวันนี้ · 17:00 – 18:00 (+{{ selectedInterpreter.otInfo.hours }} ชม.)
                 </div>
-                <div class="text-primary" style="font-size: 0.72rem">{{ selectedInterpreter.otInfo.note }}</div>
-              </div>
-            </div>
-
-            <div class="d-grid gap-2">
-              <div class="small fw-bold">สิทธิ์วันลาคงเหลือประจำปี</div>
-              <div>
-                <div class="d-flex justify-content-between small mb-1">
-                  <span class="text-body-secondary">ลาพักร้อนคงเหลือ</span>
-                  <span class="fw-semibold">{{ selectedInterpreter.annualLeave.left }} / {{ selectedInterpreter.annualLeave.total }} วัน</span>
-                </div>
-                <ProgressBar
-                  :value="(selectedInterpreter.annualLeave.left / selectedInterpreter.annualLeave.total) * 100"
-                  :show-value="false"
-                  style="height: 0.38rem"
-                />
-              </div>
-              <div>
-                <div class="d-flex justify-content-between small mb-1">
-                  <span class="text-body-secondary">ลากิจคงเหลือ</span>
-                  <span class="fw-semibold">{{ selectedInterpreter.personalLeave.left }} / {{ selectedInterpreter.personalLeave.total }} วัน</span>
-                </div>
-                <ProgressBar
-                  :value="(selectedInterpreter.personalLeave.left / selectedInterpreter.personalLeave.total) * 100"
-                  :show-value="false"
-                  style="height: 0.38rem"
-                />
+                <div class="text-ot" style="font-size: 0.72rem">{{ selectedInterpreter.otInfo.note }}</div>
               </div>
             </div>
 

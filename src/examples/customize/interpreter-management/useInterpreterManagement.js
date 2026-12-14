@@ -4,8 +4,6 @@ import {
   buildInitialInterpreters,
   initialActiveOtFlex,
   initialApprovedLeaves,
-  initialLeaveRequests,
-  initialOtRequests,
   staffTodayQueues,
 } from './managementSeedData'
 
@@ -18,9 +16,7 @@ export function useInterpreterManagement() {
   const statusFilter = ref('all')
   const selectedId = ref('kai')
 
-  const otRequests = ref(initialOtRequests.map(item => ({ ...item })))
   const activeOtFlex = ref(initialActiveOtFlex.map(item => ({ ...item })))
-  const leaveRequests = ref(initialLeaveRequests.map(item => ({ ...item })))
   const approvedLeaves = ref(initialApprovedLeaves.map(item => ({ ...item })))
   const feedbackMessage = ref('')
   const teamOtLimit = 20
@@ -61,10 +57,6 @@ export function useInterpreterManagement() {
     activeOtFlex.value
       .filter(item => item.kind === 'ot')
       .reduce((sum, item) => sum + (item.hours || 0), 0),
-  )
-
-  const otHoursPending = computed(() =>
-    otRequests.value.reduce((sum, item) => sum + (item.hours || 0), 0),
   )
 
   const otTimelineRows = computed(() => {
@@ -155,8 +147,6 @@ export function useInterpreterManagement() {
       hoursToday: 0,
       langPair: 'EN ↔ TH',
       roleLabel: 'ล่ามภาษาอังกฤษ–ไทย',
-      annualLeave: { left: 10, total: 10 },
-      personalLeave: { left: 6, total: 6 },
       note: payload.note || '',
     }
     nextCodeSeq += 1
@@ -168,9 +158,7 @@ export function useInterpreterManagement() {
   function deleteInterpreter(id) {
     const target = interpreterMap.value[id]
     interpreters.value = interpreters.value.filter(item => item.id !== id)
-    otRequests.value = otRequests.value.filter(item => item.staffId !== id)
     activeOtFlex.value = activeOtFlex.value.filter(item => item.staffId !== id)
-    leaveRequests.value = leaveRequests.value.filter(item => item.staffId !== id)
     approvedLeaves.value = approvedLeaves.value.filter(item => item.staffId !== id)
     if (selectedId.value === id) {
       selectedId.value = interpreters.value[0]?.id ?? ''
@@ -180,58 +168,7 @@ export function useInterpreterManagement() {
     }
   }
 
-  // === จัดการ OT / Flex และวันลา ===
-  function approveOtRequest(reqId) {
-    const req = otRequests.value.find(item => item.id === reqId)
-    if (!req) return
-    otRequests.value = otRequests.value.filter(item => item.id !== reqId)
-    activeOtFlex.value.unshift({
-      id: `active-${nextActionSeq++}`,
-      staffId: req.staffId,
-      kind: 'ot',
-      badgeLabel: 'OT ล่วงเวลา',
-      dateLabel: req.dateLabel,
-      timeLabel: req.timeLabel,
-      note: req.reason,
-      hours: req.hours,
-    })
-    const target = interpreterMap.value[req.staffId]
-    if (target) {
-      target.shiftType = 'ot'
-      target.otInfo = { start: 1020, end: 1140, title: 'OT · ล่วงเวลา', note: req.reason, hours: req.hours }
-      feedbackMessage.value = `อนุมัติ OT ของ ${target.name} (${req.timeLabel}) เรียบร้อยแล้ว`
-    }
-  }
-
-  function approveLeaveRequest(reqId) {
-    const req = leaveRequests.value.find(item => item.id === reqId)
-    if (!req) return
-    leaveRequests.value = leaveRequests.value.filter(item => item.id !== reqId)
-    approvedLeaves.value.unshift({
-      id: `leave-app-${nextActionSeq++}`,
-      staffId: req.staffId,
-      leaveType: req.leaveType,
-      dateLabel: req.dateLabel,
-      shortDay: req.shortDay,
-      shortMonth: req.shortMonth,
-      scheduleStatus: 'บล็อกตารางตามช่วงเวลาแล้ว',
-      note: req.reason,
-    })
-    const target = interpreterMap.value[req.staffId]
-    if (target) {
-      feedbackMessage.value = `อนุมัติวันลาของ ${target.name} (${req.dateLabel}) เรียบร้อยแล้ว`
-    }
-  }
-
-  function rejectLeaveRequest(reqId) {
-    const req = leaveRequests.value.find(item => item.id === reqId)
-    leaveRequests.value = leaveRequests.value.filter(item => item.id !== reqId)
-    const target = req ? interpreterMap.value[req.staffId] : null
-    if (target) {
-      feedbackMessage.value = `ปฏิเสธคำขอวันลาของ ${target.name} แล้ว`
-    }
-  }
-
+  // === จัดการ OT / Flex และวันลาโดยผู้จัดการ ===
   function saveShiftOrLeave(payload) {
     const target = interpreterMap.value[payload.staffId]
     if (!target) return
@@ -301,9 +238,7 @@ export function useInterpreterManagement() {
       shiftFilter,
       statusFilter,
       selectedId,
-      otRequests,
       activeOtFlex,
-      leaveRequests,
       approvedLeaves,
       feedbackMessage,
       teamOtLimit,
@@ -313,15 +248,11 @@ export function useInterpreterManagement() {
       selectedInterpreter,
       selectedQueues,
       otHoursApproved,
-      otHoursPending,
       otTimelineRows,
     },
     actions: {
       saveInterpreter,
       deleteInterpreter,
-      approveOtRequest,
-      approveLeaveRequest,
-      rejectLeaveRequest,
       saveShiftOrLeave,
     },
   }

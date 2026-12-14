@@ -73,6 +73,7 @@ function submit() {
   <Dialog
     :visible="visible"
     modal
+    class="rounded-4 overflow-hidden"
     :style="{ width: 'min(30rem, 94vw)' }"
     @update:visible="emit('update:visible', $event)"
   >

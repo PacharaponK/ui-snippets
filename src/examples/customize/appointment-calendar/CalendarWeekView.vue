@@ -180,10 +180,10 @@ const badgeSeverities = {
 
 .week-timeline-bar { display: flex; height: 0.55rem; background: var(--p-surface-100, #f1f5f9); }
 .week-seg-available { background: #e2e8f0; }
-.week-seg-confirmed { background: #10b981; }
-.week-seg-pending { background: #f59e0b; }
-.week-seg-completed { background: #a855f7; }
-.week-seg-blocked { background: repeating-linear-gradient(135deg, #cbd5e1 0 3px, #f1f5f9 3px 5px); }
+.week-seg-confirmed { background: #059669; }
+.week-seg-pending { background: #d97706; }
+.week-seg-completed { background: #94a3b8; }
+.week-seg-blocked { background: #475569; }
 
 @media (max-width: 900px) {
   .schedule-scroll { overflow-x: auto; }

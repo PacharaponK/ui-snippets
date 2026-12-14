@@ -1,0 +1,73 @@
+<script setup>
+import { computed } from 'vue'
+import Card from 'primevue/card'
+import Message from 'primevue/message'
+import ReportChart from './ReportChart.vue'
+import ReportHoursTable from './ReportHoursTable.vue'
+import ReportInsightPanel from './ReportInsightPanel.vue'
+import ReportKpiCards from './ReportKpiCards.vue'
+import ReportMarkLegend from './ReportMarkLegend.vue'
+import ReportToolbar from './ReportToolbar.vue'
+import { buildPersonBarOption } from './reportChartOptions'
+import { useInterpreterReport } from './useInterpreterReport'
+import '../shared/tokens.css'
+
+// === Props ===
+const props = defineProps({
+  initialPeriod: { type: String, default: 'daily' },
+})
+
+// === สถานะและตัวควบคุมจาก Composable ===
+const { state, views, actions } = useInterpreterReport({ initialPeriod: props.initialPeriod })
+const { period, selectedIds, feedbackMessage } = state
+const { report, canPrev, canNext, interpreterOptions } = views
+const { shiftRange, setSelectedIds, exportCsv } = actions
+
+// สร้างฟังก์ชันใหม่ทุกครั้งที่รายงานเปลี่ยน เพื่อให้ ReportChart วาดกราฟใหม่
+const barOption = computed(() => {
+  const chart = report.value.barChart
+  return (palette) => buildPersonBarOption(chart, palette)
+})
+</script>
+
+<template>
+  <section class="interpreter-report w-100 d-grid gap-3" :aria-label="`รายงานชั่วโมงปฏิบัติงานล่าม (${report.titleSuffix})`">
+    <ReportKpiCards :kpis="report.kpis" />
+
+    <ReportToolbar
+      v-model:period="period"
+      :range-label="report.rangeLabel"
+      :can-prev="canPrev"
+      :can-next="canNext"
+      :interpreter-options="interpreterOptions"
+      :selected-ids="selectedIds"
+      :legend="report.legend"
+      @update:selected-ids="setSelectedIds"
+      @shift-range="shiftRange"
+      @export="exportCsv"
+    />
+
+    <Message v-if="feedbackMessage" severity="success" closable @close="feedbackMessage = ''">
+      {{ feedbackMessage }}
+    </Message>
+
+    <div class="row g-3">
+      <div class="col-xl-7">
+        <ReportHoursTable :table="report.table" />
+      </div>
+
+      <div class="col-xl-5 d-grid gap-3 align-content-start">
+        <Card class="border shadow-none rounded-3" :pt="{ body: { class: 'p-3' } }">
+          <template #content>
+            <h3 class="fs-6 fw-semibold text-body-emphasis mb-1">{{ report.barChart.title }}</h3>
+            <p class="text-body-secondary mb-2" style="font-size: 0.72rem">{{ report.barChart.subtitle }}</p>
+            <ReportMarkLegend :marks="report.barChart.marks" />
+            <ReportChart :build-option="barOption" :aria-label="report.barChart.ariaLabel" height="20rem" />
+          </template>
+        </Card>
+
+        <ReportInsightPanel :insight="report.insight" />
+      </div>
+    </div>
+  </section>
+</template>

@@ -26,17 +26,6 @@ export const shiftSettingTypes = [
   { id: 'leave', label: 'ลางาน (Leave)' },
 ]
 
-export const initialOtRequests = [
-  {
-    id: 'ot-req-1',
-    staffId: 'leo',
-    dateLabel: 'ศ. 27 พ.ย. 2569',
-    timeLabel: '17:00 – 19:00 น. (+2 ชม.)',
-    hours: 2,
-    reason: 'เตรียมล่ามตรวจรับเครื่องจักรไลน์ B ร่วมกับทีมวิศวกร',
-  },
-]
-
 export const initialActiveOtFlex = [
   {
     id: 'active-1',
@@ -67,31 +56,6 @@ export const initialActiveOtFlex = [
     timeLabel: '07:00 – 16:00',
     note: 'ตรวจเยี่ยมโรงงานรอบเช้า',
     hours: 0,
-  },
-]
-
-export const initialLeaveRequests = [
-  {
-    id: 'leave-req-1',
-    staffId: 'owen',
-    leaveType: 'ลาพักร้อน',
-    dateLabel: 'ศ. 27 พ.ย. 2569',
-    shortDay: '27',
-    shortMonth: 'พ.ย.',
-    timeLabel: 'เต็มวัน (08:00–17:00)',
-    reason: 'ลาพักร้อนประจำปี',
-    conflictWarning: '',
-  },
-  {
-    id: 'leave-req-2',
-    staffId: 'leah',
-    leaveType: 'ลาป่วย',
-    dateLabel: 'จ. 30 พ.ย. 2569',
-    shortDay: '30',
-    shortMonth: 'พ.ย.',
-    timeLabel: 'ครึ่งเช้า (08:00–12:00)',
-    reason: 'นัดพบแพทย์ประจำเดือน',
-    conflictWarning: 'มี 1 คิวช่วง 09:00 ต้องจัดสรรล่ามแทน',
   },
 ]
 

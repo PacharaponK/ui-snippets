@@ -6,6 +6,7 @@ export const scheduleFilterPanelId = 'schedule-filter-panel'
 export const workspaceAppShellId = 'workspace-app-shell'
 export const interpreterEvaluationId = 'interpreter-evaluation'
 export const interpreterManagementId = 'interpreter-management'
+export const interpreterReportId = 'interpreter-report'
 
 const customizeComponentIds = [
   appointmentCalendarId,
@@ -15,6 +16,7 @@ const customizeComponentIds = [
   workspaceAppShellId,
   interpreterEvaluationId,
   interpreterManagementId,
+  interpreterReportId,
 ]
 
 export function isCustomizeRoute(route) {

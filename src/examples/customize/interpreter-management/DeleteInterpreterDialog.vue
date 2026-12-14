@@ -22,6 +22,7 @@ function confirmDelete() {
   <Dialog
     :visible="visible"
     modal
+    class="rounded-4 overflow-hidden"
     :style="{ width: 'min(29rem, 94vw)' }"
     @update:visible="emit('update:visible', $event)"
   >

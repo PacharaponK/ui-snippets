@@ -37,6 +37,7 @@ test('customize component detail routes require a Customize session', () => {
     'workspace-app-shell',
     'interpreter-evaluation',
     'interpreter-management',
+    'interpreter-report',
   ]) {
     assert.equal(isCustomizeRoute({
       name: 'component',
