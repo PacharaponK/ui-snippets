@@ -273,7 +273,8 @@ function isOwnEntry(entry) {
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: repeat(var(--slot-count), var(--sched-slot-height));
+  /* แถวสุดท้ายคือแถวปิดท้าย 18:00 (นอกเวลาให้บริการ) */
+  grid-template-rows: repeat(var(--slot-count), var(--sched-slot-height)) minmax(var(--sched-slot-height), auto);
   border-right: 1px solid var(--p-surface-200, #e2e8f0);
 }
 
@@ -296,6 +297,16 @@ function isOwnEntry(entry) {
     repeating-linear-gradient(to bottom, var(--p-surface-200, #e2e8f0) 0 1px, transparent 1px calc(4 * var(--sched-slot-height))),
     repeating-linear-gradient(to bottom, var(--p-surface-100, #f1f5f9) 0 1px, transparent 1px var(--sched-slot-height)),
     #fff;
+}
+
+/* แถวปิดท้ายหลัง 18:00 เป็นสีเทาเหมือนช่วงนอกกะ */
+.staff-lane::after {
+  grid-column: 1;
+  grid-row: -2 / -1;
+  border-top: 1px solid var(--p-surface-200, #e2e8f0);
+  background: rgba(241, 245, 249, 0.85);
+  content: '';
+  pointer-events: none;
 }
 
 .off-shift-band {
