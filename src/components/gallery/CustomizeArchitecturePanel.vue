@@ -619,11 +619,13 @@ function nodeStateClass(node) {
 .setup-guide {
   display: grid;
   gap: 1rem;
-  max-width: 62rem;
+  width: 100%;
+  min-width: 0;
 }
 
 .setup-card {
-  padding: 1.15rem 1.25rem;
+  min-width: 0;
+  padding: 1.2rem 1.35rem;
   border: 1px solid var(--line);
   border-radius: 0.75rem;
   background: var(--white);
@@ -642,6 +644,7 @@ function nodeStateClass(node) {
 }
 
 .setup-lead {
+  max-width: 72ch;
   margin: 0.25rem 0 0;
   color: var(--muted);
   font-size: 0.78rem;
@@ -768,6 +771,7 @@ function nodeStateClass(node) {
 }
 
 .setup-note {
+  max-width: 72ch;
   margin-top: 0.4rem;
   color: var(--muted);
   font-size: 0.74rem;
@@ -896,6 +900,7 @@ function nodeStateClass(node) {
 .api-notes-list {
   display: grid;
   gap: 0.32rem;
+  max-width: 72ch;
   padding-left: 1.15rem;
   color: var(--muted);
   font-size: 0.76rem;
@@ -982,6 +987,7 @@ function nodeStateClass(node) {
 }
 
 .setup-guide-hint {
+  max-width: 72ch;
   color: var(--muted);
   font-size: 0.74rem;
   line-height: 1.45;
