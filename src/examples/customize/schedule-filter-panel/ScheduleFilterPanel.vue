@@ -16,13 +16,20 @@ const props = defineProps({
   staffList: { type: Array, default: () => staff },
   /** รายการตัวเลือกสถานะพร้อมจุดสีและจำนวน */
   statuses: { type: Array, default: () => statusItems },
+  /** ซิงก์บทบาทจากภายนอก (ใช้เมื่อฝังร่วมกับหน้าปฏิทิน) */
+  role: { type: String, default: '' },
+  /** แสดงตัวสลับบทบาท ผู้จัดการ/ลูกค้า ด้านบน */
+  showRoleSwitch: { type: Boolean, default: true },
 })
 
 const emit = defineEmits(['change'])
 
 // === สถานะตัวกรองและการค้นหาล่าม ===
 const uid = useId()
-const roleMode = ref(props.initialRole)
+const roleMode = ref(props.role || props.initialRole)
+watch(() => props.role, value => {
+  if (value && value !== roleMode.value) roleMode.value = value
+})
 const roleOptions = [
   { id: 'manager', label: 'ผู้จัดการ' },
   { id: 'customer', label: 'ลูกค้า' },
@@ -71,7 +78,7 @@ function resetFilters() {
 
 <template>
   <section class="filter-panel-wrap indigo-theme w-100 mx-auto" style="max-width: 17.5rem" aria-label="ตัวกรองตารางจองล่าม">
-    <div class="d-flex justify-content-center mb-3">
+    <div v-if="showRoleSwitch" class="d-flex justify-content-center mb-3">
       <SelectButton
         v-model="roleMode"
         :options="roleOptions"

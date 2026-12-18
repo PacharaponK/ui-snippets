@@ -30,7 +30,7 @@ import {
 } from './scheduleLayout'
 import { useScheduleDrag } from './useScheduleDrag'
 
-export function useCalendarSchedule({ initialRole = 'manager', initialView = 'day' } = {}) {
+export function useCalendarSchedule({ initialRole = 'manager', initialView = 'day', filters = null } = {}) {
   // === สถานะหลักของปฏิทินและบทบาทผู้ใช้ ===
   const now = ref(new Date())
   const initialToday = new Date(now.value.getFullYear(), now.value.getMonth(), now.value.getDate())
@@ -123,16 +123,52 @@ export function useCalendarSchedule({ initialRole = 'manager', initialView = 'da
     })
   })
 
+  const visibleStaff = computed(() => {
+    const allowedIds = filters?.value?.selectedStaffIds
+    if (!Array.isArray(allowedIds)) return staff
+    const idSet = new Set(allowedIds)
+    return staff.filter(person => idSet.has(person.id))
+  })
+
+  const filteredEntries = computed(() => {
+    const current = filters?.value
+    if (!current) return entries.value
+
+    const staffSet = Array.isArray(current.selectedStaffIds) ? new Set(current.selectedStaffIds) : null
+    const statusSet = Array.isArray(current.selectedStatuses) ? new Set(current.selectedStatuses) : null
+    const query = (current.searchQuery || '').trim().toLowerCase()
+
+    return entries.value.filter(entry => {
+      if (staffSet && !staffSet.has(entry.staffId)) return false
+      if (statusSet) {
+        const statusKey = entry.status === 'blocked'
+          ? 'blocked'
+          : effectiveStatus(entry, todayKey.value, now.value)
+        if (!statusSet.has(statusKey)) return false
+      }
+      if (query) {
+        const staffName = (staffMap[entry.staffId]?.name || '').toLowerCase()
+        const hideDetails = roleMode.value === 'customer' && entry.isPrivate && entry.name !== currentCustomerName
+        const entryName = hideDetails ? '' : (entry.name || '').toLowerCase()
+        const serviceName = hideDetails ? '' : (entry.service || '').toLowerCase()
+        if (!staffName.includes(query) && !entryName.includes(query) && !serviceName.includes(query)) {
+          return false
+        }
+      }
+      return true
+    })
+  })
+
   const activeEntries = computed(() => (
     balancePreview.value && previewStage.value === 'after'
       ? balancePreview.value.previewEntries
-      : entries.value
+      : filteredEntries.value
   ))
 
   const dayEntries = computed(() => activeEntries.value.filter(entry => entry.date === selectedDateKey.value))
 
   const staffSchedule = computed(() =>
-    staff.map(person => {
+    visibleStaff.value.map(person => {
       const items = dayEntries.value
         .filter(entry => entry.staffId === person.id)
         .sort((first, second) => first.start - second.start)
@@ -162,8 +198,8 @@ export function useCalendarSchedule({ initialRole = 'manager', initialView = 'da
     const workingDays = weekDays.value.filter(day => !isSpecialHoliday(day.key))
     const basePerStaff = workingDays.length * 8
     const byStaff = Object.fromEntries(
-      staff.map(person => {
-        const items = entries.value.filter(entry =>
+      visibleStaff.value.map(person => {
+        const items = filteredEntries.value.filter(entry =>
           entry.staffId === person.id && workingDays.some(day => day.key === entry.date),
         )
         const hours = sumBookingHours(items)
@@ -172,7 +208,7 @@ export function useCalendarSchedule({ initialRole = 'manager', initialView = 'da
       }),
     )
     const teamTotal = Math.round(Object.values(byStaff).reduce((sum, item) => sum + item.hours, 0) * 10) / 10
-    return { byStaff, basePerStaff, teamTotal, teamBase: basePerStaff * staff.length }
+    return { byStaff, basePerStaff, teamTotal, teamBase: basePerStaff * visibleStaff.value.length }
   })
 
   const previewOverlay = computed(() => {
@@ -208,7 +244,7 @@ export function useCalendarSchedule({ initialRole = 'manager', initialView = 'da
     return Array.from({ length: 42 }, (_, index) => {
       const date = addDays(gridStart, index)
       const key = dateKey(date)
-      const items = entries.value.filter(entry => entry.date === key)
+      const items = filteredEntries.value.filter(entry => entry.date === key)
       const bookings = items.filter(entry => entry.status !== 'blocked')
       const confirmed = bookings.filter(entry => effectiveStatus(entry, todayKey.value, now.value) === 'confirmed').length
       const pending = bookings.filter(entry => effectiveStatus(entry, todayKey.value, now.value) === 'pending').length
@@ -252,7 +288,7 @@ export function useCalendarSchedule({ initialRole = 'manager', initialView = 'da
         const key = dateKey(date)
         const inMonth = date.getMonth() === month
         const isHoliday = isSpecialHoliday(key)
-        const items = entries.value
+        const items = filteredEntries.value
           .filter(entry => entry.date === key)
           .sort((first, second) => first.start - second.start)
         const bookings = items.filter(entry => entry.status !== 'blocked')
@@ -272,7 +308,7 @@ export function useCalendarSchedule({ initialRole = 'manager', initialView = 'da
           confirmedCount,
           completedCount,
           pendingCount,
-          staffEntries: staff.map(person => ({
+          staffEntries: visibleStaff.value.map(person => ({
             id: person.id,
             initials: person.initials,
             shortName: person.name.split(' ')[0],
@@ -325,7 +361,7 @@ export function useCalendarSchedule({ initialRole = 'manager', initialView = 'da
   })
 
   function weekCellData(dayKey, staffId) {
-    return buildWeekCellData(entries.value, dayKey, staffId, todayKey.value, now.value)
+    return buildWeekCellData(filteredEntries.value, dayKey, staffId, todayKey.value, now.value)
   }
 
   // === การนำทางและเปลี่ยนช่วงเวลา ===
@@ -505,9 +541,10 @@ export function useCalendarSchedule({ initialRole = 'manager', initialView = 'da
 
   return {
     state: { selectedDate, viewMode, roleMode, currentCustomerName, todayKey, currentMinute, now, staffMap, toastMessage, lastMove, balancePreview, previewStage },
-    views: { dateLabel, weekDays, staffSchedule, weekSummary, previewOverlay, monthCells, overviewWeeks, isSpecialHoliday, weekCellData },
+    views: { dateLabel, weekDays, visibleStaff, staffSchedule, weekSummary, previewOverlay, monthCells, overviewWeeks, isSpecialHoliday, weekCellData },
     drag,
     actions: {
+      selectDate,
       movePeriod,
       jumpToToday,
       openDayFromOverview,

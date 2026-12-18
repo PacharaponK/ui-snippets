@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import Button from 'primevue/button'
 import SelectButton from 'primevue/selectbutton'
 import '../shared/tokens.css'
@@ -29,16 +29,26 @@ const props = defineProps({
   initialRole: { type: String, default: 'manager' },
   /** มุมมองปฏิทินเริ่มต้น ('day' | 'week' | 'month' | 'overview') */
   initialView: { type: String, default: 'day' },
+  /** วันที่ที่เลือกจากภายนอก (ใช้ร่วมกับ v-model:date) */
+  date: { type: Date, default: null },
+  /** ตัวกรองจากภายนอก ({ searchQuery, selectedStatuses, selectedStaffIds }) */
+  filters: { type: Object, default: null },
 })
+
+const emit = defineEmits(['update:date', 'update:role', 'update:view'])
+
+const filtersRef = computed(() => props.filters)
 
 const { state, views, drag, actions } = useCalendarSchedule({
   initialRole: props.initialRole,
   initialView: props.initialView,
+  filters: filtersRef,
 })
 const { selectedDate, viewMode, roleMode, currentCustomerName, todayKey, currentMinute, now, staffMap, toastMessage, lastMove, balancePreview, previewStage } = state
-const { dateLabel, weekDays, staffSchedule, weekSummary, previewOverlay, monthCells, overviewWeeks, isSpecialHoliday, weekCellData } = views
+const { dateLabel, weekDays, visibleStaff, staffSchedule, weekSummary, previewOverlay, monthCells, overviewWeeks, isSpecialHoliday, weekCellData } = views
 const { dragHoverTarget, onDragStart, onDragEnd, onDropSlot } = drag
 const {
+  selectDate,
   movePeriod,
   jumpToToday,
   openDayFromOverview,
@@ -54,6 +64,16 @@ const {
   cancelAutoBalance,
   applyAutoBalance,
 } = actions
+
+watch(() => props.date, next => {
+  if (next instanceof Date && next.getTime() !== selectedDate.value.getTime()) {
+    selectDate(next)
+  }
+}, { immediate: true })
+
+watch(selectedDate, value => emit('update:date', value))
+watch(roleMode, value => emit('update:role', value))
+watch(viewMode, value => emit('update:view', value))
 
 const viewModes = computed(() => {
   const base = [
@@ -238,6 +258,7 @@ function deleteFromDetails(id) {
       :week-cell-data="weekCellData"
       :week-summary="weekSummary"
       :role-mode="roleMode"
+      :staff-list="visibleStaff"
       @open-day="openDayFromOverview"
     />
 

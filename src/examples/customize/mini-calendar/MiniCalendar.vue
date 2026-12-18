@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import Button from 'primevue/button'
 import Card from 'primevue/card'
 import SelectButton from 'primevue/selectbutton'
@@ -42,6 +42,15 @@ const selectedDate = defineModel({
 
 const cursorMonth = ref(new Date(selectedDate.value.getFullYear(), selectedDate.value.getMonth(), 1))
 const pickerMode = ref(props.initialMode)
+
+watch(selectedDate, next => {
+  if (next instanceof Date) {
+    const nextMonth = new Date(next.getFullYear(), next.getMonth(), 1)
+    if (nextMonth.getTime() !== cursorMonth.value.getTime()) {
+      cursorMonth.value = nextMonth
+    }
+  }
+})
 
 // === ช่องปฏิทิน 42 ช่องและวันหยุดพิเศษ ===
 const specialHolidayKeys = computed(() =>

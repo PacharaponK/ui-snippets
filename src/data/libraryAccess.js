@@ -1,4 +1,5 @@
 export const customizeCategoryId = 'customize'
+export const interpreterScheduleId = 'interpreter-schedule'
 export const appointmentCalendarId = 'appointment-calendar'
 export const scheduleKpiCardsId = 'schedule-kpi-cards'
 export const miniCalendarId = 'mini-calendar'
@@ -10,6 +11,7 @@ export const interpreterManagementId = 'interpreter-management'
 export const interpreterReportId = 'interpreter-report'
 
 const customizeComponentIds = [
+  interpreterScheduleId,
   appointmentCalendarId,
   scheduleKpiCardsId,
   miniCalendarId,

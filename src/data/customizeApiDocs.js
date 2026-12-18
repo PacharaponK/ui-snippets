@@ -32,12 +32,47 @@ const STATUS_ITEM_SHAPE = {
 }
 
 export const customizeApiDocs = {
+  'interpreter-schedule': {
+    mode: 'hybrid',
+    modeNote: 'รวม 4 ชิ้นส่วน (KPI Cards, MiniCalendar, ScheduleFilterPanel, AppointmentCalendar) และซิงก์ interaction ให้แล้ว — เปลี่ยนข้อมูลคิว/ล่ามเต็มชุดได้ที่ calendarSeedData.js และ shared/scheduleData.js',
+    props: {
+      initialRole: { type: "'manager' | 'customer'" },
+      initialView: { type: "'day' | 'week' | 'month' | 'overview'" },
+      showKpi: { type: 'boolean' },
+    },
+    usageWithProps: `<script setup>
+import InterpreterSchedule from './interpreter-schedule/InterpreterSchedule.vue'
+</script>
+
+<template>
+  <InterpreterSchedule
+    initial-role="manager"
+    initial-view="day"
+    :show-kpi="true"
+  />
+</template>`,
+    notes: [
+      'แถบ KPI Cards จะแสดงเฉพาะในโหมดผู้จัดการ (ซ่อนอัตโนมัติเมื่อสลับเป็นลูกค้าหรือส่ง :show-kpi="false") และซิงก์ช่วง วัน/สัปดาห์/เดือน ตามปฏิทิน',
+      'คลิกเลือกวันที่ใน MiniCalendar หรือกรองคำค้นหา/สถานะ/รายชื่อล่ามใน Filter Panel จะอัปเดตตารางหลักทันทีทุกมุมมอง',
+      'ตัวสลับบทบาทใน Filter Panel และตัวสลับช่วงเวลาใน KPI Cards ถูกซ่อนไว้เพื่อไม่ให้ซ้ำกับ Toolbar ของปฏิทิน',
+      'ปุ่ม Download ZIP จะรวมทุกโฟลเดอร์ย่อยที่เรียกใช้ (interpreter-schedule, appointment-calendar, mini-calendar, schedule-filter-panel, schedule-kpi-cards, shared) ให้อัตโนมัติ',
+    ],
+    dataShapes: [STAFF_SHAPE, STATUS_ITEM_SHAPE],
+  },
+
   'appointment-calendar': {
     mode: 'hybrid',
     modeNote: 'รับค่าเริ่มต้นผ่าน props — หากต้องการเปลี่ยนข้อมูลคิวหรือรายชื่อล่ามทั้งหมดให้เชื่อมผ่าน useCalendarSchedule.js และ shared/scheduleData.js',
     props: {
       initialRole: { type: "'manager' | 'customer'" },
       initialView: { type: "'day' | 'week' | 'month' | 'overview'" },
+      date: { type: 'Date | null' },
+      filters: { type: '{ searchQuery?, selectedStatuses?, selectedStaffIds? } | null' },
+    },
+    emits: {
+      'update:date': { payload: 'Date', description: 'ส่งเมื่อวันที่ที่เลือกเปลี่ยน' },
+      'update:role': { payload: "'manager' | 'customer'", description: 'ส่งเมื่อสลับบทบาทผู้จัดการ/ลูกค้า' },
+      'update:view': { payload: "'day' | 'week' | 'month' | 'overview'", description: 'ส่งเมื่อสลับมุมมองปฏิทิน' },
     },
     usageWithProps: `<script setup>
 import AppointmentCalendar from './appointment-calendar/AppointmentCalendar.vue'
@@ -85,6 +120,8 @@ import AppointmentCalendar from './appointment-calendar/AppointmentCalendar.vue'
     props: {
       periods: { type: 'KpiPeriod[]', defaultLabel: 'defaultKpiPeriods' },
       initialPeriod: { type: "'day' | 'week' | 'month' | 'management'" },
+      period: { type: "'day' | 'week' | 'month' | 'management' | ''" },
+      showPeriodSwitch: { type: 'boolean' },
     },
     emits: {
       change: { payload: 'string', description: 'ส่ง id ของช่วงเวลาใหม่เมื่อผู้ใช้สลับ SelectButton' },
@@ -189,6 +226,8 @@ const pickedDate = ref(new Date())
       initialRole: { type: "'manager' | 'customer'" },
       staffList: { type: 'StaffMember[]', defaultLabel: 'staff' },
       statuses: { type: 'StatusOption[]', defaultLabel: 'statusItems' },
+      role: { type: "'manager' | 'customer' | ''" },
+      showRoleSwitch: { type: 'boolean' },
     },
     emits: {
       change: {

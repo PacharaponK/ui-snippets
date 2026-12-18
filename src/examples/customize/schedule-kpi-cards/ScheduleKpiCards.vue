@@ -12,11 +12,18 @@ const props = defineProps({
   periods: { type: Array, default: () => defaultKpiPeriods },
   /** ช่วงเวลาเริ่มต้นที่เลือก ('day' | 'week' | 'month' | 'management') */
   initialPeriod: { type: String, default: 'day' },
+  /** ควบคุมช่วงเวลาจากภายนอก (ใช้เมื่อฝังร่วมกับหน้าปฏิทิน) */
+  period: { type: String, default: '' },
+  /** แสดงแถบหัวข้อและตัวสลับช่วงเวลาด้านบน */
+  showPeriodSwitch: { type: Boolean, default: true },
 })
 
 const emit = defineEmits(['change'])
 
-const selectedPeriod = ref(props.initialPeriod)
+const selectedPeriod = ref(props.period || props.initialPeriod)
+watch(() => props.period, value => {
+  if (value && value !== selectedPeriod.value) selectedPeriod.value = value
+})
 watch(selectedPeriod, value => emit('change', value))
 const metrics = computed(() => props.periods.find(item => item.id === selectedPeriod.value) ?? props.periods[0])
 
@@ -84,7 +91,7 @@ const progressPt = computed(() => (
 
 <template>
   <section class="schedule-kpi-section indigo-theme w-100" aria-label="สรุปสถิติการจองล่าม">
-    <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+    <div v-if="showPeriodSwitch" class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
       <span class="fw-semibold" style="color: #64748b; font-size: 0.75rem">ภาพรวมตัวเลขสำคัญ</span>
       <SelectButton
         v-model="selectedPeriod"

@@ -30,6 +30,7 @@ test('guests cannot fetch Customize bundles', async () => {
 
 test('customize component detail routes require a Customize session', () => {
   for (const id of [
+    'interpreter-schedule',
     'appointment-calendar',
     'schedule-kpi-cards',
     'mini-calendar',

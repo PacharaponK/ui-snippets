@@ -14,6 +14,7 @@ defineProps({
   weekCellData: { type: Function, required: true },
   weekSummary: { type: Object, default: null },
   roleMode: { type: String, default: 'manager' },
+  staffList: { type: Array, default: () => staff },
 })
 
 const emit = defineEmits(['open-day'])
@@ -33,12 +34,12 @@ function badgeTone(kind) {
 
 <template>
   <div class="schedule-scroll" role="region" aria-label="ภาพรวมตารางรายสัปดาห์" tabindex="0">
-    <div class="week-grid" :style="{ '--staff-count': staff.length }">
+    <div class="week-grid" :style="{ '--staff-count': staffList.length }">
       <div class="week-corner">
         <span class="fw-bold" style="font-size: 0.8rem; color: #0f172a">วันที่</span>
         <span style="font-size: 0.64rem; color: #64748b">{{ monthShortFormat.format(selectedDate) }}</span>
       </div>
-      <div v-for="person in staff" :key="person.id" class="week-staff-heading">
+      <div v-for="person in staffList" :key="person.id" class="week-staff-heading">
         <div class="d-flex align-items-center gap-2">
           <Avatar
             :label="person.initials"
@@ -70,14 +71,14 @@ function badgeTone(kind) {
         <div
           v-if="isSpecialHoliday(day.key)"
           class="week-holiday-banner d-flex align-items-center justify-content-center"
-          :style="{ gridColumn: `2 / span ${staff.length}` }"
+          :style="{ gridColumn: `2 / span ${staffList.length}` }"
         >
           <Tag value="วันหยุดพิเศษ" class="status-pill px-3 py-1" data-tone="holiday" style="font-size: 0.75rem; font-weight: 500" />
         </div>
 
         <template v-else>
           <button
-            v-for="person in staff"
+            v-for="person in staffList"
             :key="`${day.key}-${person.id}`"
             type="button"
             class="week-cell"
@@ -117,7 +118,7 @@ function badgeTone(kind) {
           <span class="fw-bold text-body-emphasis" style="font-size: 0.68rem">รวม ชม. สัปดาห์นี้</span>
           <span class="text-body-secondary" style="font-size: 0.6rem">{{ weekSummary.teamTotal }} / {{ weekSummary.teamBase }} ชม.</span>
         </div>
-        <div v-for="person in staff" :key="`wsum-${person.id}`" class="week-summary-cell">
+        <div v-for="person in staffList" :key="`wsum-${person.id}`" class="week-summary-cell">
           <template v-for="stat in [weekSummary.byStaff[person.id]]" :key="person.id">
             <div class="d-flex align-items-center justify-content-between gap-1">
               <span class="fw-bold text-body-emphasis text-nowrap" style="font-size: 0.68rem">{{ formatHoursShort(stat.hours) }}</span>

@@ -151,6 +151,22 @@ test('collectWorkspaceFiles auto-traces only dependencies used by each customize
   }
   assert.ok(fbWs.externalDependencies.includes('primevue/datatable'))
   assert.ok(fbWs.externalDependencies.includes('primevue/progressbar'))
+
+  const schedPagePath = fileURLToPath(new URL('../src/examples/customize/interpreter-schedule/InterpreterSchedule.vue', import.meta.url))
+  const schedPageWs = await collectWorkspaceFiles(schedPagePath)
+  const schedPageFiles = schedPageWs.workspaceFiles.map(file => file.path)
+  for (const expected of [
+    'interpreter-schedule/InterpreterSchedule.vue',
+    'appointment-calendar/AppointmentCalendar.vue',
+    'schedule-kpi-cards/ScheduleKpiCards.vue',
+    'mini-calendar/MiniCalendar.vue',
+    'schedule-filter-panel/ScheduleFilterPanel.vue',
+    'shared/scheduleData.js',
+    'shared/dateUtils.js',
+    'shared/tokens.css',
+  ]) {
+    assert.ok(schedPageFiles.includes(expected), `Expected ${expected} in InterpreterSchedule workspace`)
+  }
 })
 
 test('collectWorkspaceFiles handles circular JS imports without infinite recursion', async () => {
