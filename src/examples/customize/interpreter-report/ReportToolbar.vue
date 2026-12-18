@@ -17,7 +17,7 @@ const props = defineProps({
   legend: { type: Array, required: true },
 })
 
-const emit = defineEmits(['update:period', 'update:selectedIds', 'shift-range', 'export'])
+const emit = defineEmits(['update:period', 'update:selectedIds', 'shift-range', 'export', 'balance'])
 
 const filterLabel = computed(() => {
   const total = props.interpreterOptions.length
@@ -81,22 +81,30 @@ const filterLabel = computed(() => {
       </template>
     </MultiSelect>
 
-    <Button severity="secondary" outlined size="small" label="ส่งออก CSV" @click="emit('export')">
-      <template #icon><i class="bi bi-download me-1" aria-hidden="true"></i></template>
-    </Button>
-
     <ul class="d-flex flex-wrap align-items-center gap-2 list-unstyled mb-0 ms-xl-auto" aria-label="เกณฑ์สีภาระงาน">
       <li
         v-for="item in legend"
         :key="item.text"
-        class="d-inline-flex align-items-center gap-1 border rounded-2 px-2 py-1 fw-semibold"
+        class="d-inline-flex align-items-center gap-1 border rounded-pill px-2 py-1 fw-semibold"
         :class="toneMeta[item.tone].className"
         style="font-size: 0.7rem"
       >
-        <i class="bi bi-circle-fill" style="font-size: 0.45rem" aria-hidden="true"></i>
+        <i class="bi bi-circle-fill" style="font-size: 0.42rem" aria-hidden="true"></i>
         {{ item.text }}
       </li>
     </ul>
+
+    <Button severity="secondary" outlined size="small" label="ส่งออก CSV" @click="emit('export')">
+      <template #icon><i class="bi bi-download me-1" aria-hidden="true"></i></template>
+    </Button>
+
+    <Button
+      v-if="period === 'daily'"
+      size="small"
+      class="fw-semibold"
+      label="ปรับสมดุลตาราง"
+      @click="emit('balance')"
+    />
   </div>
 </template>
 

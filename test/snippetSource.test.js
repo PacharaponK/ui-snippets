@@ -56,6 +56,7 @@ test('collectWorkspaceFiles auto-traces only dependencies used by each customize
     'appointment-calendar/useScheduleDrag.js',
     'appointment-calendar/calendarSeedData.js',
     'appointment-calendar/CalendarDayView.vue',
+    'appointment-calendar/AutoBalanceSidebar.vue',
     'appointment-calendar/CalendarWeekView.vue',
     'appointment-calendar/CalendarMonthView.vue',
     'appointment-calendar/CalendarOverviewView.vue',
@@ -118,6 +119,7 @@ test('collectWorkspaceFiles auto-traces only dependencies used by each customize
   const reportWs = await collectWorkspaceFiles(reportPath)
   const reportFiles = reportWs.workspaceFiles.map(file => file.path)
   for (const expected of [
+    'interpreter-report/InterpreterActionsDrawer.vue',
     'interpreter-report/ReportChart.vue',
     'interpreter-report/ReportHoursTable.vue',
     'interpreter-report/reportMetrics.js',
@@ -129,6 +131,26 @@ test('collectWorkspaceFiles auto-traces only dependencies used by each customize
   }
   assert.ok(reportWs.externalDependencies.includes('echarts/core'))
   assert.ok(reportWs.externalDependencies.includes('primevue/datatable'))
+  assert.ok(reportWs.externalDependencies.includes('primevue/drawer'))
+  assert.ok(reportWs.externalDependencies.includes('primevue/radiobutton'))
+
+  const fbPath = fileURLToPath(new URL('../src/examples/customize/interpreter-feedback/InterpreterFeedback.vue', import.meta.url))
+  const fbWs = await collectWorkspaceFiles(fbPath)
+  const fbFiles = fbWs.workspaceFiles.map(file => file.path)
+  for (const expected of [
+    'interpreter-feedback/InterpreterFeedback.vue',
+    'interpreter-feedback/FeedbackTable.vue',
+    'interpreter-feedback/FeedbackCriteriaPanel.vue',
+    'interpreter-feedback/FeedbackCommentsPanel.vue',
+    'interpreter-feedback/feedbackMetrics.js',
+    'interpreter-feedback/feedbackSeedData.js',
+    'shared/scheduleData.js',
+    'shared/tokens.css',
+  ]) {
+    assert.ok(fbFiles.includes(expected), expected)
+  }
+  assert.ok(fbWs.externalDependencies.includes('primevue/datatable'))
+  assert.ok(fbWs.externalDependencies.includes('primevue/progressbar'))
 })
 
 test('collectWorkspaceFiles handles circular JS imports without infinite recursion', async () => {

@@ -209,3 +209,114 @@ export function lunchSegmentsFor(people) {
   if (widest) widest.showLabel = true
   return segments
 }
+
+// === คำนวณชั่วโมงปฏิบัติงานและแผนปรับสมดุลอัตโนมัติ (อ้างอิง Penpot) ===
+export function sumBookingHours(items) {
+  const minutes = items
+    .filter(entry => entry.status !== 'blocked')
+    .reduce((total, entry) => total + Math.max(0, entry.end - entry.start), 0)
+  return Math.round((minutes / 60) * 10) / 10
+}
+
+export function dailyHoursTone(hours) {
+  if (hours >= 7) return 'high'
+  if (hours >= 5) return 'normal'
+  return 'low'
+}
+
+export function weeklyHoursTone(hours, baseHours) {
+  if (baseHours <= 0) return 'low'
+  return (hours / baseHours) * 100 >= 80 ? 'high' : 'low'
+}
+
+export function formatHoursShort(value) {
+  const rounded = Math.round(value * 10) / 10
+  return `${Number.isInteger(rounded) ? rounded : rounded.toFixed(1)} ชม.`
+}
+
+/**
+ * วางแผนย้ายคิวอัตโนมัติโดยไม่เปลี่ยนเวลาลูกค้า (ล็อกงานที่เสร็จสิ้นแล้ว, ไม่ว่าง และ OT)
+ */
+export function planAutoBalance(allEntries, dayKey, todayKey, nowDate) {
+  const working = allEntries.map(entry => ({ ...entry }))
+  const dayItems = () => working.filter(entry => entry.date === dayKey)
+  const hoursMap = () => Object.fromEntries(
+    staff.map(person => [person.id, sumBookingHours(dayItems().filter(e => e.staffId === person.id))]),
+  )
+
+  const activeStaff = staff.filter(person => !shiftBoundsFor(person, dayKey, todayKey).onLeave)
+  const beforeHours = hoursMap()
+  const moves = []
+
+  // ลำดับคิวที่ย้ายได้: ยังไม่เสร็จสิ้น, ไม่ใช่ blocked, ไม่ใช่ OT
+  for (let step = 0; step < 6; step += 1) {
+    const current = hoursMap()
+    const movable = dayItems().filter(entry => {
+      if (entry.status === 'blocked' || entry.isOt) return false
+      const eff = effectiveStatus(entry, todayKey, nowDate)
+      return eff !== 'completed' && !isElapsedPartial(entry, todayKey, nowDate)
+    })
+
+    let bestMove = null
+    for (const entry of movable) {
+      const durationHrs = Math.round(((entry.end - entry.start) / 60) * 10) / 10
+      const fromHours = current[entry.staffId] ?? 0
+      for (const candidate of activeStaff) {
+        if (candidate.id === entry.staffId) continue
+        const bounds = shiftBoundsFor(candidate, dayKey, todayKey)
+        if (entry.start < bounds.start || entry.end > bounds.end) continue
+        if (entry.start < lunchEnd && entry.end > lunchStart) continue
+        if (hasScheduleConflict(working, { ...entry, staffId: candidate.id })) continue
+
+        const toHours = current[candidate.id] ?? 0
+        // ย้ายเมื่อช่วยลดช่องว่างระหว่างต้นทางกับปลายทางอย่างน้อย 0.5 ชม.
+        const beforeGap = fromHours - toHours
+        const afterGap = Math.abs((fromHours - durationHrs) - (toHours + durationHrs))
+        const gain = beforeGap - afterGap
+        if (gain >= 0.5 && (!bestMove || gain > bestMove.gain || (gain === bestMove.gain && toHours < bestMove.toBefore))) {
+          bestMove = {
+            entryId: entry.id,
+            service: entry.service,
+            customer: entry.name,
+            start: entry.start,
+            end: entry.end,
+            durationHours: durationHrs,
+            fromStaffId: entry.staffId,
+            toStaffId: candidate.id,
+            fromBefore: fromHours,
+            fromAfter: Math.round((fromHours - durationHrs) * 10) / 10,
+            toBefore: toHours,
+            toAfter: Math.round((toHours + durationHrs) * 10) / 10,
+            gain,
+          }
+        }
+      }
+    }
+
+    if (!bestMove) break
+    const target = working.find(e => e.id === bestMove.entryId)
+    target.staffId = bestMove.toStaffId
+    moves.push(bestMove)
+  }
+
+  const afterHours = hoursMap()
+  const stats = (map) => {
+    const vals = activeStaff.map(p => map[p.id] ?? 0)
+    const max = vals.length ? Math.max(...vals) : 0
+    const min = vals.length ? Math.min(...vals) : 0
+    return {
+      overloaded: vals.filter(h => h >= 7).length,
+      normal: vals.filter(h => h >= 5 && h < 7).length,
+      spread: Math.round((max - min) * 10) / 10,
+    }
+  }
+
+  return {
+    moves,
+    previewEntries: working,
+    beforeHours,
+    afterHours,
+    beforeStats: stats(beforeHours),
+    afterStats: stats(afterHours),
+  }
+}

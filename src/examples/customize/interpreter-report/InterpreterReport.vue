@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import Card from 'primevue/card'
 import Message from 'primevue/message'
+import InterpreterActionsDrawer from './InterpreterActionsDrawer.vue'
 import ReportChart from './ReportChart.vue'
 import ReportHoursTable from './ReportHoursTable.vue'
 import ReportInsightPanel from './ReportInsightPanel.vue'
@@ -19,9 +20,9 @@ const props = defineProps({
 
 // === สถานะและตัวควบคุมจาก Composable ===
 const { state, views, actions } = useInterpreterReport({ initialPeriod: props.initialPeriod })
-const { period, selectedIds, feedbackMessage } = state
-const { report, canPrev, canNext, interpreterOptions } = views
-const { shiftRange, setSelectedIds, exportCsv } = actions
+const { period, selectedIds, feedbackMessage, drawerVisible } = state
+const { report, canPrev, canNext, interpreterOptions, activePersonSummary, activePersonQueues } = views
+const { shiftRange, setSelectedIds, openDrawer, reassignQueue, balanceSchedule, handleQuickAction, exportCsv } = actions
 
 // สร้างฟังก์ชันใหม่ทุกครั้งที่รายงานเปลี่ยน เพื่อให้ ReportChart วาดกราฟใหม่
 const barOption = computed(() => {
@@ -45,6 +46,7 @@ const barOption = computed(() => {
       @update:selected-ids="setSelectedIds"
       @shift-range="shiftRange"
       @export="exportCsv"
+      @balance="balanceSchedule"
     />
 
     <Message v-if="feedbackMessage" severity="success" closable @close="feedbackMessage = ''">
@@ -53,7 +55,7 @@ const barOption = computed(() => {
 
     <div class="row g-3">
       <div class="col-xl-7">
-        <ReportHoursTable :table="report.table" />
+        <ReportHoursTable :table="report.table" @manage-person="openDrawer" />
       </div>
 
       <div class="col-xl-5 d-grid gap-3 align-content-start">
@@ -69,5 +71,14 @@ const barOption = computed(() => {
         <ReportInsightPanel :insight="report.insight" />
       </div>
     </div>
+
+    <InterpreterActionsDrawer
+      v-model:visible="drawerVisible"
+      :summary="activePersonSummary"
+      :day-label="report.rangeLabel"
+      :queues="activePersonQueues"
+      @reassign="reassignQueue"
+      @quick-action="handleQuickAction"
+    />
   </section>
 </template>

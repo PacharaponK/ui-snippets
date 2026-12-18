@@ -10,6 +10,8 @@ import WorkspaceAppShell from '../examples/customize/workspace-app-shell/Workspa
 import workspaceAppShellSource from '../examples/customize/workspace-app-shell/WorkspaceAppShell.vue?snippet-workspace'
 import InterpreterEvaluation from '../examples/customize/interpreter-evaluation/InterpreterEvaluation.vue'
 import interpreterEvaluationSource from '../examples/customize/interpreter-evaluation/InterpreterEvaluation.vue?snippet-workspace'
+import InterpreterFeedback from '../examples/customize/interpreter-feedback/InterpreterFeedback.vue'
+import interpreterFeedbackSource from '../examples/customize/interpreter-feedback/InterpreterFeedback.vue?snippet-workspace'
 import InterpreterManagement from '../examples/customize/interpreter-management/InterpreterManagement.vue'
 import interpreterManagementSource from '../examples/customize/interpreter-management/InterpreterManagement.vue?snippet-workspace'
 import InterpreterReport from '../examples/customize/interpreter-report/InterpreterReport.vue'
@@ -18,6 +20,7 @@ import {
   appointmentCalendarId,
   customizeCategoryId,
   interpreterEvaluationId,
+  interpreterFeedbackId,
   interpreterManagementId,
   interpreterReportId,
   miniCalendarId,
@@ -45,7 +48,8 @@ export default [
       'appointment-calendar/scheduleLayout.js': 'Pure helpers สำหรับคำนวณตำแหน่งแถว 07:00–18:00 ช่วงนอกเวลากะ วันลา สถานะ OT และสรุปรายสัปดาห์',
       'appointment-calendar/useScheduleDrag.js': 'Composable เฉพาะทางสำหรับ Drag & Drop การ์ดการจองในมุมมอง Day โดยตรวจสอบกะทำงานและวันลา',
       'appointment-calendar/calendarSeedData.js': 'ค่าคงที่เวลาทำงาน 07:00–18:00, slot 15 นาที, พักเที่ยง และ seed data ของคิวปกติ/OT/Private',
-      'appointment-calendar/CalendarDayView.vue': 'Timeline รายวัน 07:00–18:00 แยกตามล่าม พร้อมช่วงนอกกะ พักเที่ยง Overlay ลางาน และการซ่อนรายละเอียดฝั่งลูกค้า',
+      'appointment-calendar/CalendarDayView.vue': 'Timeline รายวัน 07:00–18:00 แยกตามล่าม พร้อมช่วงนอกกะ พักเที่ยง Overlay ลางาน แถบสรุปชั่วโมงรวมรายวัน และพรีวิวปรับสมดุล',
+      'appointment-calendar/AutoBalanceSidebar.vue': 'แผงซ้ายสำหรับโหมดพรีวิวปรับสมดุลอัตโนมัติ แสดงผลลัพธ์ก่อน/หลังและรายการคิวที่ย้าย',
       'appointment-calendar/CalendarWeekView.vue': 'ตารางภาพรวม 5 วันทำการ แสดงแถบช่วงเวลาและ PrimeVue Tag สรุปสถานะของล่ามแต่ละคน',
       'appointment-calendar/CalendarMonthView.vue': 'ปฏิทินรายเดือนที่ไฮไลต์วันนี้ วันหยุดสุดสัปดาห์ วันหยุดพิเศษ และสรุปจำนวนคิวต่อวันด้วย PrimeVue Tag',
       'appointment-calendar/CalendarOverviewView.vue': 'มุมมองภาพรวมรายวันทั้งเดือน แสดงการ์ด 5 วันทำการต่อแถวครบทุกสัปดาห์ พร้อมคลิกเจาะเข้าหน้ารายวัน',
@@ -548,8 +552,9 @@ export default [
       'interpreter-report/reportChartOptions.js': 'สร้าง ECharts option (แท่งแนวนอนรายบุคคล + markLine เกณฑ์, แท่งแนวตั้งทั้งทีม) และอ่านพาเลตต์จาก CSS variables',
       'interpreter-report/reportSeedData.js': 'ค่าเกณฑ์ (5 / 7 ชม., WL 80%, ฐาน 40 ชม./สัปดาห์) และชั่วโมงดิบรายวัน/สัปดาห์/ไตรมาส ของล่าม 10 คน',
       'interpreter-report/ReportKpiCards.vue': 'การ์ด KPI 4 ใบ (PrimeVue Card + ProgressBar) พร้อม pill สีตามเกณฑ์',
-      'interpreter-report/ReportToolbar.vue': 'SelectButton ช่วงรายงาน, ตัวเลื่อนวันที่, MultiSelect กรองล่าม, ปุ่มส่งออก CSV และ Legend เกณฑ์สี',
-      'interpreter-report/ReportHoursTable.vue': 'PrimeVue DataTable แบบคอลัมน์ไดนามิก + ColumnGroup footer สรุปทั้งทีม',
+      'interpreter-report/ReportToolbar.vue': 'SelectButton ช่วงรายงาน, ตัวเลื่อนวันที่, MultiSelect กรองล่าม, Legend เกณฑ์สี, ปุ่มส่งออก CSV และปุ่มปรับสมดุลตาราง (รายวัน)',
+      'interpreter-report/ReportHoursTable.vue': 'PrimeVue DataTable แบบคอลัมน์ไดนามิก พร้อมปุ่มจัดการ (รายวัน) และ ColumnGroup footer สรุปทั้งทีม',
+      'interpreter-report/InterpreterActionsDrawer.vue': 'PrimeVue Drawer ด้านขวาสำหรับดูภาระงานวันนี้และย้ายคิวที่ยังไม่เสร็จให้ล่ามที่ว่างแทนแบบเรียลไทม์',
       'interpreter-report/ReportChart.vue': 'Wrapper ของ ECharts (SVG renderer) ที่ resize อัตโนมัติด้วย ResizeObserver',
       'interpreter-report/ReportInsightPanel.vue': 'แผงขวาล่าง: สัดส่วนตามเกณฑ์ (รายวัน), ชั่วโมงรวมรายวัน + สรุป WL (รายสัปดาห์), แนวโน้มรายสัปดาห์/รายเดือน',
       'shared/scheduleData.js': 'รายชื่อล่าม 10 คน ชื่อย่อ สี Avatar และเวลากะที่ใช้ในคอลัมน์ล่าม',
@@ -601,10 +606,87 @@ export default [
       {
         id: 'report-table',
         label: 'DataTable ชั่วโมงรายบุคคล',
-        description: 'ชิปสีตามเกณฑ์ชั่วโมง/วัน และ WL พร้อมแถวสรุปทั้งทีมด้านล่าง',
+        description: 'ชิปสีตามเกณฑ์ชั่วโมง/วัน และ WL พร้อมปุ่มจัดการเปิด Drawer ย้ายคิวและแถวสรุปทั้งทีมด้านล่าง',
         selector: '.report-table-card',
         file: 'interpreter-report/ReportHoursTable.vue',
         query: 'report-table-card',
+      },
+    ],
+  },
+  {
+    id: interpreterFeedbackId,
+    name: 'Interpreter Feedback',
+    description: 'หน้าสรุปผลประเมินและ Feedback ล่ามรายเดือนสำหรับผู้จัดการ แสดงตารางคะแนนเฉลี่ยรายบุคคล 4 หัวข้อ, แท็กจุดเด่น/ควรปรับปรุง, ความคิดเห็นล่าสุดที่รองรับการไม่ระบุตัวตน (ซ่อนชื่อผู้ประเมินและรหัสงาน) และส่งออก CSV',
+    framework: 'primevue',
+    category: customizeCategoryId,
+    moduleGroup: 'Interpreter Schedule Kit',
+    tags: ['feedback', 'evaluation', 'rating', 'datatable', 'manager', 'bootstrap'],
+    previewComponent: InterpreterFeedback,
+    ...interpreterFeedbackSource,
+    widePreview: true,
+    howItWorks: 'InterpreterFeedback.vue ใช้มุมมองรายเดือน (ไม่แสดงการ์ด KPI หรือตัวกรองเสริม ตามดีไซน์ Penpot) เชื่อมตัวเลื่อนเดือนกับตาราง PrimeVue DataTable, แผง ProgressBar รายด้าน 4 หัวข้อ และการ์ดความคิดเห็นล่าสุด โดยใช้ helper ใน feedbackMetrics.js สำหรับเกณฑ์สี, การซ่อนข้อมูลผู้ประเมินแบบไม่ระบุตัวตน และการส่งออก CSV (UTF-8 BOM)',
+    fileNotes: {
+      'interpreter-feedback/InterpreterFeedback.vue': 'Entry component วาง Toolbar รายเดือน, Legend เกณฑ์คะแนน, ปุ่มส่งออก CSV และกริด 2 คอลัมน์ด้วย Bootstrap',
+      'interpreter-feedback/FeedbackTable.vue': 'PrimeVue DataTable สรุปผลประเมินรายบุคคล 4 หัวข้อ พร้อมแถวสรุปเฉลี่ยทั้งทีม (ColumnGroup footer)',
+      'interpreter-feedback/FeedbackCriteriaPanel.vue': 'แผงคะแนนเฉลี่ยรายด้าน 4 หัวข้อ (PrimeVue ProgressBar) และแท็กจุดเด่น / สิ่งที่ควรปรับปรุง',
+      'interpreter-feedback/FeedbackCommentsPanel.vue': 'รายการความคิดเห็นล่าสุดจากลูกค้า ซ่อนชื่อผู้ประเมินและรหัสงานเมื่อเป็นแบบไม่ระบุตัวตน',
+      'interpreter-feedback/feedbackMetrics.js': 'Pure helpers สำหรับเกณฑ์สีคะแนน (≥ 4.5 / 4.0–4.4 / < 4.0), จัดรูปแบบผู้ประเมิน และสร้าง CSV (UTF-8 BOM)',
+      'interpreter-feedback/feedbackSeedData.js': 'ข้อมูลตัวอย่างรายเดือน (ตุลาคม–พฤศจิกายน 2026) อ้างอิง Penpot Manager · Feedback',
+      'shared/scheduleData.js': 'รายชื่อล่าม 10 คน ชื่อย่อ และสี Avatar ที่ใช้ร่วมกัน',
+      'shared/tokens.css': 'Design Token โทนสี .tone-load-normal / .tone-load-low / .tone-load-high และ .tone-primary',
+    },
+    editGuide: [
+      {
+        goal: 'ปรับเกณฑ์คะแนนสีเขียว / เหลือง / แดง',
+        file: 'interpreter-feedback/feedbackMetrics.js',
+        hint: 'แก้ไขฟังก์ชัน scoreTone (ค่าเริ่มต้น ≥ 4.5 ดีมาก, ≥ 4.0 ดี, < 4.0 ติดตาม)',
+        query: 'export function scoreTone',
+      },
+      {
+        goal: 'เพิ่มหรือแก้ไขข้อมูลผลประเมินรายเดือน',
+        file: 'interpreter-feedback/feedbackSeedData.js',
+        hint: 'อัปเดตอาร์เรย์ feedbackMonths (rows, summary, criteria, topStrengthTags, comments)',
+        query: 'export const feedbackMonths',
+      },
+      {
+        goal: 'ปรับรูปแบบการซ่อนข้อมูลผู้ประเมินแบบไม่ระบุตัวตน',
+        file: 'interpreter-feedback/feedbackMetrics.js',
+        hint: 'แก้ไขฟังก์ชัน formatCommentMeta และ formatCommentContext',
+        query: 'formatCommentMeta',
+      },
+    ],
+    inspectRegions: [
+      {
+        id: 'feedback-toolbar',
+        label: 'Toolbar รายเดือน & Legend',
+        description: 'ตัวเลื่อนเดือน, เกณฑ์สีคะแนนเฉลี่ย และปุ่มส่งออก CSV',
+        selector: '.feedback-toolbar',
+        file: 'interpreter-feedback/InterpreterFeedback.vue',
+        query: 'feedback-toolbar',
+      },
+      {
+        id: 'feedback-table',
+        label: 'ตารางสรุปผลประเมินรายบุคคล',
+        description: 'คะแนนเฉลี่ยรายคน 4 หัวข้อ จุดเด่นหลัก สิ่งที่ควรปรับปรุง และแถวสรุปทั้งทีม',
+        selector: '.feedback-table-card',
+        file: 'interpreter-feedback/FeedbackTable.vue',
+        query: 'feedback-table-card',
+      },
+      {
+        id: 'feedback-criteria',
+        label: 'คะแนนรายด้าน & Top Tags',
+        description: 'ProgressBar คะแนนเฉลี่ย 4 หัวข้อ และแท็กที่ถูกเลือกบ่อย',
+        selector: '.feedback-criteria-card',
+        file: 'interpreter-feedback/FeedbackCriteriaPanel.vue',
+        query: 'feedback-criteria-card',
+      },
+      {
+        id: 'feedback-comments',
+        label: 'ความคิดเห็นล่าสุดจากลูกค้า',
+        description: 'การ์ดข้อความ Feedback พร้อมการซ่อนชื่อและรหัสงานสำหรับรายการไม่ระบุตัวตน',
+        selector: '.feedback-comments-card',
+        file: 'interpreter-feedback/FeedbackCommentsPanel.vue',
+        query: 'feedback-comments-card',
       },
     ],
   },

@@ -203,7 +203,7 @@ function submitForm() {
       <div class="d-flex align-items-center justify-content-between flex-wrap gap-3 pt-3 border-top" style="border-color: #e2e8f0 !important">
         <label :for="`${uid}-anon`" class="d-flex align-items-center gap-2 mb-0" style="color: #475569; font-size: 0.75rem; cursor: pointer">
           <Checkbox v-model="anonymous" :input-id="`${uid}-anon`" binary />
-          <span>ไม่เปิดเผยชื่อผู้ประเมินต่อล่าม (แสดงเฉพาะผู้จัดการเพื่อใช้ประเมินผลงาน)</span>
+          <span>ส่งแบบประเมินแบบไม่ระบุตัวตน (ซ่อนชื่อผู้ประเมินและรหัสงานต่อทั้งล่ามและผู้จัดการ)</span>
         </label>
 
         <div class="d-flex align-items-center gap-2">

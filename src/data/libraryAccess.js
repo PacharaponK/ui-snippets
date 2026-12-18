@@ -5,6 +5,7 @@ export const miniCalendarId = 'mini-calendar'
 export const scheduleFilterPanelId = 'schedule-filter-panel'
 export const workspaceAppShellId = 'workspace-app-shell'
 export const interpreterEvaluationId = 'interpreter-evaluation'
+export const interpreterFeedbackId = 'interpreter-feedback'
 export const interpreterManagementId = 'interpreter-management'
 export const interpreterReportId = 'interpreter-report'
 
@@ -15,6 +16,7 @@ const customizeComponentIds = [
   scheduleFilterPanelId,
   workspaceAppShellId,
   interpreterEvaluationId,
+  interpreterFeedbackId,
   interpreterManagementId,
   interpreterReportId,
 ]

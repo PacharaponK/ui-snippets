@@ -24,7 +24,9 @@ import {
   buildWeekCellData,
   effectiveStatus,
   hasScheduleConflict,
+  planAutoBalance,
   shiftBoundsFor,
+  sumBookingHours,
 } from './scheduleLayout'
 import { useScheduleDrag } from './useScheduleDrag'
 
@@ -50,8 +52,11 @@ export function useCalendarSchedule() {
   const todayKey = computed(() => dateKey(now.value))
   const selectedDateKey = computed(() => dateKey(selectedDate.value))
 
-  // === การแจ้งเตือน Toast เมื่อบันทึกหรืออนุมัติ ===
+  // === การแจ้งเตือน Toast และสถานะ Undo / Auto-Balance ===
   const toastMessage = ref(null)
+  const lastMove = ref(null) // { entryId, previous, deltas }
+  const balancePreview = ref(null)
+  const previewStage = ref('after')
   let toastTimer = null
 
   function dismissToast() {
@@ -62,19 +67,24 @@ export function useCalendarSchedule() {
     }
   }
 
-  function showToast(title, subtitle) {
+  function showToast(title, subtitle, { canUndo = false } = {}) {
     dismissToast()
-    toastMessage.value = { title, subtitle }
+    toastMessage.value = { title, subtitle, canUndo }
     toastTimer = setTimeout(() => {
       toastMessage.value = null
       toastTimer = null
-    }, 4500)
+    }, canUndo ? 7000 : 4500)
   }
 
   watch(roleMode, nextRole => {
-    if (nextRole === 'customer' && viewMode.value === 'overview') {
-      viewMode.value = 'day'
+    if (nextRole === 'customer') {
+      balancePreview.value = null
+      if (viewMode.value === 'overview') viewMode.value = 'day'
     }
+  })
+
+  watch(viewMode, nextMode => {
+    if (nextMode !== 'day') balancePreview.value = null
   })
 
   let clock
@@ -113,7 +123,13 @@ export function useCalendarSchedule() {
     })
   })
 
-  const dayEntries = computed(() => entries.value.filter(entry => entry.date === selectedDateKey.value))
+  const activeEntries = computed(() => (
+    balancePreview.value && previewStage.value === 'after'
+      ? balancePreview.value.previewEntries
+      : entries.value
+  ))
+
+  const dayEntries = computed(() => activeEntries.value.filter(entry => entry.date === selectedDateKey.value))
 
   const staffSchedule = computed(() =>
     staff.map(person => {
@@ -125,7 +141,9 @@ export function useCalendarSchedule() {
       const queueCount = onLeave ? 0 : items.filter(entry => entry.status !== 'blocked').length
       const openWindowsCount = onLeave
         ? 0
-        : availableWindowsFor(entries.value, person.id, selectedDateKey.value, todayKey.value).length
+        : availableWindowsFor(activeEntries.value, person.id, selectedDateKey.value, todayKey.value).length
+      const totalHours = onLeave ? 0 : sumBookingHours(items)
+      const hasOt = !onLeave && items.some(entry => entry.isOt)
 
       return {
         ...person,
@@ -134,9 +152,53 @@ export function useCalendarSchedule() {
         isToday,
         queueCount,
         openWindowsCount,
+        totalHours,
+        hasOt,
       }
     }),
   )
+
+  const weekSummary = computed(() => {
+    const workingDays = weekDays.value.filter(day => !isSpecialHoliday(day.key))
+    const basePerStaff = workingDays.length * 8
+    const byStaff = Object.fromEntries(
+      staff.map(person => {
+        const items = entries.value.filter(entry =>
+          entry.staffId === person.id && workingDays.some(day => day.key === entry.date),
+        )
+        const hours = sumBookingHours(items)
+        const hasOt = items.some(entry => entry.isOt)
+        return [person.id, { hours, hasOt, percent: basePerStaff ? Math.round((hours / basePerStaff) * 100) : 0 }]
+      }),
+    )
+    const teamTotal = Math.round(Object.values(byStaff).reduce((sum, item) => sum + item.hours, 0) * 10) / 10
+    return { byStaff, basePerStaff, teamTotal, teamBase: basePerStaff * staff.length }
+  })
+
+  const previewOverlay = computed(() => {
+    if (!balancePreview.value || previewStage.value !== 'after') {
+      return { active: false, ghosts: [], movedFrom: {}, deltas: lastMove.value?.deltas ?? {} }
+    }
+    const { moves, beforeHours, afterHours } = balancePreview.value
+    const movedFrom = {}
+    const ghosts = moves.map(move => {
+      const fromFirst = staffMap[move.fromStaffId]?.name.split(' ')[0] ?? move.fromStaffId
+      movedFrom[move.entryId] = fromFirst
+      return {
+        entryId: move.entryId,
+        staffId: move.fromStaffId,
+        start: move.start,
+        end: move.end,
+        label: `${fromFirst} · ${formatRange(move.start, move.end)}`,
+      }
+    })
+    const deltas = {}
+    for (const person of staff) {
+      const diff = Math.round(((afterHours[person.id] ?? 0) - (beforeHours[person.id] ?? 0)) * 10) / 10
+      if (diff !== 0) deltas[person.id] = diff
+    }
+    return { active: moves.length > 0, ghosts, movedFrom, deltas }
+  })
 
   const monthCells = computed(() => {
     const year = selectedDate.value.getFullYear()
@@ -269,6 +331,8 @@ export function useCalendarSchedule() {
   // === การนำทางและเปลี่ยนช่วงเวลา ===
   function selectDate(date) {
     if (date instanceof Date) {
+      balancePreview.value = null
+      lastMove.value = null
       selectedDate.value = new Date(date.getFullYear(), date.getMonth(), date.getDate())
     }
   }
@@ -392,14 +456,56 @@ export function useCalendarSchedule() {
     }
   }
 
-  const drag = useScheduleDrag(entries, todayKey, moved => {
+  function startAutoBalance() {
+    lastMove.value = null
+    const plan = planAutoBalance(entries.value, selectedDateKey.value, todayKey.value, now.value)
+    balancePreview.value = plan
+    previewStage.value = 'after'
+  }
+
+  function cancelAutoBalance() {
+    balancePreview.value = null
+    previewStage.value = 'after'
+  }
+
+  function applyAutoBalance() {
+    if (!balancePreview.value) return
+    const count = balancePreview.value.moves.length
+    entries.value = balancePreview.value.previewEntries.map(entry => ({ ...entry }))
+    balancePreview.value = null
+    previewStage.value = 'after'
+    showToast('บันทึกตารางปรับสมดุลแล้ว', count ? `ย้ายงานทั้งหมด ${count} รายการ · คำนวณชั่วโมงใหม่อัตโนมัติ` : 'ไม่พบรายการที่ต้องย้าย')
+  }
+
+  function undoLastMove() {
+    if (!lastMove.value) return
+    const { previous } = lastMove.value
+    const idx = entries.value.findIndex(item => item.id === previous.id)
+    if (idx !== -1) entries.value[idx] = previous
+    lastMove.value = null
+    dismissToast()
+  }
+
+  const drag = useScheduleDrag(entries, todayKey, (moved, previous) => {
     const person = staffMap[moved.staffId]
-    showToast('อัปเดตเวลาการจองแล้ว', `${moved.service || moved.name} · ${person?.name} (${formatRange(moved.start, moved.end)})`)
+    const staffChanged = previous && previous.staffId !== moved.staffId
+    const durationHrs = Math.round(((moved.end - moved.start) / 60) * 10) / 10
+    const deltas = {}
+    if (staffChanged && moved.status !== 'blocked') {
+      deltas[previous.staffId] = -durationHrs
+      deltas[moved.staffId] = durationHrs
+    }
+    lastMove.value = { entryId: moved.id, previous, deltas }
+    showToast(
+      staffChanged ? `ย้ายงานไปยัง ${person?.name} แล้ว` : 'อัปเดตเวลาการจองแล้ว',
+      `${moved.name || moved.service} (${formatRange(moved.start, moved.end)}) · คำนวณชั่วโมงใหม่อัตโนมัติ`,
+      { canUndo: true },
+    )
   })
 
   return {
-    state: { selectedDate, viewMode, roleMode, currentCustomerName, todayKey, currentMinute, now, staffMap, toastMessage },
-    views: { dateLabel, weekDays, staffSchedule, monthCells, overviewWeeks, isSpecialHoliday, weekCellData },
+    state: { selectedDate, viewMode, roleMode, currentCustomerName, todayKey, currentMinute, now, staffMap, toastMessage, lastMove, balancePreview, previewStage },
+    views: { dateLabel, weekDays, staffSchedule, weekSummary, previewOverlay, monthCells, overviewWeeks, isSpecialHoliday, weekCellData },
     drag,
     actions: {
       movePeriod,
@@ -412,6 +518,10 @@ export function useCalendarSchedule() {
       rejectEntry,
       deleteEntry,
       dismissToast,
+      undoLastMove,
+      startAutoBalance,
+      cancelAutoBalance,
+      applyAutoBalance,
     },
   }
 }

@@ -112,7 +112,7 @@ function resetFilters() {
           <Button
             text
             size="small"
-            :label="allStaffSelected ? `ทั้งหมด (${staff.length})` : 'เลือกทั้งหมด'"
+            :label="allStaffSelected ? `ทั้งหมด (${staff.length})` : `${selectedStaffIds.length} / ${staff.length} คน · ล้าง`"
             class="filter-link"
             @click="toggleAllStaff"
           />

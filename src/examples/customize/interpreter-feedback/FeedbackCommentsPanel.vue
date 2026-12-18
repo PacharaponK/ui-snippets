@@ -1,0 +1,92 @@
+<script setup>
+import Avatar from 'primevue/avatar'
+import Card from 'primevue/card'
+import { staffAvatarStyle } from '../shared/scheduleData'
+import { formatCommentContext, formatCommentMeta, scoreTone, scoreToneMeta } from './feedbackMetrics'
+
+// === Props ===
+defineProps({
+  comments: { type: Array, required: true },
+  totalReviews: { type: Number, required: true },
+})
+
+const scoreClass = (score) => scoreToneMeta[scoreTone(score)].className
+</script>
+
+<template>
+  <Card class="feedback-comments-card border shadow-none rounded-3" :pt="{ body: { class: 'p-3' } }">
+    <template #content>
+      <div class="d-flex align-items-start justify-content-between gap-2 mb-3">
+        <div>
+          <h3 class="fs-6 fw-semibold text-body-emphasis mb-1">ความคิดเห็นล่าสุดจากลูกค้า (Feedback)</h3>
+          <p class="text-body-secondary mb-0" style="font-size: 0.72rem">
+            รายการ 'ไม่ระบุตัวตน' จะซ่อนชื่อผู้ประเมินและรหัสงานต่อทั้งล่ามและผู้จัดการ
+          </p>
+        </div>
+        <span class="border rounded-2 tone-primary fw-semibold text-nowrap px-2 py-1" style="font-size: 0.7rem">
+          ล่าสุด {{ comments.length }}/{{ totalReviews }}
+        </span>
+      </div>
+
+      <div class="d-grid gap-2">
+        <article
+          v-for="item in comments"
+          :key="item.id"
+          class="feedback-comment-item border rounded-3 p-3"
+          :class="{ 'is-alert': item.score < 4.0 }"
+        >
+          <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+            <div class="d-flex align-items-center gap-2 min-w-0">
+              <Avatar
+                :label="item.person.initials"
+                shape="circle"
+                class="staff-avatar"
+                :style="{ ...staffAvatarStyle(item.person, '1.6rem', '0.58rem'), '--avatar-ring': 'transparent' }"
+                aria-hidden="true"
+              />
+              <span class="small fw-bold text-body-emphasis text-nowrap">{{ item.person.name }}</span>
+              <span class="text-body-secondary text-truncate" style="font-size: 0.72rem">{{ formatCommentContext(item) }}</span>
+            </div>
+
+            <span
+              class="d-inline-flex align-items-center gap-1 border rounded-2 fw-bold text-nowrap px-2 py-1 flex-shrink-0"
+              :class="scoreClass(item.score)"
+              style="font-size: 0.7rem"
+            >
+              <i class="bi bi-star-fill" style="font-size: 0.56rem" aria-hidden="true"></i>
+              {{ item.score.toFixed(1) }}
+            </span>
+          </div>
+
+          <p class="text-body mb-2" style="font-size: 0.78rem; line-height: 1.5">“{{ item.text }}”</p>
+
+          <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+            <span class="text-body-secondary" style="font-size: 0.68rem">{{ formatCommentMeta(item) }}</span>
+            <div class="d-flex flex-wrap gap-1">
+              <span
+                v-if="item.strengthTag"
+                class="border rounded-2 tone-load-normal fw-semibold px-2 py-0"
+                style="font-size: 0.66rem; line-height: 1.65"
+              >
+                ✓ {{ item.strengthTag }}
+              </span>
+              <span
+                v-if="item.improvementTag"
+                class="border rounded-2 fw-semibold px-2 py-0"
+                :class="item.score < 4.0 ? 'tone-load-high' : 'tone-load-low'"
+                style="font-size: 0.66rem; line-height: 1.65"
+              >
+                ปรับปรุง: {{ item.improvementTag }}
+              </span>
+            </div>
+          </div>
+        </article>
+      </div>
+    </template>
+  </Card>
+</template>
+
+<style scoped>
+.feedback-comment-item { border-color: #e2e8f0; background: #f8fafc; }
+.feedback-comment-item.is-alert { border-color: var(--load-high-border); background: #fffafa; }
+</style>

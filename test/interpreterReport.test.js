@@ -36,6 +36,10 @@ test('daily report matches the Tue 24 Nov design totals', () => {
   assert.equal(report.table.footer.cells.queues.text, '37 คิว')
   const zara = report.table.rows.find(row => row.id === 'zara')
   assert.equal(zara.cells.status.text, 'ต่ำกว่าเกณฑ์ (ลา)')
+  assert.equal(report.table.columns.at(-1).field, 'action')
+  assert.equal(report.table.rows[0].cells.action.highlight, true)
+  const csv = buildCsv(report.table)
+  assert.ok(!csv.split('\n')[0].includes('จัดการ'))
 })
 
 test('weekly report computes Hr/Week and WL/Week against a 40 hour base', () => {

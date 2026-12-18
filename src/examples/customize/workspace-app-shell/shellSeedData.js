@@ -3,6 +3,7 @@ export const managerNavItems = [
   { id: 'schedule', label: 'หน้าหลัก', icon: 'bi-house', breadcrumb: 'หน้าหลัก / ตารางจองล่าม' },
   { id: 'manage', label: 'จัดการ', icon: 'bi-grid', breadcrumb: 'จัดการ / จัดการล่ามและตารางปฏิบัติงาน' },
   { id: 'reports', label: 'รายงาน', icon: 'bi-speedometer2', breadcrumb: 'รายงาน / รายงานชั่วโมงปฏิบัติงานล่าม' },
+  { id: 'feedback', label: 'ผลประเมิน', icon: 'bi-star', breadcrumb: 'ผลประเมิน / สรุปผลประเมินและ Feedback ล่าม' },
   { id: 'settings', label: 'ตั้งค่า', icon: 'bi-gear-fill', breadcrumb: 'หน้าหลัก / ตั้งค่าระบบ' },
 ]
 

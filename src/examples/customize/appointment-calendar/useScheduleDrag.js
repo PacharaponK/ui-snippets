@@ -40,9 +40,10 @@ export function useScheduleDrag(entries, todayKeyRef, onMoved) {
       return
     }
 
+    const previous = { ...item }
     const updated = { ...item, staffId, start: slotStart, end: newEnd }
     entries.value[targetIndex] = updated
-    if (onMoved) onMoved(updated)
+    if (onMoved) onMoved(updated, previous)
   }
 
   return {

@@ -3,6 +3,7 @@ import Avatar from 'primevue/avatar'
 import Tag from 'primevue/tag'
 import { monthShortFormat, weekdayDayLabel } from '../shared/dateUtils'
 import { staff, staffAvatarStyle } from '../shared/scheduleData'
+import { formatHoursShort, weeklyHoursTone } from './scheduleLayout'
 
 // === Props & Events ===
 defineProps({
@@ -11,6 +12,8 @@ defineProps({
   todayKey: { type: String, required: true },
   isSpecialHoliday: { type: Function, required: true },
   weekCellData: { type: Function, required: true },
+  weekSummary: { type: Object, default: null },
+  roleMode: { type: String, default: 'manager' },
 })
 
 const emit = defineEmits(['open-day'])
@@ -107,6 +110,33 @@ function badgeTone(kind) {
           </button>
         </template>
       </template>
+
+      <!-- แถบสรุปรวมชั่วโมงสัปดาห์นี้ต่อคน (มุมมองผู้จัดการ) -->
+      <template v-if="roleMode === 'manager' && weekSummary">
+        <div class="week-summary-corner d-flex flex-column justify-content-center">
+          <span class="fw-bold text-body-emphasis" style="font-size: 0.68rem">รวม ชม. สัปดาห์นี้</span>
+          <span class="text-body-secondary" style="font-size: 0.6rem">{{ weekSummary.teamTotal }} / {{ weekSummary.teamBase }} ชม.</span>
+        </div>
+        <div v-for="person in staff" :key="`wsum-${person.id}`" class="week-summary-cell">
+          <template v-for="stat in [weekSummary.byStaff[person.id]]" :key="person.id">
+            <div class="d-flex align-items-center justify-content-between gap-1">
+              <span class="fw-bold text-body-emphasis text-nowrap" style="font-size: 0.68rem">{{ formatHoursShort(stat.hours) }}</span>
+              <span class="week-pct-pill text-nowrap" :class="`tone-load-${weeklyHoursTone(stat.hours, weekSummary.basePerStaff)}`">
+                {{ stat.hasOt ? `${stat.percent}%·OT` : `${stat.percent}%` }}
+              </span>
+            </div>
+            <div class="week-bar-track">
+              <span
+                class="week-bar-fill"
+                :style="{
+                  width: `${Math.min(100, stat.percent)}%`,
+                  background: `var(--load-${weeklyHoursTone(stat.hours, weekSummary.basePerStaff)}-solid)`,
+                }"
+              ></span>
+            </div>
+          </template>
+        </div>
+      </template>
     </div>
   </div>
 
@@ -188,6 +218,7 @@ function badgeTone(kind) {
 .week-holiday-banner { min-height: 7.5rem; border-bottom: 1px solid #e2e8f0; background: #fff5f5; }
 
 .week-cell {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -198,13 +229,34 @@ function badgeTone(kind) {
   border: 0;
   border-right: 1px solid #e2e8f0;
   border-bottom: 1px solid #e2e8f0;
-  background: #fff;
+  background-color: #fff;
+  /* เส้นประแนวตั้งบอกช่วงชั่วโมงพักเที่ยง 12:00 (4/9 ของแถบเวลา) ตาม Penpot */
+  background-image:
+    repeating-linear-gradient(to bottom, rgb(148 163 184 / 0.35) 0 4px, transparent 4px 8px),
+    repeating-linear-gradient(to bottom, rgb(203 213 225 / 0.35) 0 4px, transparent 4px 8px),
+    repeating-linear-gradient(to bottom, rgb(203 213 225 / 0.35) 0 4px, transparent 4px 8px);
+  background-size: 1px 100%, 1px 100%, 1px 100%;
+  background-position: 44.4% 0, 22.2% 0, 66.6% 0;
+  background-repeat: no-repeat;
   text-align: left;
   cursor: pointer;
 }
 
-.week-cell:hover { background: #f8fafc; }
-.week-cell.is-today { background: #eef2ff; }
+.week-cell:hover { background-color: #f8fafc; }
+.week-cell.is-today { background-color: #eef2ff; }
+
+.week-summary-corner,
+.week-summary-cell {
+  min-width: 0;
+  padding: 0.45rem 0.6rem;
+  border-right: 1px solid #e2e8f0;
+  background: #fff;
+}
+.week-summary-corner { position: sticky; left: 0; z-index: 1; padding-inline: 1rem; background: #f8fafc; }
+.week-summary-cell { display: flex; flex-direction: column; justify-content: center; gap: 0.25rem; padding: 0.4rem 0.4rem; }
+.week-pct-pill { padding: 0.04rem 0.22rem; border-radius: 0.25rem; font-size: 0.54rem; font-weight: 700; }
+.week-bar-track { height: 0.22rem; border-radius: 999px; background: #e2e8f0; overflow: hidden; }
+.week-bar-fill { display: block; height: 100%; border-radius: 999px; }
 
 /* แถบเวลา 08–17: ขีดรายชั่วโมง + แรเงาพักเที่ยง (12–13 = ช่วง 4/9 – 5/9) */
 .week-timeline-bar {

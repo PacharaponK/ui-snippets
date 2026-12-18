@@ -5,6 +5,7 @@ import SelectButton from 'primevue/selectbutton'
 import '../shared/tokens.css'
 import AppointmentDetailsDialog from './AppointmentDetailsDialog.vue'
 import AppointmentEditorDialog from './AppointmentEditorDialog.vue'
+import AutoBalanceSidebar from './AutoBalanceSidebar.vue'
 import CalendarDayView from './CalendarDayView.vue'
 import CalendarMonthView from './CalendarMonthView.vue'
 import CalendarOverviewView from './CalendarOverviewView.vue'
@@ -18,9 +19,14 @@ const roleOptions = [
   { id: 'customer', label: 'ลูกค้า' },
 ]
 
+const previewStageOptions = [
+  { id: 'before', label: 'ก่อนปรับ' },
+  { id: 'after', label: 'หลังปรับ' },
+]
+
 const { state, views, drag, actions } = useCalendarSchedule()
-const { selectedDate, viewMode, roleMode, currentCustomerName, todayKey, currentMinute, now, staffMap, toastMessage } = state
-const { dateLabel, weekDays, staffSchedule, monthCells, overviewWeeks, isSpecialHoliday, weekCellData } = views
+const { selectedDate, viewMode, roleMode, currentCustomerName, todayKey, currentMinute, now, staffMap, toastMessage, lastMove, balancePreview, previewStage } = state
+const { dateLabel, weekDays, staffSchedule, weekSummary, previewOverlay, monthCells, overviewWeeks, isSpecialHoliday, weekCellData } = views
 const { dragHoverTarget, onDragStart, onDragEnd, onDropSlot } = drag
 const {
   movePeriod,
@@ -33,6 +39,10 @@ const {
   rejectEntry,
   deleteEntry,
   dismissToast,
+  undoLastMove,
+  startAutoBalance,
+  cancelAutoBalance,
+  applyAutoBalance,
 } = actions
 
 const viewModes = computed(() => {
@@ -103,7 +113,38 @@ function deleteFromDetails(id) {
     class="appointment-calendar schedule-theme indigo-theme position-relative border rounded-3 bg-white overflow-hidden w-100"
     :aria-label="`ตารางจองล่าม, ${dateLabel}`"
   >
-    <div class="schedule-toolbar d-flex align-items-center justify-content-between flex-wrap gap-2 px-3 py-2 border-bottom">
+    <!-- Toolbar พรีวิวปรับสมดุลตาราง -->
+    <div v-if="balancePreview" class="schedule-toolbar d-flex align-items-center justify-content-between flex-wrap gap-2 px-3 py-2 border-bottom">
+      <div class="min-w-0">
+        <div class="d-flex align-items-center flex-wrap gap-2">
+          <h2 class="fw-bold mb-0" style="font-size: 1rem; color: #0f172a">พรีวิวปรับสมดุลตาราง</h2>
+          <span class="d-inline-flex align-items-center gap-1 fw-semibold" style="font-size: 0.72rem; color: #64748b">
+            <i class="bi bi-circle-fill" style="font-size: 0.38rem; color: #d97706" aria-hidden="true"></i>
+            ยังไม่ได้บันทึก
+          </span>
+        </div>
+        <div class="text-body-secondary" style="font-size: 0.72rem">
+          {{ dateLabel }} · ย้าย {{ balancePreview.moves.length }} รายการ
+        </div>
+      </div>
+
+      <div class="d-flex align-items-center flex-wrap gap-2">
+        <SelectButton
+          v-model="previewStage"
+          :options="previewStageOptions"
+          option-label="label"
+          option-value="id"
+          :allow-empty="false"
+          size="small"
+          class="view-switch"
+          aria-label="สลับมุมมองก่อนและหลังปรับสมดุล"
+        />
+        <Button class="btn-plain" size="small" label="ไม่บันทึก" @click="cancelAutoBalance" />
+        <Button size="small" class="fw-bold px-4" label="บันทึกตาราง" @click="applyAutoBalance" />
+      </div>
+    </div>
+
+    <div v-else class="schedule-toolbar d-flex align-items-center justify-content-between flex-wrap gap-2 px-3 py-2 border-bottom">
       <div class="d-flex align-items-center flex-wrap gap-2">
         <h2 class="fw-bold mb-0 me-2" style="font-size: 1rem; color: #0f172a">{{ dateLabel }}</h2>
         <div class="d-flex align-items-center gap-1" role="group" aria-label="นำทางวันที่">
@@ -138,6 +179,13 @@ function deleteFromDetails(id) {
           aria-label="มุมมองปฏิทิน"
         />
         <Button
+          v-if="roleMode === 'manager' && viewMode === 'day'"
+          class="btn-plain"
+          size="small"
+          label="ปรับสมดุลอัตโนมัติ"
+          @click="startAutoBalance"
+        />
+        <Button
           v-if="roleMode === 'manager'"
           class="btn-plain"
           size="small"
@@ -148,22 +196,28 @@ function deleteFromDetails(id) {
       </div>
     </div>
 
-    <CalendarDayView
-      v-if="viewMode === 'day'"
-      :staff-schedule="staffSchedule"
-      :today-key="todayKey"
-      :now="now"
-      :current-minute="currentMinute"
-      :drag-hover-target="dragHoverTarget"
-      :role-mode="roleMode"
-      :current-customer-name="currentCustomerName"
-      @select-slot="openSlotDialog"
-      @inspect-entry="inspectEntry"
-      @drag-start="onDragStart"
-      @drag-end="onDragEnd"
-      @drag-hover="dragHoverTarget = $event"
-      @drop-slot="onDropSlot"
-    />
+    <div v-if="viewMode === 'day'" class="d-flex flex-column flex-lg-row min-w-0">
+      <AutoBalanceSidebar v-if="balancePreview" :preview="balancePreview" />
+      <div class="flex-fill min-w-0">
+        <CalendarDayView
+          :staff-schedule="staffSchedule"
+          :today-key="todayKey"
+          :now="now"
+          :current-minute="currentMinute"
+          :drag-hover-target="dragHoverTarget"
+          :role-mode="roleMode"
+          :current-customer-name="currentCustomerName"
+          :last-moved-id="lastMove?.entryId ?? null"
+          :preview-overlay="previewOverlay"
+          @select-slot="openSlotDialog"
+          @inspect-entry="inspectEntry"
+          @drag-start="onDragStart"
+          @drag-end="onDragEnd"
+          @drag-hover="dragHoverTarget = $event"
+          @drop-slot="onDropSlot"
+        />
+      </div>
+    </div>
 
     <CalendarWeekView
       v-else-if="viewMode === 'week'"
@@ -172,6 +226,8 @@ function deleteFromDetails(id) {
       :today-key="todayKey"
       :is-special-holiday="isSpecialHoliday"
       :week-cell-data="weekCellData"
+      :week-summary="weekSummary"
+      :role-mode="roleMode"
       @open-day="openDayFromOverview"
     />
 
@@ -226,6 +282,14 @@ function deleteFromDetails(id) {
         <div class="fw-semibold" style="font-size: 0.82rem">{{ toastMessage.title }}</div>
         <div class="text-white-50 text-truncate" style="font-size: 0.72rem">{{ toastMessage.subtitle }}</div>
       </div>
+      <Button
+        v-if="toastMessage.canUndo"
+        size="small"
+        severity="secondary"
+        class="fw-semibold px-2 py-1 text-nowrap"
+        label="เลิกทำ"
+        @click="undoLastMove"
+      />
       <Button text rounded size="small" class="text-white-50 p-1" aria-label="ปิดการแจ้งเตือน" @click="dismissToast">
         <template #icon><i class="bi bi-x-lg" aria-hidden="true"></i></template>
       </Button>

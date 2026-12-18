@@ -5,9 +5,11 @@ import { formatRange, formatTime } from '../shared/dateUtils'
 import { avatarColorFor, initialsFor, staffAvatarStyle } from '../shared/scheduleData'
 import { hourMarks, slotMinutes, slots } from './calendarSeedData'
 import {
+  dailyHoursTone,
   effectiveStatus,
   elapsedRatio,
   entryLabel,
+  formatHoursShort,
   isElapsedFull,
   isElapsedPartial,
   lunchSegmentsFor,
@@ -25,6 +27,8 @@ const props = defineProps({
   dragHoverTarget: { type: String, default: null },
   roleMode: { type: String, default: 'manager' },
   currentCustomerName: { type: String, default: 'Jordan Lee' },
+  lastMovedId: { type: Number, default: null },
+  previewOverlay: { type: Object, default: () => ({ active: false, ghosts: [], movedFrom: {}, deltas: {} }) },
 })
 
 const emit = defineEmits([
@@ -61,6 +65,32 @@ function staffSubtitle(person) {
 function isOwnEntry(entry) {
   return props.roleMode === 'customer' && entry.status !== 'blocked' && entry.name === props.currentCustomerName
 }
+
+function ghostsFor(staffId) {
+  return props.previewOverlay.active
+    ? props.previewOverlay.ghosts.filter(g => g.staffId === staffId)
+    : []
+}
+
+function deltaLabel(staffId) {
+  const diff = props.previewOverlay.deltas?.[staffId]
+  if (!diff) return ''
+  const abs = Number.isInteger(diff) ? Math.abs(diff) : Math.abs(diff).toFixed(1)
+  return diff > 0 ? `+${abs}` : `-${abs}`
+}
+
+function percentText(person) {
+  const pct = Math.round((person.totalHours / 8) * 100)
+  const delta = deltaLabel(person.id)
+  if (delta) return `${pct}% ${delta}`
+  return person.hasOt ? `${pct}%·OT` : `${pct}%`
+}
+
+const footerHint = computed(() => {
+  if (props.previewOverlay.active) return 'พรีวิวก่อนบันทึก · ตรวจสอบรายการย้ายแล้วกดบันทึกหรือยกเลิกด้านบน'
+  if (props.roleMode === 'customer') return 'คลิกช่วงเวลาว่างเพื่อจองล่าม · คลิกคิวของคุณเพื่อดูหรือแก้ไข'
+  return 'คลิกช่องว่างเพื่อจองล่าม · ลากการ์ดเพื่อย้ายล่ามหรือเวลา (คำนวณ ชม. อัตโนมัติ)'
+})
 </script>
 
 <template>
@@ -144,7 +174,7 @@ function isOwnEntry(entry) {
             <span class="d-block" style="color: #dc2626; font-size: 0.69rem">ลางานทั้งวัน</span>
             <span class="d-block" style="color: #991b1b; font-size: 0.63rem">ไม่พร้อมให้บริการ</span>
           </span>
-          <span v-else class="leave-badge rounded-pill px-4 py-1" style="color: #475569; font-size: 0.69rem">ลางาน</span>
+          <span v-else class="leave-badge rounded-pill px-3 py-1 text-nowrap" style="color: #475569; font-size: 0.69rem">ลางาน</span>
         </div>
 
         <template v-else>
@@ -170,15 +200,30 @@ function isOwnEntry(entry) {
           aria-hidden="true"
         ></span>
 
+        <!-- กรอบเส้นประตำแหน่งเดิมระหว่างพรีวิวปรับสมดุล -->
+        <div
+          v-for="ghost in ghostsFor(person.id)"
+          :key="`ghost-${ghost.entryId}`"
+          class="balance-ghost d-flex flex-column align-items-center justify-content-center text-center px-1"
+          :style="{ gridRow: `${rowAt(ghost.start)} / ${rowAt(ghost.end)}` }"
+          aria-hidden="true"
+        >
+          <span class="fw-semibold" style="font-size: 0.62rem; color: #4338ca">ตำแหน่งเดิม</span>
+          <span class="text-truncate mw-100" style="font-size: 0.54rem; color: #64748b">{{ ghost.label }}</span>
+        </div>
+
         <button
           v-for="entry in person.entries"
           :key="entry.id"
           type="button"
-          :draggable="roleMode === 'manager' && !isMaskedForCustomer(entry)"
+          :draggable="roleMode === 'manager' && !isMaskedForCustomer(entry) && !previewOverlay.active"
           class="appointment-entry"
           :class="{
             'appointment-compact': entry.end - entry.start <= 30,
             'is-elapsed-full': isElapsedFull(entry, todayKey, now),
+            'is-preview-dim': previewOverlay.active && !previewOverlay.movedFrom[entry.id],
+            'is-preview-moved': previewOverlay.active && Boolean(previewOverlay.movedFrom[entry.id]),
+            'is-just-moved': !previewOverlay.active && entry.id === lastMovedId,
           }"
           :data-status="displayStatus(entry)"
           :data-masked="isMaskedForCustomer(entry) || null"
@@ -221,8 +266,54 @@ function isOwnEntry(entry) {
             <span v-if="isOwnEntry(entry) && (entry.department || entry.location)" class="appointment-meta text-truncate mw-100 text-body-secondary">
               {{ [entry.department, entry.location].filter(Boolean).join(' · ') }}
             </span>
+
+            <span v-if="previewOverlay.active && previewOverlay.movedFrom[entry.id]" class="move-pill">
+              จาก {{ previewOverlay.movedFrom[entry.id] }}
+            </span>
+            <span v-else-if="!previewOverlay.active && entry.id === lastMovedId" class="move-pill">
+              ย้ายมาใหม่
+            </span>
           </template>
         </button>
+      </div>
+    </div>
+
+    <!-- แถบสรุปรวมชั่วโมงปฏิบัติงานวันนี้ต่อคน (มุมมองผู้จัดการ) -->
+    <div
+      v-if="roleMode === 'manager'"
+      class="hours-summary-grid border-top bg-white"
+      :style="{ '--staff-count': staffSchedule.length }"
+      aria-label="รวมชั่วโมงปฏิบัติงานวันนี้"
+    >
+      <div class="hours-summary-corner d-flex flex-column align-items-center justify-content-center text-body-secondary fw-semibold">
+        <span>รวม ชม.</span>
+        <span>วันนี้</span>
+      </div>
+      <div v-for="person in staffSchedule" :key="`sum-${person.id}`" class="hours-summary-cell">
+        <template v-if="person.onLeave">
+          <div class="d-flex align-items-center justify-content-between gap-1">
+            <span class="fw-semibold text-body-secondary" style="font-size: 0.68rem">0 ชม.</span>
+            <span class="hours-pct-pill bg-body-secondary text-body-secondary text-nowrap">ลางาน</span>
+          </div>
+          <div class="hours-bar-track"><span class="hours-bar-fill" style="width: 0%"></span></div>
+        </template>
+        <template v-else>
+          <div class="d-flex align-items-center justify-content-between gap-1">
+            <span class="fw-bold text-body-emphasis text-nowrap" style="font-size: 0.68rem">{{ formatHoursShort(person.totalHours) }}</span>
+            <span class="hours-pct-pill text-nowrap" :class="`tone-load-${dailyHoursTone(person.totalHours)}`">
+              {{ percentText(person) }}
+            </span>
+          </div>
+          <div class="hours-bar-track">
+            <span
+              class="hours-bar-fill"
+              :style="{
+                width: `${Math.min(100, Math.round((person.totalHours / 8) * 100))}%`,
+                background: `var(--load-${dailyHoursTone(person.totalHours)}-solid)`,
+              }"
+            ></span>
+          </div>
+        </template>
       </div>
     </div>
   </div>
@@ -236,19 +327,20 @@ function isOwnEntry(entry) {
       <li data-status="blocked">{{ roleMode === 'customer' ? 'ปิดช่วงเวลา' : 'ไม่ว่าง' }}</li>
       <li v-if="roleMode === 'customer'" data-status="own">คิวของคุณ</li>
     </ul>
-    <span>{{ roleMode === 'customer' ? 'คลิกช่องว่างเพื่อส่งคำขอจองล่าม' : 'คลิกช่องว่างเพื่อจองล่าม · ลากการ์ดเพื่อเลื่อนเวลา' }}</span>
+    <span>{{ footerHint }}</span>
   </footer>
 </template>
 
 <style scoped>
 /* === โครงตารางรายวัน === */
-.schedule-scroll { overflow: visible; }
+.schedule-scroll { overflow-x: auto; }
 
 .schedule-grid {
   display: grid;
   grid-template-columns: 3.25rem repeat(var(--staff-count), minmax(0, 1fr));
   grid-template-rows: auto 1fr;
   width: 100%;
+  min-width: 62rem;
 }
 
 .schedule-corner,
@@ -436,9 +528,70 @@ function isOwnEntry(entry) {
 .appointment-title { color: var(--status-title, #0f172a); font-size: 0.7rem; }
 .appointment-meta { margin-top: 0.08rem; font-size: 0.62rem; font-variant-numeric: tabular-nums; }
 .appointment-compact .appointment-meta { display: none; }
+.appointment-compact .move-pill { top: 0.18rem; right: 0.8rem; bottom: auto; }
+
+.appointment-entry.is-preview-dim { opacity: 0.4; }
+.appointment-entry.is-preview-moved { border-color: #4f46e5; border-width: 1.5px; box-shadow: inset 3px 0 0 #4f46e5, 0 2px 8px rgb(79 70 229 / 0.16); z-index: 2; }
+.appointment-entry.is-just-moved { border-color: #059669; box-shadow: inset 3px 0 0 #059669, 0 2px 6px rgb(5 150 105 / 0.14); }
+
+.move-pill {
+  position: absolute;
+  right: 0.25rem;
+  bottom: 0.2rem;
+  padding: 0.02rem 0.35rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 0.25rem;
+  background: #fff;
+  color: #334155;
+  font-size: 0.54rem;
+  font-weight: 600;
+}
+
+.balance-ghost {
+  grid-column: 1;
+  z-index: 1;
+  margin: 2px 0.15rem;
+  border: 1.5px dashed #818cf8;
+  border-radius: 0.45rem;
+  background: rgb(238 242 255 / 0.45);
+  pointer-events: none;
+}
+
+/* === แถบสรุปรวมชั่วโมงวันนี้ === */
+.hours-summary-grid {
+  display: grid;
+  grid-template-columns: 3.25rem repeat(var(--staff-count), minmax(0, 1fr));
+  width: 100%;
+  min-width: 62rem;
+}
+.hours-summary-corner {
+  padding: 0.3rem 0.2rem;
+  border-right: 1px solid #e2e8f0;
+  background: #f8fafc;
+  font-size: 0.56rem;
+  line-height: 1.15;
+}
+.hours-summary-cell {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.25rem;
+  min-width: 0;
+  padding: 0.35rem 0.45rem;
+  border-right: 1px solid #e2e8f0;
+}
+.hours-pct-pill {
+  padding: 0.05rem 0.3rem;
+  border-radius: 0.25rem;
+  font-size: 0.56rem;
+  font-weight: 700;
+}
+.hours-bar-track { height: 0.22rem; border-radius: 999px; background: #e2e8f0; overflow: hidden; }
+.hours-bar-fill { display: block; height: 100%; border-radius: 999px; transition: width 0.2s ease; }
 
 @media (max-width: 900px) {
   .schedule-scroll { overflow-x: auto; }
-  .schedule-grid { min-width: 60rem; }
+  .schedule-grid,
+  .hours-summary-grid { min-width: 60rem; }
 }
 </style>

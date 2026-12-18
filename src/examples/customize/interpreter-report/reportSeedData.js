@@ -126,3 +126,57 @@ export const periodOptions = [
   { label: 'รายเดือน', value: 'monthly' },
   { label: 'ทั้งหมด', value: 'all' },
 ]
+
+// === คิวที่สามารถย้ายได้ในหน้ารายวัน (อ้างอิง Penpot: Drawer · Interpreter Actions) ===
+export const initialDailyMovableQueues = [
+  {
+    id: 'mq-kai-1',
+    staffId: 'kai',
+    service: 'ประชุมแผนการตลาด',
+    customer: 'Cameron Price',
+    timeRange: '10:30 – 12:00',
+    hours: 1.5,
+    status: 'confirmed',
+    candidates: ['owen', 'nia', 'leo', 'theo'],
+  },
+  {
+    id: 'mq-kai-2',
+    staffId: 'kai',
+    service: 'ประชุมออนไลน์',
+    customer: 'Jamie Hill',
+    timeRange: '14:00 – 16:30',
+    hours: 2.5,
+    status: 'pending',
+    candidates: ['owen', 'nia', 'leo'],
+  },
+  {
+    id: 'mq-leah-1',
+    staffId: 'leah',
+    service: 'เจรจาสัญญาคู่ค้า',
+    customer: 'Liam Shaw',
+    timeRange: '11:00 – 12:00',
+    hours: 1.0,
+    status: 'pending',
+    candidates: ['owen', 'nia', 'theo'],
+  },
+  {
+    id: 'mq-maya-1',
+    staffId: 'maya',
+    service: 'นำเที่ยวชมเมือง',
+    customer: 'Elena Rossi',
+    timeRange: '13:00 – 14:00',
+    hours: 1.0,
+    status: 'pending',
+    candidates: ['owen', 'leo', 'theo'],
+  },
+  {
+    id: 'mq-rosa-1',
+    staffId: 'rosa',
+    service: 'ประชุมแผนการตลาด',
+    customer: 'Tessa Chen',
+    timeRange: '10:30 – 11:30',
+    hours: 1.0,
+    status: 'pending',
+    candidates: ['owen', 'nia', 'leo'],
+  },
+]

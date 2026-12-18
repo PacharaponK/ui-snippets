@@ -75,26 +75,26 @@ function personCell(person) {
   return { kind: 'person', text: person.name, person }
 }
 
-// === โครง Legend ด้านขวาของ Toolbar ===
+// === โครง Legend ด้านขวาของ Toolbar (เรียงจากต่ำ → ปกติ → สูง ตาม Penpot) ===
 const dailyLegend = [
-  { tone: 'high', text: '≥ 7 ชม. · ภาระงานสูง' },
-  { tone: 'normal', text: '5–<7 ชม. · เกณฑ์ปกติ' },
   { tone: 'low', text: '< 5 ชม. · ต่ำกว่าเกณฑ์' },
+  { tone: 'normal', text: '5–<7 ชม. · เกณฑ์ปกติ' },
+  { tone: 'high', text: '≥ 7 ชม. · ภาระงานสูง' },
 ]
 const weeklyLegend = [
-  { tone: 'high', text: 'WL ≥ 80% · ภาระงานสูง' },
   { tone: 'low', text: 'WL < 80% · ต่ำกว่าเกณฑ์' },
+  { tone: 'high', text: 'WL ≥ 80% · ภาระงานสูง' },
 ]
 const combinedLegend = [
-  { tone: 'high', text: '≥ 7 ชม. / WL ≥ 80%' },
-  { tone: 'normal', text: '5–<7 ชม./วัน' },
   { tone: 'low', text: '< 5 ชม./วัน' },
+  { tone: 'normal', text: '5–<7 ชม./วัน' },
+  { tone: 'high', text: '≥ 7 ชม. / WL ≥ 80%' },
 ]
 
 // ===================================================================
 // รายวัน
 // ===================================================================
-function buildDailyReport(people, { dayIndex }) {
+function buildDailyReport(people, { dayIndex, adjustments = {} }) {
   const day = weeklyReport.days[dayIndex]
   const isDefaultDay = dayIndex === weeklyReport.defaultDayIndex
 
@@ -102,14 +102,17 @@ function buildDailyReport(people, { dayIndex }) {
     .map((person) => {
       const raw = weeklyReport.hours[person.id]?.[dayIndex]
       const onLeave = raw == null
-      const hours = raw ?? 0
+      const delta = adjustments[person.id] ?? {}
+      const hours = onLeave ? 0 : Math.max(0, raw + (delta.hoursDelta ?? 0))
       const tone = dailyTone(hours)
       const note = weeklyReport.shiftNotes[person.id]?.[dayIndex]
       let shift = { text: 'กะปกติ', className: 'bg-body-secondary text-body-secondary' }
       if (onLeave) shift = { text: weeklyReport.leaveLabel, className: 'tone-load-high' }
       else if (note?.kind === 'ot') shift = { text: note.label, className: 'tone-ot' }
       else if (person.shiftType === 'flex') shift = { text: 'Flex Shift', className: 'tone-info' }
-      return { id: person.id, person, hours, onLeave, tone, queues: weeklyReport.queues[person.id]?.[dayIndex] ?? 0, shift }
+      const baseQueues = weeklyReport.queues[person.id]?.[dayIndex] ?? 0
+      const queues = onLeave ? 0 : Math.max(0, baseQueues + (delta.queuesDelta ?? 0))
+      return { id: person.id, person, hours, onLeave, tone, queues, shift, hasOt: note?.kind === 'ot' }
     })
     .sort((a, b) => b.hours - a.hours)
 
@@ -169,6 +172,7 @@ function buildDailyReport(people, { dayIndex }) {
     { field: 'hours', header: isDefaultDay ? 'ชั่วโมงวันนี้ (ชม.)' : 'ชั่วโมงทำงาน (ชม.)', align: 'center' },
     { field: 'ratio', header: 'สัดส่วน / 8 ชม.' },
     { field: 'status', header: 'สถานะเกณฑ์' },
+    { field: 'action', header: 'จัดการ', align: 'center', exportable: false },
   ]
 
   const tableRows = rows.map((row) => {
@@ -186,6 +190,7 @@ function buildDailyReport(people, { dayIndex }) {
           text: row.onLeave ? `${toneMeta.low.label} (ลา)` : toneMeta[row.tone].label,
           tone: row.tone,
         },
+        action: { kind: 'action', label: 'จัดการ', highlight: row.tone === 'high' },
       },
     }
   })
@@ -664,11 +669,11 @@ const builders = {
  * @param {'daily'|'weekly'|'monthly'|'all'} period
  * @param {{ staffById: Record<string, object>, selectedIds: string[], dayIndex?: number }} options
  */
-export function buildReport(period, { staffById, selectedIds, dayIndex = weeklyReport.defaultDayIndex }) {
+export function buildReport(period, { staffById, selectedIds, dayIndex = weeklyReport.defaultDayIndex, adjustments = {} }) {
   const selected = new Set(selectedIds)
   const people = reportStaffOrder.filter((id) => selected.has(id) && staffById[id]).map((id) => staffById[id])
   const build = builders[period] ?? builders.daily
-  return build(people, { dayIndex, isFiltered: people.length !== reportStaffOrder.length })
+  return build(people, { dayIndex, isFiltered: people.length !== reportStaffOrder.length, adjustments })
 }
 
 // === CSV (UTF-8 BOM เพื่อให้ Excel แสดงภาษาไทยได้ถูกต้อง) ===
@@ -678,8 +683,9 @@ function csvEscape(value) {
 }
 
 export function buildCsv(table) {
-  const header = table.columns.map((column) => column.header)
-  const body = table.rows.map((row) => table.columns.map((column) => row.cells[column.field]?.text ?? ''))
-  const footerCells = table.columns.map((column, index) => (index === 0 ? table.footer.label : table.footer.cells[column.field]?.text ?? ''))
-  return `﻿${[header, ...body, footerCells].map((line) => line.map(csvEscape).join(',')).join('\n')}`
+  const exportColumns = table.columns.filter((column) => column.exportable !== false)
+  const header = exportColumns.map((column) => column.header)
+  const body = table.rows.map((row) => exportColumns.map((column) => row.cells[column.field]?.text ?? ''))
+  const footerCells = exportColumns.map((column, index) => (index === 0 ? table.footer.label : table.footer.cells[column.field]?.text ?? ''))
+  return `\uFEFF${[header, ...body, footerCells].map((line) => line.map(csvEscape).join(',')).join('\n')}`
 }

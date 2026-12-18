@@ -36,6 +36,7 @@ test('customize component detail routes require a Customize session', () => {
     'schedule-filter-panel',
     'workspace-app-shell',
     'interpreter-evaluation',
+    'interpreter-feedback',
     'interpreter-management',
     'interpreter-report',
   ]) {

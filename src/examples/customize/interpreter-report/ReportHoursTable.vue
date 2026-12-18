@@ -1,6 +1,7 @@
 <script setup>
 import { computed } from 'vue'
 import Avatar from 'primevue/avatar'
+import Button from 'primevue/button'
 import Card from 'primevue/card'
 import Column from 'primevue/column'
 import ColumnGroup from 'primevue/columngroup'
@@ -14,6 +15,8 @@ import { toneMeta } from './reportMetrics'
 const props = defineProps({
   table: { type: Object, required: true },
 })
+
+const emit = defineEmits(['manage-person'])
 
 const footerColumns = computed(() => props.table.columns.slice(props.table.footer.span))
 
@@ -112,6 +115,16 @@ const columnPt = (align) => ({
                 {{ cell.text }}
               </span>
 
+              <Button
+                v-else-if="cell.kind === 'action'"
+                type="button"
+                size="small"
+                :label="cell.label"
+                class="report-action-btn fw-semibold"
+                :class="cell.highlight ? 'btn-soft-primary' : 'btn-plain'"
+                @click="emit('manage-person', data.id)"
+              />
+
               <span v-else-if="cell.kind === 'strong'" class="small fw-bold text-body-emphasis text-nowrap">{{ cell.text }}</span>
               <span v-else class="small fw-medium text-body text-nowrap">{{ cell.text }}</span>
             </template>
@@ -149,6 +162,7 @@ const columnPt = (align) => ({
 .report-chip-compact { min-width: 3.5rem; padding-inline: 0.35rem; }
 .report-chip-wide { min-width: 5.75rem; padding-inline: 0.5rem; }
 .report-ratio { min-width: 6rem; }
+.report-action-btn.p-button { min-width: 4.5rem; padding: 0.28rem 0.75rem; font-size: 0.72rem; }
 .report-table :deep(.p-datatable-thead > tr > th) { font-size: 0.7rem; color: var(--bs-secondary-color); white-space: nowrap; }
 .report-table :deep(.p-datatable-tfoot > tr > td) { background: var(--bs-tertiary-bg); }
 </style>
