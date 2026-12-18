@@ -6,8 +6,15 @@ import MeetingQueuePanel from './MeetingQueuePanel.vue'
 import { initialEvaluationSessions } from './evaluationSeedData'
 import '../shared/tokens.css'
 
+const props = defineProps({
+  /** รายการประชุมเริ่มต้นสำหรับแสดงในคิวประเมิน */
+  initialSessions: { type: Array, default: () => initialEvaluationSessions },
+})
+
+const emit = defineEmits(['submit'])
+
 // === สถานะรายการประชุมและการส่งผลประเมิน ===
-const sessions = ref(initialEvaluationSessions.map(item => ({ ...item, scores: { ...item.scores } })))
+const sessions = ref(props.initialSessions.map(item => ({ ...item, scores: { ...item.scores } })))
 const activeTab = ref('pending')
 const searchQuery = ref('')
 const selectedId = ref(sessions.value[0].id)
@@ -55,6 +62,7 @@ function submitEvaluation(payload) {
     evaluated: true,
   }
   const target = sessions.value[index]
+  emit('submit', payload)
   feedbackBanner.value = `ส่งแบบประเมิน "${target.service}" (${target.staff.name}) เรียบร้อยแล้ว`
 
   const nextPending = sessions.value.find(item => !item.evaluated)

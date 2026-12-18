@@ -30,13 +30,13 @@ import {
 } from './scheduleLayout'
 import { useScheduleDrag } from './useScheduleDrag'
 
-export function useCalendarSchedule() {
+export function useCalendarSchedule({ initialRole = 'manager', initialView = 'day' } = {}) {
   // === สถานะหลักของปฏิทินและบทบาทผู้ใช้ ===
   const now = ref(new Date())
   const initialToday = new Date(now.value.getFullYear(), now.value.getMonth(), now.value.getDate())
   const selectedDate = ref(new Date(initialToday))
-  const viewMode = ref('day')
-  const roleMode = ref('manager')
+  const viewMode = ref(initialView)
+  const roleMode = ref(initialRole)
   const currentCustomerName = 'Jordan Lee'
 
   const initialSeed = buildInitialEntries(

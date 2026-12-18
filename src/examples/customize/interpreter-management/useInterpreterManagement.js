@@ -7,10 +7,10 @@ import {
   staffTodayQueues,
 } from './managementSeedData'
 
-export function useInterpreterManagement() {
+export function useInterpreterManagement({ initialTab = 'directory' } = {}) {
   // === สถานะหลักของข้อมูลล่าม OT/Flex และวันลา ===
   const interpreters = ref(buildInitialInterpreters())
-  const activeTab = ref('directory')
+  const activeTab = ref(initialTab)
   const searchQuery = ref('')
   const shiftFilter = ref('all')
   const statusFilter = ref('all')

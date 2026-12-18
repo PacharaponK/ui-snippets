@@ -10,14 +10,21 @@ import FeedbackTable from './FeedbackTable.vue'
 import { buildFeedbackCsv, scoreToneMeta } from './feedbackMetrics'
 import { defaultFeedbackMonthIndex, feedbackLegend, feedbackMonths } from './feedbackSeedData'
 
+const props = defineProps({
+  /** ชุดข้อมูลผลประเมินแยกตามเดือน */
+  months: { type: Array, default: () => feedbackMonths },
+  /** index ของเดือนเริ่มต้นที่แสดง */
+  initialMonthIndex: { type: Number, default: defaultFeedbackMonthIndex },
+})
+
 // === สถานะเดือนที่เลือกและข้อความแจ้งเตือน ===
 const staffById = Object.fromEntries(staff.map(person => [person.id, person]))
-const monthIndex = ref(defaultFeedbackMonthIndex)
+const monthIndex = ref(props.initialMonthIndex)
 const noticeMessage = ref('')
 
-const currentMonth = computed(() => feedbackMonths[monthIndex.value] ?? feedbackMonths[defaultFeedbackMonthIndex])
+const currentMonth = computed(() => props.months[monthIndex.value] ?? props.months[0] ?? feedbackMonths[defaultFeedbackMonthIndex])
 const canPrev = computed(() => monthIndex.value > 0)
-const canNext = computed(() => monthIndex.value < feedbackMonths.length - 1)
+const canNext = computed(() => monthIndex.value < props.months.length - 1)
 
 const enrichedRows = computed(() =>
   currentMonth.value.rows
@@ -32,7 +39,7 @@ const enrichedComments = computed(() =>
 )
 
 function shiftMonth(step) {
-  monthIndex.value = Math.min(Math.max(monthIndex.value + step, 0), feedbackMonths.length - 1)
+  monthIndex.value = Math.min(Math.max(monthIndex.value + step, 0), props.months.length - 1)
 }
 
 function exportCsv() {

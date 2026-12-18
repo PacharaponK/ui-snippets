@@ -67,3 +67,48 @@ test('findFocusRange locates matching line and expands balanced block ranges', a
   assert.ok(saveRange.endLine > saveRange.startLine)
   assert.equal(findFocusRange(seedSrc, 'definitelyNotPresentToken'), null)
 })
+
+test('extractFileApi parses multiline props, JSDoc comments, defineModel, object emits, and slots', () => {
+  const sample = `<script setup>
+/** วันที่ที่เลือก (รองรับ v-model) */
+const selected = defineModel({ type: Date, default: () => new Date() })
+const filter = defineModel('filter', { type: String, default: '' })
+
+const props = defineProps({
+  /** ช่วงเวลาเริ่มต้น */
+  initialPeriod: {
+    type: String,
+    default: 'daily',
+  },
+  // จำนวนรายการสูงสุด
+  limit: { type: [Number, String], default: 10 },
+})
+
+const emit = defineEmits({
+  /** ส่งเมื่อเปลี่ยนค่า */
+  change: (val) => Boolean(val),
+  'reset-all': null,
+})
+</script>
+<template>
+  <div><slot name="header" /><slot /></div>
+</template>`
+
+  const api = extractFileApi(sample, 'vue')
+  assert.deepEqual(api.models.map(m => m.name), ['modelValue', 'filter'])
+  assert.equal(api.models[0].description, 'วันที่ที่เลือก (รองรับ v-model)')
+  assert.equal(api.models[0].type, 'Date')
+  assert.equal(api.models[1].defaultValue, "''")
+
+  assert.equal(api.props.length, 2)
+  assert.equal(api.props[0].name, 'initialPeriod')
+  assert.equal(api.props[0].defaultValue, "'daily'")
+  assert.equal(api.props[0].description, 'ช่วงเวลาเริ่มต้น')
+  assert.equal(api.props[1].type, '[Number, String]')
+  assert.equal(api.props[1].description, 'จำนวนรายการสูงสุด')
+
+  assert.deepEqual(api.emits.map(e => e.name), ['change', 'reset-all'])
+  assert.equal(api.emits[0].description, 'ส่งเมื่อเปลี่ยนค่า')
+
+  assert.deepEqual(api.slots.map(s => s.name), ['header', 'default'])
+})

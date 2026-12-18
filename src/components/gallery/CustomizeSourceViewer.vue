@@ -85,7 +85,9 @@ const fileApi = computed(() =>
 
 const hasApiItems = computed(() =>
   fileApi.value.props.length > 0
+  || (fileApi.value.models?.length ?? 0) > 0
   || fileApi.value.emits.length > 0
+  || (fileApi.value.slots?.length ?? 0) > 0
   || fileApi.value.exports.length > 0
   || fileApi.value.tokens.length > 0,
 )
@@ -821,6 +823,25 @@ function onViewerKeydown(event) {
           </div>
 
           <div v-else class="d-grid gap-3">
+            <div v-if="fileApi.models?.length">
+              <div class="inspector-section-title">v-model ({{ fileApi.models.length }})</div>
+              <div class="d-grid gap-1">
+                <button
+                  v-for="model in fileApi.models"
+                  :key="model.name"
+                  type="button"
+                  class="api-item-row"
+                  @click="jumpToLine(model.lineNumber)"
+                >
+                  <div class="d-flex align-items-center justify-content-between gap-2">
+                    <code class="api-item-name">{{ model.name === 'modelValue' ? 'v-model' : `v-model:${model.name}` }}</code>
+                    <span class="api-item-type">{{ model.type }}</span>
+                  </div>
+                  <div v-if="model.description" class="api-item-sub">{{ model.description }}</div>
+                </button>
+              </div>
+            </div>
+
             <div v-if="fileApi.props.length">
               <div class="inspector-section-title">Props ({{ fileApi.props.length }})</div>
               <div class="d-grid gap-1">
@@ -851,6 +872,21 @@ function onViewerKeydown(event) {
                   @click="jumpToLine(em.lineNumber)"
                 >
                   @{{ em.name }}
+                </button>
+              </div>
+            </div>
+
+            <div v-if="fileApi.slots?.length">
+              <div class="inspector-section-title">Slots ({{ fileApi.slots.length }})</div>
+              <div class="d-flex flex-wrap gap-1">
+                <button
+                  v-for="slot in fileApi.slots"
+                  :key="slot.name"
+                  type="button"
+                  class="api-emit-pill"
+                  @click="jumpToLine(slot.lineNumber)"
+                >
+                  #{{ slot.name }}
                 </button>
               </div>
             </div>

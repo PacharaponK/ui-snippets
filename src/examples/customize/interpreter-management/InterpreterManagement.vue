@@ -12,8 +12,13 @@ import ShiftLeaveDialog from './ShiftLeaveDialog.vue'
 import { useInterpreterManagement } from './useInterpreterManagement'
 import '../shared/tokens.css'
 
+const props = defineProps({
+  /** แท็บเริ่มต้น ('directory' | 'ot-flex' | 'leave') */
+  initialTab: { type: String, default: 'directory' },
+})
+
 // === สถานะและตัวควบคุมจาก Composable ===
-const { state, views, actions } = useInterpreterManagement()
+const { state, views, actions } = useInterpreterManagement({ initialTab: props.initialTab })
 const {
   interpreters,
   interpreterMap,

@@ -129,6 +129,66 @@ function resolveSwatchColor(value) {
   return null
 }
 
+function extractLeadingComment(lines, lineIdx, minIdx = 0) {
+  let cursor = lineIdx - 1
+  if (cursor < minIdx) return ''
+  const prev = lines[cursor].trim()
+
+  // Single-line `// comment` (skip section dividers like `// === ... ===`)
+  const lineComment = prev.match(/^\/\/\s*(.+)$/)
+  if (lineComment && !/^(?:===|---)/.test(lineComment[1].trim())) {
+    return lineComment[1].trim()
+  }
+
+  // Single-line `/** comment */` or `/* comment */`
+  const inlineBlock = prev.match(/^\/\*\*?\s*(.+?)\s*\*\/$/)
+  if (inlineBlock && !/^(?:===|---)/.test(inlineBlock[1].trim())) {
+    return inlineBlock[1].trim()
+  }
+
+  // Multi-line JSDoc block ending right above
+  if (prev.endsWith('*/')) {
+    const parts = []
+    while (cursor >= minIdx) {
+      const raw = lines[cursor].trim()
+      const cleaned = raw.replace(/^\/\*\*?/, '').replace(/\*\/$/, '').replace(/^\*\s?/, '').trim()
+      if (cleaned && !cleaned.startsWith('@')) parts.unshift(cleaned)
+      if (raw.startsWith('/*')) break
+      cursor -= 1
+    }
+    return parts.join(' ').trim()
+  }
+
+  return ''
+}
+
+function parsePropDefinition(body) {
+  const typeMatch = body.match(/\btype\s*:\s*(\[[^\]]+\]|[A-Za-z]+)/)
+  const required = /\brequired\s*:\s*true\b/.test(body)
+  let defaultValue = ''
+  const defaultIdx = body.search(/\bdefault\s*:/)
+  if (defaultIdx !== -1) {
+    const after = body.slice(defaultIdx).replace(/^\bdefault\s*:\s*/, '').trim()
+    let depth = 0
+    let end = after.length
+    for (let i = 0; i < after.length; i += 1) {
+      const ch = after[i]
+      if (ch === '(' || ch === '[' || ch === '{') depth += 1
+      else if (ch === ')' || ch === ']' || ch === '}') depth = Math.max(0, depth - 1)
+      else if ((ch === ',' || ch === '\n') && depth === 0) {
+        end = i
+        break
+      }
+    }
+    defaultValue = after.slice(0, end).replace(/,\s*$/, '').trim()
+  }
+  return {
+    type: typeMatch ? typeMatch[1].replace(/\s+/g, ' ') : 'Any',
+    required,
+    defaultValue,
+  }
+}
+
 function parsePropsFromScript(lines, startIdx, endIdx) {
   const props = []
   let inProps = false
@@ -146,25 +206,46 @@ function parsePropsFromScript(lines, startIdx, endIdx) {
 
     if (depth === 1) {
       const objPropMatch = line.match(/^\s*(\w+)\s*:\s*\{([^}]*)\}/)
-      const shortPropMatch = !objPropMatch ? line.match(/^\s*(\w+)\s*:\s*([A-Za-z]+)\s*,?\s*$/) : null
+      const multilineObjMatch = !objPropMatch ? line.match(/^\s*(\w+)\s*:\s*\{\s*$/) : null
+      const shortPropMatch = !objPropMatch && !multilineObjMatch
+        ? line.match(/^\s*(\w+)\s*:\s*(\[[^\]]+\]|[A-Za-z]+)\s*,?\s*$/)
+        : null
+
       if (objPropMatch) {
-        const body = objPropMatch[2]
-        const typeMatch = body.match(/\btype\s*:\s*([A-Za-z]+)/)
-        const required = /\brequired\s*:\s*true\b/.test(body)
-        const defaultMatch = body.match(/\bdefault\s*:\s*([^,}]+)/)
+        const description = extractLeadingComment(lines, idx, startIdx)
         props.push({
           name: objPropMatch[1],
-          type: typeMatch ? typeMatch[1] : 'Any',
-          required,
-          defaultValue: defaultMatch ? defaultMatch[1].trim() : '',
+          ...parsePropDefinition(objPropMatch[2]),
+          description,
           lineNumber: idx + 1,
         })
+      } else if (multilineObjMatch) {
+        const description = extractLeadingComment(lines, idx, startIdx)
+        const bodyLines = []
+        let innerDepth = 1
+        let cursor = idx + 1
+        while (cursor <= endIdx && innerDepth > 0) {
+          const cur = lines[cursor]
+          innerDepth += (cur.match(/\{/g) || []).length - (cur.match(/\}/g) || []).length
+          if (innerDepth > 0) bodyLines.push(cur)
+          cursor += 1
+        }
+        props.push({
+          name: multilineObjMatch[1],
+          ...parsePropDefinition(bodyLines.join('\n')),
+          description,
+          lineNumber: idx + 1,
+        })
+        idx = cursor - 1
+        continue
       } else if (shortPropMatch) {
+        const description = extractLeadingComment(lines, idx, startIdx)
         props.push({
           name: shortPropMatch[1],
-          type: shortPropMatch[2],
+          type: shortPropMatch[2].replace(/\s+/g, ' '),
           required: false,
           defaultValue: '',
+          description,
           lineNumber: idx + 1,
         })
       }
@@ -177,26 +258,116 @@ function parsePropsFromScript(lines, startIdx, endIdx) {
   return props
 }
 
+function parseModelsFromScript(lines, startIdx, endIdx) {
+  const models = []
+  for (let idx = startIdx; idx <= endIdx; idx += 1) {
+    const line = lines[idx]
+    if (!/\bdefineModel\s*(?:<[^>]*>)?\s*\(/.test(line)) continue
+
+    let callText = line
+    let parenDepth = (line.match(/\(/g) || []).length - (line.match(/\)/g) || []).length
+    let cursor = idx + 1
+    while (cursor <= endIdx && parenDepth > 0) {
+      callText += '\n' + lines[cursor]
+      parenDepth += (lines[cursor].match(/\(/g) || []).length - (lines[cursor].match(/\)/g) || []).length
+      cursor += 1
+    }
+
+    const argsMatch = callText.match(/\bdefineModel\s*(?:<[^>]*>)?\s*\(([\s\S]*)\)/)
+    const args = argsMatch ? argsMatch[1].trim() : ''
+    let name = 'modelValue'
+    let rest = args
+    const namedMatch = args.match(/^(['"])([a-zA-Z0-9_:-]+)\1\s*(?:,\s*([\s\S]*))?$/)
+    if (namedMatch) {
+      name = namedMatch[2]
+      rest = (namedMatch[3] || '').trim()
+    }
+
+    let parsed = { type: 'Any', required: false, defaultValue: '' }
+    const objMatch = rest.match(/^\{([\s\S]*)\}\s*$/)
+    if (objMatch) {
+      parsed = parsePropDefinition(objMatch[1])
+    }
+
+    models.push({
+      name,
+      ...parsed,
+      description: extractLeadingComment(lines, idx, startIdx),
+      lineNumber: idx + 1,
+    })
+    idx = cursor - 1
+  }
+  return models
+}
+
 function parseEmitsFromScript(lines, startIdx, endIdx) {
   const emits = []
-  let inEmits = false
+  let mode = ''
+  let depth = 0
 
   for (let idx = startIdx; idx <= endIdx; idx += 1) {
     const line = lines[idx]
-    if (!inEmits) {
-      if (!/\bdefineEmits\s*\(\s*\[/.test(line)) continue
-      inEmits = true
+    if (!mode) {
+      if (/\bdefineEmits\s*\(\s*\[/.test(line)) {
+        mode = 'array'
+        depth = (line.match(/\[/g) || []).length - (line.match(/\]/g) || []).length
+      } else if (/\bdefineEmits\s*\(\s*\{/.test(line)) {
+        mode = 'object'
+        depth = (line.match(/\{/g) || []).length - (line.match(/\}/g) || []).length
+      } else {
+        continue
+      }
     }
 
-    if (inEmits) {
-      for (const match of line.matchAll(/(['"])([a-zA-Z0-9_:-]+)\1/g)) {
-        emits.push({ name: match[2], lineNumber: idx + 1 })
+    if (mode === 'array') {
+      const description = extractLeadingComment(lines, idx, startIdx)
+      const matches = Array.from(line.matchAll(/(['"])([a-zA-Z0-9_:-]+)\1/g))
+      for (const match of matches) {
+        emits.push({
+          name: match[2],
+          description: matches.length === 1 ? description : '',
+          lineNumber: idx + 1,
+        })
       }
-      if (/\]\s*\)/.test(line)) break
+      if (!/\bdefineEmits\s*\(\s*\[/.test(line)) {
+        depth += (line.match(/\[/g) || []).length - (line.match(/\]/g) || []).length
+      }
+      if (depth <= 0 || /\]\s*\)/.test(line)) break
+    } else if (mode === 'object') {
+      if (depth === 1 && !/\bdefineEmits\s*\(\s*\{/.test(line)) {
+        const keyMatch = line.match(/^\s*(?:(['"])([a-zA-Z0-9_:-]+)\1|([a-zA-Z_$][\w$]*))\s*(?::|\()/)
+        if (keyMatch) {
+          emits.push({
+            name: keyMatch[2] || keyMatch[3],
+            description: extractLeadingComment(lines, idx, startIdx),
+            lineNumber: idx + 1,
+          })
+        }
+      }
+      if (!/\bdefineEmits\s*\(\s*\{/.test(line)) {
+        depth += (line.match(/\{/g) || []).length - (line.match(/\}/g) || []).length
+      }
+      if (depth <= 0) break
     }
   }
 
   return emits
+}
+
+function parseSlotsFromTemplate(lines, startIdx, endIdx) {
+  const slots = []
+  const seen = new Set()
+  for (let idx = startIdx; idx <= endIdx; idx += 1) {
+    const line = lines[idx]
+    for (const match of line.matchAll(/<slot(?:\s[^>]*)?>/g)) {
+      const nameMatch = match[0].match(/\bname\s*=\s*(['"])([a-zA-Z0-9_:-]+)\1/)
+      const name = nameMatch ? nameMatch[2] : 'default'
+      if (seen.has(name)) continue
+      seen.add(name)
+      slots.push({ name, lineNumber: idx + 1 })
+    }
+  }
+  return slots
 }
 
 function parseCssTokens(lines, startIdx, endIdx) {
@@ -246,31 +417,36 @@ function parseCssTokens(lines, startIdx, endIdx) {
 }
 
 /**
- * Extracts component API metadata (Vue props & emits, JS exports, and CSS custom property tokens).
+ * Extracts component API metadata (Vue props, models, emits, slots, JS exports, and CSS tokens).
  */
 export function extractFileApi(sourceCode = '', language = 'js') {
-  const empty = { props: [], emits: [], exports: [], tokens: [] }
+  const empty = { props: [], models: [], emits: [], slots: [], exports: [], tokens: [] }
   if (!sourceCode) return empty
   const lines = sourceCode.split(/\r?\n/)
 
   if (language === 'vue') {
     const blocks = parseSfcBlocks(sourceCode)
     const props = []
+    const models = []
     const emits = []
+    const slots = []
     const tokens = []
     for (const block of blocks) {
       if (block.kind === 'script') {
         props.push(...parsePropsFromScript(lines, block.startLine, block.endLine))
+        models.push(...parseModelsFromScript(lines, block.startLine, block.endLine))
         emits.push(...parseEmitsFromScript(lines, block.startLine, block.endLine))
+      } else if (block.kind === 'template') {
+        slots.push(...parseSlotsFromTemplate(lines, block.startLine, block.endLine))
       } else if (block.kind === 'style') {
         tokens.push(...parseCssTokens(lines, block.startLine + 1, Math.max(block.startLine + 1, block.endLine - 1)))
       }
     }
-    return { props, emits, exports: [], tokens }
+    return { props, models, emits, slots, exports: [], tokens }
   }
 
   if (language === 'css') {
-    return { props: [], emits: [], exports: [], tokens: parseCssTokens(lines, 0, lines.length - 1) }
+    return { ...empty, tokens: parseCssTokens(lines, 0, lines.length - 1) }
   }
 
   const exports = []
@@ -280,7 +456,7 @@ export function extractFileApi(sourceCode = '', language = 'js') {
       exports.push({ name: match[2], kind: match[1], lineNumber: idx + 1 })
     }
   }
-  return { props: [], emits: [], exports, tokens: [] }
+  return { ...empty, exports }
 }
 
 /**

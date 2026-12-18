@@ -24,7 +24,17 @@ const previewStageOptions = [
   { id: 'after', label: 'หลังปรับ' },
 ]
 
-const { state, views, drag, actions } = useCalendarSchedule()
+const props = defineProps({
+  /** บทบาทเริ่มต้น ('manager' | 'customer') */
+  initialRole: { type: String, default: 'manager' },
+  /** มุมมองปฏิทินเริ่มต้น ('day' | 'week' | 'month' | 'overview') */
+  initialView: { type: String, default: 'day' },
+})
+
+const { state, views, drag, actions } = useCalendarSchedule({
+  initialRole: props.initialRole,
+  initialView: props.initialView,
+})
 const { selectedDate, viewMode, roleMode, currentCustomerName, todayKey, currentMinute, now, staffMap, toastMessage, lastMove, balancePreview, previewStage } = state
 const { dateLabel, weekDays, staffSchedule, weekSummary, previewOverlay, monthCells, overviewWeeks, isSpecialHoliday, weekCellData } = views
 const { dragHoverTarget, onDragStart, onDragEnd, onDropSlot } = drag

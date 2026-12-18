@@ -1,0 +1,438 @@
+const STAFF_SHAPE = {
+  name: 'StaffMember',
+  file: 'shared/scheduleData.js',
+  summary: 'ข้อมูลล่าม 1 คนที่ใช้ร่วมกันข้ามหลาย component',
+  example: `{
+  id: 'maya',
+  code: '#INT-001',
+  name: 'Maya Patel',
+  initials: 'MP',
+  color: '#dcfce7',           // พื้นหลัง Avatar
+  textColor: '#166534',       // สีตัวอักษร Avatar
+  dot: '#10b981',             // จุดสีประจำตัว
+  shiftStart: 480,            // นาทีตั้งแต่ 00:00 (480 = 08:00)
+  shiftEnd: 1020,             // 1020 = 17:00
+  shiftType: 'regular',       // 'regular' | 'flex' | 'ot' | 'leave'
+  shiftLabel: '08:00 – 17:00',
+  status: 'available',        // 'available' | 'leave'
+  roleLabel: 'ล่ามภาษาอังกฤษ–ไทย',
+}`,
+}
+
+const STATUS_ITEM_SHAPE = {
+  name: 'StatusOption',
+  file: 'shared/scheduleData.js',
+  summary: 'ตัวเลือกสถานะพร้อมจุดสีและตัวเลขจำนวน',
+  example: `{
+  key: 'confirmed',           // 'confirmed' | 'pending' | 'completed' | 'blocked'
+  label: 'ยืนยันแล้ว',
+  dot: '#059669',
+  count: 13,
+}`,
+}
+
+export const customizeApiDocs = {
+  'appointment-calendar': {
+    mode: 'hybrid',
+    modeNote: 'รับค่าเริ่มต้นผ่าน props — หากต้องการเปลี่ยนข้อมูลคิวหรือรายชื่อล่ามทั้งหมดให้เชื่อมผ่าน useCalendarSchedule.js และ shared/scheduleData.js',
+    props: {
+      initialRole: { type: "'manager' | 'customer'" },
+      initialView: { type: "'day' | 'week' | 'month' | 'overview'" },
+    },
+    usageWithProps: `<script setup>
+import AppointmentCalendar from './appointment-calendar/AppointmentCalendar.vue'
+</script>
+
+<template>
+  <AppointmentCalendar initial-role="customer" initial-view="week" />
+</template>`,
+    notes: [
+      'เวลา start, end, shiftStart และ shiftEnd เก็บเป็นตัวเลขนาทีตั้งแต่ 00:00 (เช่น 480 = 08:00, 720 = 12:00)',
+      'ช่วงเวลาทำงาน (07:00–18:00), slot 15 นาที และพักเที่ยง กำหนดไว้ใน calendarSeedData.js',
+      'โหมดผู้จัดการสามารถลากวางย้ายคิวและกดปรับสมดุลอัตโนมัติ (ก่อน/หลัง) ได้ในมุมมอง Day',
+      'shared/tokens.css ถูก import อัตโนมัติแล้ว ใช้ควบคุมสีสถานะ [data-status]',
+    ],
+    dataShapes: [
+      {
+        name: 'BookingEntry',
+        file: 'appointment-calendar/calendarSeedData.js',
+        summary: 'โครงสร้างคิวนัดหมาย 1 รายการที่สร้างจาก buildInitialEntries()',
+        example: `{
+  id: 842,
+  code: '#INT-2026-0842',
+  date: '2026-12-18',         // YYYY-MM-DD
+  staffId: 'maya',            // อ้างอิง id ใน staff
+  start: 570,                 // 09:30 (นาทีตั้งแต่ 00:00)
+  end: 630,                   // 10:30
+  name: 'Jordan Lee',         // ชื่อผู้จอง
+  service: 'ประชุมแผนการตลาด',
+  status: 'confirmed',        // 'confirmed' | 'pending' | 'completed' | 'blocked'
+  department: 'Marketing',
+  location: 'ROOM101',
+  phone: '089-412-8831',
+  note: '',
+  isPrivate: false,           // ซ่อนรายละเอียดเมื่อดูในโหมดลูกค้าคนอื่น
+  isOt: false,
+}`,
+      },
+      STAFF_SHAPE,
+    ],
+  },
+
+  'schedule-kpi-cards': {
+    mode: 'props',
+    modeNote: 'ส่งข้อมูล KPI เข้าผ่าน prop :periods ได้ทันที (ถ้าไม่ส่งจะใช้ defaultKpiPeriods)',
+    props: {
+      periods: { type: 'KpiPeriod[]', defaultLabel: 'defaultKpiPeriods' },
+      initialPeriod: { type: "'day' | 'week' | 'month' | 'management'" },
+    },
+    emits: {
+      change: { payload: 'string', description: 'ส่ง id ของช่วงเวลาใหม่เมื่อผู้ใช้สลับ SelectButton' },
+    },
+    usageWithProps: `<script setup>
+import ScheduleKpiCards from './schedule-kpi-cards/ScheduleKpiCards.vue'
+
+const myPeriods = [
+  {
+    id: 'day',
+    label: 'วัน',
+    bookingTitle: 'การจองล่ามวันนี้',
+    bookingCount: 31,
+    bookingBadge: '+12%',
+    bookingBadgeTone: 'green',
+    bookingSub: 'ยืนยัน 13 · รอยืนยัน 7 · เสร็จสิ้น 11',
+    utilTitle: 'อัตราการใช้งานล่าม',
+    utilization: 40,
+    utilBadge: 'พร้อม 9 / 10 คน',
+    hoursTitle: 'ชั่วโมงล่ามรวมวันนี้',
+    totalHours: '28.5 ชม.',
+    hoursBadge: '+8.4%',
+    avgText: 'เฉลี่ย 55 นาทีต่อรอบ',
+    pendingTitle: 'รายการรอยืนยัน',
+    pendingValue: '7 รายการ',
+    pendingBadge: 'เร่งด่วน 3',
+    pendingSub: 'เริ่มใน 2 ชม.',
+  },
+]
+</script>
+
+<template>
+  <ScheduleKpiCards
+    :periods="myPeriods"
+    initial-period="day"
+    @change="(id) => console.log('period:', id)"
+  />
+</template>`,
+    notes: [
+      "bookingBadgeTone รองรับ 4 ค่า: 'green', 'neutral', 'indigo', 'amber'",
+      'แถบ ProgressBar จะเปลี่ยนสีเตือนอัตโนมัติเมื่อ utilization ≥ 85',
+    ],
+    dataShapes: [
+      {
+        name: 'KpiPeriod',
+        file: 'schedule-kpi-cards/kpiSeedData.js',
+        summary: 'ข้อมูลการ์ด KPI 4 ใบสำหรับ 1 ช่วงเวลา',
+        example: `{
+  id: 'day',
+  label: 'วัน',
+  bookingTitle: 'การจองล่ามวันนี้',
+  bookingCount: 31,
+  bookingBadge: '+12% จากอังคารก่อน',
+  bookingBadgeTone: 'green',  // 'green' | 'neutral' | 'indigo' | 'amber'
+  bookingSub: 'ยืนยัน 13 · รอยืนยัน 7 · เสร็จสิ้น 11',
+  utilTitle: 'อัตราการใช้งานล่าม',
+  utilization: 40,            // 0–100 (≥ 85 เปลี่ยนสีเตือน)
+  utilBadge: 'พร้อมปฏิบัติงาน 9 / 10 คน · ลา 1',
+  hoursTitle: 'ชั่วโมงล่ามรวมวันนี้',
+  totalHours: '28.5 ชม.',
+  hoursBadge: '+8.4% จากอังคารก่อน',
+  avgText: 'เฉลี่ย 55 นาทีต่อรอบ · จาก 72 ชม.',
+  pendingTitle: 'รายการรอยืนยันวันนี้',
+  pendingValue: '7 รายการ',
+  pendingBadge: 'เร่งด่วน 3 รายการ',
+  pendingSub: '3 รายการเริ่มใน 2 ชม. · รอจัดสรร 2',
+}`,
+      },
+    ],
+  },
+
+  'mini-calendar': {
+    mode: 'props',
+    modeNote: 'รองรับ v-model สำหรับวันที่ที่เลือก (Date) แบบสองทาง ใช้งานร่วมกับหน้าตารางได้ทันที',
+    models: {
+      modelValue: { type: 'Date', defaultLabel: 'new Date()' },
+    },
+    props: {
+      initialMode: { type: "'date' | 'month'" },
+    },
+    usageWithProps: `<script setup>
+import { ref } from 'vue'
+import MiniCalendar from './mini-calendar/MiniCalendar.vue'
+
+const pickedDate = ref(new Date())
+</script>
+
+<template>
+  <MiniCalendar v-model="pickedDate" initial-mode="date" />
+</template>`,
+    notes: [
+      'ค่าที่ผูกกับ v-model เป็น JavaScript Date (เวลา 00:00:00 ของวันที่เลือก)',
+      'รายการวันหยุดพิเศษคำนวณจาก getSpecialHolidayKeys() ใน shared/dateUtils.js',
+    ],
+    dataShapes: [],
+  },
+
+  'schedule-filter-panel': {
+    mode: 'props',
+    modeNote: 'ส่งรายชื่อล่ามและตัวเลือกสถานะผ่าน props ได้ และรับค่า filter ล่าสุดผ่าน event @change',
+    props: {
+      initialRole: { type: "'manager' | 'customer'" },
+      staffList: { type: 'StaffMember[]', defaultLabel: 'staff' },
+      statuses: { type: 'StatusOption[]', defaultLabel: 'statusItems' },
+    },
+    emits: {
+      change: {
+        payload: '{ roleMode, searchQuery, selectedStatuses, selectedStaffIds }',
+        description: 'ส่งค่าตัวกรองปัจจุบันทุกครั้งที่ผู้ใช้เปลี่ยนบทบาท ค้นหา หรือติ๊กเลือก',
+      },
+    },
+    usageWithProps: `<script setup>
+import ScheduleFilterPanel from './schedule-filter-panel/ScheduleFilterPanel.vue'
+
+function onFilterChange(filters) {
+  console.log(filters.selectedStaffIds, filters.selectedStatuses)
+}
+</script>
+
+<template>
+  <ScheduleFilterPanel initial-role="manager" @change="onFilterChange" />
+</template>`,
+    notes: [
+      "เมื่อบทบาทเป็น 'customer' ป้ายของสถานะ 'blocked' จะแสดงเป็น 'ปิดช่วงเวลา' อัตโนมัติ",
+      'หากส่ง :staff-list หรือ :statuses ใหม่ ค่าเริ่มต้นจะติ๊กเลือกรายการทั้งหมดให้',
+    ],
+    dataShapes: [STATUS_ITEM_SHAPE, STAFF_SHAPE],
+  },
+
+  'workspace-app-shell': {
+    mode: 'hybrid',
+    modeNote: 'กำหนดบทบาท/เมนูเริ่มต้นผ่าน props และรับ event @navigate เมื่อคลิกเมนู — รายการเมนูและแจ้งเตือนอยู่ใน shellSeedData.js',
+    props: {
+      initialRole: { type: "'manager' | 'customer'" },
+      initialNav: { type: 'string' },
+    },
+    emits: {
+      navigate: { payload: 'string', description: 'ส่ง id ของเมนู Sidebar ที่ผู้ใช้คลิกเลือก' },
+    },
+    usageWithProps: `<script setup>
+import WorkspaceAppShell from './workspace-app-shell/WorkspaceAppShell.vue'
+
+function handleNavigate(navId) {
+  console.log('go to:', navId)
+}
+</script>
+
+<template>
+  <WorkspaceAppShell
+    initial-role="manager"
+    initial-nav="schedule"
+    @navigate="handleNavigate"
+  />
+</template>`,
+    notes: [
+      'เมนูฝั่งผู้จัดการและลูกค้าแยกกันใน managerNavItems และ customerNavItems (shellSeedData.js)',
+      'รายการแจ้งเตือนใน Popover เริ่มต้นจาก initialNotifications สามารถเปลี่ยนให้ดึงจาก store/API ใน WorkspaceAppShell.vue',
+    ],
+    dataShapes: [
+      {
+        name: 'NavItem',
+        file: 'workspace-app-shell/shellSeedData.js',
+        summary: 'โครงสร้างเมนู Sidebar 1 รายการ',
+        example: `{
+  id: 'evaluate',
+  label: 'ประเมินล่าม',
+  icon: 'bi-star-fill',       // Bootstrap Icons class
+  badgeCount: 3,              // optional ตัวเลขแจ้งเตือน
+  breadcrumb: 'หน้าหลัก / ประเมินล่าม',
+}`,
+      },
+      {
+        name: 'NotificationItem',
+        file: 'workspace-app-shell/shellSeedData.js',
+        summary: 'โครงสร้างการ์ดแจ้งเตือนใน Popover',
+        example: `{
+  id: 'notif-1',
+  title: 'คำขอจองล่ามใหม่ · นำเที่ยวชมเมือง',
+  sub: 'Elena Rossi · Maya Patel · 13:00–14:00',
+  tagLabel: 'รออนุมัติ',
+  severity: 'warn',           // PrimeVue Tag severity
+  unread: true,
+}`,
+      },
+    ],
+  },
+
+  'interpreter-evaluation': {
+    mode: 'props',
+    modeNote: 'ส่งรายการประชุมเข้าผ่าน :initial-sessions และรับข้อมูลแบบประเมินที่ผู้ใช้ส่งผ่าน event @submit',
+    props: {
+      initialSessions: { type: 'EvaluationSession[]', defaultLabel: 'initialEvaluationSessions' },
+    },
+    emits: {
+      submit: {
+        payload: '{ id, scores, strengths, improvements, comment, anonymous }',
+        description: 'ส่งผลคะแนนและข้อเสนอแนะเมื่อผู้ใช้กดส่งแบบประเมิน',
+      },
+    },
+    usageWithProps: `<script setup>
+import InterpreterEvaluation from './interpreter-evaluation/InterpreterEvaluation.vue'
+
+async function onSubmit(payload) {
+  await fetch('/api/evaluations', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  })
+}
+</script>
+
+<template>
+  <InterpreterEvaluation @submit="onSubmit" />
+</template>`,
+    notes: [
+      'component จะ copy array initialSessions มาเก็บเป็น state ภายใน และย้ายรายการไปยังแท็บ "ประเมินแล้ว" อัตโนมัติเมื่อกดส่ง',
+      'เกณฑ์ให้คะแนน 4 ด้าน และแท็กจุดเด่น/ควรปรับปรุง กำหนดไว้ใน evaluationSeedData.js',
+    ],
+    dataShapes: [
+      {
+        name: 'EvaluationSession',
+        file: 'interpreter-evaluation/evaluationSeedData.js',
+        summary: 'ข้อมูลรอบประชุมสำหรับคิวประเมิน 1 รายการ',
+        example: `{
+  id: 'eval-842',
+  code: '#INT-2026-0842',
+  staffId: 'maya',
+  staff: { id: 'maya', name: 'Maya Patel', initials: 'MP', color: '#dcfce7', textColor: '#166534' },
+  service: 'ประชุมแผนการตลาด',
+  department: 'Marketing',
+  room: 'ROOM101',
+  dateLabel: 'วันอังคารที่ 24 พ.ย. 2569',
+  shortDate: 'วันนี้',
+  timeRange: '09:30 – 10:30',
+  duration: '60 นาที',
+  evaluated: false,
+  scores: { accuracy: 5, fluency: 5, terminology: 4, punctuality: 5 },
+  strengths: ['แปลแม่นยำ'],
+  improvements: [],
+  comment: '',
+  anonymous: true,
+}`,
+      },
+    ],
+  },
+
+  'interpreter-management': {
+    mode: 'hybrid',
+    modeNote: 'กำหนดแท็บเริ่มต้นผ่าน prop :initial-tab — ข้อมูลล่าม OT/Flex และวันลาจัดการใน useInterpreterManagement.js',
+    props: {
+      initialTab: { type: "'directory' | 'ot-flex' | 'leave'" },
+    },
+    usageWithProps: `<script setup>
+import InterpreterManagement from './interpreter-management/InterpreterManagement.vue'
+</script>
+
+<template>
+  <InterpreterManagement initial-tab="ot-flex" />
+</template>`,
+    notes: [
+      'โควต้า OT ทีม (teamOtLimit = 20 ชม.) และฟังก์ชันบันทึก OT/Flex/วันลาอยู่ใน useInterpreterManagement.js',
+      'แชร์รายชื่อล่ามตั้งต้นจาก shared/scheduleData.js และสีสถานะจาก shared/tokens.css',
+    ],
+    dataShapes: [STAFF_SHAPE],
+  },
+
+  'interpreter-report': {
+    mode: 'hybrid',
+    modeNote: 'กำหนดช่วงรายงานเริ่มต้นผ่าน prop :initial-period — ตัวเลขชั่วโมงดิบและเกณฑ์ภาระงานอยู่ใน reportSeedData.js',
+    props: {
+      initialPeriod: { type: "'daily' | 'weekly' | 'monthly' | 'all'" },
+    },
+    usageWithProps: `<script setup>
+import InterpreterReport from './interpreter-report/InterpreterReport.vue'
+</script>
+
+<template>
+  <InterpreterReport initial-period="weekly" />
+</template>`,
+    notes: [
+      'เกณฑ์สีเริ่มต้น: รายวัน < 5 ชม. (เหลือง), 5–<7 ชม. (เขียว), ≥ 7 ชม. (แดง) และ WL/Week ≥ 80% จากฐาน 40 ชม./สัปดาห์',
+      'ในตารางชั่วโมงดิบ ค่า null หมายถึงลางานทั้งวัน (ไม่นำมาคิดค่าเฉลี่ย)',
+      'ส่งออก CSV ใช้ UTF-8 BOM เพื่อเปิดภาษาไทยใน Excel ได้โดยไม่เพี้ยน และตัดคอลัมน์ "จัดการ" ออกอัตโนมัติ',
+    ],
+    dataShapes: [
+      {
+        name: 'Thresholds',
+        file: 'interpreter-report/reportSeedData.js',
+        summary: 'ค่าเกณฑ์ภาระงานที่ใช้ร่วมกันทั้งตาราง KPI และกราฟ ECharts',
+        example: `{
+  dailyLow: 5,                // < 5 ชม./วัน = ต่ำกว่าเกณฑ์
+  dailyHigh: 7,               // ≥ 7 ชม./วัน = ภาระงานสูง
+  wlHigh: 80,                 // ≥ 80% = ภาระงานสูง
+  hoursPerDay: 8,
+  hoursPerWeek: 40,
+}`,
+      },
+    ],
+  },
+
+  'interpreter-feedback': {
+    mode: 'props',
+    modeNote: 'ส่งข้อมูลผลประเมินรายเดือนผ่าน prop :months ได้ทันที (จับคู่ข้อมูลล่ามด้วย staffId จาก shared/scheduleData.js)',
+    props: {
+      months: { type: 'FeedbackMonth[]', defaultLabel: 'feedbackMonths' },
+      initialMonthIndex: { type: 'number', defaultLabel: 'defaultFeedbackMonthIndex' },
+    },
+    usageWithProps: `<script setup>
+import InterpreterFeedback from './interpreter-feedback/InterpreterFeedback.vue'
+</script>
+
+<template>
+  <InterpreterFeedback :months="myMonths" :initial-month-index="0" />
+</template>`,
+    notes: [
+      'เกณฑ์สีคะแนนใน feedbackMetrics.js: ≥ 4.5 (ดีมาก), 4.0–4.4 (ดี), < 4.0 (ติดตาม)',
+      'ความคิดเห็นที่ตั้ง anonymous: true จะซ่อนชื่อผู้ประเมินและรหัสงานอัตโนมัติ',
+      'แต่ละแถวต้องมี staffId ที่ตรงกับ id ใน shared/scheduleData.js เพื่อแสดงชื่อและ Avatar',
+    ],
+    dataShapes: [
+      {
+        name: 'FeedbackMonth',
+        file: 'interpreter-feedback/feedbackSeedData.js',
+        summary: 'ข้อมูลผลประเมิน 1 เดือน (ตารางรายคน, สรุปทีม, รายด้าน และคอมเมนต์)',
+        example: `{
+  key: '2026-10',
+  label: 'ตุลาคม 2026',
+  totalReviews: 128,
+  rows: [
+    {
+      staffId: 'maya',
+      reviews: 16,
+      avg: 4.84,
+      accuracy: 4.9,
+      fluency: 4.8,
+      terminology: 4.7,
+      punctuality: 4.9,
+      topStrength: 'แปลแม่นยำ (12)',
+      topImprovement: 'คำศัพท์เฉพาะทาง (2)',
+    },
+  ],
+  summary: { avg: 4.62, accuracy: 4.64, fluency: 4.6, terminology: 4.45, punctuality: 4.79 },
+  criteria: [{ key: 'accuracy', label: '1. ความถูกต้องของเนื้อหา', score: 4.64 }],
+  topStrengthTags: [],
+  topImprovementTags: [],
+  comments: [],
+}`,
+      },
+    ],
+  },
+}

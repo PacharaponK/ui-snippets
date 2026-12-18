@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onUnmounted, ref } from 'vue'
+import { computed, onUnmounted, ref, watch } from 'vue'
 import Accordion from 'primevue/accordion'
 import AccordionContent from 'primevue/accordioncontent'
 import AccordionHeader from 'primevue/accordionheader'
@@ -21,11 +21,18 @@ const emit = defineEmits(['inspect-file'])
 
 const hoveredPath = ref('')
 const copiedKey = ref('')
+const usageMode = ref('basic')
 let copyTimer
 
 onUnmounted(() => clearTimeout(copyTimer))
 
+watch(() => props.example.id, () => {
+  usageMode.value = 'basic'
+  hoveredPath.value = ''
+})
+
 const anatomy = computed(() => summarizeWorkspaceAnatomy(props.example))
+const apiDocs = computed(() => props.example.apiDocs || {})
 const setup = computed(() => buildWorkspaceSetup({
   entryPath: anatomy.value.entryPath,
   files: props.example.workspaceFiles || [],
@@ -43,11 +50,105 @@ const entryFile = computed(() =>
 )
 
 const entryApi = computed(() => {
-  if (!entryFile.value?.sourceCode) return { props: [], emits: [] }
+  if (!entryFile.value?.sourceCode) {
+    return { props: [], models: [], emits: [], slots: [] }
+  }
   return extractFileApi(entryFile.value.sourceCode, entryFile.value.language || 'vue')
 })
 
-const hasEntryApi = computed(() => entryApi.value.props.length > 0 || entryApi.value.emits.length > 0)
+const hasUsageWithProps = computed(() => Boolean(apiDocs.value.usageWithProps))
+const activeUsageSnippet = computed(() =>
+  usageMode.value === 'props' && hasUsageWithProps.value
+    ? apiDocs.value.usageWithProps
+    : setup.value.usageSnippet,
+)
+
+const modeMeta = computed(() => {
+  const mode = apiDocs.value.mode
+  if (mode === 'props') return { label: 'รับ Props & ข้อมูล', tone: 'props' }
+  if (mode === 'hybrid') return { label: 'Props + Mock Data', tone: 'hybrid' }
+  return { label: 'Mock Data ภายใน', tone: 'mock' }
+})
+
+const modeNote = computed(() => {
+  if (apiDocs.value.modeNote) return apiDocs.value.modeNote
+  if (apiRows.value.length) return `API ของ ${fileBasename(anatomy.value.entryPath)} — คลิกแถวเพื่อดูในโค้ด`
+  return 'ไม่ต้องส่ง Props — วางแท็กใช้งานได้ทันทีด้วยข้อมูลตัวอย่างภายใน'
+})
+
+function formatDefault(raw) {
+  if (!raw) return ''
+  const compact = raw.replace(/\s+/g, ' ').trim()
+  return compact.length > 36 ? `${compact.slice(0, 33)}…` : compact
+}
+
+const apiRows = computed(() => {
+  const models = (entryApi.value.models || []).map(model => {
+    const doc = apiDocs.value.models?.[model.name] || {}
+    return {
+      key: `model-${model.name}`,
+      displayName: model.name === 'modelValue' ? 'v-model' : `v-model:${model.name}`,
+      isModel: true,
+      type: doc.type || model.type,
+      required: model.required,
+      defaultValue: doc.defaultLabel || formatDefault(model.defaultValue),
+      description: doc.description || model.description || '',
+      lineNumber: model.lineNumber,
+    }
+  })
+
+  const propItems = (entryApi.value.props || []).map(prop => {
+    const doc = apiDocs.value.props?.[prop.name] || {}
+    return {
+      key: `prop-${prop.name}`,
+      displayName: prop.name,
+      isModel: false,
+      type: doc.type || prop.type,
+      required: prop.required,
+      defaultValue: doc.defaultLabel || formatDefault(prop.defaultValue),
+      description: doc.description || prop.description || '',
+      lineNumber: prop.lineNumber,
+    }
+  })
+
+  return [...models, ...propItems]
+})
+
+const emitRows = computed(() =>
+  (entryApi.value.emits || []).map(em => {
+    const doc = apiDocs.value.emits?.[em.name] || {}
+    return {
+      name: em.name,
+      payload: doc.payload || '',
+      description: doc.description || em.description || '',
+      lineNumber: em.lineNumber,
+    }
+  }),
+)
+
+const dataShapes = computed(() => apiDocs.value.dataShapes || [])
+const apiNotes = computed(() => apiDocs.value.notes || [])
+
+const subComponentApis = computed(() => {
+  const entry = anatomy.value.entryPath
+  const files = (props.example.workspaceFiles || []).filter(
+    file => file.language === 'vue' && file.path !== entry,
+  )
+  return files
+    .map(file => {
+      const api = extractFileApi(file.sourceCode, 'vue')
+      return {
+        path: file.path,
+        name: file.name,
+        props: api.props,
+        models: api.models,
+        emits: api.emits,
+        slots: api.slots,
+      }
+    })
+    .filter(item => item.props.length || item.models.length || item.emits.length || item.slots.length)
+    .sort((a, b) => a.name.localeCompare(b.name))
+})
 
 function fileBasename(path) {
   const parts = (path || '').split('/')
@@ -163,14 +264,34 @@ function nodeStateClass(node) {
         <li class="setup-step">
           <span class="setup-step-num" aria-hidden="true">3</span>
           <div class="setup-step-body">
-            <div class="setup-step-title">เรียกใช้งานในหน้าเว็บ</div>
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+              <div class="setup-step-title mb-0">เรียกใช้งานในหน้าเว็บ</div>
+              <div v-if="hasUsageWithProps" class="usage-mode-switch" role="group" aria-label="Usage snippet mode">
+                <button
+                  type="button"
+                  class="usage-mode-btn"
+                  :aria-pressed="usageMode === 'basic'"
+                  @click="usageMode = 'basic'"
+                >
+                  Basic
+                </button>
+                <button
+                  type="button"
+                  class="usage-mode-btn"
+                  :aria-pressed="usageMode === 'props'"
+                  @click="usageMode = 'props'"
+                >
+                  With Props
+                </button>
+              </div>
+            </div>
             <div class="setup-snippet">
-              <pre><code>{{ setup.usageSnippet }}</code></pre>
+              <pre><code>{{ activeUsageSnippet }}</code></pre>
               <button
                 type="button"
                 class="setup-copy-btn"
                 :class="{ 'is-copied': copiedKey === 'usage' }"
-                @click="copyText('usage', setup.usageSnippet)"
+                @click="copyText('usage', activeUsageSnippet)"
               >
                 <i class="bi" :class="copiedKey === 'usage' ? 'bi-check2' : 'bi-copy'" aria-hidden="true"></i>
                 <span>{{ copiedKey === 'usage' ? 'Copied' : 'Copy' }}</span>
@@ -179,6 +300,126 @@ function nodeStateClass(node) {
           </div>
         </li>
       </ol>
+    </div>
+
+    <div class="setup-card">
+      <div class="setup-card-head">
+        <div class="d-flex flex-wrap align-items-center gap-2">
+          <h2 class="setup-title">Data &amp; API</h2>
+          <span class="api-mode-badge" :data-tone="modeMeta.tone">{{ modeMeta.label }}</span>
+        </div>
+        <p class="setup-lead">{{ modeNote }}</p>
+      </div>
+
+      <div v-if="apiRows.length" class="table-responsive">
+        <table class="setup-api-table">
+          <thead>
+            <tr>
+              <th>Prop / Model</th>
+              <th>Type</th>
+              <th>Default</th>
+              <th>รายละเอียด</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr
+              v-for="row in apiRows"
+              :key="row.key"
+              :title="`เปิด ${fileBasename(anatomy.entryPath)} บรรทัด ${row.lineNumber}`"
+              @click="inspect(anatomy.entryPath, '', '', '', row.lineNumber)"
+            >
+              <td class="text-nowrap">
+                <code>{{ row.displayName }}</code>
+                <span v-if="row.isModel" class="api-model-tag ms-1">two-way</span>
+                <span v-if="row.required" class="setup-req-mark"> *</span>
+              </td>
+              <td><code class="api-type-code">{{ row.type }}</code></td>
+              <td class="text-nowrap">
+                <code v-if="row.defaultValue">{{ row.defaultValue }}</code>
+                <span v-else class="text-muted">—</span>
+              </td>
+              <td>{{ row.description || '—' }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p v-else class="setup-note mt-0 mb-0">
+        ไม่มี Props บังคับ — วาง <code>&lt;{{ setup.entryName }} /&gt;</code> เพื่อใช้งานได้ทันที
+      </p>
+
+      <div v-if="emitRows.length" class="api-subsection">
+        <div class="api-subsection-title">Events</div>
+        <div class="d-grid gap-2">
+          <button
+            v-for="em in emitRows"
+            :key="em.name"
+            type="button"
+            class="api-emit-row"
+            @click="inspect(anatomy.entryPath, '', '', '', em.lineNumber)"
+          >
+            <div class="d-flex flex-wrap align-items-baseline gap-2">
+              <code class="api-emit-name">@{{ em.name }}</code>
+              <code v-if="em.payload" class="api-emit-payload">{{ em.payload }}</code>
+            </div>
+            <span v-if="em.description" class="api-emit-desc">{{ em.description }}</span>
+          </button>
+        </div>
+      </div>
+
+      <div v-if="entryApi.slots?.length" class="api-subsection">
+        <div class="api-subsection-title">Slots</div>
+        <div class="d-flex flex-wrap gap-1">
+          <button
+            v-for="slot in entryApi.slots"
+            :key="slot.name"
+            type="button"
+            class="setup-emit-chip"
+            @click="inspect(anatomy.entryPath, '', '', '', slot.lineNumber)"
+          >
+            #{{ slot.name }}
+          </button>
+        </div>
+      </div>
+
+      <div v-if="apiNotes.length" class="api-subsection">
+        <div class="api-subsection-title">สิ่งที่ต้องรู้</div>
+        <ul class="api-notes-list mb-0">
+          <li v-for="(note, idx) in apiNotes" :key="idx">{{ note }}</li>
+        </ul>
+      </div>
+
+      <div v-if="dataShapes.length" class="api-subsection">
+        <div class="api-subsection-title">ตัวอย่างโครงสร้างข้อมูล (Data Shapes)</div>
+        <Accordion value="" class="setup-nested-accordion">
+          <AccordionPanel v-for="shape in dataShapes" :key="shape.name" :value="shape.name">
+            <AccordionHeader>
+              <div class="d-flex flex-wrap align-items-baseline gap-2">
+                <code class="shape-name">{{ shape.name }}</code>
+                <span class="shape-summary">{{ shape.summary }}</span>
+              </div>
+            </AccordionHeader>
+            <AccordionContent>
+              <div class="setup-snippet">
+                <pre><code>{{ shape.example }}</code></pre>
+                <button
+                  type="button"
+                  class="setup-copy-btn"
+                  :class="{ 'is-copied': copiedKey === `shape-${shape.name}` }"
+                  @click="copyText(`shape-${shape.name}`, shape.example)"
+                >
+                  <i class="bi" :class="copiedKey === `shape-${shape.name}` ? 'bi-check2' : 'bi-copy'" aria-hidden="true"></i>
+                  <span>{{ copiedKey === `shape-${shape.name}` ? 'Copied' : 'Copy' }}</span>
+                </button>
+              </div>
+              <div v-if="shape.file" class="mt-2">
+                <button type="button" class="setup-inline-link font-sans" @click="inspect(shape.file)">
+                  เปิดไฟล์ต้นฉบับ <code>{{ fileBasename(shape.file) }}</code> →
+                </button>
+              </div>
+            </AccordionContent>
+          </AccordionPanel>
+        </Accordion>
+      </div>
     </div>
 
     <div v-if="setup.seedFiles.length || example.editGuide?.length" class="setup-card">
@@ -230,48 +471,70 @@ function nodeStateClass(node) {
       </div>
     </div>
 
-    <div v-if="hasEntryApi" class="setup-card">
-      <div class="setup-card-head">
-        <h2 class="setup-title">Props &amp; Events</h2>
-        <p class="setup-lead">API ของ <code>{{ fileBasename(anatomy.entryPath) }}</code> — คลิกเพื่อดูในโค้ด</p>
-      </div>
-
-      <div v-if="entryApi.props.length" class="table-responsive">
-        <table class="setup-api-table">
-          <thead>
-            <tr>
-              <th>Prop</th>
-              <th>Type</th>
-              <th>Default</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr
-              v-for="prop in entryApi.props"
-              :key="prop.name"
-              @click="inspect(anatomy.entryPath, '', '', '', prop.lineNumber)"
-            >
-              <td><code>{{ prop.name }}</code></td>
-              <td>{{ prop.type }}<span v-if="prop.required" class="setup-req-mark"> *</span></td>
-              <td><code v-if="prop.defaultValue">{{ prop.defaultValue }}</code><span v-else class="text-muted">—</span></td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-
-      <div v-if="entryApi.emits.length" class="d-flex flex-wrap align-items-center gap-2 mt-3">
-        <span class="setup-emit-label">Events:</span>
-        <button
-          v-for="em in entryApi.emits"
-          :key="em.name"
-          type="button"
-          class="setup-emit-chip"
-          @click="inspect(anatomy.entryPath, '', '', '', em.lineNumber)"
-        >
-          @{{ em.name }}
-        </button>
-      </div>
-    </div>
+    <Accordion v-if="subComponentApis.length" value="" class="setup-arch-accordion">
+      <AccordionPanel value="sub-apis">
+        <AccordionHeader>
+          <div class="d-flex flex-wrap align-items-center gap-2">
+            <i class="bi bi-sliders" aria-hidden="true"></i>
+            <span>API ของ component ย่อย</span>
+            <span class="setup-arch-count">{{ subComponentApis.length }} ไฟล์</span>
+          </div>
+        </AccordionHeader>
+        <AccordionContent>
+          <div class="d-grid gap-2 pt-1">
+            <div v-for="sub in subComponentApis" :key="sub.path" class="sub-api-card">
+              <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                <button type="button" class="setup-inline-link" @click="inspect(sub.path)">
+                  {{ sub.name }}
+                </button>
+                <span class="setup-arch-count">
+                  {{ sub.props.length + sub.models.length }} props · {{ sub.emits.length }} events<template v-if="sub.slots.length"> · {{ sub.slots.length }} slots</template>
+                </span>
+              </div>
+              <div class="d-flex flex-wrap gap-1">
+                <button
+                  v-for="model in sub.models"
+                  :key="`sm-${model.name}`"
+                  type="button"
+                  class="sub-api-pill is-model"
+                  @click="inspect(sub.path, '', '', '', model.lineNumber)"
+                >
+                  {{ model.name === 'modelValue' ? 'v-model' : `v-model:${model.name}` }}
+                </button>
+                <button
+                  v-for="prop in sub.props"
+                  :key="`sp-${prop.name}`"
+                  type="button"
+                  class="sub-api-pill"
+                  :title="`${prop.type}${prop.required ? ' (required)' : ''}`"
+                  @click="inspect(sub.path, '', '', '', prop.lineNumber)"
+                >
+                  :{{ prop.name }}<span v-if="prop.required" class="setup-req-mark">*</span>
+                </button>
+                <button
+                  v-for="em in sub.emits"
+                  :key="`se-${em.name}`"
+                  type="button"
+                  class="sub-api-pill is-emit"
+                  @click="inspect(sub.path, '', '', '', em.lineNumber)"
+                >
+                  @{{ em.name }}
+                </button>
+                <button
+                  v-for="slot in sub.slots"
+                  :key="`ss-${slot.name}`"
+                  type="button"
+                  class="sub-api-pill is-slot"
+                  @click="inspect(sub.path, '', '', '', slot.lineNumber)"
+                >
+                  #{{ slot.name }}
+                </button>
+              </div>
+            </div>
+          </div>
+        </AccordionContent>
+      </AccordionPanel>
+    </Accordion>
 
     <Accordion v-if="architectureLayers.length" value="" class="setup-arch-accordion">
       <AccordionPanel value="files">
@@ -356,7 +619,7 @@ function nodeStateClass(node) {
 .setup-guide {
   display: grid;
   gap: 1rem;
-  max-width: 60rem;
+  max-width: 62rem;
 }
 
 .setup-card {
@@ -379,9 +642,10 @@ function nodeStateClass(node) {
 }
 
 .setup-lead {
-  margin: 0.2rem 0 0;
+  margin: 0.25rem 0 0;
   color: var(--muted);
   font-size: 0.78rem;
+  line-height: 1.5;
 }
 
 .setup-steps {
@@ -421,6 +685,35 @@ function nodeStateClass(node) {
   color: var(--ink);
   font-size: 0.84rem;
   font-weight: 680;
+}
+
+.usage-mode-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.12rem;
+  padding: 0.14rem;
+  border: 1px solid var(--line);
+  border-radius: 0.42rem;
+  background: #f4f5fa;
+}
+
+.usage-mode-btn {
+  height: 1.5rem;
+  padding: 0 0.5rem;
+  border: 1px solid transparent;
+  border-radius: 0.3rem;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.69rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.usage-mode-btn[aria-pressed='true'] {
+  border-color: #dfdded;
+  background: var(--white);
+  color: var(--accent-strong);
+  box-shadow: 0 1px 2px #25204b10;
 }
 
 .setup-snippet {
@@ -504,6 +797,146 @@ function nodeStateClass(node) {
   cursor: pointer;
 }
 
+.setup-inline-link.font-sans {
+  font-family: var(--font-ui);
+}
+
+.api-mode-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.14rem 0.52rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #f4f5fa;
+  color: var(--muted);
+  font-size: 0.67rem;
+  font-weight: 680;
+}
+
+.api-mode-badge[data-tone='props'] {
+  border-color: #c8ebd9;
+  background: #eaf8f0;
+  color: #166534;
+}
+
+.api-mode-badge[data-tone='hybrid'] {
+  border-color: #dbd6fb;
+  background: var(--accent-light);
+  color: var(--accent-strong);
+}
+
+.api-model-tag {
+  display: inline-flex;
+  padding: 0.02rem 0.32rem;
+  border-radius: 999px;
+  background: #f1eaff;
+  color: #632db3;
+  font-size: 0.6rem;
+  font-weight: 700;
+}
+
+.api-type-code {
+  color: #4338ca !important;
+  font-size: 0.7rem !important;
+  word-break: break-word;
+}
+
+.api-subsection {
+  margin-top: 1rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--line);
+}
+
+.api-subsection-title {
+  margin-bottom: 0.5rem;
+  color: var(--subtle);
+  font-size: 0.69rem;
+  font-weight: 720;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.api-emit-row {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.15rem;
+  width: 100%;
+  padding: 0.5rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: 0.48rem;
+  background: #fbfcfe;
+  text-align: left;
+  cursor: pointer;
+}
+
+.api-emit-row:hover {
+  border-color: #d0c9fb;
+  background: #f9f8ff;
+}
+
+.api-emit-name {
+  color: #9a5b13;
+  font-family: var(--font-code);
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+
+.api-emit-payload {
+  color: var(--muted);
+  font-family: var(--font-code);
+  font-size: 0.69rem;
+}
+
+.api-emit-desc {
+  color: var(--muted);
+  font-size: 0.74rem;
+}
+
+.api-notes-list {
+  display: grid;
+  gap: 0.32rem;
+  padding-left: 1.15rem;
+  color: var(--muted);
+  font-size: 0.76rem;
+  line-height: 1.5;
+}
+
+.setup-nested-accordion :deep(.p-accordionpanel) {
+  border: 1px solid var(--line);
+  border-radius: 0.55rem;
+  background: #fbfcfe;
+  overflow: hidden;
+}
+
+.setup-nested-accordion :deep(.p-accordionpanel + .p-accordionpanel) {
+  margin-top: 0.45rem;
+}
+
+.setup-nested-accordion :deep(.p-accordionheader) {
+  padding: 0.58rem 0.85rem;
+  background: #fbfcfe;
+  font-size: 0.76rem;
+}
+
+.setup-nested-accordion :deep(.p-accordioncontent-content) {
+  padding: 0 0.85rem 0.8rem;
+  background: #fbfcfe;
+}
+
+.shape-name {
+  color: var(--ink);
+  font-family: var(--font-code);
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+
+.shape-summary {
+  color: var(--muted);
+  font-size: 0.73rem;
+  font-weight: 500;
+}
+
 .setup-seed-banner {
   padding: 0.6rem 0.8rem;
   border: 1px solid #e2defc;
@@ -584,17 +1017,19 @@ function nodeStateClass(node) {
   padding: 0.45rem 0.6rem;
   border-bottom: 1px solid var(--line);
   color: var(--subtle);
-  font-size: 0.69rem;
+  font-size: 0.68rem;
   font-weight: 700;
   text-align: left;
   text-transform: uppercase;
   letter-spacing: 0.04em;
+  white-space: nowrap;
 }
 
 .setup-api-table td {
-  padding: 0.5rem 0.6rem;
+  padding: 0.55rem 0.6rem;
   border-bottom: 1px solid var(--line);
   color: var(--muted);
+  vertical-align: top;
 }
 
 .setup-api-table tbody tr:last-child td {
@@ -620,12 +1055,6 @@ function nodeStateClass(node) {
   font-weight: 700;
 }
 
-.setup-emit-label {
-  color: var(--subtle);
-  font-size: 0.72rem;
-  font-weight: 650;
-}
-
 .setup-emit-chip {
   padding: 0.16rem 0.5rem;
   border: 1px solid var(--line);
@@ -641,6 +1070,48 @@ function nodeStateClass(node) {
   border-color: #c5bdf8;
   background: var(--accent-light);
   color: var(--accent-strong);
+}
+
+.sub-api-card {
+  padding: 0.6rem 0.78rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: #fbfcfe;
+}
+
+.sub-api-pill {
+  padding: 0.12rem 0.44rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--white);
+  color: var(--ink);
+  font-family: var(--font-code);
+  font-size: 0.67rem;
+  cursor: pointer;
+}
+
+.sub-api-pill:hover {
+  border-color: #c5bdf8;
+  background: var(--accent-light);
+  color: var(--accent-strong);
+}
+
+.sub-api-pill.is-emit {
+  border-color: #f4d8a8;
+  background: #fffaf0;
+  color: #9a5b13;
+}
+
+.sub-api-pill.is-model {
+  border-color: #e0cffc;
+  background: #f6f0ff;
+  color: #632db3;
+}
+
+.sub-api-pill.is-slot {
+  border-color: #c8ebd9;
+  background: #effaf3;
+  color: #166534;
 }
 
 .setup-arch-accordion :deep(.p-accordionpanel) {

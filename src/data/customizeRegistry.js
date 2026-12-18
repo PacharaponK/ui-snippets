@@ -16,6 +16,7 @@ import InterpreterManagement from '../examples/customize/interpreter-management/
 import interpreterManagementSource from '../examples/customize/interpreter-management/InterpreterManagement.vue?snippet-workspace'
 import InterpreterReport from '../examples/customize/interpreter-report/InterpreterReport.vue'
 import interpreterReportSource from '../examples/customize/interpreter-report/InterpreterReport.vue?snippet-workspace'
+import { customizeApiDocs } from './customizeApiDocs'
 import {
   appointmentCalendarId,
   customizeCategoryId,
@@ -29,7 +30,7 @@ import {
   workspaceAppShellId,
 } from './libraryAccess'
 
-export default [
+const entries = [
   {
     id: appointmentCalendarId,
     name: 'Appointment Calendar',
@@ -225,7 +226,7 @@ export default [
       {
         goal: 'ผูกค่า selectedDate กับ parent ด้วย v-model',
         file: 'mini-calendar/MiniCalendar.vue',
-        hint: 'เปลี่ยน ref selectedDate ภายในให้ใช้ defineModel() หรือ prop/emit',
+        hint: 'รองรับ v-model ผ่าน defineModel() แล้ว — ดูการกำหนดค่าเริ่มต้นและ initialMode',
         query: 'const selectedDate',
       },
       {
@@ -284,7 +285,7 @@ export default [
       {
         goal: 'ส่งค่า filter ที่เลือกออกไปยังหน้าตารางงานหลัก',
         file: 'schedule-filter-panel/ScheduleFilterPanel.vue',
-        hint: 'ยกระดับ searchQuery, selectedStatuses และ selectedStaffIds เป็น props/emits',
+        hint: 'รองรับ props :staff-list / :statuses และ event @change แล้ว — ปรับ payload ได้ใน watch',
         query: 'selectedStatuses',
       },
       {
@@ -682,3 +683,8 @@ export default [
     ],
   },
 ]
+
+export default entries.map(entry => ({
+  ...entry,
+  apiDocs: customizeApiDocs[entry.id] ?? null,
+}))

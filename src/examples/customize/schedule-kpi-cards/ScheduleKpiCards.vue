@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import ProgressBar from 'primevue/progressbar'
 import SelectButton from 'primevue/selectbutton'
 import Tag from 'primevue/tag'
@@ -8,10 +8,16 @@ import '../shared/tokens.css'
 
 // === Props & สถานะช่วงเวลา ===
 const props = defineProps({
+  /** ข้อมูลตัวชี้วัดแยกตามช่วงเวลา */
   periods: { type: Array, default: () => defaultKpiPeriods },
+  /** ช่วงเวลาเริ่มต้นที่เลือก ('day' | 'week' | 'month' | 'management') */
+  initialPeriod: { type: String, default: 'day' },
 })
 
-const selectedPeriod = ref('day')
+const emit = defineEmits(['change'])
+
+const selectedPeriod = ref(props.initialPeriod)
+watch(selectedPeriod, value => emit('change', value))
 const metrics = computed(() => props.periods.find(item => item.id === selectedPeriod.value) ?? props.periods[0])
 
 // โทนสีของ pill และกล่องไอคอนตามแบบ (พื้น soft + ตัวอักษรเข้ม)

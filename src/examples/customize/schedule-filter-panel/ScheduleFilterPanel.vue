@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref, useId } from 'vue'
+import { computed, ref, useId, watch } from 'vue'
 import Button from 'primevue/button'
 import Checkbox from 'primevue/checkbox'
 import IconField from 'primevue/iconfield'
@@ -9,22 +9,33 @@ import SelectButton from 'primevue/selectbutton'
 import { staff, statusItems } from '../shared/scheduleData'
 import '../shared/tokens.css'
 
+const props = defineProps({
+  /** บทบาทเริ่มต้น ('manager' | 'customer') */
+  initialRole: { type: String, default: 'manager' },
+  /** รายชื่อล่ามทั้งหมดสำหรับกรอง */
+  staffList: { type: Array, default: () => staff },
+  /** รายการตัวเลือกสถานะพร้อมจุดสีและจำนวน */
+  statuses: { type: Array, default: () => statusItems },
+})
+
+const emit = defineEmits(['change'])
+
 // === สถานะตัวกรองและการค้นหาล่าม ===
 const uid = useId()
-const roleMode = ref('manager')
+const roleMode = ref(props.initialRole)
 const roleOptions = [
   { id: 'manager', label: 'ผู้จัดการ' },
   { id: 'customer', label: 'ลูกค้า' },
 ]
 
 const searchQuery = ref('')
-const selectedStatuses = ref(statusItems.map(item => item.key))
-const selectedStaffIds = ref(staff.map(person => person.id))
+const selectedStatuses = ref(props.statuses.map(item => item.key))
+const selectedStaffIds = ref(props.staffList.map(person => person.id))
 
-const allStaffSelected = computed(() => selectedStaffIds.value.length === staff.length)
+const allStaffSelected = computed(() => selectedStaffIds.value.length === props.staffList.length)
 
 const displayedStatusItems = computed(() =>
-  statusItems.map(item =>
+  props.statuses.map(item =>
     item.key === 'blocked' && roleMode.value === 'customer'
       ? { ...item, label: 'ปิดช่วงเวลา' }
       : item,
@@ -33,20 +44,28 @@ const displayedStatusItems = computed(() =>
 
 const visibleStaffList = computed(() => {
   const query = searchQuery.value.trim().toLowerCase()
-  if (!query) return staff
-  return staff.filter(person => person.name.toLowerCase().includes(query))
+  if (!query) return props.staffList
+  return props.staffList.filter(person => person.name.toLowerCase().includes(query))
 })
 
+watch([roleMode, searchQuery, selectedStatuses, selectedStaffIds], () => {
+  emit('change', {
+    roleMode: roleMode.value,
+    searchQuery: searchQuery.value,
+    selectedStatuses: [...selectedStatuses.value],
+    selectedStaffIds: [...selectedStaffIds.value],
+  })
+}, { deep: true })
 
 // === คำสั่งเลือกทั้งหมดและรีเซ็ต ===
 function toggleAllStaff() {
-  selectedStaffIds.value = allStaffSelected.value ? [] : staff.map(person => person.id)
+  selectedStaffIds.value = allStaffSelected.value ? [] : props.staffList.map(person => person.id)
 }
 
 function resetFilters() {
   searchQuery.value = ''
-  selectedStatuses.value = statusItems.map(item => item.key)
-  selectedStaffIds.value = staff.map(person => person.id)
+  selectedStatuses.value = props.statuses.map(item => item.key)
+  selectedStaffIds.value = props.staffList.map(person => person.id)
 }
 </script>
 
@@ -112,7 +131,7 @@ function resetFilters() {
           <Button
             text
             size="small"
-            :label="allStaffSelected ? `ทั้งหมด (${staff.length})` : `${selectedStaffIds.length} / ${staff.length} คน · ล้าง`"
+            :label="allStaffSelected ? `ทั้งหมด (${staffList.length})` : `${selectedStaffIds.length} / ${staffList.length} คน · ล้าง`"
             class="filter-link"
             @click="toggleAllStaff"
           />

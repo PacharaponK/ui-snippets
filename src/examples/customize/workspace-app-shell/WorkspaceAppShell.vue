@@ -22,8 +22,18 @@ const roleOptions = [
   { id: 'customer', label: 'ลูกค้า' },
 ]
 
-const roleMode = ref('manager')
-const activeNavId = ref('schedule')
+const props = defineProps({
+  /** บทบาทเริ่มต้น ('manager' | 'customer') */
+  initialRole: { type: String, default: 'manager' },
+  /** รหัสเมนูเริ่มต้นที่เลือก (เช่น 'schedule', 'manage', 'reports') */
+  initialNav: { type: String, default: 'schedule' },
+})
+
+const emit = defineEmits(['navigate'])
+
+const roleMode = ref(props.initialRole)
+const activeNavId = ref(props.initialNav)
+watch(activeNavId, id => emit('navigate', id))
 const notifications = ref(initialNotifications.map(item => ({ ...item })))
 const helpDialogVisible = ref(false)
 const notificationPopover = ref(null)

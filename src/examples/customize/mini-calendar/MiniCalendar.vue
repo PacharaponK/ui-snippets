@@ -25,9 +25,23 @@ const pickerModes = [
 
 const now = new Date()
 const initialToday = new Date(now.getFullYear(), now.getMonth(), now.getDate())
-const selectedDate = ref(new Date(initialToday))
-const cursorMonth = ref(new Date(initialToday.getFullYear(), initialToday.getMonth(), 1))
-const pickerMode = ref('date')
+
+const props = defineProps({
+  /** โหมดเริ่มต้นของปฏิทิน ('date' | 'month') */
+  initialMode: { type: String, default: 'date' },
+})
+
+/** วันที่ที่เลือก (รองรับ v-model แบบสองทาง) */
+const selectedDate = defineModel({
+  type: Date,
+  default: () => {
+    const today = new Date()
+    return new Date(today.getFullYear(), today.getMonth(), today.getDate())
+  },
+})
+
+const cursorMonth = ref(new Date(selectedDate.value.getFullYear(), selectedDate.value.getMonth(), 1))
+const pickerMode = ref(props.initialMode)
 
 // === ช่องปฏิทิน 42 ช่องและวันหยุดพิเศษ ===
 const specialHolidayKeys = computed(() =>

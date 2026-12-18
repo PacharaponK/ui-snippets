@@ -15,6 +15,7 @@ import '../shared/tokens.css'
 
 // === Props ===
 const props = defineProps({
+  /** ช่วงเวลาเริ่มต้นของรายงาน ('daily' | 'weekly' | 'monthly' | 'all') */
   initialPeriod: { type: String, default: 'daily' },
 })
 
