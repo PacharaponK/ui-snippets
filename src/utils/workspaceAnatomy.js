@@ -370,3 +370,82 @@ export function buildArchitectureLayers(files = []) {
     }
   }).filter(layer => layer.nodes.length > 0)
 }
+
+/**
+ * Resolves sorted npm package names required to run a workspace in another project.
+ */
+export function summarizePackageNames(externalDependencies = [], files = []) {
+  const hasBootstrapIcons = files.some(file => /\bbi-[a-z0-9-]+/.test(file.sourceCode || ''))
+  const hasPrimeIcons = files.some(file => /\bpi-[a-z0-9-]+/.test(file.sourceCode || ''))
+  const packages = new Set(['vue', 'bootstrap'])
+
+  if (hasBootstrapIcons) packages.add('bootstrap-icons')
+  if (hasPrimeIcons || !hasBootstrapIcons) packages.add('primeicons')
+
+  for (const dep of externalDependencies) {
+    const parts = dep.split('/')
+    packages.add(dep.startsWith('@') ? parts.slice(0, 2).join('/') : parts[0])
+  }
+
+  return Array.from(packages).sort()
+}
+
+/**
+ * Builds copy-ready installation commands, CSS imports, and usage snippet shared by
+ * the Setup & Guide UI and generated ZIP README files.
+ */
+export function buildWorkspaceSetup({
+  entryPath = '',
+  files = [],
+  externalDependencies = [],
+} = {}) {
+  const resolvedEntry = entryPath || files.find(file => file.role === 'entry')?.path || files[0]?.path || ''
+  const entryName = resolvedEntry ? resolvedEntry.split('/').pop().replace(/\.vue$/i, '') : 'Component'
+  const entryFolder = resolvedEntry.includes('/') ? resolvedEntry.split('/').slice(0, -1).join('/') : ''
+  const packages = summarizePackageNames(externalDependencies, files)
+
+  const cssImports = ["import 'bootstrap/dist/css/bootstrap.min.css'"]
+  if (packages.includes('bootstrap-icons')) cssImports.push("import 'bootstrap-icons/font/bootstrap-icons.css'")
+  if (packages.includes('primeicons')) cssImports.push("import 'primeicons/primeicons.css'")
+
+  const usageSnippet = [
+    '<script setup>',
+    `import ${entryName} from './${resolvedEntry || `${entryName}.vue`}'`,
+    '</script>',
+    '',
+    '<template>',
+    `  <${entryName} />`,
+    '</template>',
+  ].join('\n')
+
+  const primevueComponents = externalDependencies
+    .filter(dep => dep.startsWith('primevue/'))
+    .sort()
+    .map(formatPrimeVueName)
+
+  const sharedFiles = files
+    .filter(file => file.path.startsWith('shared/'))
+    .sort((a, b) => a.path.localeCompare(b.path))
+
+  const seedFiles = files
+    .filter(file => file.role === 'mock')
+    .sort((a, b) => a.path.localeCompare(b.path))
+
+  const tokensFile = files.find(file => file.role === 'tokens' || file.path.endsWith('tokens.css')) ?? null
+
+  return {
+    packages,
+    installCommand: `npm install ${packages.join(' ')}`,
+    cssImports,
+    cssImportsSnippet: cssImports.join('\n'),
+    entryName,
+    entryPath: resolvedEntry,
+    entryFolder,
+    usageSnippet,
+    primevueComponents,
+    requiresPrimeVueTheme: packages.includes('primevue'),
+    sharedFiles,
+    seedFiles,
+    tokensFile,
+  }
+}

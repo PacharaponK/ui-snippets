@@ -9,18 +9,19 @@ const props = defineProps({
   source: { type: String, required: true },
   sections: { type: Array, default: () => [] },
   files: { type: Array, default: () => [] },
-  externalDependencies: { type: Array, default: () => [] },
   fileNotes: { type: Object, default: () => ({}) },
-  open: { type: Boolean, required: true },
+  componentName: { type: String, default: '' },
+  fullscreen: { type: Boolean, default: false },
+  split: { type: Boolean, default: false },
+  canDownload: { type: Boolean, default: false },
 })
 
-const emit = defineEmits(['select-file'])
+const emit = defineEmits(['select-file', 'toggle-fullscreen', 'toggle-split', 'download-zip'])
 
 const codeBlock = useTemplateRef('codeBlock')
 const searchInput = useTemplateRef('searchInput')
 const treeOpen = ref(true)
 const selectedPath = ref('')
-const openTabs = ref([])
 const history = ref([])
 const historyIndex = ref(-1)
 const activeTab = ref('all')
@@ -30,12 +31,15 @@ const matchIndex = ref(0)
 const focusContext = ref(null)
 const inspectorMode = ref('')
 const flashLine = ref(null)
+const copiedFile = ref(false)
 const copiedToken = ref('')
 
 let flashTimer
+let copyFileTimer
 let copyTokenTimer
 onUnmounted(() => {
   clearTimeout(flashTimer)
+  clearTimeout(copyFileTimer)
   clearTimeout(copyTokenTimer)
 })
 
@@ -67,14 +71,9 @@ const activeFileNote = computed(
   () => props.fileNotes?.[activeFile.value.path] || activeFileRoleMeta.value.description,
 )
 
-const openTabFiles = computed(() =>
-  openTabs.value
-    .map(path => effectiveFiles.value.find(file => file.path === path))
-    .filter(Boolean),
-)
-
 const canGoBack = computed(() => historyIndex.value > 0)
 const canGoForward = computed(() => historyIndex.value >= 0 && historyIndex.value < history.value.length - 1)
+const showHistoryNav = computed(() => isMultiFile.value && history.value.length > 1)
 
 const outlineItems = computed(() =>
   extractFileOutline(activeFile.value.sourceCode, activeFile.value.language),
@@ -83,19 +82,6 @@ const outlineItems = computed(() =>
 const fileApi = computed(() =>
   extractFileApi(activeFile.value.sourceCode, activeFile.value.language),
 )
-
-const apiButtonLabel = computed(() => {
-  if (fileApi.value.tokens.length && !fileApi.value.props.length && !fileApi.value.exports.length) {
-    return `Tokens (${fileApi.value.tokens.length})`
-  }
-  if (fileApi.value.props.length || fileApi.value.emits.length) {
-    return `Props / Emits (${fileApi.value.props.length + fileApi.value.emits.length})`
-  }
-  if (fileApi.value.exports.length) {
-    return `Exports (${fileApi.value.exports.length})`
-  }
-  return 'API / Tokens'
-})
 
 const hasApiItems = computed(() =>
   fileApi.value.props.length > 0
@@ -118,16 +104,6 @@ function fileBasename(filePath) {
   const parts = filePath.split('/')
   return parts[parts.length - 1] || filePath
 }
-
-const dependencyChips = computed(() => {
-  const chips = new Set()
-  for (const dep of props.externalDependencies || []) {
-    if (dep === 'vue') chips.add('Vue 3')
-    else if (dep.startsWith('primevue/')) chips.add('PrimeVue')
-    else chips.add(dep)
-  }
-  return Array.from(chips)
-})
 
 const blocks = computed(() =>
   activeFile.value.language === 'vue' ? parseSfcBlocks(activeFile.value.sourceCode) : [],
@@ -207,10 +183,10 @@ const lineMatchMap = computed(() => {
 })
 
 function activeFileIconClass(file) {
-  if (file.language === 'vue') return 'pi-code tree-icon-vue'
-  if (file.language === 'css') return 'pi-palette tree-icon-css'
-  if (file.role === 'mock') return 'pi-database tree-icon-mock'
-  return 'pi-file tree-icon-js'
+  if (file.language === 'vue') return 'bi-file-earmark-code tree-icon-vue'
+  if (file.language === 'css') return 'bi-filetype-css tree-icon-css'
+  if (file.role === 'mock') return 'bi-database tree-icon-mock'
+  return 'bi-filetype-js tree-icon-js'
 }
 
 function tokensForLine(line) {
@@ -232,9 +208,6 @@ function importTargetFor(token) {
 
 function openFile(path, { recordHistory = true, preserveFocus = false } = {}) {
   if (!path || !effectiveFiles.value.some(file => file.path === path)) return
-  if (!openTabs.value.includes(path)) {
-    openTabs.value = [...openTabs.value, path]
-  }
   if (recordHistory && history.value[historyIndex.value] !== path) {
     const nextHistory = history.value.slice(0, historyIndex.value + 1)
     nextHistory.push(path)
@@ -248,18 +221,6 @@ function openFile(path, { recordHistory = true, preserveFocus = false } = {}) {
   selectedPath.value = path
   activeTab.value = 'all'
   if (codeBlock.value) codeBlock.value.scrollTop = 0
-}
-
-function closeTab(path) {
-  if (openTabs.value.length <= 1) return
-  const idx = openTabs.value.indexOf(path)
-  if (idx === -1) return
-  const nextTabs = openTabs.value.filter(item => item !== path)
-  openTabs.value = nextTabs
-  if (selectedPath.value === path) {
-    const fallbackPath = nextTabs[Math.min(idx, nextTabs.length - 1)]
-    openFile(fallbackPath)
-  }
 }
 
 function goHistory(step) {
@@ -298,6 +259,17 @@ function toggleInspector(mode) {
   inspectorMode.value = inspectorMode.value === mode ? '' : mode
 }
 
+async function copyActiveFile() {
+  try {
+    await navigator.clipboard?.writeText(activeFile.value.sourceCode || '')
+    clearTimeout(copyFileTimer)
+    copiedFile.value = true
+    copyFileTimer = setTimeout(() => { copiedFile.value = false }, 2000)
+  } catch {
+    // Clipboard unavailable
+  }
+}
+
 async function copyTokenVar(token) {
   await jumpToLine(token.lineNumber)
   try {
@@ -324,7 +296,7 @@ async function revealMatch() {
   }
 
   await nextTick()
-  if (!props.open || !activeMatch.value) return
+  if (!activeMatch.value) return
 
   scrollToLine(activeMatch.value.lineNumber)
   const block = codeBlock.value
@@ -354,6 +326,14 @@ function blockLineCount(block) {
 }
 
 let skipNextQueryWatch = false
+
+async function openFileAtLine(targetPath, lineNumber) {
+  if (!effectiveFiles.value.some(file => file.path === targetPath)) return
+  openFile(targetPath, { recordHistory: true })
+  activeTab.value = 'all'
+  await nextTick()
+  await jumpToLine(lineNumber)
+}
 
 async function openFileAtFocus({ path: targetPath, query: focusQuery = '', goal = '', hint = '' }) {
   const targetFile = effectiveFiles.value.find(file => file.path === targetPath)
@@ -400,14 +380,13 @@ async function openFileAndSearch(targetPath, searchText = '') {
   if (codeBlock.value) codeBlock.value.scrollTop = 0
 }
 
-defineExpose({ openFileAndSearch, openFileAtFocus })
+defineExpose({ openFileAndSearch, openFileAtFocus, openFileAtLine })
 
 watch(
   [() => props.source, () => props.files],
   () => {
     const initial = entryFile.value?.path ?? ''
     selectedPath.value = initial
-    openTabs.value = initial ? [initial] : []
     history.value = initial ? [initial] : []
     historyIndex.value = initial ? 0 : -1
     focusContext.value = null
@@ -440,6 +419,10 @@ watch(query, () => {
   revealMatch()
 })
 
+watch(() => props.split, isSplit => {
+  treeOpen.value = !isSplit
+})
+
 function onViewerKeydown(event) {
   if ((event.ctrlKey || event.metaKey) && !event.altKey && event.key.toLowerCase() === 'f') {
     event.preventDefault()
@@ -447,7 +430,7 @@ function onViewerKeydown(event) {
     searchInput.value?.select()
     return
   }
-  if (event.key === 'Escape' && event.target !== searchInput.value && activeFocus.value) {
+  if (event.key === 'Escape' && event.target !== searchInput.value && activeFocus.value && !props.fullscreen) {
     event.stopPropagation()
     focusContext.value = null
   }
@@ -455,77 +438,150 @@ function onViewerKeydown(event) {
 </script>
 
 <template>
-  <div v-show="open" id="detail-source-code" class="customize-source-viewer" @keydown="onViewerKeydown">
-    <div class="workspace-toolbar">
-      <div class="workspace-toolbar-meta">
+  <div id="detail-source-code" class="customize-source-viewer viewer-frame" @keydown="onViewerKeydown">
+    <div class="viewer-top-bar">
+      <div class="viewer-top-left min-w-0">
         <button
           v-if="isMultiFile"
           type="button"
-          class="workspace-tree-toggle"
-          :class="{ 'is-open': treeOpen }"
+          class="viewer-icon-btn"
+          :class="{ 'is-active': treeOpen }"
           :aria-expanded="treeOpen"
+          :title="treeOpen ? 'ซ่อนรายการไฟล์' : 'แสดงรายการไฟล์'"
+          aria-label="Toggle file tree"
           @click="treeOpen = !treeOpen"
         >
-          <i class="pi" :class="treeOpen ? 'pi-folder-open' : 'pi-folder'" aria-hidden="true"></i>
-          <span>Files</span>
-          <span class="workspace-count-pill">{{ effectiveFiles.length }}</span>
+          <i class="bi" :class="treeOpen ? 'bi-layout-sidebar-inset' : 'bi-layout-sidebar'" aria-hidden="true"></i>
         </button>
 
-        <div v-if="dependencyChips.length" class="workspace-dep-list" aria-label="แพ็กเกจภายนอกที่ใช้">
-          <span v-for="dep in dependencyChips" :key="dep" class="workspace-dep-chip">{{ dep }}</span>
+        <div v-if="showHistoryNav" class="viewer-history-group" role="group" aria-label="File history">
+          <button
+            type="button"
+            class="viewer-icon-btn"
+            title="ไฟล์ก่อนหน้า"
+            aria-label="Previous file"
+            :disabled="!canGoBack"
+            @click="goHistory(-1)"
+          >
+            <i class="bi bi-arrow-left" aria-hidden="true"></i>
+          </button>
+          <button
+            type="button"
+            class="viewer-icon-btn"
+            title="ไฟล์ถัดไป"
+            aria-label="Next file"
+            :disabled="!canGoForward"
+            @click="goHistory(1)"
+          >
+            <i class="bi bi-arrow-right" aria-hidden="true"></i>
+          </button>
         </div>
+
+        <span v-if="fullscreen && componentName" class="viewer-fs-title d-none d-md-inline">{{ componentName }}</span>
+
+        <nav class="workspace-breadcrumb min-w-0" aria-label="Current file path">
+          <i class="bi workspace-file-icon" :class="activeFileIconClass(activeFile)" aria-hidden="true"></i>
+          <template v-for="(part, index) in breadcrumbParts" :key="index">
+            <span v-if="index > 0" class="breadcrumb-sep" aria-hidden="true">/</span>
+            <span :class="{ 'breadcrumb-file': index === breadcrumbParts.length - 1, 'd-none d-sm-inline': index < breadcrumbParts.length - 1 }">
+              {{ part }}
+            </span>
+          </template>
+        </nav>
+
+        <span class="workspace-line-count d-none d-sm-inline">{{ activeFile.lineCount }} lines</span>
       </div>
 
-      <form role="search" aria-label="ค้นหาในซอร์สโค้ด Vue" class="workspace-search-group" @submit.prevent="moveMatch(1)">
-        <div class="workspace-search-field">
-          <i class="pi pi-search" aria-hidden="true"></i>
-          <label class="visually-hidden" for="source-search">ค้นหาในไฟล์</label>
+      <div class="viewer-top-right">
+        <form role="search" aria-label="Search source code" class="viewer-search" @submit.prevent="moveMatch(1)">
+          <i class="bi bi-search viewer-search-icon" aria-hidden="true"></i>
+          <label class="visually-hidden" for="source-search">ค้นหาในโค้ด</label>
           <input
             id="source-search"
             ref="searchInput"
             v-model="query"
             type="search"
-            :placeholder="isMultiFile ? 'ค้นหาในทุกไฟล์…' : 'ค้นหาในไฟล์นี้…'"
+            :placeholder="isMultiFile ? 'ค้นหา…' : 'ค้นหา…'"
             autocomplete="off"
             @keydown.shift.enter.prevent="moveMatch(-1)"
             @keydown.esc.stop="clearQuery"
           >
-          <span v-if="query" role="status" class="workspace-match-status">
-            {{ allMatches.length ? `${matchIndex + 1} / ${allMatches.length}` : '0' }}
-          </span>
-          <button
-            v-if="query"
-            type="button"
-            class="search-clear"
-            aria-label="ล้างคำค้นหา"
-            @click="clearQuery"
-          >
-            <i class="pi pi-times" aria-hidden="true"></i>
-          </button>
-        </div>
+          <template v-if="query">
+            <span role="status" class="viewer-match-count">
+              {{ allMatches.length ? `${matchIndex + 1}/${allMatches.length}` : '0' }}
+            </span>
+            <button
+              type="button"
+              class="viewer-search-btn"
+              aria-label="Previous match"
+              :disabled="!allMatches.length"
+              @click="moveMatch(-1)"
+            >
+              <i class="bi bi-chevron-up" aria-hidden="true"></i>
+            </button>
+            <button
+              type="submit"
+              class="viewer-search-btn"
+              aria-label="Next match"
+              :disabled="!allMatches.length"
+            >
+              <i class="bi bi-chevron-down" aria-hidden="true"></i>
+            </button>
+            <button
+              type="button"
+              class="viewer-search-btn"
+              aria-label="Clear search"
+              @click="clearQuery"
+            >
+              <i class="bi bi-x" aria-hidden="true"></i>
+            </button>
+          </template>
+        </form>
 
-        <div class="workspace-search-nav" role="group" aria-label="เลื่อนดูผลการค้นหา">
-          <button
-            type="button"
-            class="workspace-nav-btn"
-            aria-label="ผลลัพธ์ก่อนหน้า"
-            title="ผลลัพธ์ก่อนหน้า (Shift+Enter)"
-            :disabled="!allMatches.length"
-            @click="moveMatch(-1)"
-          >
-            <i class="pi pi-chevron-up" aria-hidden="true"></i>
-          </button>
-          <button
-            type="submit"
-            class="workspace-nav-btn"
-            aria-label="ผลลัพธ์ถัดไป"
-            title="ผลลัพธ์ถัดไป (Enter)"
-            :disabled="!allMatches.length"
-          >
-            <i class="pi pi-chevron-down" aria-hidden="true"></i>
-          </button>
-        </div>
-      </form>
+        <button
+          type="button"
+          class="viewer-action-btn"
+          :class="{ 'is-copied': copiedFile }"
+          :title="`Copy ${activeFile.name}`"
+          @click="copyActiveFile"
+        >
+          <i class="bi" :class="copiedFile ? 'bi-check2' : 'bi-copy'" aria-hidden="true"></i>
+          <span class="d-none d-sm-inline">{{ copiedFile ? 'Copied' : 'Copy' }}</span>
+        </button>
+
+        <button
+          type="button"
+          class="viewer-action-btn d-none d-lg-inline-flex"
+          :class="{ 'is-active': split }"
+          :aria-pressed="split"
+          title="แสดง Preview คู่กับ Code"
+          @click="emit('toggle-split')"
+        >
+          <i class="bi bi-layout-split" aria-hidden="true"></i>
+          <span>Split</span>
+        </button>
+
+        <button
+          v-if="fullscreen && canDownload"
+          type="button"
+          class="viewer-action-btn viewer-action-primary"
+          @click="emit('download-zip')"
+        >
+          <i class="bi bi-download" aria-hidden="true"></i>
+          <span class="d-none d-sm-inline">ZIP</span>
+        </button>
+
+        <button
+          type="button"
+          class="viewer-icon-btn"
+          :aria-pressed="fullscreen"
+          :title="fullscreen ? 'Exit fullscreen (Esc)' : 'Fullscreen'"
+          :aria-label="fullscreen ? 'Exit fullscreen' : 'Fullscreen'"
+          @click="emit('toggle-fullscreen')"
+        >
+          <i class="bi" :class="fullscreen ? 'bi-fullscreen-exit' : 'bi-arrows-fullscreen'" aria-hidden="true"></i>
+        </button>
+      </div>
     </div>
 
     <div
@@ -537,193 +593,103 @@ function onViewerKeydown(event) {
         :files="effectiveFiles"
         :selected-path="activeFile.path"
         :match-counts-by-path="matchCountsByPath"
+        :file-notes="fileNotes"
         @select="openFile($event)"
       />
 
       <div class="code-viewer workspace-code-pane">
-        <div v-if="isMultiFile && openTabFiles.length" class="workspace-open-tabs" role="tablist" aria-label="แท็บไฟล์ที่เปิดอยู่">
-          <div class="workspace-history-nav" role="group" aria-label="ประวัติการเปิดไฟล์">
-            <button
-              type="button"
-              class="workspace-history-btn"
-              title="ย้อนกลับไฟล์ก่อนหน้า"
-              aria-label="ย้อนกลับไฟล์ก่อนหน้า"
-              :disabled="!canGoBack"
-              @click="goHistory(-1)"
-            >
-              <i class="pi pi-arrow-left" aria-hidden="true"></i>
-            </button>
-            <button
-              type="button"
-              class="workspace-history-btn"
-              title="ไปไฟล์ถัดไป"
-              aria-label="ไปไฟล์ถัดไป"
-              :disabled="!canGoForward"
-              @click="goHistory(1)"
-            >
-              <i class="pi pi-arrow-right" aria-hidden="true"></i>
-            </button>
-          </div>
-
-          <div class="workspace-tab-strip">
-            <div
-              v-for="tabFile in openTabFiles"
-              :key="tabFile.path"
-              class="workspace-open-tab"
-              :class="{ 'is-active': tabFile.path === activeFile.path }"
-            >
+        <div class="viewer-sub-bar">
+          <div class="viewer-sub-left min-w-0">
+            <div v-if="blocks.length > 1" class="code-viewer-tabs" role="tablist" aria-label="Vue file sections">
               <button
                 type="button"
                 role="tab"
-                class="workspace-open-tab-btn"
-                :aria-selected="tabFile.path === activeFile.path"
-                :title="tabFile.path"
-                @click="openFile(tabFile.path)"
+                class="code-tab"
+                :aria-selected="activeTab === 'all'"
+                @click="selectTab('all')"
               >
-                <i class="pi" :class="activeFileIconClass(tabFile)" aria-hidden="true"></i>
-                <span>{{ tabFile.name }}</span>
+                <span>All</span>
+                <span class="code-tab-count">{{ activeFile.lineCount }}</span>
               </button>
               <button
-                v-if="openTabFiles.length > 1"
+                v-for="block in blocks"
+                :key="block.id"
                 type="button"
-                class="workspace-tab-close"
-                :aria-label="`ปิดแท็บ ${tabFile.name}`"
-                @click.stop="closeTab(tabFile.path)"
+                role="tab"
+                class="code-tab"
+                :aria-selected="activeTab === block.id"
+                @click="selectTab(block.id)"
               >
-                <i class="pi pi-times" aria-hidden="true"></i>
+                <span>{{ block.label }}</span>
+                <span class="code-tab-count">{{ blockLineCount(block) }}</span>
               </button>
             </div>
-          </div>
-        </div>
-
-        <div class="code-viewer-bar workspace-file-bar">
-          <div class="d-flex align-items-center gap-2 min-w-0">
-            <i class="pi workspace-file-icon" :class="activeFileIconClass(activeFile)" aria-hidden="true"></i>
-            <nav class="workspace-breadcrumb" aria-label="เส้นทางไฟล์ปัจจุบัน">
-              <template v-for="(part, index) in breadcrumbParts" :key="index">
-                <span v-if="index > 0" class="breadcrumb-sep" aria-hidden="true">/</span>
-                <span :class="{ 'breadcrumb-file': index === breadcrumbParts.length - 1 }">{{ part }}</span>
-              </template>
-            </nav>
-            <span class="workspace-line-count">{{ activeFile.lineCount }} บรรทัด</span>
+            <div v-else class="viewer-inline-note min-w-0">
+              <span class="tree-role-badge" :data-role="activeFile.role">{{ activeFileRoleMeta.shortLabel }}</span>
+              <span class="viewer-inline-note-text">{{ activeFileNote }}</span>
+            </div>
           </div>
 
-          <div class="d-flex flex-wrap align-items-center gap-1">
+          <div class="viewer-sub-right">
+            <button
+              type="button"
+              class="code-tab"
+              :aria-pressed="inspectorMode === 'info'"
+              title="รายละเอียดไฟล์และความเชื่อมโยง"
+              @click="toggleInspector('info')"
+            >
+              <i class="bi bi-info-circle" aria-hidden="true"></i>
+              <span>Info</span>
+            </button>
             <button
               v-if="outlineItems.length"
               type="button"
-              class="code-tab code-wrap-toggle"
+              class="code-tab"
               :aria-pressed="inspectorMode === 'outline'"
-              title="เปิด/ปิด Outline ของไฟล์นี้"
+              title="สารบัญฟังก์ชันในไฟล์"
               @click="toggleInspector('outline')"
             >
-              <i class="pi pi-list" aria-hidden="true"></i>
-              <span>Outline ({{ outlineItems.length }})</span>
+              <i class="bi bi-list-ul" aria-hidden="true"></i>
+              <span>Outline</span>
             </button>
             <button
               v-if="hasApiItems"
               type="button"
-              class="code-tab code-wrap-toggle"
+              class="code-tab"
               :aria-pressed="inspectorMode === 'api'"
-              title="ดู Props, Emits, Exports หรือ CSS Tokens"
+              title="Props, Emits, Exports หรือ CSS Tokens"
               @click="toggleInspector('api')"
             >
-              <i class="pi pi-sliders-h" aria-hidden="true"></i>
-              <span>{{ apiButtonLabel }}</span>
+              <i class="bi bi-sliders" aria-hidden="true"></i>
+              <span>API</span>
             </button>
             <button
               type="button"
-              class="code-tab code-wrap-toggle"
+              class="code-tab"
               :aria-pressed="wrap"
-              title="สลับการตัดบรรทัด (Word wrap)"
+              title="Word wrap"
               @click="wrap = !wrap"
             >
-              <i class="pi pi-align-left" aria-hidden="true"></i>
+              <i class="bi bi-text-wrap" aria-hidden="true"></i>
               <span>Wrap</span>
             </button>
           </div>
         </div>
 
-        <div v-if="isMultiFile || activeFileNote" class="workspace-file-context">
-          <div class="d-flex flex-wrap align-items-center gap-2">
-            <span class="tree-role-badge" :data-role="activeFile.role">{{ activeFileRoleMeta.shortLabel }}</span>
-            <span class="workspace-file-note">{{ activeFileNote }}</span>
-          </div>
-          <div
-            v-if="activeFileRelation.uses.length || activeFileRelation.usedBy.length"
-            class="d-flex flex-wrap align-items-center gap-2 mt-1"
-          >
-            <div v-if="activeFileRelation.uses.length" class="context-dep-group">
-              <span class="context-dep-label">เรียกใช้:</span>
-              <button
-                v-for="targetPath in activeFileRelation.uses"
-                :key="`uses-${targetPath}`"
-                type="button"
-                class="context-dep-pill"
-                :title="`เปิด ${targetPath}`"
-                @click="openFile(targetPath)"
-              >
-                {{ fileBasename(targetPath) }}
-              </button>
-            </div>
-            <div v-if="activeFileRelation.usedBy.length" class="context-dep-group">
-              <span class="context-dep-label">ถูกใช้โดย:</span>
-              <button
-                v-for="sourcePath in activeFileRelation.usedBy"
-                :key="`used-by-${sourcePath}`"
-                type="button"
-                class="context-dep-pill"
-                :title="`เปิด ${sourcePath}`"
-                @click="openFile(sourcePath)"
-              >
-                {{ fileBasename(sourcePath) }}
-              </button>
-            </div>
-          </div>
-        </div>
-
         <div v-if="activeFocus" class="workspace-focus-banner">
-          <div class="d-flex flex-wrap align-items-start justify-content-between gap-2">
+          <div class="d-flex flex-nowrap align-items-start justify-content-between gap-2">
             <div class="min-w-0">
               <div class="workspace-focus-title">
-                <i class="pi pi-bullseye" aria-hidden="true"></i>
+                <i class="bi bi-bullseye" aria-hidden="true"></i>
                 <span>{{ activeFocus.goal || 'จุดแก้ไขที่แนะนำ' }}</span>
                 <span class="workspace-focus-lines">
-                  {{ activeFocus.startLine === activeFocus.endLine ? `บรรทัด ${activeFocus.startLine}` : `บรรทัด ${activeFocus.startLine}–${activeFocus.endLine}` }}
+                  {{ activeFocus.startLine === activeFocus.endLine ? `L${activeFocus.startLine}` : `L${activeFocus.startLine}–${activeFocus.endLine}` }}
                 </span>
               </div>
               <div v-if="activeFocus.hint" class="workspace-focus-hint">{{ activeFocus.hint }}</div>
             </div>
-            <button type="button" class="workspace-focus-close" @click="focusContext = null">
-              <i class="pi pi-times" aria-hidden="true"></i>
-              <span>ปิดไฮไลต์</span>
-            </button>
-          </div>
-        </div>
-
-        <div v-if="blocks.length > 1" class="workspace-tabs-bar">
-          <div class="code-viewer-tabs" role="tablist" aria-label="ส่วนของไฟล์ Vue">
-            <button
-              type="button"
-              role="tab"
-              class="code-tab"
-              :aria-selected="activeTab === 'all'"
-              @click="selectTab('all')"
-            >
-              <span>All</span>
-              <span class="code-tab-count">{{ activeFile.lineCount }}</span>
-            </button>
-            <button
-              v-for="block in blocks"
-              :key="block.id"
-              type="button"
-              role="tab"
-              class="code-tab"
-              :aria-selected="activeTab === block.id"
-              @click="selectTab(block.id)"
-            >
-              <span>{{ block.label }}</span>
-              <span class="code-tab-count">{{ blockLineCount(block) }}</span>
+            <button type="button" class="workspace-focus-close flex-shrink-0" aria-label="Dismiss focus" @click="focusContext = null">
+              <i class="bi bi-x" aria-hidden="true"></i>
             </button>
           </div>
         </div>
@@ -735,7 +701,7 @@ function onViewerKeydown(event) {
           :class="{ 'is-wrapped': wrap }"
           :style="{ '--source-line-digits': lineDigits }"
           tabindex="0"
-          :aria-label="`ซอร์สโค้ด ${activeFile.name}`"
+          :aria-label="`Source code of ${activeFile.name}`"
         ><code><template v-for="(line, idx) in visibleLines" :key="line.lineNumber"><span class="source-line" :class="{ 'is-focused': isFocusedLine(line.lineNumber), 'is-flash': flashLine === line.lineNumber }" :data-line="line.lineNumber"><span aria-hidden="true" class="source-line-number" :data-number="line.lineNumber"></span><template v-for="(token, tIdx) in tokensForLine(line)" :key="tIdx"><button
           v-if="importTargetFor(token)"
           type="button"
@@ -749,10 +715,19 @@ function onViewerKeydown(event) {
         >{{ token.text }}</mark><span v-else :class="'tok-' + token.type">{{ token.text }}</span></template></span>{{ idx < visibleLines.length - 1 ? '\n' : '' }}</template></code></pre>
       </div>
 
-      <aside v-if="inspectorMode" class="workspace-inspector-pane" aria-label="ตัวช่วยอ่านโค้ด">
+      <aside v-if="inspectorMode" class="workspace-inspector-pane" aria-label="Code inspector">
         <div class="workspace-inspector-header">
           <div class="d-flex align-items-center gap-1">
             <button
+              type="button"
+              class="inspector-mode-tab"
+              :class="{ 'is-active': inspectorMode === 'info' }"
+              @click="inspectorMode = 'info'"
+            >
+              Info
+            </button>
+            <button
+              v-if="outlineItems.length"
               type="button"
               class="inspector-mode-tab"
               :class="{ 'is-active': inspectorMode === 'outline' }"
@@ -761,20 +736,68 @@ function onViewerKeydown(event) {
               Outline
             </button>
             <button
+              v-if="hasApiItems"
               type="button"
               class="inspector-mode-tab"
               :class="{ 'is-active': inspectorMode === 'api' }"
               @click="inspectorMode = 'api'"
             >
-              API / Tokens
+              API
             </button>
           </div>
-          <button type="button" class="workspace-inspector-close" aria-label="ปิดแผงตัวช่วย" @click="inspectorMode = ''">
-            <i class="pi pi-times" aria-hidden="true"></i>
+          <button type="button" class="workspace-inspector-close" aria-label="Close inspector" @click="inspectorMode = ''">
+            <i class="bi bi-x" aria-hidden="true"></i>
           </button>
         </div>
 
-        <div v-if="inspectorMode === 'outline'" class="workspace-inspector-body">
+        <div v-if="inspectorMode === 'info'" class="workspace-inspector-body">
+          <div class="d-grid gap-3">
+            <div>
+              <span class="tree-role-badge mb-2 d-inline-block" :data-role="activeFile.role">
+                {{ activeFileRoleMeta.label }}
+              </span>
+              <p class="workspace-file-note mb-0">{{ activeFileNote }}</p>
+            </div>
+
+            <div v-if="activeFileRelation.uses.length">
+              <div class="inspector-section-title">เรียกใช้ ({{ activeFileRelation.uses.length }})</div>
+              <div class="d-flex flex-wrap gap-1">
+                <button
+                  v-for="targetPath in activeFileRelation.uses"
+                  :key="`uses-${targetPath}`"
+                  type="button"
+                  class="context-dep-pill"
+                  :title="targetPath"
+                  @click="openFile(targetPath)"
+                >
+                  {{ fileBasename(targetPath) }}
+                </button>
+              </div>
+            </div>
+
+            <div v-if="activeFileRelation.usedBy.length">
+              <div class="inspector-section-title">ถูกใช้โดย ({{ activeFileRelation.usedBy.length }})</div>
+              <div class="d-flex flex-wrap gap-1">
+                <button
+                  v-for="sourcePath in activeFileRelation.usedBy"
+                  :key="`used-by-${sourcePath}`"
+                  type="button"
+                  class="context-dep-pill"
+                  :title="sourcePath"
+                  @click="openFile(sourcePath)"
+                >
+                  {{ fileBasename(sourcePath) }}
+                </button>
+              </div>
+            </div>
+
+            <p v-if="!activeFileRelation.uses.length && !activeFileRelation.usedBy.length" class="inspector-empty mb-0">
+              ไม่มีการเชื่อมโยงกับไฟล์อื่นในชุดนี้
+            </p>
+          </div>
+        </div>
+
+        <div v-else-if="inspectorMode === 'outline'" class="workspace-inspector-body">
           <div v-if="outlineItems.length" class="d-grid gap-1">
             <button
               v-for="item in outlineItems"
@@ -818,7 +841,7 @@ function onViewerKeydown(event) {
             </div>
 
             <div v-if="fileApi.emits.length">
-              <div class="inspector-section-title">Events / Emits ({{ fileApi.emits.length }})</div>
+              <div class="inspector-section-title">Events ({{ fileApi.emits.length }})</div>
               <div class="d-flex flex-wrap gap-1">
                 <button
                   v-for="em in fileApi.emits"
@@ -858,7 +881,7 @@ function onViewerKeydown(event) {
                   :key="`${token.name}-${tIdx}`"
                   type="button"
                   class="token-swatch-row"
-                  :title="`คลิกเพื่อ copy var(${token.name}) และกระโดดไปบรรทัด ${token.lineNumber}`"
+                  :title="`คลิกเพื่อ copy var(${token.name})`"
                   @click="copyTokenVar(token)"
                 >
                   <span
@@ -885,8 +908,244 @@ function onViewerKeydown(event) {
 </template>
 
 <style scoped>
-.customize-source-viewer {
+.viewer-frame {
+  display: flex;
+  flex-direction: column;
   min-width: 0;
+  overflow: hidden;
+  border: 1px solid #2d2c52;
+  border-radius: 0.7rem;
+  background: #1c1d34;
+  box-shadow: 0 4px 18px #19173914;
+}
+
+.viewer-frame :deep(.workspace-shell) {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.viewer-top-bar {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0.38rem 0.65rem;
+  border-bottom: 1px solid #2e2f52;
+  background: #232440;
+}
+
+.viewer-top-left,
+.viewer-top-right {
+  display: flex;
+  align-items: center;
+  gap: 0.38rem;
+}
+
+.viewer-top-left {
+  flex: 1 1 12rem;
+}
+
+.viewer-top-right {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.viewer-history-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.12rem;
+}
+
+.viewer-fs-title {
+  padding-right: 0.45rem;
+  border-right: 1px solid #393b63;
+  color: #e4ddff;
+  font-size: 0.74rem;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.viewer-icon-btn,
+.viewer-action-btn {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 0.32rem;
+  height: 1.85rem;
+  border: 1px solid transparent;
+  border-radius: 0.4rem;
+  background: transparent;
+  color: #b8b3d6;
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.viewer-icon-btn {
+  width: 1.85rem;
+  padding: 0;
+}
+
+.viewer-action-btn {
+  padding: 0 0.56rem;
+  border-color: #383a62;
+  background: #2a2c4d;
+  color: #ded9f5;
+}
+
+.viewer-icon-btn:hover:not(:disabled),
+.viewer-action-btn:hover:not(:disabled) {
+  border-color: #4f5285;
+  background: #33355c;
+  color: #ffffff;
+}
+
+.viewer-icon-btn.is-active,
+.viewer-action-btn.is-active {
+  border-color: #6b63d1;
+  background: #36326b;
+  color: #ffffff;
+}
+
+.viewer-action-btn.is-copied {
+  border-color: #2f855a;
+  background: #1e4631;
+  color: #9ae6b4;
+}
+
+.viewer-action-primary {
+  border-color: #5b52c7;
+  background: var(--accent);
+  color: #ffffff;
+}
+
+.viewer-action-primary:hover:not(:disabled) {
+  background: var(--accent-strong);
+}
+
+.viewer-icon-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.viewer-search {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32rem;
+  width: 10.5rem;
+  height: 1.85rem;
+  padding: 0 0.4rem 0 0.55rem;
+  border: 1px solid #383a62;
+  border-radius: 0.4rem;
+  background: #191a30;
+  color: #8f95bc;
+  transition: width 150ms ease, border-color 150ms ease;
+}
+
+.viewer-search:focus-within {
+  width: 14.5rem;
+  border-color: #7b70e8;
+}
+
+.viewer-search-icon {
+  flex: 0 0 auto;
+  font-size: 0.7rem;
+}
+
+.viewer-search input {
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: #f4f1ff;
+  font-size: 0.72rem;
+}
+
+.viewer-search input::placeholder {
+  color: #7c82a8;
+}
+
+.viewer-search input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.viewer-match-count {
+  flex: 0 0 auto;
+  color: #a9add1;
+  font-size: 0.65rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.viewer-search-btn {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0.25rem;
+  background: transparent;
+  color: #a9add1;
+  font-size: 0.66rem;
+  cursor: pointer;
+}
+
+.viewer-search-btn:hover:not(:disabled) {
+  background: #2f3159;
+  color: #ffffff;
+}
+
+.viewer-search-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.viewer-sub-bar {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  min-height: 2.2rem;
+  padding: 0.28rem 0.65rem;
+  border-bottom: 1px solid #2b2c4e;
+  background: #1d1e37;
+}
+
+.viewer-sub-left {
+  display: flex;
+  flex: 1 1 10rem;
+  align-items: center;
+}
+
+.viewer-sub-right {
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+}
+
+.viewer-inline-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.viewer-inline-note-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #a7acd0;
+  font-size: 0.71rem;
 }
 
 .source-line mark {
@@ -899,5 +1158,15 @@ function onViewerKeydown(event) {
   background: #ffe18a;
   color: #211b09;
   outline: 1px solid #ffd147;
+}
+
+@media (max-width: 575px) {
+  .viewer-search {
+    width: 7.5rem;
+  }
+
+  .viewer-search:focus-within {
+    width: 10.5rem;
+  }
 }
 </style>

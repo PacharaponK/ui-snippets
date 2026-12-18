@@ -5,11 +5,22 @@ const props = defineProps({
   files: { type: Array, required: true },
   selectedPath: { type: String, required: true },
   matchCountsByPath: { type: Object, default: () => ({}) },
+  fileNotes: { type: Object, default: () => ({}) },
 })
 
 const emit = defineEmits(['select'])
 
 const collapsedFolders = ref(new Set())
+
+const ROLE_SORT_ORDER = {
+  entry: 0,
+  component: 1,
+  composable: 2,
+  module: 3,
+  mock: 4,
+  tokens: 5,
+  shared: 6,
+}
 
 const treeNodes = computed(() => {
   const root = { folders: new Map(), files: [] }
@@ -42,8 +53,9 @@ const treeNodes = computed(() => {
     })
 
     const fileList = [...node.files].sort((a, b) => {
-      if (a.role === 'entry' && b.role !== 'entry') return -1
-      if (b.role === 'entry' && a.role !== 'entry') return 1
+      const rankA = ROLE_SORT_ORDER[a.role] ?? 9
+      const rankB = ROLE_SORT_ORDER[b.role] ?? 9
+      if (rankA !== rankB) return rankA - rankB
       return a.name.localeCompare(b.name)
     })
 
@@ -96,29 +108,22 @@ function toggleFolder(folderPath) {
 }
 
 function fileIconClass(file) {
-  if (file.language === 'vue') return 'pi-code tree-icon-vue'
-  if (file.language === 'css') return 'pi-palette tree-icon-css'
-  if (file.role === 'mock') return 'pi-database tree-icon-mock'
-  return 'pi-file tree-icon-js'
+  if (file.language === 'vue') return 'bi-file-earmark-code tree-icon-vue'
+  if (file.language === 'css') return 'bi-filetype-css tree-icon-css'
+  if (file.role === 'mock') return 'bi-database tree-icon-mock'
+  return 'bi-filetype-js tree-icon-js'
 }
 
+// Highlight only high-signal roles so the tree stays calm and scannable
 const roleBadges = {
   entry: 'entry',
-  tokens: 'tokens',
-  shared: 'shared',
   mock: 'seed',
-  composable: 'logic',
-  module: 'helper',
+  tokens: 'theme',
 }
 </script>
 
 <template>
   <aside class="workspace-tree" aria-label="Workspace files">
-    <div class="workspace-tree-header d-none d-lg-flex">
-      <span class="workspace-tree-title">Files</span>
-      <span class="workspace-tree-total">{{ files.length }}</span>
-    </div>
-
     <div class="workspace-tree-mobile d-lg-none">
       <label class="visually-hidden" for="workspace-file-select">เลือกไฟล์</label>
       <select
@@ -133,7 +138,7 @@ const roleBadges = {
       </select>
     </div>
 
-    <ul class="workspace-tree-list d-none d-lg-block" role="tree" aria-label="รายการไฟล์ในโปรเจกต์ย่อย">
+    <ul class="workspace-tree-list d-none d-lg-block" role="tree" aria-label="Project files">
       <li v-for="node in treeNodes" :key="node.path" role="none">
         <button
           v-if="node.type === 'folder'"
@@ -145,8 +150,8 @@ const roleBadges = {
           :style="{ '--tree-depth': node.depth }"
           @click="toggleFolder(node.path)"
         >
-          <i class="pi" :class="node.expanded ? 'pi-chevron-down' : 'pi-chevron-right'" aria-hidden="true"></i>
-          <i class="pi" :class="node.expanded ? 'pi-folder-open' : 'pi-folder'" aria-hidden="true"></i>
+          <i class="bi" :class="node.expanded ? 'bi-chevron-down' : 'bi-chevron-right'" aria-hidden="true"></i>
+          <i class="bi" :class="node.expanded ? 'bi-folder2-open' : 'bi-folder2'" aria-hidden="true"></i>
           <span class="tree-name">{{ node.name }}</span>
         </button>
 
@@ -158,9 +163,10 @@ const roleBadges = {
           :aria-selected="selectedPath === node.path"
           :class="{ 'is-selected': selectedPath === node.path, 'is-nested': node.depth > 0 }"
           :style="{ '--tree-depth': node.depth }"
+          :title="fileNotes[node.path] || node.path"
           @click="emit('select', node.path)"
         >
-          <i class="pi" :class="fileIconClass(node)" aria-hidden="true"></i>
+          <i class="bi" :class="fileIconClass(node)" aria-hidden="true"></i>
           <span class="tree-name">{{ node.name }}</span>
           <span v-if="matchCountsByPath[node.path]" class="tree-match-badge">
             {{ matchCountsByPath[node.path] }}

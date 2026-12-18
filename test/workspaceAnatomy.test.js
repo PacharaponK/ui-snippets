@@ -5,9 +5,11 @@ import { collectWorkspaceFiles } from '../server/snippetSource.js'
 import {
   buildArchitectureLayers,
   buildFileGraph,
+  buildWorkspaceSetup,
   extractRequirements,
   groupWorkspaceFiles,
   summarizeCustomizeKit,
+  summarizePackageNames,
   summarizeWorkspaceAnatomy,
 } from '../src/utils/workspaceAnatomy.js'
 
@@ -112,4 +114,26 @@ test('buildArchitectureLayers organizes workspace files into ordered dependency 
 
   const miniLayers = buildArchitectureLayers(miniWs.workspaceFiles)
   assert.deepEqual(miniLayers.map(layer => layer.id), ['entry', 'foundation'])
+})
+
+test('summarizePackageNames and buildWorkspaceSetup include echarts and icon CSS cleanly', async () => {
+  const reportWs = await loadWorkspace('../src/examples/customize/interpreter-report/InterpreterReport.vue')
+  const pkgs = summarizePackageNames(reportWs.externalDependencies, reportWs.workspaceFiles)
+
+  assert.ok(pkgs.includes('echarts'))
+  assert.ok(pkgs.includes('primevue'))
+  assert.ok(pkgs.includes('bootstrap'))
+  assert.ok(pkgs.includes('bootstrap-icons'))
+
+  const setup = buildWorkspaceSetup({
+    files: reportWs.workspaceFiles,
+    externalDependencies: reportWs.externalDependencies,
+  })
+  assert.equal(setup.entryName, 'InterpreterReport')
+  assert.equal(setup.entryPath, 'interpreter-report/InterpreterReport.vue')
+  assert.match(setup.installCommand, /^npm install .*echarts/)
+  assert.match(setup.cssImportsSnippet, /bootstrap-icons\/font\/bootstrap-icons\.css/)
+  assert.match(setup.usageSnippet, /<InterpreterReport \/>/)
+  assert.ok(setup.seedFiles.some(file => file.name === 'reportSeedData.js'))
+  assert.equal(setup.tokensFile?.path, 'shared/tokens.css')
 })

@@ -1,7 +1,10 @@
 <script setup>
 import { computed, nextTick, onMounted, onUnmounted, ref, useTemplateRef, watch } from 'vue'
 import Button from 'primevue/button'
-import { useRoute } from 'vue-router'
+import Tab from 'primevue/tab'
+import TabList from 'primevue/tablist'
+import Tabs from 'primevue/tabs'
+import { useRoute, useRouter } from 'vue-router'
 import CodeViewer from '../components/gallery/CodeViewer.vue'
 import ComponentPreview from '../components/gallery/ComponentPreview.vue'
 import CopyCodeButton from '../components/gallery/CopyCodeButton.vue'
@@ -13,60 +16,85 @@ import { galleryLocation } from '../router/galleryLocation'
 import { summarizeWorkspaceAnatomy } from '../utils/workspaceAnatomy'
 import { downloadWorkspaceZip } from '../utils/workspaceDownload'
 
+const VALID_TABS = new Set(['preview', 'code', 'setup'])
+
 const route = useRoute()
+const router = useRouter()
 const example = computed(() => componentRegistry.value.find(entry => entry.id === route.params.id))
 const framework = computed(() => findFramework(example.value?.framework))
 const category = computed(() => categories.find(item => item.id === example.value?.category))
 const isCustomize = computed(() => example.value?.category === customizeCategoryId)
 const hasWorkspace = computed(() => (example.value?.workspaceFiles?.length ?? 0) > 1)
 const anatomy = computed(() => (isCustomize.value ? summarizeWorkspaceAnatomy(example.value) : null))
+const usesBootstrap = computed(() => example.value?.tags?.includes('bootstrap'))
 
-const sourceOpen = ref(isCustomize.value)
-const sourceExpanded = ref(false)
+function readTabQuery(value) {
+  return typeof value === 'string' && VALID_TABS.has(value) ? value : 'preview'
+}
+
+const activeTab = ref(readTabQuery(route.query.tab))
+const splitMode = ref(false)
 const sourceFullscreen = ref(false)
 const activeCustomizeFile = ref(null)
 const previewViewport = ref('full')
-const layoutMode = ref('stacked')
 const inspectMode = ref(false)
 const activeRegionId = ref('')
 
 const customizeViewer = useTemplateRef('customizeViewer')
-const sourceSection = useTemplateRef('sourceSection')
 const previewFrame = useTemplateRef('previewFrame')
 
 const viewportOptions = [
-  { id: 'full', label: 'Full', icon: 'pi-desktop' },
-  { id: 'tablet', label: 'Tablet', icon: 'pi-tablet' },
-  { id: 'mobile', label: 'Mobile', icon: 'pi-mobile' },
+  { id: 'full', label: 'Full', icon: 'bi-display' },
+  { id: 'tablet', label: 'Tablet', icon: 'bi-tablet' },
+  { id: 'mobile', label: 'Mobile', icon: 'bi-phone' },
 ]
 
-const layoutOptions = [
-  { id: 'stacked', label: 'มุมมองรวม', icon: 'pi-th-large' },
-  { id: 'split', label: 'Preview + Code', icon: 'pi-objects-column' },
-  { id: 'code', label: 'Guide + Code', icon: 'pi-code' },
-]
+const isSplitActive = computed(() => activeTab.value === 'code' && splitMode.value)
+const showPreviewControls = computed(() =>
+  Boolean(example.value?.inspectRegions?.length || (example.value?.widePreview && !isSplitActive.value)),
+)
 
 const copySource = computed(() => activeCustomizeFile.value?.sourceCode ?? example.value?.sourceCode ?? '')
 const copyLabel = computed(() => {
   if (!hasWorkspace.value) return 'Copy code'
-  return sourceOpen.value && activeCustomizeFile.value
-    ? `Copy ${activeCustomizeFile.value.name}`
-    : 'Copy entry'
+  return activeCustomizeFile.value ? `Copy ${activeCustomizeFile.value.name}` : 'Copy code'
 })
+
+function setActiveTab(tab) {
+  const next = readTabQuery(tab)
+  if (activeTab.value !== next) {
+    activeTab.value = next
+  }
+  if (next === 'setup') {
+    inspectMode.value = false
+    clearRegionHighlights()
+  }
+  if (next !== 'code' && sourceFullscreen.value) {
+    sourceFullscreen.value = false
+  }
+  const currentQueryTab = readTabQuery(route.query.tab)
+  if (currentQueryTab !== next) {
+    const query = { ...route.query }
+    if (next === 'preview') delete query.tab
+    else query.tab = next
+    router.replace({ query })
+  }
+}
+
+function toggleSplit() {
+  splitMode.value = !splitMode.value
+  if (splitMode.value) {
+    sourceFullscreen.value = false
+  } else {
+    inspectMode.value = false
+    clearRegionHighlights()
+  }
+}
 
 function toggleFullscreen() {
   sourceFullscreen.value = !sourceFullscreen.value
-  if (sourceFullscreen.value) sourceOpen.value = true
-}
-
-function setLayoutMode(mode) {
-  layoutMode.value = mode
-  if (mode === 'split' || mode === 'code') {
-    sourceOpen.value = true
-  }
-  if (mode === 'code') {
-    inspectMode.value = false
-    clearRegionHighlights()
+  if (sourceFullscreen.value) {
+    splitMode.value = false
   }
 }
 
@@ -97,6 +125,9 @@ function toggleInspectMode() {
 
 async function inspectRegion(region) {
   clearRegionHighlights()
+  if (!isSplitActive.value) {
+    inspectMode.value = false
+  }
   await handleInspectFile({
     path: region.file,
     query: region.query,
@@ -131,26 +162,31 @@ onUnmounted(() => {
   clearRegionHighlights()
 })
 
-async function handleInspectFile({ path, query = '', goal = '', hint = '' }) {
-  sourceOpen.value = true
+async function handleInspectFile({ path, query = '', goal = '', hint = '', lineNumber = null }) {
+  setActiveTab('code')
   await nextTick()
-  if (goal || hint) {
+  if (lineNumber) {
+    await customizeViewer.value?.openFileAtLine(path, lineNumber)
+  } else if (goal || hint) {
     await customizeViewer.value?.openFileAtFocus({ path, query, goal, hint })
   } else {
     await customizeViewer.value?.openFileAndSearch(path, query)
   }
-  if (layoutMode.value !== 'split') {
-    sourceSection.value?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-  }
 }
 
+watch(() => route.query.tab, value => {
+  const next = readTabQuery(value)
+  if (activeTab.value !== next) {
+    activeTab.value = next
+  }
+})
+
 watch(() => route.params.id, () => {
-  sourceOpen.value = isCustomize.value
-  sourceExpanded.value = false
+  activeTab.value = readTabQuery(route.query.tab)
+  splitMode.value = false
   sourceFullscreen.value = false
   activeCustomizeFile.value = null
   previewViewport.value = 'full'
-  layoutMode.value = 'stacked'
   inspectMode.value = false
   clearRegionHighlights()
 })
@@ -158,114 +194,112 @@ watch(() => route.params.id, () => {
 
 <template>
   <RouterLink class="back-link" :to="isCustomize ? galleryLocation({ category: customizeCategoryId }) : galleryLocation()">
-    <i class="pi pi-arrow-left" aria-hidden="true"></i> {{ isCustomize ? 'กลับไปหน้า Customize' : 'All components' }}
+    <i class="bi bi-arrow-left" aria-hidden="true"></i>
+    <span>{{ isCustomize ? 'Customize' : 'All components' }}</span>
   </RouterLink>
 
   <template v-if="example">
-    <div class="detail-heading">
-      <div>
-        <div class="detail-meta flex-wrap">
-          <span class="framework-badge" :data-framework="framework.id">{{ framework.name }}</span>
-          <RouterLink :to="galleryLocation({ category: category.id })">{{ category.name }}</RouterLink>
-          <template v-if="isCustomize && anatomy">
-            <span v-if="example.moduleGroup" class="detail-meta-pill">{{ example.moduleGroup }}</span>
-            <span class="detail-meta-pill">{{ anatomy.totalFiles }} ไฟล์ · {{ anatomy.totalLines.toLocaleString() }} บรรทัด</span>
-          </template>
-        </div>
-        <h1>{{ example.name }}</h1>
-        <p>{{ example.description }}</p>
-      </div>
-      <div class="d-flex flex-wrap align-items-center gap-2">
-        <Button
-          v-if="isCustomize && hasWorkspace"
-          unstyled
-          type="button"
-          class="text-button zip-download-button"
-          @click="downloadWorkspaceZip(example)"
-        >
-          <i class="pi pi-download" aria-hidden="true"></i>
-          <span>Download ZIP</span>
-        </Button>
-        <a
-          v-if="example.documentationUrl"
-          class="detail-docs text-button"
-          :href="example.documentationUrl"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Official documentation <i class="pi pi-arrow-up-right" aria-hidden="true"></i>
-        </a>
-      </div>
-    </div>
-
     <template v-if="isCustomize">
-      <div class="detail-layout-bar d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
-        <span class="detail-layout-label">มุมมองหน้าจอ:</span>
-        <div class="preview-viewport-switch" role="group" aria-label="รูปแบบหน้าจอรายละเอียด">
-          <button
-            v-for="mode in layoutOptions"
-            :key="mode.id"
-            type="button"
-            class="viewport-btn"
-            :class="{ 'd-none d-lg-inline-flex': mode.id === 'split' }"
-            :aria-pressed="layoutMode === mode.id"
-            @click="setLayoutMode(mode.id)"
-          >
-            <i class="pi" :class="mode.icon" aria-hidden="true"></i>
-            <span>{{ mode.label }}</span>
-          </button>
+      <div class="detail-heading detail-heading-customize">
+        <div class="min-w-0">
+          <div class="detail-meta flex-wrap">
+            <span class="framework-badge" :data-framework="framework.id">{{ framework.name }}</span>
+            <span v-if="usesBootstrap" class="detail-meta-inline">Bootstrap 5</span>
+            <span v-if="anatomy" class="detail-meta-inline">{{ anatomy.totalFiles }} ไฟล์</span>
+          </div>
+          <h1>{{ example.name }}</h1>
+          <p class="detail-subtitle">{{ example.description }}</p>
         </div>
+
+        <div class="d-flex align-items-center gap-2 flex-shrink-0">
+          <Button
+            v-if="hasWorkspace"
+            type="button"
+            label="Download ZIP"
+            icon="bi bi-download"
+            size="small"
+            class="detail-primary-zip"
+            @click="downloadWorkspaceZip(example)"
+          />
+          <CopyCodeButton
+            v-else
+            :source="copySource"
+            :label="copyLabel"
+          />
+        </div>
+      </div>
+
+      <div class="customize-detail-tabs-wrap">
+        <Tabs :value="activeTab" class="customize-primary-tabs" @update:value="setActiveTab">
+          <TabList>
+            <Tab value="preview">
+              <i class="bi bi-eye me-1" aria-hidden="true"></i>
+              <span>Preview</span>
+            </Tab>
+            <Tab value="code">
+              <i class="bi bi-code-slash me-1" aria-hidden="true"></i>
+              <span>Code</span>
+              <span v-if="anatomy && hasWorkspace" class="customize-tab-count">{{ anatomy.totalFiles }}</span>
+            </Tab>
+            <Tab value="setup">
+              <i class="bi bi-book me-1" aria-hidden="true"></i>
+              <span>Setup &amp; Guide</span>
+            </Tab>
+          </TabList>
+        </Tabs>
       </div>
 
       <div
         :key="example.id"
-        class="detail-customize-grid"
-        :class="[
-          `is-layout-${layoutMode}`,
-          { 'is-wide-preview': example.widePreview },
-        ]"
+        class="customize-stage"
+        :class="{ 'is-split': isSplitActive, 'is-wide-preview': example.widePreview }"
       >
         <section
-          v-show="layoutMode !== 'code'"
-          class="detail-panel detail-area-preview"
-          aria-labelledby="detail-preview"
+          v-show="activeTab === 'preview' || isSplitActive"
+          class="detail-panel customize-preview-panel"
+          :class="{ 'd-none d-lg-flex': isSplitActive }"
+          aria-label="Live preview"
         >
-          <header class="flex-wrap">
-            <h2 id="detail-preview"><i class="pi pi-eye" aria-hidden="true"></i> Live Preview</h2>
-            <div class="d-flex flex-wrap align-items-center gap-2">
+          <div v-if="showPreviewControls" class="customize-preview-bar d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <div class="d-flex align-items-center gap-2">
               <button
                 v-if="example.inspectRegions?.length"
                 type="button"
                 class="text-button inspect-mode-btn"
                 :class="{ 'is-active': inspectMode }"
                 :aria-pressed="inspectMode"
-                title="เปิดโหมดชี้จุดบน Preview เพื่อกระโดดไปยังไฟล์โค้ดที่เกี่ยวข้อง"
+                title="ชี้จุดบน Preview เพื่อกระโดดไปยังไฟล์โค้ดที่เกี่ยวข้อง"
                 @click="toggleInspectMode"
               >
-                <i class="pi pi-crosshairs" aria-hidden="true"></i>
-                <span>{{ inspectMode ? 'กำลังชี้จุดดูโค้ด' : 'ชี้จุดดูโค้ด' }}</span>
+                <i class="bi bi-bullseye" aria-hidden="true"></i>
+                <span>{{ inspectMode ? 'Inspecting' : 'Inspect' }}</span>
               </button>
-
-              <div v-if="example.widePreview && layoutMode !== 'split'" class="preview-viewport-switch" role="group" aria-label="Preview width">
-                <button
-                  v-for="mode in viewportOptions"
-                  :key="mode.id"
-                  type="button"
-                  class="viewport-btn"
-                  :aria-pressed="previewViewport === mode.id"
-                  @click="previewViewport = mode.id"
-                >
-                  <i class="pi" :class="mode.icon" aria-hidden="true"></i>
-                  <span>{{ mode.label }}</span>
-                </button>
-              </div>
             </div>
-          </header>
+
+            <div
+              v-if="example.widePreview && !isSplitActive"
+              class="preview-viewport-switch"
+              role="group"
+              aria-label="Preview width"
+            >
+              <button
+                v-for="mode in viewportOptions"
+                :key="mode.id"
+                type="button"
+                class="viewport-btn"
+                :aria-pressed="previewViewport === mode.id"
+                @click="previewViewport = mode.id"
+              >
+                <i class="bi" :class="mode.icon" aria-hidden="true"></i>
+                <span>{{ mode.label }}</span>
+              </button>
+            </div>
+          </div>
 
           <div v-if="inspectMode && example.inspectRegions?.length" class="inspect-regions-bar">
             <span class="inspect-regions-hint">
-              <i class="pi pi-info-circle" aria-hidden="true"></i>
-              วางเมาส์เพื่อไฮไลต์ หรือคลิกส่วนที่สนใจเพื่อเปิดไฟล์โค้ด:
+              <i class="bi bi-info-circle" aria-hidden="true"></i>
+              คลิกส่วนที่สนใจเพื่อเปิดไฟล์โค้ด:
             </span>
             <div class="d-flex flex-wrap gap-1 mt-1">
               <button
@@ -281,7 +315,6 @@ watch(() => route.params.id, () => {
                 @blur="clearRegionHighlights"
                 @click="inspectRegion(region)"
               >
-                <i class="pi pi-bullseye" aria-hidden="true"></i>
                 <span>{{ region.label }}</span>
               </button>
             </div>
@@ -291,7 +324,7 @@ watch(() => route.params.id, () => {
             ref="previewFrame"
             class="preview-viewport-frame"
             :class="{ 'is-inspecting': inspectMode }"
-            :data-viewport="example.widePreview && layoutMode !== 'split' ? previewViewport : 'full'"
+            :data-viewport="example.widePreview && !isSplitActive ? previewViewport : 'full'"
             @click.capture="onPreviewCaptureClick"
           >
             <ComponentPreview :example="example" />
@@ -299,44 +332,82 @@ watch(() => route.params.id, () => {
         </section>
 
         <section
+          v-show="activeTab === 'code'"
           id="detail-source-section"
-          ref="sourceSection"
-          class="detail-panel detail-source detail-source-customize detail-area-source"
-          :class="{ 'detail-source-expanded': sourceExpanded, 'detail-source-fullscreen': sourceFullscreen }"
+          class="detail-source detail-source-customize customize-code-section"
+          :class="{ 'detail-source-fullscreen': sourceFullscreen }"
+          :role="sourceFullscreen ? 'dialog' : undefined"
+          :aria-modal="sourceFullscreen ? 'true' : undefined"
+          aria-label="Component source code"
+        >
+          <CustomizeSourceViewer
+            ref="customizeViewer"
+            :source="example.sourceCode"
+            :sections="example.sourceSections"
+            :files="example.workspaceFiles"
+            :file-notes="example.fileNotes"
+            :component-name="example.name"
+            :fullscreen="sourceFullscreen"
+            :split="splitMode"
+            :can-download="hasWorkspace"
+            @select-file="activeCustomizeFile = $event"
+            @toggle-fullscreen="toggleFullscreen"
+            @toggle-split="toggleSplit"
+            @download-zip="downloadWorkspaceZip(example)"
+          />
+        </section>
+
+        <CustomizeArchitecturePanel
+          v-show="activeTab === 'setup'"
+          class="customize-setup-section"
+          :example="example"
+          :active-file-path="activeCustomizeFile?.path || ''"
+          @inspect-file="handleInspectFile"
+        />
+      </div>
+    </template>
+
+    <template v-else>
+      <div class="detail-heading">
+        <div>
+          <div class="detail-meta flex-wrap">
+            <span class="framework-badge" :data-framework="framework.id">{{ framework.name }}</span>
+            <RouterLink :to="galleryLocation({ category: category.id })">{{ category.name }}</RouterLink>
+          </div>
+          <h1>{{ example.name }}</h1>
+          <p>{{ example.description }}</p>
+        </div>
+        <div class="d-flex flex-wrap align-items-center gap-2">
+          <a
+            v-if="example.documentationUrl"
+            class="detail-docs text-button"
+            :href="example.documentationUrl"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Official documentation <i class="pi pi-arrow-up-right" aria-hidden="true"></i>
+          </a>
+        </div>
+      </div>
+
+      <div :key="example.id" class="detail-grid" :class="{ 'detail-grid-wide': example.widePreview }">
+        <section class="detail-panel" aria-labelledby="detail-preview">
+          <header><h2 id="detail-preview"><i class="pi pi-eye" aria-hidden="true"></i> Live preview</h2></header>
+          <ComponentPreview :example="example" />
+        </section>
+        <section
+          class="detail-panel detail-source"
+          :class="{ 'detail-source-fullscreen': sourceFullscreen }"
           :role="sourceFullscreen ? 'dialog' : undefined"
           :aria-modal="sourceFullscreen ? 'true' : undefined"
           aria-labelledby="detail-source"
         >
           <header class="flex-wrap">
             <div class="d-flex align-items-center gap-2">
-              <h2 id="detail-source"><i class="pi pi-code" aria-hidden="true"></i> Vue Source</h2>
+              <h2 id="detail-source"><i class="pi pi-code" aria-hidden="true"></i> Vue source</h2>
               <span v-if="sourceFullscreen" class="detail-fullscreen-name">{{ example.name }}</span>
-              <span v-if="hasWorkspace" class="detail-file-count">{{ example.workspaceFiles.length }} ไฟล์</span>
             </div>
             <div class="d-flex flex-wrap align-items-center gap-2">
-              <Button
-                v-if="!sourceFullscreen && layoutMode !== 'split'"
-                unstyled
-                type="button"
-                :aria-expanded="sourceOpen"
-                aria-controls="detail-source-code"
-                class="text-button"
-                @click="sourceOpen = !sourceOpen"
-              >
-                <i class="pi" :class="sourceOpen ? 'pi-eye-slash' : 'pi-eye'" aria-hidden="true"></i>
-                <span>{{ sourceOpen ? 'ซ่อนโค้ด' : 'แสดงโค้ด' }}</span>
-              </Button>
-              <Button
-                v-if="sourceOpen && !sourceFullscreen"
-                unstyled
-                type="button"
-                aria-controls="detail-source-code"
-                class="text-button"
-                @click="sourceExpanded = !sourceExpanded"
-              >
-                <i class="pi" :class="sourceExpanded ? 'pi-compress' : 'pi-expand'" aria-hidden="true"></i>
-                <span>{{ sourceExpanded ? 'ย่อความสูง' : 'ขยายความสูง' }}</span>
-              </Button>
               <Button
                 unstyled
                 type="button"
@@ -346,84 +417,18 @@ watch(() => route.params.id, () => {
                 @click="toggleFullscreen"
               >
                 <i class="pi" :class="sourceFullscreen ? 'pi-window-minimize' : 'pi-window-maximize'" aria-hidden="true"></i>
-                <span>{{ sourceFullscreen ? 'Exit Fullscreen' : 'Fullscreen' }}</span>
+                <span>{{ sourceFullscreen ? 'Exit fullscreen' : 'Fullscreen' }}</span>
               </Button>
               <CopyCodeButton
                 :source="copySource"
                 :label="copyLabel"
-                @failed="sourceOpen = true"
               />
-              <Button
-                v-if="hasWorkspace"
-                unstyled
-                type="button"
-                class="text-button zip-download-button"
-                @click="downloadWorkspaceZip(example)"
-              >
-                <i class="pi pi-download" aria-hidden="true"></i>
-                <span>Download ZIP</span>
-              </Button>
             </div>
           </header>
-          <CustomizeSourceViewer
-            ref="customizeViewer"
-            :source="example.sourceCode"
-            :sections="example.sourceSections"
-            :files="example.workspaceFiles"
-            :external-dependencies="example.externalDependencies"
-            :file-notes="example.fileNotes"
-            :open="sourceOpen"
-            @select-file="activeCustomizeFile = $event"
-          />
+          <CodeViewer :source="example.sourceCode" />
         </section>
-
-        <CustomizeArchitecturePanel
-          class="detail-area-guide"
-          :example="example"
-          :active-file-path="activeCustomizeFile?.path || ''"
-          @inspect-file="handleInspectFile"
-        />
       </div>
     </template>
-
-    <div v-else :key="example.id" class="detail-grid" :class="{ 'detail-grid-wide': example.widePreview }">
-      <section class="detail-panel" aria-labelledby="detail-preview">
-        <header><h2 id="detail-preview"><i class="pi pi-eye" aria-hidden="true"></i> Live preview</h2></header>
-        <ComponentPreview :example="example" />
-      </section>
-      <section
-        class="detail-panel detail-source"
-        :class="{ 'detail-source-fullscreen': sourceFullscreen }"
-        :role="sourceFullscreen ? 'dialog' : undefined"
-        :aria-modal="sourceFullscreen ? 'true' : undefined"
-        aria-labelledby="detail-source"
-      >
-        <header class="flex-wrap">
-          <div class="d-flex align-items-center gap-2">
-            <h2 id="detail-source"><i class="pi pi-code" aria-hidden="true"></i> Vue source</h2>
-            <span v-if="sourceFullscreen" class="detail-fullscreen-name">{{ example.name }}</span>
-          </div>
-          <div class="d-flex flex-wrap align-items-center gap-2">
-            <Button
-              unstyled
-              type="button"
-              class="text-button"
-              :aria-pressed="sourceFullscreen"
-              :title="sourceFullscreen ? 'Exit fullscreen (Esc)' : 'View source fullscreen'"
-              @click="toggleFullscreen"
-            >
-              <i class="pi" :class="sourceFullscreen ? 'pi-window-minimize' : 'pi-window-maximize'" aria-hidden="true"></i>
-              <span>{{ sourceFullscreen ? 'Exit fullscreen' : 'Fullscreen' }}</span>
-            </Button>
-            <CopyCodeButton
-              :source="copySource"
-              :label="copyLabel"
-            />
-          </div>
-        </header>
-        <CodeViewer :source="example.sourceCode" />
-      </section>
-    </div>
   </template>
 
   <section v-else class="empty-state detail-empty">

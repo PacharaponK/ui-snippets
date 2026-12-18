@@ -1,3 +1,5 @@
+import { buildWorkspaceSetup } from './workspaceAnatomy.js'
+
 const encoder = new TextEncoder()
 
 const crcTable = new Uint32Array(256)
@@ -119,20 +121,6 @@ export function createZipBlob(files) {
   return new Blob([createZipBytes(files)], { type: 'application/zip' })
 }
 
-function summarizePackageNames(externalDependencies = [], files = []) {
-  const hasBootstrapIcons = files.some(file => /\bbi-[a-z0-9-]+/.test(file.sourceCode || ''))
-  const hasPrimeIcons = files.some(file => /\bpi-[a-z0-9-]+/.test(file.sourceCode || ''))
-  const packages = new Set(['vue', 'bootstrap'])
-  if (hasBootstrapIcons) packages.add('bootstrap-icons')
-  if (hasPrimeIcons || !hasBootstrapIcons) packages.add('primeicons')
-
-  for (const dep of externalDependencies) {
-    const parts = dep.split('/')
-    packages.add(dep.startsWith('@') ? parts.slice(0, 2).join('/') : parts[0])
-  }
-  return Array.from(packages).sort()
-}
-
 export function generateWorkspaceReadme({
   name,
   description = '',
@@ -140,12 +128,8 @@ export function generateWorkspaceReadme({
   files = [],
   externalDependencies = [],
 }) {
-  const packages = summarizePackageNames(externalDependencies, files)
+  const setup = buildWorkspaceSetup({ entryPath, files, externalDependencies })
   const fileLines = files.map(file => `- \`${file.path}\` (${file.role}, ${file.lineCount} lines)`).join('\n')
-  const entryName = entryPath ? entryPath.split('/').pop().replace(/\.vue$/i, '') : 'Component'
-  const cssImports = ["import 'bootstrap/dist/css/bootstrap.min.css'"]
-  if (packages.includes('bootstrap-icons')) cssImports.push("import 'bootstrap-icons/font/bootstrap-icons.css'")
-  if (packages.includes('primeicons')) cssImports.push("import 'primeicons/primeicons.css'")
 
   return [
     `# ${name}`,
@@ -159,25 +143,19 @@ export function generateWorkspaceReadme({
     '## Required Packages',
     '',
     '```bash',
-    `npm install ${packages.join(' ')}`,
+    setup.installCommand,
     '```',
     '',
     'Ensure CSS dependencies are imported in your app entry (`main.js`):',
     '',
     '```js',
-    ...cssImports,
+    ...setup.cssImports,
     '```',
     '',
     '## Usage',
     '',
     '```vue',
-    '<script setup>',
-    `import ${entryName} from './${entryPath}'`,
-    '</script>',
-    '',
-    '<template>',
-    `  <${entryName} />`,
-    '</template>',
+    setup.usageSnippet,
     '```',
     '',
   ].join('\n')

@@ -12,7 +12,7 @@
 :root {
   color-scheme: light;
   --font-ui: Inter, 'Google Sans', system-ui, sans-serif;
-  --font-code: ui-monospace, SFMono-Regular, Consolas, monospace;
+  --font-code: ui-monospace, SFMono-Regular, Consolas, 'Noto Sans Thai', 'Leelawadee UI', 'Thonburi', system-ui, monospace, sans-serif;
   --surface: #f7f8fc;
   --white: #fff;
   --ink: #191c32;

@@ -33,7 +33,7 @@ export default [
   {
     id: appointmentCalendarId,
     name: 'Appointment Calendar',
-    description: 'ตารางนัดหมายล่าม 07:00–18:00 รองรับมุมมอง Day, Week, Month และภาพรวมทั้งเดือน พร้อมโหมดผู้จัดการ/ลูกค้า แสดงกะ Flex/OT/ลางาน การซ่อนรายละเอียด อนุมัติคำขอ และ Toast แจ้งเตือน',
+    description: 'ตารางนัดหมายล่าม 07:00–18:00 รองรับมุมมอง Day, Week, Month, Overview และโหมดผู้จัดการ/ลูกค้า พร้อมลากวางและปรับสมดุลอัตโนมัติ',
     framework: 'primevue',
     category: customizeCategoryId,
     moduleGroup: 'Interpreter Schedule Kit',
@@ -41,7 +41,6 @@ export default [
     previewComponent: AppointmentCalendar,
     ...appointmentCalendarSource,
     widePreview: true,
-    howItWorks: 'AppointmentCalendar.vue ใช้ PrimeVue Button, SelectButton, Dialog, Checkbox และ Textarea คู่กับ Bootstrap 5 เชื่อมเข้ากับ useCalendarSchedule.js รองรับทั้งบทบาทผู้จัดการ (อนุมัติคำขอ, ปิดช่วงเวลา, ภาพรวมรายเดือน, ตั้งค่าซ่อนรายละเอียด) และบทบาทลูกค้า (ซ่อนรายละเอียดคิวผู้อื่นและฟอร์มจองแบบกระชับ)',
     fileNotes: {
       'appointment-calendar/AppointmentCalendar.vue': 'Entry component ที่สลับบทบาทผู้จัดการ/ลูกค้า มุมมอง Day/Week/Month/Overview Dialogs และ Toast แจ้งเตือน',
       'appointment-calendar/useCalendarSchedule.js': 'Composable หลักสำหรับจัดการ state ของปฏิทิน 4 มุมมอง บทบาทผู้ใช้ อนุมัติ/ปฏิเสธคำขอ และ Toast',
@@ -143,7 +142,7 @@ export default [
   {
     id: scheduleKpiCardsId,
     name: 'Schedule KPI Cards',
-    description: 'การ์ดสรุป 4 ตัวชี้วัดหลัก รองรับ 4 ช่วงมุมมอง (วัน / สัปดาห์ / เดือน / จัดการล่าม) ด้วย PrimeVue Tag, ProgressBar, SelectButton และ Bootstrap Grid ตามดีไซน์ Penpot (กล่องไอคอน 32px + pill มุม 6px)',
+    description: 'การ์ดสรุป 4 ตัวชี้วัดหลัก พร้อมตัวสลับมุมมอง วัน / สัปดาห์ / เดือน / จัดการล่าม',
     framework: 'primevue',
     category: customizeCategoryId,
     moduleGroup: 'Interpreter Schedule Kit',
@@ -151,10 +150,9 @@ export default [
     previewComponent: ScheduleKpiCards,
     ...scheduleKpiCardsSource,
     widePreview: true,
-    howItWorks: 'ScheduleKpiCards.vue แปลงข้อมูลช่วงเวลาที่เลือกเป็น computed cards (ชื่อ ค่า pill ไอคอน และโทนสี) แล้ว render ด้วย v-for ผ่าน PrimeVue Tag/ProgressBar/SelectButton และ Bootstrap Grid มี scoped CSS เพียงขอบการ์ด ขนาดกล่องไอคอน และมุม pill',
     fileNotes: {
-      'schedule-kpi-cards/ScheduleKpiCards.vue': 'Layout การ์ด KPI 4 ใบ (computed cards + v-for) ด้วย Bootstrap Grid + PrimeVue SelectButton/Tag/ProgressBar',
-      'schedule-kpi-cards/kpiSeedData.js': 'Seed data ตัวอย่าง defaultKpiPeriods แยกตามช่วงเวลา วัน / สัปดาห์ / เดือน / จัดการล่าม',
+      'schedule-kpi-cards/ScheduleKpiCards.vue': 'ไฟล์หลัก แสดงการ์ด KPI 4 ใบและตัวสลับช่วงเวลา',
+      'schedule-kpi-cards/kpiSeedData.js': 'ข้อมูลตัวอย่าง defaultKpiPeriods แยกตามช่วงเวลา วัน / สัปดาห์ / เดือน / จัดการล่าม',
     },
     editGuide: [
       {
@@ -212,16 +210,15 @@ export default [
   {
     id: miniCalendarId,
     name: 'Mini Calendar',
-    description: 'การ์ดเลือกวันที่และเดือน พ.ศ. ภาษาไทย ใช้ PrimeVue Card, SelectButton, Button, Tag พร้อมไฮไลต์วันเสาร์-อาทิตย์และวันหยุดพิเศษ',
+    description: 'การ์ดเลือกวันที่และเดือน พ.ศ. ภาษาไทย พร้อมไฮไลต์วันเสาร์-อาทิตย์และวันหยุดพิเศษ',
     framework: 'primevue',
     category: customizeCategoryId,
     moduleGroup: 'Interpreter Schedule Kit',
     tags: ['calendar', 'mini', 'datepicker', 'sidebar', 'holiday', 'bootstrap'],
     previewComponent: MiniCalendar,
     ...miniCalendarSource,
-    howItWorks: 'MiniCalendar.vue ใช้ PrimeVue SelectButton, Card, Button และ Tag เพื่อสลับระหว่างตารางวันที่ 7 คอลัมน์กับตัวเลือก 12 เดือน พ.ศ. โดยใช้ shared/dateUtils.js จัดรูปแบบภาษาไทยและคำนวณวันหยุดพิเศษ',
     fileNotes: {
-      'mini-calendar/MiniCalendar.vue': 'Sidebar calendar component ที่ใช้ PrimeVue Card/SelectButton/Button/Tag พร้อม grid วันที่ 7 คอลัมน์ วงวันหยุด (#fef2f2/#fecaca) และจุดแดงใต้วันที่',
+      'mini-calendar/MiniCalendar.vue': 'ไฟล์หลัก สลับโหมดเลือกวันที่และเลือกเดือน พ.ศ. พร้อมไฮไลต์วันหยุด',
       'shared/dateUtils.js': 'ชื่อเดือนย่อภาษาไทย, ตัวจัดรูปแบบวันที่, การเรียงวันต้นสัปดาห์ และ helper วันหยุดพิเศษ',
     },
     editGuide: [
@@ -272,14 +269,13 @@ export default [
   {
     id: scheduleFilterPanelId,
     name: 'Schedule Filter Panel',
-    description: 'Sidebar filter card รองรับมุมมองผู้จัดการ/ลูกค้า ค้นหา กรองสถานะและรายชื่อล่ามพร้อมจุดสีและจำนวนรายการ ด้วย PrimeVue SelectButton, IconField, Checkbox, Button และ Bootstrap',
+    description: 'แผงกรองข้อมูลด้านข้างสำหรับค้นหาและกรองสถานะหรือรายชื่อล่าม รองรับโหมดผู้จัดการ/ลูกค้า',
     framework: 'primevue',
     category: customizeCategoryId,
     moduleGroup: 'Interpreter Schedule Kit',
     tags: ['filter', 'search', 'sidebar', 'checkbox', 'staff', 'bootstrap'],
     previewComponent: ScheduleFilterPanel,
     ...scheduleFilterPanelSource,
-    howItWorks: 'ScheduleFilterPanel.vue ใช้ PrimeVue SelectButton, IconField/InputText, Checkbox และ Button ร่วมกับ Bootstrap และ scoped CSS เล็กน้อยสำหรับขนาดตัวอักษร/จุดสีตามดีไซน์ เชื่อมกับรายการตั้งต้นจาก shared/scheduleData.js',
     fileNotes: {
       'schedule-filter-panel/ScheduleFilterPanel.vue': 'Sidebar filter panel รองรับโหมดผู้จัดการ/ลูกค้า แสดงจุดสีสถานะ/ล่ามและจำนวนรายการแบบตัวเลขเรียบ',
       'shared/scheduleData.js': 'รายการล่าม staff พร้อม shiftType และ statusItems พร้อมสีจุดสถานะและตัวเลขจำนวนล่าสุด',
@@ -332,7 +328,7 @@ export default [
   {
     id: workspaceAppShellId,
     name: 'Workspace App Shell & Notifications',
-    description: 'โครงสร้างหน้าหลักของระบบ (Global Topbar, App Sidebar, Notification Popover, Help Dialog และ App Footer) รองรับบทบาทผู้จัดการและลูกค้า',
+    description: 'โครงสร้างหน้าหลักของระบบ (Topbar, Sidebar, แจ้งเตือน, Help Dialog และ Footer) รองรับบทบาทผู้จัดการและลูกค้า',
     framework: 'primevue',
     category: customizeCategoryId,
     moduleGroup: 'Interpreter Schedule Kit',
@@ -340,7 +336,6 @@ export default [
     previewComponent: WorkspaceAppShell,
     ...workspaceAppShellSource,
     widePreview: true,
-    howItWorks: 'WorkspaceAppShell.vue สร้างแถบด้านบนและแถบล่างสีเข้ม (#0f172a) คู่กับแถบนำทางด้านซ้ายและ PrimeVue Popover สำหรับรายการแจ้งเตือน พร้อม Dialog คีย์ลัดและศูนย์ช่วยเหลือ',
     fileNotes: {
       'workspace-app-shell/WorkspaceAppShell.vue': 'Entry component รวม Topbar, Sidebar, พื้นที่แสดงผลหลัก, Footer และ Dialog คีย์ลัด',
       'workspace-app-shell/NotificationPopover.vue': 'PrimeVue Popover แสดงการ์ดแจ้งเตือน (รออนุมัติ = เหลืองอำพัน, วันลา = เทา) พร้อมปุ่มปิด อ่านทั้งหมด และลิงก์ไปหน้าจัดการ',
@@ -396,7 +391,7 @@ export default [
   {
     id: interpreterEvaluationId,
     name: 'Interpreter Evaluation',
-    description: 'หน้าประเมินคุณภาพการปฏิบัติงานของล่ามฝั่งลูกค้า ประกอบด้วยรายการประชุม (รอประเมิน/ประเมินแล้ว), สรุปงาน, ให้คะแนน 4 ด้านคำนวณค่าเฉลี่ยอัตโนมัติ, แท็กจุดเด่น/ข้อปรับปรุง และตัวเลือกไม่เปิดเผยชื่อ',
+    description: 'หน้าประเมินคุณภาพล่ามฝั่งลูกค้า พร้อมคิวประชุม ให้คะแนน 4 ด้านคำนวณเฉลี่ยอัตโนมัติ และตัวเลือกไม่เปิดเผยชื่อ',
     framework: 'primevue',
     category: customizeCategoryId,
     moduleGroup: 'Interpreter Schedule Kit',
@@ -404,7 +399,6 @@ export default [
     previewComponent: InterpreterEvaluation,
     ...interpreterEvaluationSource,
     widePreview: true,
-    howItWorks: 'InterpreterEvaluation.vue ใช้ PrimeVue SelectButton, IconField, Rating (ดาวสีเหลืองอำพันผ่าน slot onicon/officon), Tag, Textarea, Checkbox และ Button จัดวางด้วย Bootstrap Grid 2 คอลัมน์ เกณฑ์ 4 ด้านเป็นการ์ด 2×2 เชื่อมข้อมูลล่ามจาก shared/scheduleData.js',
     fileNotes: {
       'interpreter-evaluation/InterpreterEvaluation.vue': 'Entry component เชื่อมรายการคิวประชุมด้านซ้ายเข้ากับแบบฟอร์มประเมินด้านขวา',
       'interpreter-evaluation/MeetingQueuePanel.vue': 'แผงรายการประชุมของลูกค้า แยกแท็บรอประเมิน/ประเมินแล้ว พร้อมช่องค้นหา',
@@ -462,7 +456,7 @@ export default [
   {
     id: interpreterManagementId,
     name: 'Interpreter Management',
-    description: 'ศูนย์จัดการล่าม กะงาน OT/Flex และวันลาฝั่งผู้จัดการ ครบทั้ง 3 แท็บ (รายชื่อล่าม + Inspector, OT & Flex + Timeline, วันลา + ภาพรวมทีม) และ Dialog เพิ่ม/แก้ไข/ตั้งค่า/ลบล่าม',
+    description: 'ศูนย์จัดการล่าม กะงาน OT/Flex และวันลาฝั่งผู้จัดการ ครบทั้งตารางรายชื่อ Inspector Timeline และ Dialog เพิ่ม/แก้ไข',
     framework: 'primevue',
     category: customizeCategoryId,
     moduleGroup: 'Interpreter Schedule Kit',
@@ -470,7 +464,6 @@ export default [
     previewComponent: InterpreterManagement,
     ...interpreterManagementSource,
     widePreview: true,
-    howItWorks: 'InterpreterManagement.vue แยก state และการคำนวณไว้ใน useInterpreterManagement.js แสดงการ์ด KPI 4 ใบ (ManagementKpiCards) และแท็บ PrimeVue Tabs (ManagementTabs) ที่ส่งเข้าไปใน slot #tabs ของแต่ละแผง พร้อม PrimeVue Dialog 3 รูปแบบ โดยแชร์ข้อมูลพื้นฐานของล่ามจาก shared/scheduleData.js',
     fileNotes: {
       'interpreter-management/InterpreterManagement.vue': 'Entry component จัดการแท็บรายชื่อล่าม / OT & Flex / วันลา และ Dialogs ทั้ง 3 ตัว',
       'interpreter-management/ManagementKpiCards.vue': 'การ์ด KPI 4 ใบ: ล่ามทั้งหมด, Flex (ProgressBar), OT สัปดาห์นี้ และวันลาที่บันทึกเดือนนี้',
@@ -536,7 +529,7 @@ export default [
   {
     id: interpreterReportId,
     name: 'Interpreter Hours Report',
-    description: 'รายงานชั่วโมงปฏิบัติงานล่ามรายบุคคล 4 ช่วง (รายวัน / รายสัปดาห์ / รายเดือน / ทั้งหมด) พร้อม KPI, DataTable และกราฟ ECharts ระบายสีตามเกณฑ์ < 5 ชม. เหลืองอ่อน · 5–<7 ชม. เขียวอ่อน · ≥ 7 ชม. แดงอ่อน และ Hr/Week · WL/Week (≥ 80% แดงอ่อน)',
+    description: 'รายงานชั่วโมงปฏิบัติงานล่ามรายบุคคล 4 ช่วงเวลา พร้อม KPI ตาราง กราฟ ECharts เกณฑ์สีภาระงาน และส่งออก CSV',
     framework: 'primevue',
     category: customizeCategoryId,
     moduleGroup: 'Interpreter Schedule Kit',
@@ -544,7 +537,6 @@ export default [
     previewComponent: InterpreterReport,
     ...interpreterReportSource,
     widePreview: true,
-    howItWorks: 'InterpreterReport.vue ดึง view model จาก useInterpreterReport.js ซึ่งเรียก buildReport() ใน reportMetrics.js (pure function) เพื่อคำนวณชั่วโมงรวม, เฉลี่ยต่อวัน, WL% และสีตามเกณฑ์ จากนั้นส่งต่อให้ PrimeVue Card/DataTable/SelectButton/MultiSelect และ Apache ECharts (echarts/core แบบ tree-shaken) โดยสีกราฟอ่านจาก Design Token ใน shared/tokens.css',
     fileNotes: {
       'interpreter-report/InterpreterReport.vue': 'Entry component วาง KPI, Toolbar, DataTable และกราฟ 2 ใบด้วย Bootstrap Grid',
       'interpreter-report/useInterpreterReport.js': 'Composable หลัก: ช่วงรายงาน, เลื่อนวัน, กรองล่าม และส่งออก CSV (UTF-8 BOM)',
@@ -616,7 +608,7 @@ export default [
   {
     id: interpreterFeedbackId,
     name: 'Interpreter Feedback',
-    description: 'หน้าสรุปผลประเมินและ Feedback ล่ามรายเดือนสำหรับผู้จัดการ แสดงตารางคะแนนเฉลี่ยรายบุคคล 4 หัวข้อ, แท็กจุดเด่น/ควรปรับปรุง, ความคิดเห็นล่าสุดที่รองรับการไม่ระบุตัวตน (ซ่อนชื่อผู้ประเมินและรหัสงาน) และส่งออก CSV',
+    description: 'หน้าสรุปผลประเมินล่ามรายเดือนสำหรับผู้จัดการ แสดงตารางคะแนน 4 หัวข้อ แท็กยอดนิยม ความคิดเห็นแบบไม่ระบุตัวตน และส่งออก CSV',
     framework: 'primevue',
     category: customizeCategoryId,
     moduleGroup: 'Interpreter Schedule Kit',
@@ -624,7 +616,6 @@ export default [
     previewComponent: InterpreterFeedback,
     ...interpreterFeedbackSource,
     widePreview: true,
-    howItWorks: 'InterpreterFeedback.vue ใช้มุมมองรายเดือน (ไม่แสดงการ์ด KPI หรือตัวกรองเสริม ตามดีไซน์ Penpot) เชื่อมตัวเลื่อนเดือนกับตาราง PrimeVue DataTable, แผง ProgressBar รายด้าน 4 หัวข้อ และการ์ดความคิดเห็นล่าสุด โดยใช้ helper ใน feedbackMetrics.js สำหรับเกณฑ์สี, การซ่อนข้อมูลผู้ประเมินแบบไม่ระบุตัวตน และการส่งออก CSV (UTF-8 BOM)',
     fileNotes: {
       'interpreter-feedback/InterpreterFeedback.vue': 'Entry component วาง Toolbar รายเดือน, Legend เกณฑ์คะแนน, ปุ่มส่งออก CSV และกริด 2 คอลัมน์ด้วย Bootstrap',
       'interpreter-feedback/FeedbackTable.vue': 'PrimeVue DataTable สรุปผลประเมินรายบุคคล 4 หัวข้อ พร้อมแถวสรุปเฉลี่ยทั้งทีม (ColumnGroup footer)',
