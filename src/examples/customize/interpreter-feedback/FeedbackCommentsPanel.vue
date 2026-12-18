@@ -87,6 +87,6 @@ const scoreClass = (score) => scoreToneMeta[scoreTone(score)].className
 </template>
 
 <style scoped>
-.feedback-comment-item { border-color: #e2e8f0; background: #f8fafc; }
-.feedback-comment-item.is-alert { border-color: var(--load-high-border); background: #fffafa; }
+.feedback-comment-item { border-color: #e2e8f0 !important; background: #f8fafc; }
+.feedback-comment-item.is-alert { border-color: var(--load-high-border, #fecaca) !important; background: #fff5f5; }
 </style>

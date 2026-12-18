@@ -43,7 +43,12 @@ function handleFilterChange(payload) {
     <div class="schedule-page-body">
       <aside class="schedule-page-sidebar">
         <div class="schedule-sidebar-mini">
-          <MiniCalendar v-model="selectedDate" />
+          <MiniCalendar
+            v-model="selectedDate"
+            :mode="viewMode === 'month' || viewMode === 'overview' ? 'month' : 'date'"
+            :show-mode-switch="false"
+            :show-footer="false"
+          />
         </div>
         <div class="schedule-sidebar-filter">
           <ScheduleFilterPanel
@@ -104,8 +109,12 @@ function handleFilterChange(payload) {
 }
 
 .schedule-page-main :deep(.schedule-grid),
+.schedule-page-main :deep(.hours-summary-grid) {
+  min-width: 74rem;
+}
+
 .schedule-page-main :deep(.week-grid) {
-  min-width: 50rem;
+  min-width: 76rem;
 }
 
 @media (min-width: 768px) and (max-width: 1199.98px) {

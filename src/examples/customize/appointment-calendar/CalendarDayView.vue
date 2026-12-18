@@ -107,7 +107,7 @@ const footerHint = computed(() => {
         />
         <div class="min-w-0">
           <div class="text-truncate fw-semibold" style="font-size: 0.75rem; color: #0f172a">{{ person.name }}</div>
-          <div v-if="staffSubtitle(person)" style="font-size: 0.63rem" :style="{ color: staffSubtitle(person).color }">
+          <div v-if="staffSubtitle(person)" class="text-nowrap" style="font-size: 0.63rem" :style="{ color: staffSubtitle(person).color }">
             {{ staffSubtitle(person).text }}
           </div>
         </div>
@@ -170,9 +170,9 @@ const footerHint = computed(() => {
           :class="roleMode === 'customer' ? 'is-customer justify-content-start' : 'justify-content-center'"
           :style="{ gridRow: `1 / ${slots + 1}` }"
         >
-          <span v-if="roleMode === 'customer'" class="leave-badge leave-badge-customer rounded-2 px-3 py-1">
-            <span class="d-block" style="color: #dc2626; font-size: 0.69rem">ลางานทั้งวัน</span>
-            <span class="d-block" style="color: #991b1b; font-size: 0.63rem">ไม่พร้อมให้บริการ</span>
+          <span v-if="roleMode === 'customer'" class="leave-badge leave-badge-customer rounded-2 px-2 py-1 text-nowrap">
+            <span class="d-block fw-semibold" style="color: #dc2626; font-size: 0.66rem">ลางานทั้งวัน</span>
+            <span class="d-block" style="color: #991b1b; font-size: 0.6rem">ไม่พร้อมให้บริการ</span>
           </span>
           <span v-else class="leave-badge rounded-pill px-3 py-1 text-nowrap" style="color: #475569; font-size: 0.69rem">ลางาน</span>
         </div>
@@ -247,12 +247,11 @@ const footerHint = computed(() => {
           </template>
 
           <template v-else>
-            <span class="appointment-title text-truncate mw-100 fw-bold d-inline-flex align-items-center gap-1">
-              <i v-if="entry.isPrivate && roleMode === 'manager'" class="bi bi-lock-fill text-primary" style="font-size: 0.62rem" aria-hidden="true"></i>
-              <span class="text-truncate">{{ entry.status === 'blocked' ? entry.name : entry.service }}</span>
+            <span class="appointment-title text-truncate mw-100 fw-bold">
+              {{ entry.status === 'blocked' ? entry.name : entry.service }}
             </span>
 
-            <span v-if="entry.status !== 'blocked'" class="d-inline-flex align-items-center gap-1 mw-100 mt-1">
+            <span v-if="entry.status !== 'blocked' && !entry.isOt" class="appointment-customer d-inline-flex align-items-center gap-1 mw-100 mt-1">
               <Avatar
                 :label="initialsFor(entry.name)"
                 shape="circle"
@@ -262,7 +261,9 @@ const footerHint = computed(() => {
               <span class="text-truncate text-body-secondary" style="font-size: 0.62rem">{{ entry.name }}</span>
             </span>
 
-            <span class="appointment-meta text-truncate mw-100 text-body-secondary">{{ formatRange(entry.start, entry.end) }}</span>
+            <span class="appointment-meta text-truncate mw-100 text-body-secondary">
+              {{ formatRange(entry.start, entry.end) }}{{ entry.isOt ? ' (OT)' : '' }}
+            </span>
             <span v-if="isOwnEntry(entry) && (entry.department || entry.location)" class="appointment-meta text-truncate mw-100 text-body-secondary">
               {{ [entry.department, entry.location].filter(Boolean).join(' · ') }}
             </span>
@@ -340,7 +341,7 @@ const footerHint = computed(() => {
   grid-template-columns: 3.25rem repeat(var(--staff-count), minmax(0, 1fr));
   grid-template-rows: auto 1fr;
   width: 100%;
-  min-width: 62rem;
+  min-width: 74rem;
 }
 
 .schedule-corner,
@@ -476,7 +477,7 @@ const footerHint = computed(() => {
   align-items: flex-start;
   min-width: 0;
   margin: 2px 0.15rem;
-  padding: 0.22rem 0.65rem 0.18rem 0.4rem;
+  padding: 0.24rem 0.45rem 0.2rem 0.45rem;
   overflow: hidden;
   border: 1px solid var(--status-border);
   border-radius: 0.45rem;
@@ -485,6 +486,11 @@ const footerHint = computed(() => {
   text-align: left;
   line-height: 1.22;
   cursor: pointer;
+}
+
+.appointment-entry[data-status='blocked'],
+.appointment-entry[data-status='ot'] {
+  border-style: dashed;
 }
 
 .appointment-entry[data-masked] { cursor: default; }
@@ -511,7 +517,7 @@ const footerHint = computed(() => {
   pointer-events: none;
 }
 
-.appointment-entry > :not(.elapsed-overlay) { position: relative; z-index: 1; }
+.appointment-entry > :not(.elapsed-overlay):not(.move-pill) { position: relative; z-index: 1; }
 
 .appointment-entry::after {
   position: absolute;
@@ -525,10 +531,10 @@ const footerHint = computed(() => {
   content: '';
 }
 
-.appointment-title { color: var(--status-title, #0f172a); font-size: 0.7rem; }
-.appointment-meta { margin-top: 0.08rem; font-size: 0.62rem; font-variant-numeric: tabular-nums; }
-.appointment-compact .appointment-meta { display: none; }
-.appointment-compact .move-pill { top: 0.18rem; right: 0.8rem; bottom: auto; }
+.appointment-title { padding-right: 0.65rem; color: var(--status-title, #0f172a); font-size: 0.7rem; }
+.appointment-meta { margin-top: 0.08rem; font-size: 0.61rem; font-variant-numeric: tabular-nums; }
+.appointment-compact .appointment-meta,
+.appointment-compact .appointment-customer { display: none !important; }
 
 .appointment-entry.is-preview-dim { opacity: 0.4; }
 .appointment-entry.is-preview-moved { border-color: #4f46e5; border-width: 1.5px; box-shadow: inset 3px 0 0 #4f46e5, 0 2px 8px rgb(79 70 229 / 0.16); z-index: 2; }
@@ -562,7 +568,7 @@ const footerHint = computed(() => {
   display: grid;
   grid-template-columns: 3.25rem repeat(var(--staff-count), minmax(0, 1fr));
   width: 100%;
-  min-width: 62rem;
+  min-width: 74rem;
 }
 .hours-summary-corner {
   padding: 0.3rem 0.2rem;

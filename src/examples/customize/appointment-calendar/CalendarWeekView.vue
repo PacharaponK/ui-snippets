@@ -98,7 +98,7 @@ function badgeTone(kind) {
               ></span>
             </div>
             <div class="d-flex align-items-center justify-content-between gap-1 mt-2 w-100">
-              <span class="fw-bold" style="font-size: 0.72rem; color: #475569">{{ weekCellData(day.key, person.id).queueCount }} คิว</span>
+              <span class="fw-bold text-nowrap" style="font-size: 0.72rem; color: #475569">{{ weekCellData(day.key, person.id).queueCount }} คิว</span>
               <Tag
                 :value="weekCellData(day.key, person.id).badge.text"
                 class="status-pill status-pill-xs"
@@ -161,12 +161,13 @@ function badgeTone(kind) {
 
 <style scoped>
 /* === กริดภาพรวมรายสัปดาห์ === */
-.schedule-scroll { overflow: visible; }
+.schedule-scroll { overflow-x: auto; }
 
 .week-grid {
   display: grid;
   grid-template-columns: 7rem repeat(var(--staff-count), minmax(0, 1fr));
   width: 100%;
+  min-width: 76rem;
 }
 
 .week-corner,

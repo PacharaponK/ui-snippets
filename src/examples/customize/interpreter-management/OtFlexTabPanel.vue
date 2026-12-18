@@ -178,7 +178,7 @@ const barColors = {
 .panel-table { border-collapse: collapse; font-size: 0.75rem; }
 .panel-table th { padding: 0.7rem 0.875rem; border-block: 1px solid #e2e8f0; background: #f1f5f9; color: #64748b; font-weight: 600; white-space: nowrap; }
 .panel-table td { height: 4.25rem; padding: 0.5rem 0.875rem; border-bottom: 1px solid #f1f5f9; white-space: nowrap; }
-.panel-table td.cell-wrap { min-width: 9rem; white-space: normal; }
+.panel-table td.cell-wrap { min-width: 14.5rem; white-space: nowrap; }
 .panel-table :is(th, td):first-child { padding-left: 1.25rem; }
 .table-action.p-button { padding: 0.35rem 1rem; border-radius: 0.375rem; font-size: 0.69rem; font-weight: 600; }
 

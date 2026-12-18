@@ -248,7 +248,7 @@ function submitForm() {
 .eval-chip[data-tone='primary'][data-selected='true'].p-button { border-color: #c7d2fe; background: #eef2ff; color: #4338ca; font-weight: 600; }
 .eval-chip[data-tone='warn'][data-selected='true'].p-button { border-color: #fde68a; background: #fffbeb; color: #b45309; font-weight: 600; }
 
-.comment-box.p-textarea { min-height: 4.875rem; padding-bottom: 1.6rem; border-color: #cbd5e1; border-radius: 0.5rem; color: #334155; font-size: 0.75rem; }
+.comment-box.p-textarea { min-height: 4.875rem; padding-bottom: 1.6rem; border-color: #cbd5e1; border-radius: 0.5rem; color: #334155; font-size: 0.75rem; resize: none; }
 .comment-count { right: 0.9rem; bottom: 0.55rem; color: #94a3b8; font-size: 0.69rem; pointer-events: none; }
 
 .footer-button.p-button { min-height: 2.5rem; border-radius: 0.5rem; font-size: 0.8rem; font-weight: 600; }

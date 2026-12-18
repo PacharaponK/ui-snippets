@@ -106,7 +106,7 @@ function exportCsv() {
     </Message>
 
     <!-- ตารางสรุปรายบุคคล + แผงคะแนนรายด้านและความคิดเห็นล่าสุด -->
-    <div class="row g-3">
+    <div class="row g-3 align-items-start">
       <div class="col-xl-7">
         <FeedbackTable :month="currentMonth" :rows="enrichedRows" />
       </div>

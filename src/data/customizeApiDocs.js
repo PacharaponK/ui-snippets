@@ -201,6 +201,9 @@ const myPeriods = [
     },
     props: {
       initialMode: { type: "'date' | 'month'" },
+      mode: { type: "'date' | 'month' | ''" },
+      showModeSwitch: { type: 'boolean' },
+      showFooter: { type: 'boolean' },
     },
     usageWithProps: `<script setup>
 import { ref } from 'vue'

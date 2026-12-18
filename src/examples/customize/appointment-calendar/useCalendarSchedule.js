@@ -143,7 +143,7 @@ export function useCalendarSchedule({ initialRole = 'manager', initialView = 'da
       if (statusSet) {
         const statusKey = entry.status === 'blocked'
           ? 'blocked'
-          : effectiveStatus(entry, todayKey.value, now.value)
+          : (entry.isOt ? (entry.status || 'confirmed') : effectiveStatus(entry, todayKey.value, now.value))
         if (!statusSet.has(statusKey)) return false
       }
       if (query) {

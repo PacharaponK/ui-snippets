@@ -174,10 +174,10 @@ function deleteFromDetails(id) {
       </div>
     </div>
 
-    <div v-else class="schedule-toolbar d-flex align-items-center justify-content-between flex-wrap gap-2 px-3 py-2 border-bottom">
-      <div class="d-flex align-items-center flex-wrap gap-2">
-        <h2 class="fw-bold mb-0 me-2" style="font-size: 1rem; color: #0f172a">{{ dateLabel }}</h2>
-        <div class="d-flex align-items-center gap-1" role="group" aria-label="นำทางวันที่">
+    <div v-else class="schedule-toolbar d-flex align-items-center justify-content-between flex-wrap flex-xxl-nowrap gap-2 px-3 py-2 border-bottom">
+      <div class="d-flex align-items-center flex-wrap flex-xxl-nowrap gap-2 min-w-0">
+        <h2 class="fw-bold mb-0 me-1 text-nowrap" style="font-size: 0.94rem; color: #0f172a">{{ dateLabel }}</h2>
+        <div class="d-flex align-items-center gap-1 flex-shrink-0" role="group" aria-label="นำทางวันที่">
           <Button class="btn-plain nav-icon-button" size="small" aria-label="ก่อนหน้า" @click="movePeriod(-1)">
             <template #icon><i class="bi bi-chevron-left" aria-hidden="true"></i></template>
           </Button>
@@ -193,11 +193,12 @@ function deleteFromDetails(id) {
           option-value="id"
           :allow-empty="false"
           size="small"
+          class="flex-shrink-0"
           aria-label="มุมมองบทบาทผู้ใช้"
         />
       </div>
 
-      <div class="d-flex align-items-center flex-wrap gap-2">
+      <div class="d-flex align-items-center flex-wrap flex-xxl-nowrap gap-2 flex-shrink-0">
         <SelectButton
           v-model="viewMode"
           :options="viewModes"

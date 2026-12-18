@@ -27,7 +27,7 @@ const filterLabel = computed(() => {
 </script>
 
 <template>
-  <div class="report-toolbar d-flex align-items-center flex-wrap gap-2 bg-white border rounded-3 p-2">
+  <div class="report-toolbar d-flex align-items-center flex-wrap flex-xxl-nowrap gap-2 bg-white border rounded-3 p-2">
     <SelectButton
       :model-value="period"
       :options="periodOptions"
@@ -49,7 +49,7 @@ const filterLabel = computed(() => {
         aria-label="ช่วงก่อนหน้า"
         @click="emit('shift-range', -1)"
       />
-      <span class="small fw-semibold text-body-emphasis text-center text-nowrap px-2" style="min-width: 11.5rem">
+      <span class="small fw-semibold text-body-emphasis text-center text-nowrap px-1" style="min-width: 9rem">
         {{ rangeLabel }}
       </span>
       <Button
@@ -81,27 +81,27 @@ const filterLabel = computed(() => {
       </template>
     </MultiSelect>
 
-    <ul class="d-flex flex-wrap align-items-center gap-2 list-unstyled mb-0 ms-xl-auto" aria-label="เกณฑ์สีภาระงาน">
+    <ul class="d-flex flex-wrap align-items-center gap-1 list-unstyled mb-0 ms-xl-auto" aria-label="เกณฑ์สีภาระงาน">
       <li
         v-for="item in legend"
         :key="item.text"
-        class="d-inline-flex align-items-center gap-1 border rounded-pill px-2 py-1 fw-semibold"
+        class="d-inline-flex align-items-center gap-1 border rounded-pill px-2 py-1 fw-semibold text-nowrap"
         :class="toneMeta[item.tone].className"
-        style="font-size: 0.7rem"
+        style="font-size: 0.67rem"
       >
         <i class="bi bi-circle-fill" style="font-size: 0.42rem" aria-hidden="true"></i>
         {{ item.text }}
       </li>
     </ul>
 
-    <Button severity="secondary" outlined size="small" label="ส่งออก CSV" @click="emit('export')">
+    <Button severity="secondary" outlined size="small" label="ส่งออก CSV" class="text-nowrap flex-shrink-0" @click="emit('export')">
       <template #icon><i class="bi bi-download me-1" aria-hidden="true"></i></template>
     </Button>
 
     <Button
       v-if="period === 'daily'"
       size="small"
-      class="fw-semibold"
+      class="fw-semibold text-nowrap flex-shrink-0"
       label="ปรับสมดุลตาราง"
       @click="emit('balance')"
     />
@@ -109,5 +109,7 @@ const filterLabel = computed(() => {
 </template>
 
 <style scoped>
-.report-interpreter-filter { min-width: 10.5rem; }
+.report-interpreter-filter { min-width: 9.25rem; }
+.report-toolbar :deep(.p-togglebutton),
+.report-toolbar :deep(.p-button) { font-size: 0.76rem; }
 </style>

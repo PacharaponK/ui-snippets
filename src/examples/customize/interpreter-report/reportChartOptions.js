@@ -59,8 +59,7 @@ const baseTextStyle = (palette) => ({ fontFamily: palette.fontFamily, fontSize: 
 // พื้นหลังขาวใต้ตัวเลข เพื่อให้อ่านได้แม้เส้นเกณฑ์ลากผ่าน
 const labelBacking = { backgroundColor: 'rgba(255, 255, 255, 0.92)', padding: [1, 3], borderRadius: 3 }
 
-// เส้นเกณฑ์อยู่ใน series ว่างแยกที่ z ต่ำกว่า เพื่อให้ตัวเลขบนแท่งวาดทับเส้น
-// ป้ายเส้นเกณฑ์แสดงเป็น Legend HTML (ReportMarkLegend.vue) เพื่อไม่ให้ทับกันเมื่อค่าใกล้กัน
+// เส้นเกณฑ์แบบเส้นประพร้อมป้ายกำกับด้านบนเส้น (ตรงกับดีไซน์ Penpot)
 function markLineSeries(marks, palette, axis) {
   return {
     type: 'bar',
@@ -69,7 +68,7 @@ function markLineSeries(marks, palette, axis) {
     barGap: '-100%',
     silent: true,
     markLine: {
-      z: 1, // ค่าเริ่มต้นของ marker คือ z: 5 ซึ่งจะทับตัวเลขบนแท่ง
+      z: 2,
       symbol: 'none',
       silent: true,
       animation: false,
@@ -77,10 +76,19 @@ function markLineSeries(marks, palette, axis) {
         [axis]: mark.value,
         lineStyle: {
           color: palette[mark.tone]?.solid ?? palette.neutral.solid,
-          width: 2,
-          type: mark.tone === 'neutral' ? 'dashed' : 'solid',
+          width: 1.5,
+          type: 'dashed',
         },
-        label: { show: false },
+        label: {
+          show: Boolean(mark.label),
+          position: axis === 'xAxis' ? 'end' : 'insideEndTop',
+          formatter: mark.label || '',
+          color: palette[mark.tone]?.solid ?? palette.neutral.text,
+          fontSize: 10,
+          fontWeight: 700,
+          distance: 6,
+          ...labelBacking,
+        },
       })),
     },
   }
@@ -107,7 +115,7 @@ export function buildPersonBarOption(chart, palette) {
   return {
     animationDuration: 400,
     textStyle: baseTextStyle(palette),
-    grid: { left: 8, right: 96, top: 8, bottom: 8, containLabel: true },
+    grid: { left: 8, right: 64, top: 26, bottom: 8, containLabel: true },
     tooltip: {
       trigger: 'axis',
       axisPointer: { type: 'shadow' },

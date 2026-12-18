@@ -42,12 +42,12 @@ const scoreColor = (score) => scoreToneMeta[scoreTone(score)].solid
       <div class="pt-3 d-grid gap-3">
         <div>
           <div class="fw-semibold mb-2" style="font-size: 0.74rem; color: var(--load-normal-text)">จุดเด่นที่ลูกค้าประทับใจ (Top Tags)</div>
-          <div class="d-flex flex-wrap gap-2">
+          <div class="d-flex flex-wrap gap-1">
             <span
               v-for="tag in month.topStrengthTags"
               :key="tag.label"
-              class="d-inline-flex align-items-center gap-1 border rounded-pill tone-load-normal fw-semibold px-3 py-1"
-              style="font-size: 0.7rem"
+              class="d-inline-flex align-items-center gap-1 border rounded-pill tone-load-normal fw-semibold px-2 py-1 text-nowrap"
+              style="font-size: 0.68rem"
             >
               ✓ {{ tag.label }} · {{ tag.count }}
             </span>
@@ -56,13 +56,13 @@ const scoreColor = (score) => scoreToneMeta[scoreTone(score)].solid
 
         <div>
           <div class="fw-semibold mb-2" style="font-size: 0.74rem; color: var(--load-high-text)">สิ่งที่ควรปรับปรุง (จากแบบประเมิน)</div>
-          <div class="d-flex flex-wrap gap-2">
+          <div class="d-flex flex-wrap gap-1">
             <span
               v-for="tag in month.topImprovementTags"
               :key="tag.label"
-              class="d-inline-flex align-items-center gap-1 border rounded-pill fw-semibold px-3 py-1"
+              class="d-inline-flex align-items-center gap-1 border rounded-pill fw-semibold px-2 py-1 text-nowrap"
               :class="tag.urgent ? 'tone-load-high' : 'tone-load-low'"
-              style="font-size: 0.7rem"
+              style="font-size: 0.68rem"
             >
               {{ tag.label }} · {{ tag.count }}
             </span>
@@ -74,7 +74,7 @@ const scoreColor = (score) => scoreToneMeta[scoreTone(score)].solid
 </template>
 
 <style scoped>
-.criterion-name { width: 12.5rem; flex-shrink: 0; }
+.criterion-name { width: 11.25rem; flex-shrink: 0; }
 @media (max-width: 576px) {
   .criterion-name { width: 8.5rem; }
 }

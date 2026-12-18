@@ -161,5 +161,6 @@ const subScoreClass = (score) => (score < 4.0 ? 'fw-semibold text-danger' : 'fw-
 <style scoped>
 .feedback-score-chip { min-width: 4.4rem; padding-inline: 0.5rem; }
 .feedback-table :deep(.p-datatable-thead > tr > th) { font-size: 0.7rem; color: var(--bs-secondary-color); white-space: nowrap; }
-.feedback-table :deep(.p-datatable-tfoot > tr > td) { background: var(--bs-tertiary-bg); font-size: 0.72rem; }
+.feedback-table :deep(.p-datatable-tbody > tr > td) { padding-block: 0.85rem; }
+.feedback-table :deep(.p-datatable-tfoot > tr > td) { background: var(--bs-tertiary-bg); font-size: 0.72rem; padding-block: 0.8rem; }
 </style>

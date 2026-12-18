@@ -133,7 +133,7 @@ const columnPt = (align) => ({
 
         <ColumnGroup type="footer">
           <Row>
-            <Column :footer="table.footer.label" :colspan="table.footer.span" footer-class="small fw-semibold text-body-emphasis" />
+            <Column :footer="table.footer.label" :colspan="table.footer.span" footer-class="small fw-semibold text-body-emphasis text-nowrap" />
             <Column v-for="column in footerColumns" :key="column.field" :footer-class="alignClass(column.align)">
               <template #footer>
                 <template v-for="cell in [table.footer.cells[column.field]]" :key="column.field">
@@ -164,5 +164,6 @@ const columnPt = (align) => ({
 .report-ratio { min-width: 6rem; }
 .report-action-btn.p-button { min-width: 4.5rem; padding: 0.28rem 0.75rem; font-size: 0.72rem; }
 .report-table :deep(.p-datatable-thead > tr > th) { font-size: 0.7rem; color: var(--bs-secondary-color); white-space: nowrap; }
-.report-table :deep(.p-datatable-tfoot > tr > td) { background: var(--bs-tertiary-bg); }
+.report-table :deep(.p-datatable-tbody > tr > td) { padding-block: 0.72rem; }
+.report-table :deep(.p-datatable-tfoot > tr > td) { background: var(--bs-tertiary-bg); padding-block: 0.72rem; }
 </style>

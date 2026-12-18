@@ -29,6 +29,12 @@ const initialToday = new Date(now.getFullYear(), now.getMonth(), now.getDate())
 const props = defineProps({
   /** โหมดเริ่มต้นของปฏิทิน ('date' | 'month') */
   initialMode: { type: String, default: 'date' },
+  /** ควบคุมโหมดจากภายนอก (ใช้เมื่อฝังร่วมกับหน้าปฏิทิน) */
+  mode: { type: String, default: '' },
+  /** แสดงตัวสลับ รายวัน / รายเดือน ด้านบน */
+  showModeSwitch: { type: Boolean, default: true },
+  /** แสดงข้อความวันที่ที่เลือกด้านล่าง */
+  showFooter: { type: Boolean, default: true },
 })
 
 /** วันที่ที่เลือก (รองรับ v-model แบบสองทาง) */
@@ -41,7 +47,13 @@ const selectedDate = defineModel({
 })
 
 const cursorMonth = ref(new Date(selectedDate.value.getFullYear(), selectedDate.value.getMonth(), 1))
-const pickerMode = ref(props.initialMode)
+const pickerMode = ref(props.mode || props.initialMode)
+
+watch(() => props.mode, next => {
+  if ((next === 'date' || next === 'month') && next !== pickerMode.value) {
+    pickerMode.value = next
+  }
+})
 
 watch(selectedDate, next => {
   if (next instanceof Date) {
@@ -110,7 +122,7 @@ function selectMonthIndex(monthIndex) {
 
 <template>
   <section class="mini-calendar-wrap indigo-theme w-100 mx-auto" style="max-width: 17rem" aria-label="ปฏิทินย่อ">
-    <div class="d-flex justify-content-center mb-2">
+    <div v-if="showModeSwitch" class="d-flex justify-content-center mb-2">
       <SelectButton
         v-model="pickerMode"
         :options="pickerModes"
@@ -198,7 +210,7 @@ function selectMonthIndex(monthIndex) {
       </template>
     </Card>
 
-    <div class="text-center text-body-secondary mt-2" style="font-size: 0.75rem">
+    <div v-if="showFooter" class="text-center text-body-secondary mt-2" style="font-size: 0.75rem">
       เลือกอยู่: <strong>{{ fullDateFormat.format(selectedDate) }}</strong>
     </div>
   </section>

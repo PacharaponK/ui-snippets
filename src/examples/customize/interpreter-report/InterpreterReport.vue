@@ -7,7 +7,6 @@ import ReportChart from './ReportChart.vue'
 import ReportHoursTable from './ReportHoursTable.vue'
 import ReportInsightPanel from './ReportInsightPanel.vue'
 import ReportKpiCards from './ReportKpiCards.vue'
-import ReportMarkLegend from './ReportMarkLegend.vue'
 import ReportToolbar from './ReportToolbar.vue'
 import { buildPersonBarOption } from './reportChartOptions'
 import { useInterpreterReport } from './useInterpreterReport'
@@ -54,7 +53,7 @@ const barOption = computed(() => {
       {{ feedbackMessage }}
     </Message>
 
-    <div class="row g-3">
+    <div class="row g-3 align-items-start">
       <div class="col-xl-7">
         <ReportHoursTable :table="report.table" @manage-person="openDrawer" />
       </div>
@@ -64,8 +63,7 @@ const barOption = computed(() => {
           <template #content>
             <h3 class="fs-6 fw-semibold text-body-emphasis mb-1">{{ report.barChart.title }}</h3>
             <p class="text-body-secondary mb-2" style="font-size: 0.72rem">{{ report.barChart.subtitle }}</p>
-            <ReportMarkLegend :marks="report.barChart.marks" />
-            <ReportChart :build-option="barOption" :aria-label="report.barChart.ariaLabel" height="20rem" />
+            <ReportChart :build-option="barOption" :aria-label="report.barChart.ariaLabel" height="20.5rem" />
           </template>
         </Card>
 
