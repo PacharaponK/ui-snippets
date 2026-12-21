@@ -1,5 +1,6 @@
 import { parseSfcBlocks } from './vueHighlight.js'
 
+import { extractCssClassDefinitions, findClassRangesByLine } from './cssClassIndex.js'
 import {
   buildLocaleCatalog,
   extractTranslationTables,
@@ -258,6 +259,7 @@ export function buildWorkspaceIndex(files = []) {
   const localsByPath = new Map()
   const cssVarsByPath = new Map()
   const globalCssVars = new Map()
+  const cssClasses = new Map() // className -> [{ path, lineNumber, selector, preview }]
   const allSymbols = []
 
   // Sort tokens.css first so shared token definitions are prioritized globally
@@ -281,6 +283,21 @@ export function buildWorkspaceIndex(files = []) {
       if (!globalCssVars.has(varName)) globalCssVars.set(varName, def)
     }
 
+    if (file.language === 'vue' || file.language === 'css') {
+      const fileLines = (file.sourceCode || '').split(/\r?\n/)
+      for (const def of extractCssClassDefinitions(file.sourceCode, file.language)) {
+        if (!cssClasses.has(def.className)) cssClasses.set(def.className, [])
+        const list = cssClasses.get(def.className)
+        if (list.some(item => item.path === file.path && item.lineNumber === def.lineNumber)) continue
+        list.push({
+          path: file.path,
+          lineNumber: def.lineNumber,
+          selector: def.selector,
+          preview: getSnippetLines(fileLines, def.lineNumber, 0, 4),
+        })
+      }
+    }
+
     for (const [name, def] of expMap) {
       if (name === 'default') continue
       allSymbols.push({ name, kind: def.kind, path: file.path, fileName: file.name, lineNumber: def.lineNumber })
@@ -295,6 +312,7 @@ export function buildWorkspaceIndex(files = []) {
 
   return {
     localeCatalog: buildLocaleCatalog(files),
+    cssClasses,
     fileMap,
     exportsByPath,
     localsByPath,
@@ -437,6 +455,36 @@ export function createFileNavigator(file, workspaceIndex) {
     }
   }
   resolveToken.translationTables = translationTables
+  // `class="…"` / `:class="…"` names → CSS rules in this file first, then shared/other files
+  const classRangesByLine = findClassRangesByLine(file.sourceCode, file.language)
+  const classTargetCache = new Map()
+  function resolveCssClass(className) {
+    if (classTargetCache.has(className)) return classTargetCache.get(className)
+    const defs = workspaceIndex.cssClasses?.get(className) ?? []
+    let target = null
+    if (defs.length) {
+      const sorted = [...defs].sort((a, b) => {
+        const rank = def => (def.path === file.path ? 0 : (workspaceIndex.fileMap.get(def.path)?.role === 'tokens' ? 1 : 2))
+        return rank(a) - rank(b)
+      })
+      const primary = sorted[0]
+      target = {
+        kind: 'css-class',
+        symbol: className,
+        detail: primary.selector,
+        targetPath: primary.path,
+        lineNumber: primary.lineNumber,
+        preview: primary.preview,
+        matches: sorted.map(({ path, lineNumber, selector }) => ({ path, lineNumber, selector })),
+      }
+    }
+    classTargetCache.set(className, target)
+    return target
+  }
+  resolveToken.findClassRanges = lineNumber => (classRangesByLine.get(lineNumber) ?? [])
+    .map(range => ({ ...range, navTarget: resolveCssClass(range.className) }))
+    .filter(range => range.navTarget)
+
   resolveToken.findLocaleKey = lineNumber => findLocaleKeyOnLine(workspaceIndex.localeCatalog, file.path, lineNumber)
 
   return resolveToken
@@ -453,19 +501,27 @@ export function annotateLineForIde(tokens = [], line, resolveToken) {
   // `t('key')` calls → hoverable token(s) that show every translation (TH / EN / JA)
   const tables = resolveToken?.translationTables
   const localeKey = line?.kind === 'json' ? resolveToken?.findLocaleKey?.(line.lineNumber) : null
+  let ranges = []
   if (localeKey || (tables?.size && line?.text && line.kind !== 'style' && line.kind !== 'css')) {
     // JSON locale bundles: the `"key"` on each line; source files: every `t('key')` call
-    const calls = localeKey ? [localeKey] : findTranslationCalls(line.text, tables)
-    if (calls.length) {
-      const joined = tokens.map(token => token.text).join('')
-      if (joined === line.text) tokens = splitTokensForTranslationCalls(tokens, calls)
-    }
+    ranges = localeKey ? [localeKey] : findTranslationCalls(line.text, tables)
+  }
+  // Template class names that have a CSS rule in the workspace (Ctrl+Click → CSS)
+  if (line?.kind === 'template' && resolveToken?.findClassRanges) {
+    const classRanges = resolveToken.findClassRanges(line.lineNumber)
+      .filter(range => !ranges.some(other => range.start < other.end && range.end > other.start))
+    ranges = [...ranges, ...classRanges].sort((a, b) => a.start - b.start)
+  }
+  if (ranges.length && line?.text) {
+    const joined = tokens.map(token => token.text).join('')
+    if (joined === line.text) tokens = splitTokensForTranslationCalls(tokens, ranges)
   }
 
   for (const token of tokens) {
     if (token.i18nCall) {
       const { i18nCall, ...rest } = token
-      result.push({ ...rest, navTarget: resolveToken.resolveTranslationCall(i18nCall) })
+      const navTarget = i18nCall.navTarget ?? resolveToken.resolveTranslationCall(i18nCall)
+      result.push({ ...rest, navTarget })
       continue
     }
 

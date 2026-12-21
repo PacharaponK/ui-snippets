@@ -187,6 +187,7 @@ const navKindLabels = {
   'import-symbol': 'Import',
   'local-symbol': 'Local',
   'css-var': 'CSS Token',
+  'css-class': 'CSS Class',
   'i18n-key': 'i18n · 3 ภาษา',
 }
 
@@ -543,8 +544,9 @@ function showPeekAtElement(el, target, fromLine, { pinned = false } = {}) {
   const rootRect = root.getBoundingClientRect()
   const elRect = el.getBoundingClientRect()
   const isI18n = target?.kind === 'i18n-key'
-  const cardWidth = isI18n ? 384 : 340
-  const cardHeight = isI18n ? 200 : 172
+  const cardWidth = isI18n ? 384 : (target?.kind === 'css-class' ? 448 : 340)
+  const classRows = target?.kind === 'css-class' && target.matches?.length > 1 ? Math.min(target.matches.length, 8) : 0
+  const cardHeight = isI18n ? 200 : 196 + classRows * 24
   const maxLeft = Math.max(8, rootRect.width - cardWidth - 12)
   const left = Math.min(Math.max(8, elRect.left - rootRect.left), maxLeft)
   const spaceBelow = rootRect.bottom - elRect.bottom
@@ -1322,7 +1324,7 @@ function onViewerKeydown(event) {
             <div class="ide-tips-box">
               <div class="inspector-section-title mb-1">คีย์ลัดแบบ IDE</div>
               <ul class="ide-tips-list list-unstyled mb-0">
-                <li><kbd>Ctrl</kbd> + คลิก ชื่อไฟล์, Tag, ฟังก์ชัน หรือ CSS var เพื่อกระโดดไปนิยาม</li>
+                <li><kbd>Ctrl</kbd> + คลิก ชื่อไฟล์, Tag, ฟังก์ชัน, class หรือ CSS var เพื่อกระโดดไปนิยาม</li>
                 <li><kbd>Ctrl</kbd> + <kbd>P</kbd> เปิดไฟล์หรือค้นหาฟังก์ชันเร็ว</li>
                 <li><kbd>Alt</kbd> + <kbd>←</kbd> / <kbd>→</kbd> ย้อนกลับจุดที่เพิ่งกระโดดมา</li>
               </ul>
@@ -1514,7 +1516,7 @@ function onViewerKeydown(event) {
       :style="{ left: `${peekState.left}px`, top: `${peekState.top}px` }"
       role="dialog"
       :aria-label="peekState.target.kind === 'i18n-key' ? 'Translation preview' : 'Definition preview'"
-      :class="{ 'is-i18n': peekState.target.kind === 'i18n-key' }"
+      :class="{ 'is-i18n': peekState.target.kind === 'i18n-key', 'is-css-class': peekState.target.kind === 'css-class' }"
       @mouseenter="keepPeekOpen"
       @mouseleave="onTokenLeave"
       @click.stop
@@ -1567,6 +1569,28 @@ function onViewerKeydown(event) {
             <span v-if="customizeLocale === lang.id" class="ide-peek-i18n-badge">ใช้อยู่</span>
           </div>
         </dl>
+      </template>
+
+      <template v-else-if="peekState.target.kind === 'css-class'">
+        <div class="ide-peek-note">
+          <code class="ide-peek-class-name">.{{ peekState.target.symbol }}</code>
+          <span class="ms-1">ใช้ใน {{ peekState.target.matches.length }} กฎ CSS</span>
+        </div>
+        <ul v-if="peekState.target.matches.length > 1" class="ide-peek-class-list list-unstyled">
+          <li v-for="match in peekState.target.matches.slice(0, 8)" :key="`${match.path}:${match.lineNumber}:${match.selector}`">
+            <button
+              type="button"
+              class="ide-peek-class-item"
+              :class="{ 'is-primary': match.path === peekState.target.targetPath && match.lineNumber === peekState.target.lineNumber }"
+              :title="`${match.path}:${match.lineNumber}`"
+              @click="navigateToTarget({ ...peekState.target, targetPath: match.path, lineNumber: match.lineNumber }, peekState.fromLine)"
+            >
+              <span class="ide-peek-class-selector text-truncate">{{ match.selector }}</span>
+              <span class="ide-peek-class-loc">{{ fileBasename(match.path) }}:{{ match.lineNumber }}</span>
+            </button>
+          </li>
+          <li v-if="peekState.target.matches.length > 8" class="ide-peek-class-more">+{{ peekState.target.matches.length - 8 }} กฎ</li>
+        </ul>
       </template>
 
       <div v-else-if="peekState.target.detail || noteForPath(peekState.target.targetPath)" class="ide-peek-note">
@@ -2138,7 +2162,7 @@ function onViewerKeydown(event) {
   overflow-x: auto;
   background: #141528;
   color: #e6e2ff;
-  font: 0.68rem/1.55 var(--font-code);
+  font: 0.72rem/1.55 var(--font-code);
 }
 
 .ide-peek-line {
@@ -2186,6 +2210,71 @@ function onViewerKeydown(event) {
   color: #f5c27a;
   font-family: var(--font-code);
   font-size: 0.68rem;
+}
+
+.ide-peek-card.is-css-class {
+  width: min(28rem, calc(100% - 1rem));
+}
+
+.ide-peek-class-name {
+  color: #addb67;
+  font-family: var(--font-code);
+  font-size: 0.7rem;
+}
+
+.ide-peek-class-list {
+  max-height: 11rem;
+  margin: 0;
+  padding: 0.25rem 0;
+  overflow-y: auto;
+  border-bottom: 1px solid #262849;
+}
+
+.ide-peek-class-item {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 0.22rem 0.58rem;
+  border: 0;
+  border-left: 2px solid transparent;
+  background: transparent;
+  color: #e4ddff;
+  text-align: start;
+  cursor: pointer;
+}
+
+.ide-peek-class-item:hover {
+  background: #8a80f31a;
+}
+
+.ide-peek-class-item.is-primary {
+  border-left-color: #addb67;
+  background: #addb6712;
+}
+
+.ide-peek-class-selector {
+  min-width: 0;
+  font-family: var(--font-code);
+  font-size: 0.68rem;
+}
+
+.ide-peek-class-loc {
+  flex: 0 0 auto;
+  color: #8f95bc;
+  font-family: var(--font-code);
+  font-size: 0.62rem;
+}
+
+.ide-peek-class-more {
+  padding: 0.15rem 0.58rem;
+  color: #8f95bc;
+  font-size: 0.64rem;
+}
+
+.ide-nav-token.is-nav-css-class:hover {
+  background: #addb671c;
 }
 
 .ide-peek-i18n-ns {

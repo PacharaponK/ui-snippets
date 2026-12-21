@@ -12,7 +12,7 @@
 :root {
   color-scheme: light;
   --font-ui: Inter, 'Google Sans', system-ui, sans-serif;
-  --font-code: ui-monospace, SFMono-Regular, Consolas, 'Noto Sans Thai', 'Leelawadee UI', 'Thonburi', system-ui, monospace, sans-serif;
+  --font-code: 'JetBrains Mono', 'IBM Plex Sans Thai', 'Noto Sans JP', ui-monospace, SFMono-Regular, Consolas, 'Noto Sans Thai', 'Leelawadee UI', 'Thonburi', system-ui, monospace, sans-serif;
   --surface: #f7f8fc;
   --white: #fff;
   --ink: #191c32;
@@ -26,6 +26,7 @@
   --content-padding: clamp(1.25rem, 3vw, 2.75rem);
   --content-max: 92rem;
   --bs-body-font-family: var(--font-ui);
+  --bs-font-monospace: var(--font-code);
   --bs-body-color: var(--ink);
   --bs-body-bg: var(--surface);
 }
