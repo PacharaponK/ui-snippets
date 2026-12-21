@@ -39,6 +39,7 @@ export const customizeApiDocs = {
       initialRole: { type: "'manager' | 'customer'" },
       initialView: { type: "'day' | 'week' | 'month' | 'overview'" },
       showKpi: { type: 'boolean' },
+      initialSidebarOpen: { type: 'boolean' },
     },
     usageWithProps: `<script setup>
 import InterpreterSchedule from './interpreter-schedule/InterpreterSchedule.vue'

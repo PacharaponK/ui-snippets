@@ -1,9 +1,12 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
+import Badge from 'primevue/badge'
+import Button from 'primevue/button'
 import AppointmentCalendar from '../appointment-calendar/AppointmentCalendar.vue'
 import MiniCalendar from '../mini-calendar/MiniCalendar.vue'
 import ScheduleFilterPanel from '../schedule-filter-panel/ScheduleFilterPanel.vue'
 import ScheduleKpiCards from '../schedule-kpi-cards/ScheduleKpiCards.vue'
+import { staff, statusItems } from '../shared/scheduleData'
 
 // === Props ===
 const props = defineProps({
@@ -13,6 +16,8 @@ const props = defineProps({
   initialView: { type: String, default: 'day' },
   /** แสดงแถบ KPI Cards ด้านบน (ซ่อนได้ในโหมดลูกค้าหากต้องการ) */
   showKpi: { type: Boolean, default: true },
+  /** เปิดแถบปฏิทินและตัวกรองด้านซ้ายตั้งแต่เริ่มต้น */
+  initialSidebarOpen: { type: Boolean, default: true },
 })
 
 const now = new Date()
@@ -20,14 +25,29 @@ const selectedDate = ref(new Date(now.getFullYear(), now.getMonth(), now.getDate
 const roleMode = ref(props.initialRole)
 const viewMode = ref(props.initialView)
 const activeFilters = ref(null)
+const sidebarOpen = ref(props.initialSidebarOpen)
 
 watch(() => props.initialRole, next => {
   if (next && next !== roleMode.value) roleMode.value = next
 })
 
+watch(() => props.initialSidebarOpen, next => {
+  sidebarOpen.value = next
+})
+
 // ซิงก์ช่วงเวลา KPI ตามมุมมองปฏิทิน (overview แสดงสรุปรายเดือน)
 const kpiPeriod = computed(() => (viewMode.value === 'overview' ? 'month' : viewMode.value))
 const showKpiRow = computed(() => props.showKpi && roleMode.value === 'manager')
+
+// นับจำนวนตัวกรองที่กำลังใช้งานอยู่ เพื่อแสดงป้ายแจ้งเตือนเมื่อพับแถบซ้าย
+const activeFilterCount = computed(() => {
+  if (!activeFilters.value) return 0
+  let count = 0
+  if (activeFilters.value.searchQuery?.trim()) count += 1
+  if (activeFilters.value.selectedStatuses.length < statusItems.length) count += 1
+  if (activeFilters.value.selectedStaffIds.length < staff.length) count += 1
+  return count
+})
 
 function handleFilterChange(payload) {
   activeFilters.value = {
@@ -35,6 +55,10 @@ function handleFilterChange(payload) {
     selectedStatuses: payload.selectedStatuses,
     selectedStaffIds: payload.selectedStaffIds,
   }
+}
+
+function toggleSidebar() {
+  sidebarOpen.value = !sidebarOpen.value
 }
 </script>
 
@@ -44,8 +68,48 @@ function handleFilterChange(payload) {
       <ScheduleKpiCards :period="kpiPeriod" :show-period-switch="false" />
     </div>
 
-    <div class="schedule-page-body">
-      <aside class="schedule-page-sidebar">
+    <div class="schedule-page-body" :class="{ 'is-sidebar-collapsed': !sidebarOpen }">
+      <div v-show="!sidebarOpen" class="schedule-sidebar-rail">
+        <Button
+          type="button"
+          text
+          size="small"
+          class="schedule-rail-expand-btn"
+          aria-label="แสดงแถบปฏิทินและตัวกรอง"
+          :aria-expanded="sidebarOpen"
+          title="แสดงแถบปฏิทินและตัวกรอง"
+          @click="toggleSidebar"
+        >
+          <span class="position-relative d-inline-flex align-items-center justify-content-center">
+            <i class="bi bi-layout-sidebar" aria-hidden="true"></i>
+            <Badge v-if="activeFilterCount" :value="activeFilterCount" class="schedule-rail-badge" />
+          </span>
+          <span class="schedule-rail-label">ปฏิทิน &amp; ตัวกรอง</span>
+        </Button>
+      </div>
+
+      <aside v-show="sidebarOpen" class="schedule-page-sidebar" aria-label="ปฏิทินย่อและตัวกรอง">
+        <div class="schedule-sidebar-header d-flex align-items-center justify-content-between gap-2 px-2 py-1">
+          <span class="schedule-sidebar-title d-inline-flex align-items-center gap-1">
+            <i class="bi bi-sliders2" aria-hidden="true"></i>
+            <span>ปฏิทิน &amp; ตัวกรอง</span>
+            <Badge v-if="activeFilterCount" :value="activeFilterCount" severity="contrast" class="schedule-header-badge" />
+          </span>
+          <Button
+            type="button"
+            text
+            rounded
+            size="small"
+            class="schedule-sidebar-toggle"
+            aria-label="ซ่อนแถบปฏิทินและตัวกรอง"
+            :aria-expanded="sidebarOpen"
+            title="ซ่อนแถบด้านซ้าย"
+            @click="toggleSidebar"
+          >
+            <template #icon><i class="bi bi-layout-sidebar-inset" aria-hidden="true"></i></template>
+          </Button>
+        </div>
+
         <div class="schedule-sidebar-mini">
           <MiniCalendar
             v-model="selectedDate"
@@ -95,9 +159,89 @@ function handleFilterChange(payload) {
 .schedule-page-sidebar {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 0.75rem;
+  gap: 0.65rem;
   align-items: start;
   min-width: 0;
+}
+
+.schedule-sidebar-header {
+  border: 1px solid #e2e8f0;
+  border-radius: 0.65rem;
+  background: #fff;
+}
+
+.schedule-sidebar-title {
+  color: #334155;
+  font-size: 0.72rem;
+  font-weight: 650;
+}
+
+.schedule-sidebar-title .bi {
+  color: #4f46e5;
+  font-size: 0.76rem;
+}
+
+.schedule-sidebar-toggle.p-button {
+  width: 1.75rem;
+  height: 1.75rem;
+  padding: 0;
+  color: #64748b;
+}
+
+.schedule-sidebar-toggle.p-button:hover {
+  background: #eef2ff;
+  color: #4338ca;
+}
+
+.schedule-header-badge.p-badge {
+  min-width: 1.1rem;
+  height: 1.1rem;
+  font-size: 0.6rem;
+  line-height: 1.1rem;
+}
+
+.schedule-sidebar-rail {
+  display: flex;
+  align-items: stretch;
+  min-width: 0;
+}
+
+.schedule-rail-expand-btn.p-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  width: 100%;
+  min-height: 2.25rem;
+  padding: 0.4rem 0.7rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.65rem;
+  background: #fff;
+  color: #334155;
+  font-size: 0.74rem;
+  font-weight: 620;
+}
+
+.schedule-rail-expand-btn.p-button:hover {
+  border-color: #c7d2fe;
+  background: #eef2ff;
+  color: #4338ca;
+}
+
+.schedule-rail-expand-btn .bi {
+  font-size: 0.9rem;
+}
+
+.schedule-rail-badge.p-badge {
+  position: absolute;
+  top: -0.4rem;
+  right: -0.5rem;
+  min-width: 1rem;
+  height: 1rem;
+  padding: 0 0.2rem;
+  background: #4f46e5;
+  font-size: 0.56rem;
+  line-height: 1rem;
 }
 
 .schedule-page-main {
@@ -168,11 +312,31 @@ function handleFilterChange(payload) {
   .schedule-page-sidebar {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+
+  .schedule-sidebar-header {
+    grid-column: 1 / -1;
+  }
 }
 
 @container schedule-page (min-width: 980px) {
   .schedule-page-body {
     grid-template-columns: 12.5rem minmax(0, 1fr);
+  }
+
+  .schedule-page-body.is-sidebar-collapsed {
+    grid-template-columns: 2.5rem minmax(0, 1fr);
+    gap: 0.55rem;
+  }
+
+  .schedule-page-body.is-sidebar-collapsed .schedule-rail-expand-btn.p-button {
+    flex-direction: column;
+    width: 2.5rem;
+    min-height: 2.5rem;
+    padding: 0.5rem 0.25rem;
+  }
+
+  .schedule-page-body.is-sidebar-collapsed .schedule-rail-label {
+    display: none;
   }
 }
 
@@ -180,6 +344,11 @@ function handleFilterChange(payload) {
   .schedule-page-body {
     grid-template-columns: 13.5rem minmax(0, 1fr);
     gap: 0.85rem;
+  }
+
+  .schedule-page-body.is-sidebar-collapsed {
+    grid-template-columns: 2.5rem minmax(0, 1fr);
+    gap: 0.6rem;
   }
 }
 </style>
