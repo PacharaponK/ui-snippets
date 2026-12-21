@@ -1,10 +1,10 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, onMounted, onUnmounted, ref } from 'vue'
 import Avatar from 'primevue/avatar'
 import { createTranslator } from '../shared/customizeLocale'
 import { formatRange, formatTime } from '../shared/dateUtils'
 import { avatarColorFor, getStatusLabel, initialsFor, staffAvatarStyle } from '../shared/scheduleData'
-import { hourMarks, slotMinutes, slots } from './calendarSeedData'
+import { firstMinute, hourMarks, slotMinutes, slots } from './calendarSeedData'
 import {
   dailyHoursTone,
   effectiveStatus,
@@ -32,7 +32,8 @@ const props = defineProps({
   roleMode: { type: String, default: 'manager' },
   currentCustomerName: { type: String, default: 'Jordan Lee' },
   lastMovedId: { type: Number, default: null },
-  previewOverlay: { type: Object, default: () => ({ active: false, ghosts: [], movedFrom: {}, deltas: {} }) },
+  previewOverlay: { type: Object, default: () => ({ active: false, ghosts: [], moves: [], movedFrom: {}, deltas: {} }) },
+  hoveredMoveId: { type: Number, default: null },
 })
 
 const emit = defineEmits([
@@ -42,7 +43,87 @@ const emit = defineEmits([
   'drag-end',
   'drag-hover',
   'drop-slot',
+  'hover-move',
 ])
+
+// === วัดขนาดพื้นที่กริดเพื่อวาดเส้นลูกศรย้ายคิวแบบสัดส่วนจริง (1:1 px ไม่บิดเบี้ยว) ===
+const arrowLayerRef = ref(null)
+const layerSize = ref({ width: 0, height: 0 })
+let arrowObserver = null
+
+function updateLayerSize() {
+  const el = arrowLayerRef.value
+  if (!el) return
+  layerSize.value = { width: el.clientWidth, height: el.clientHeight }
+}
+
+onMounted(() => {
+  updateLayerSize()
+  if (typeof ResizeObserver !== 'undefined' && arrowLayerRef.value) {
+    arrowObserver = new ResizeObserver(updateLayerSize)
+    arrowObserver.observe(arrowLayerRef.value)
+  }
+})
+
+onUnmounted(() => {
+  arrowObserver?.disconnect()
+  arrowObserver = null
+})
+
+// คำนวณเส้นโค้ง Bezier + หัวลูกศร + ป้ายเลขลำดับจากคอลัมน์เดิมไปคอลัมน์ใหม่
+const balanceArrows = computed(() => {
+  const moves = props.previewOverlay.moves ?? []
+  const { width, height } = layerSize.value
+  const colCount = props.staffSchedule.length
+  if (!props.previewOverlay.active || !moves.length || !width || !height || !colCount) return []
+
+  const colIndexById = Object.fromEntries(props.staffSchedule.map((person, idx) => [person.id, idx]))
+  const colW = width / colCount
+
+  return moves
+    .map((move, i) => {
+      const fromIdx = colIndexById[move.fromStaffId]
+      const toIdx = colIndexById[move.toStaffId]
+      if (fromIdx === undefined || toIdx === undefined || fromIdx === toIdx) return null
+
+      const goingRight = toIdx > fromIdx
+      const x1 = (fromIdx + (goingRight ? 0.78 : 0.22)) * colW
+      const x2 = (toIdx + (goingRight ? 0.16 : 0.84)) * colW
+      const midSlot = ((move.start + move.end) / 2 - firstMinute) / slotMinutes
+      const baseY = (midSlot / slots) * height
+      // เหลื่อมระดับความสูงเล็กน้อยเมื่อมีลูกศรหลายเส้น เพื่อไม่ให้ทับกัน
+      const stagger = ((i % 2 === 0 ? -1 : 1) * (8 + i * 3))
+      const y1 = Math.max(18, Math.min(height - 18, baseY + stagger * 0.35))
+      const y2 = y1
+
+      const spanCols = Math.abs(toIdx - fromIdx)
+      const arcLift = Math.min(48, 18 + spanCols * 6) * (i % 2 === 0 ? -1 : 1)
+      const cx = (x1 + x2) / 2
+      const cy = Math.max(14, Math.min(height - 14, y1 + arcLift))
+
+      // จุดกึ่งกลางเส้นโค้ง Bezier B(0.5) สำหรับวางป้ายเลขลำดับ
+      const labelX = 0.25 * x1 + 0.5 * cx + 0.25 * x2
+      const labelY = 0.25 * y1 + 0.5 * cy + 0.25 * y2
+
+      // มุมหัวลูกศรตามทิศเส้นสัมผัสปลาย Bezier (t = 1 -> เวกเตอร์ (x2 - cx, y2 - cy))
+      const angleRad = Math.atan2(y2 - cy, x2 - cx)
+      const angleDeg = (angleRad * 180) / Math.PI
+
+      return {
+        entryId: move.entryId,
+        index: move.index,
+        path: `M ${x1.toFixed(1)} ${y1.toFixed(1)} Q ${cx.toFixed(1)} ${cy.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`,
+        x1,
+        y1,
+        x2,
+        y2,
+        labelX,
+        labelY,
+        angleDeg,
+      }
+    })
+    .filter(Boolean)
+})
 
 // แถบพักเที่ยงไม่พาดทับคอลัมน์ของล่ามที่ลางาน
 const lunchSegments = computed(() => lunchSegmentsFor(props.staffSchedule))
@@ -218,8 +299,9 @@ const footerHint = computed(() => {
           :class="{
             'appointment-compact': entry.end - entry.start <= 30,
             'is-elapsed-full': isElapsedFull(entry, todayKey, now) && !(previewOverlay.active && Boolean(previewOverlay.movedFrom[entry.id])),
-            'is-preview-dim': previewOverlay.active && !previewOverlay.movedFrom[entry.id],
+            'is-preview-dim': previewOverlay.active && (!previewOverlay.movedFrom[entry.id] || (hoveredMoveId && hoveredMoveId !== entry.id)),
             'is-preview-moved': previewOverlay.active && Boolean(previewOverlay.movedFrom[entry.id]),
+            'is-preview-focused': previewOverlay.active && hoveredMoveId === entry.id,
             'is-just-moved': !previewOverlay.active && entry.id === lastMovedId,
           }"
           :data-status="displayStatus(entry)"
@@ -228,6 +310,8 @@ const footerHint = computed(() => {
           :style="{ gridRow: `${rowAt(entry.start)} / ${rowAt(entry.end)}` }"
           :aria-label="isMaskedForCustomer(entry) ? t('busyAria', { range: formatRange(entry.start, entry.end) }) : entryLabel(entry, todayKey, now)"
           @click="!isMaskedForCustomer(entry) && emit('inspect-entry', entry)"
+          @mouseenter="previewOverlay.active && previewOverlay.movedFrom[entry.id] && emit('hover-move', entry.id)"
+          @mouseleave="previewOverlay.active && previewOverlay.movedFrom[entry.id] && emit('hover-move', null)"
           @dragstart="roleMode === 'manager' && emit('drag-start', $event, entry)"
           @dragend="emit('drag-end')"
         >
@@ -274,6 +358,40 @@ const footerHint = computed(() => {
             </span>
           </template>
         </button>
+      </div>
+
+      <!-- เลเยอร์ลูกศรโค้งจากตำแหน่งเดิมไปยังตำแหน่งใหม่ระหว่างพรีวิว Auto-Balance -->
+      <div ref="arrowLayerRef" class="balance-arrows-layer" aria-hidden="true">
+        <svg
+          v-if="balanceArrows.length && layerSize.width > 0 && layerSize.height > 0"
+          class="balance-arrows-svg"
+          :width="layerSize.width"
+          :height="layerSize.height"
+          :viewBox="`0 0 ${layerSize.width} ${layerSize.height}`"
+        >
+          <g
+            v-for="arrow in balanceArrows"
+            :key="`arrow-${arrow.entryId}`"
+            class="balance-arrow-group"
+            :class="{
+              'is-focused': hoveredMoveId === arrow.entryId,
+              'is-muted': hoveredMoveId && hoveredMoveId !== arrow.entryId,
+            }"
+          >
+            <path :d="arrow.path" class="balance-arrow-halo" fill="none" />
+            <path :d="arrow.path" class="balance-arrow-line" fill="none" />
+            <circle :cx="arrow.x1" :cy="arrow.y1" r="4" class="balance-arrow-origin" />
+            <polygon
+              points="0,0 -10,-4.5 -8,0 -10,4.5"
+              :transform="`translate(${arrow.x2.toFixed(1)}, ${arrow.y2.toFixed(1)}) rotate(${arrow.angleDeg.toFixed(1)})`"
+              class="balance-arrow-head"
+            />
+            <g :transform="`translate(${arrow.labelX.toFixed(1)}, ${arrow.labelY.toFixed(1)})`">
+              <circle r="9.5" class="balance-arrow-badge-bg" />
+              <text text-anchor="middle" dominant-baseline="central" class="balance-arrow-badge-text">{{ arrow.index }}</text>
+            </g>
+          </g>
+        </svg>
       </div>
 
       <!-- เส้นคาดเวลาปัจจุบันต่อเนื่องตลอดทุกคอลัมน์ (อยู่เหนือการ์ด, วันลา และแถบพักเที่ยง) -->
@@ -570,7 +688,109 @@ const footerHint = computed(() => {
 
 .appointment-entry.is-preview-dim { opacity: 0.4; }
 .appointment-entry.is-preview-moved { border-color: #4f46e5; border-width: 1.5px; box-shadow: inset 3px 0 0 #4f46e5, 0 2px 8px rgb(79 70 229 / 0.16); z-index: 2; }
+.appointment-entry.is-preview-focused { border-color: #4338ca; border-width: 2px; box-shadow: inset 3px 0 0 #4338ca, 0 4px 14px rgb(79 70 229 / 0.32); z-index: 3; }
 .appointment-entry.is-just-moved { border-color: #059669; box-shadow: inset 3px 0 0 #059669, 0 2px 6px rgb(5 150 105 / 0.14); }
+
+/* === เลเยอร์เส้นลูกศรย้ายคิว Auto-Balance === */
+.balance-arrows-layer {
+  position: relative;
+  z-index: 3;
+  grid-column: 2 / -1;
+  grid-row: 2;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.balance-arrows-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.balance-arrow-group {
+  transition: opacity 0.16s ease;
+}
+
+.balance-arrow-group.is-muted {
+  opacity: 0.22;
+}
+
+.balance-arrow-halo {
+  stroke: rgb(255 255 255 / 0.88);
+  stroke-width: 5.5;
+  stroke-linecap: round;
+}
+
+.balance-arrow-line {
+  stroke: #4f46e5;
+  stroke-width: 2.25;
+  stroke-dasharray: 6 4;
+  stroke-linecap: round;
+}
+
+.balance-arrow-group.is-focused .balance-arrow-line {
+  stroke: #3730a3;
+  stroke-width: 3;
+  stroke-dasharray: none;
+}
+
+.balance-arrow-origin {
+  fill: #ffffff;
+  stroke: #4f46e5;
+  stroke-width: 2.25;
+}
+
+.balance-arrow-head {
+  fill: #4f46e5;
+}
+
+.balance-arrow-group.is-focused .balance-arrow-head {
+  fill: #3730a3;
+}
+
+.balance-arrow-badge-bg {
+  fill: #4f46e5;
+  stroke: #ffffff;
+  stroke-width: 2;
+}
+
+.balance-arrow-badge-text {
+  fill: #ffffff;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+:global(.customize-dark .balance-arrow-halo) {
+  stroke: rgb(15 22 36 / 0.85);
+}
+
+:global(.customize-dark .balance-arrow-line) {
+  stroke: #818cf8;
+}
+
+:global(.customize-dark .balance-arrow-group.is-focused .balance-arrow-line) {
+  stroke: #a5b4fc;
+}
+
+:global(.customize-dark .balance-arrow-origin) {
+  fill: #161d2f;
+  stroke: #818cf8;
+}
+
+:global(.customize-dark .balance-arrow-head) {
+  fill: #818cf8;
+}
+
+:global(.customize-dark .balance-arrow-group.is-focused .balance-arrow-head) {
+  fill: #a5b4fc;
+}
+
+:global(.customize-dark .balance-arrow-badge-bg) {
+  fill: #6366f1;
+  stroke: #161d2f;
+}
 
 .move-pill {
   position: absolute;

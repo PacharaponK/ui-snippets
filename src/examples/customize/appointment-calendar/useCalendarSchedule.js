@@ -244,27 +244,36 @@ export function useCalendarSchedule({ initialRole = 'manager', initialView = 'da
 
   const previewOverlay = computed(() => {
     if (!balancePreview.value || previewStage.value !== 'after') {
-      return { active: false, ghosts: [], movedFrom: {}, deltas: lastMove.value?.deltas ?? {} }
+      return { active: false, ghosts: [], moves: [], movedFrom: {}, deltas: lastMove.value?.deltas ?? {} }
     }
     const { moves, beforeHours, afterHours } = balancePreview.value
     const movedFrom = {}
-    const ghosts = moves.map(move => {
+    const ghosts = moves.map((move, idx) => {
       const fromFirst = staffMap[move.fromStaffId]?.name.split(' ')[0] ?? move.fromStaffId
       movedFrom[move.entryId] = fromFirst
       return {
         entryId: move.entryId,
+        index: idx + 1,
         staffId: move.fromStaffId,
         start: move.start,
         end: move.end,
         label: `${fromFirst} · ${formatRange(move.start, move.end)}`,
       }
     })
+    const arrowMoves = moves.map((move, idx) => ({
+      entryId: move.entryId,
+      index: idx + 1,
+      fromStaffId: move.fromStaffId,
+      toStaffId: move.toStaffId,
+      start: move.start,
+      end: move.end,
+    }))
     const deltas = {}
     for (const person of staff) {
       const diff = Math.round(((afterHours[person.id] ?? 0) - (beforeHours[person.id] ?? 0)) * 10) / 10
       if (diff !== 0) deltas[person.id] = diff
     }
-    return { active: moves.length > 0, ghosts, movedFrom, deltas }
+    return { active: moves.length > 0, ghosts, moves: arrowMoves, movedFrom, deltas }
   })
 
   const monthCells = computed(() => {

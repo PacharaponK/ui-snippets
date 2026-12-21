@@ -78,7 +78,12 @@ watch(() => props.date, next => {
 watch(selectedDate, value => emit('update:date', value))
 watch(roleMode, value => emit('update:role', value))
 watch(viewMode, value => emit('update:view', value))
-watch(() => Boolean(balancePreview.value), active => emit('update:balance-preview', active), { immediate: true })
+
+const hoveredMoveId = ref(null)
+watch(() => Boolean(balancePreview.value), active => {
+  if (!active) hoveredMoveId.value = null
+  emit('update:balance-preview', active)
+}, { immediate: true })
 
 const viewModes = computed(() => {
   const base = [
@@ -233,7 +238,12 @@ function deleteFromDetails(id) {
     </div>
 
     <div v-if="viewMode === 'day'" class="d-flex flex-column flex-lg-row min-w-0">
-      <AutoBalanceSidebar v-if="balancePreview" :preview="balancePreview" />
+      <AutoBalanceSidebar
+        v-if="balancePreview"
+        :preview="balancePreview"
+        :hovered-move-id="hoveredMoveId"
+        @hover-move="hoveredMoveId = $event"
+      />
       <div class="flex-fill min-w-0">
         <CalendarDayView
           :staff-schedule="staffSchedule"
@@ -245,6 +255,8 @@ function deleteFromDetails(id) {
           :current-customer-name="currentCustomerName"
           :last-moved-id="lastMove?.entryId ?? null"
           :preview-overlay="previewOverlay"
+          :hovered-move-id="hoveredMoveId"
+          @hover-move="hoveredMoveId = $event"
           @select-slot="openSlotDialog"
           @inspect-entry="inspectEntry"
           @drag-start="onDragStart"

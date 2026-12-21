@@ -7,7 +7,10 @@ import { formatHoursShort, localizeCalendarText } from './scheduleLayout'
 // === Props ===
 defineProps({
   preview: { type: Object, required: true },
+  hoveredMoveId: { type: Number, default: null },
 })
+
+const emit = defineEmits(['hover-move'])
 
 const t = createTranslator('AutoBalanceSidebar')
 
@@ -65,6 +68,9 @@ const fmtNum = (n) => (Number.isInteger(Math.round(n * 10) / 10) ? `${Math.round
           v-for="(move, index) in preview.moves"
           :key="move.entryId"
           class="move-card border rounded-3 p-2"
+          :class="{ 'is-hovered': hoveredMoveId === move.entryId }"
+          @mouseenter="emit('hover-move', move.entryId)"
+          @mouseleave="emit('hover-move', null)"
         >
           <div class="d-flex align-items-center gap-2 mb-1">
             <span class="d-inline-flex align-items-center justify-content-center rounded-circle text-white fw-bold flex-shrink-0" style="width: 1.15rem; height: 1.15rem; background: #4f46e5; font-size: 0.62rem">
@@ -95,6 +101,13 @@ const fmtNum = (n) => (Number.isInteger(Math.round(n * 10) / 10) ? `${Math.round
 .move-card {
   border-color: var(--cz-accent-border) !important;
   background: var(--cz-accent-soft);
+  transition: border-color 0.14s ease, box-shadow 0.14s ease, transform 0.14s ease;
+  cursor: pointer;
+}
+.move-card.is-hovered {
+  border-color: #4f46e5 !important;
+  box-shadow: 0 2px 10px rgb(79 70 229 / 0.22);
+  transform: translateY(-1px);
 }
 @media (max-width: 992px) {
   .balance-sidebar { width: 100%; border-right: 0 !important; border-bottom: 1px solid var(--cz-border); }
