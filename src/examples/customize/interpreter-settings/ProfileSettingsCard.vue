@@ -15,6 +15,8 @@ const props = defineProps({
   dirty: { type: Boolean, default: false },
   /** ข้อความเวลาอัปเดตล่าสุด */
   updatedLabel: { type: String, required: true },
+  /** กำลังบันทึกโปรไฟล์ (แสดง loading บนปุ่มบันทึก) */
+  saving: { type: Boolean, default: false },
 })
 
 const displayName = defineModel('displayName', { type: String, default: '' })
@@ -39,7 +41,8 @@ function handleFileChange(event) {
   const reader = new FileReader()
   reader.onload = () => {
     if (typeof reader.result === 'string') {
-      emit('upload-photo', reader.result)
+      // ส่งทั้ง Data URL (แสดงตัวอย่าง) และไฟล์จริง (สำหรับอัปโหลดขึ้น server)
+      emit('upload-photo', reader.result, file)
     }
   }
   reader.readAsDataURL(file)
@@ -164,7 +167,7 @@ function handleFileChange(event) {
 
     <!-- ปุ่มบันทึกและยกเลิกเต็มความกว้าง (สไตล์ Inspector Card) -->
     <div class="settings-card-footer border-top p-3 p-sm-4 d-flex flex-column gap-2">
-      <Button type="button" :label="t('saveBtn')" class="w-100" @click="emit('save')">
+      <Button type="button" :label="t('saveBtn')" class="w-100" :loading="saving" @click="emit('save')">
         <template #icon><i class="bi bi-check2 me-1" aria-hidden="true"></i></template>
       </Button>
       <Button

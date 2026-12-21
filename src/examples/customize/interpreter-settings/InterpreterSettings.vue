@@ -10,15 +10,19 @@ import ProfileSettingsCard from './ProfileSettingsCard.vue'
 import SpecialHolidaysCard from './SpecialHolidaysCard.vue'
 import {
   defaultActiveDelegation,
+  defaultFormValues,
   defaultLunchSlotId,
   defaultManagerProfile,
   defaultSpecialHolidays,
+  lunchSlotOptions,
 } from './settingsSeedData.js'
 import { useInterpreterSettings } from './useInterpreterSettings.js'
 
 const props = defineProps({
-  /** รหัสช่วงเวลาพักกลางวันเริ่มต้น ('slot-1' | 'slot-2' | 'slot-3') */
+  /** รหัสช่วงเวลาพักกลางวันที่ใช้งานอยู่ (ต้องตรงกับ id ใน lunchSlots) */
   initialLunchSlotId: { type: String, default: defaultLunchSlotId },
+  /** ตัวเลือกช่วงเวลาพักกลางวันทั้งหมด ({ id, round, start, end, minutes }[]) */
+  lunchSlots: { type: Array, default: () => lunchSlotOptions },
   /** รายการวันหยุดพิเศษเริ่มต้น */
   initialHolidays: { type: Array, default: () => defaultSpecialHolidays },
   /** ข้อมูลผู้จัดการชั่วคราวที่กำลังมีผล (ส่ง null หากยังไม่มี) */
@@ -27,22 +31,39 @@ const props = defineProps({
   initialProfile: { type: Object, default: () => defaultManagerProfile },
   /** รายชื่อล่ามที่สามารถมอบหมายเป็นผู้จัดการชั่วคราวได้ */
   staffList: { type: Array, default: () => staff },
+  /**
+   * ค่าเริ่มต้นของฟอร์ม ({ holidayDateKey, delegation: { staffId, startDateKey, endDateKey } })
+   * ค่า default เป็นข้อมูล demo — ใช้งานจริงส่ง {} เพื่อเริ่มฟอร์มว่าง
+   */
+  formDefaults: { type: Object, default: () => defaultFormValues },
+  /**
+   * ฟังก์ชัน async สำหรับบันทึกจริง (ไม่บังคับ) — ถ้าส่งมา หน้าจอจะรอผลก่อนอัปเดต
+   * และแสดงข้อความ "บันทึกไม่สำเร็จ" ถ้าฟังก์ชัน throw
+   * { saveLunchSlot, addHoliday, removeHoliday, saveDelegation, revokeDelegation, saveProfile }
+   */
+  actions: { type: Object, default: null },
 })
 
 const emit = defineEmits([
   'save-lunch-slot',
   'change-holidays',
+  'add-holiday',
+  'remove-holiday',
   'save-delegation',
+  'revoke-delegation',
   'save-profile',
+  'action-error',
 ])
 
 const t = createTranslator('InterpreterSettings')
 
 const {
   staffOptions,
+  lunchSlots,
   notice,
   noticeText,
   clearNotice,
+  pending,
   savedLunchSlotId,
   selectedLunchSlotId,
   isLunchDirty,
@@ -80,10 +101,17 @@ const {
   initialDelegation: props.initialDelegation,
   initialProfile: props.initialProfile,
   staffList: toRef(props, 'staffList'),
+  lunchSlots: toRef(props, 'lunchSlots'),
+  formDefaults: props.formDefaults,
+  actions: props.actions,
   onSaveLunchSlot: payload => emit('save-lunch-slot', payload),
   onChangeHolidays: payload => emit('change-holidays', payload),
+  onAddHoliday: payload => emit('add-holiday', payload),
+  onRemoveHoliday: payload => emit('remove-holiday', payload),
   onSaveDelegation: payload => emit('save-delegation', payload),
+  onRevokeDelegation: payload => emit('revoke-delegation', payload),
   onSaveProfile: payload => emit('save-profile', payload),
+  onActionError: payload => emit('action-error', payload),
 })
 </script>
 
@@ -100,6 +128,8 @@ const {
           :selected-id="selectedLunchSlotId"
           :saved-id="savedLunchSlotId"
           :dirty="isLunchDirty"
+          :slots="lunchSlots"
+          :saving="pending.lunch"
           @select="selectedLunchSlotId = $event"
           @save="saveLunchSlot"
         />
@@ -108,6 +138,8 @@ const {
           v-model:new-date="newHolidayDate"
           v-model:new-name="newHolidayName"
           :holidays="sortedHolidays"
+          :adding="pending.holidayAdd"
+          :removing-id="pending.holidayRemoveId"
           @add="addHoliday"
           @remove="removeHoliday"
         />
@@ -122,6 +154,7 @@ const {
           :active-days="activeDelegationDays"
           :staff-options="staffOptions"
           :duration-days="delegationDurationDays"
+          :saving="pending.delegation"
           @save="saveDelegation"
           @reset="resetDelegationForm"
           @revoke="revokeDelegation"
@@ -137,6 +170,7 @@ const {
           :active-swatch="activeSwatch"
           :dirty="isProfileDirty"
           :updated-label="updatedLabel"
+          :saving="pending.profile"
           @save="saveProfile"
           @cancel="cancelProfileDraft"
           @upload-photo="setProfilePhoto"

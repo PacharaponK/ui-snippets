@@ -21,8 +21,8 @@ export const SUPPORTED_THEMES = [
   { id: 'dark', label: 'Dark', icon: 'bi-moon-stars' },
 ]
 
-const THEME_STORAGE_KEY = 'ui-snippets:customize-theme'
-const LOCALE_STORAGE_KEY = 'ui-snippets:customize-locale'
+const THEME_STORAGE_KEY = 'interpreter-ui:theme'
+const LOCALE_STORAGE_KEY = 'interpreter-ui:locale'
 const VALID_LOCALES = new Set(['th', 'en', 'ja'])
 const VALID_THEMES = new Set(['light', 'dark'])
 

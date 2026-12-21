@@ -10,6 +10,13 @@ export const lunchSlotOptions = [
 
 export const defaultLunchSlotId = 'slot-2'
 
+// === ค่าเริ่มต้นของฟอร์ม (สำหรับ demo) ===
+// ใช้งานจริงส่ง :form-defaults="{}" เพื่อเริ่มฟอร์มว่าง (วันหยุด = วันนี้, ยังไม่เลือกผู้รับมอบหมาย)
+export const defaultFormValues = {
+  holidayDateKey: '2026-12-31',
+  delegation: { staffId: 'iris', startDateKey: '2026-12-01', endDateKey: '2026-12-05' },
+}
+
 // === วันหยุดพิเศษเริ่มต้น (ปี 2569 / 2026) ===
 export const defaultSpecialHolidays = [
   {
@@ -75,8 +82,11 @@ export const avatarColorSwatches = [
 ]
 
 // === Pure helpers ===
-export function getLunchSlotById(id) {
-  return lunchSlotOptions.find(opt => opt.id === id) ?? lunchSlotOptions[1]
+export function getLunchSlotById(id, slots = lunchSlotOptions) {
+  return slots.find(opt => opt.id === id)
+    ?? slots.find(opt => opt.id === defaultLunchSlotId)
+    ?? slots[0]
+    ?? null
 }
 
 export function formatLunchRange(slot) {

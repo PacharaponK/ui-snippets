@@ -20,6 +20,8 @@ const props = defineProps({
   staffOptions: { type: Array, required: true },
   /** จำนวนวันที่คำนวณจากช่วงวันที่ในฟอร์ม */
   durationDays: { type: Number, default: 0 },
+  /** กำลังบันทึกหรือยกเลิกการมอบหมาย (แสดง loading บนปุ่ม) */
+  saving: { type: Boolean, default: false },
 })
 
 const staffId = defineModel('staffId', { type: String, default: '' })
@@ -106,6 +108,7 @@ const selectedStaffOption = computed(() =>
           size="small"
           :label="t('revokeBtn')"
           class="btn-soft-danger flex-shrink-0"
+          :loading="saving"
           @click="emit('revoke')"
         />
       </div>
@@ -215,7 +218,7 @@ const selectedStaffOption = computed(() =>
       <span class="settings-footer-note min-w-0">{{ t('footerNote') }}</span>
       <div class="d-flex align-items-center gap-2 flex-shrink-0">
         <Button type="button" size="small" :label="t('clearBtn')" class="btn-plain" @click="emit('reset')" />
-        <Button type="button" size="small" :label="t('saveBtn')" @click="emit('save')">
+        <Button type="button" size="small" :label="t('saveBtn')" :loading="saving" @click="emit('save')">
           <template #icon><i class="bi bi-check2 me-1" aria-hidden="true"></i></template>
         </Button>
       </div>

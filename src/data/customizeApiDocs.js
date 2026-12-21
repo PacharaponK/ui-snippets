@@ -481,52 +481,116 @@ import InterpreterFeedback from './interpreter-feedback/InterpreterFeedback.vue'
 
   'interpreter-settings': {
     mode: 'props',
-    modeNote: 'ส่งค่าตั้งต้นทั้ง 4 ส่วนผ่าน props ได้ทันที และรับค่าที่บันทึกผ่าน events รายส่วน (@save-lunch-slot, @change-holidays, @save-delegation, @save-profile)',
+    modeNote: 'ส่งข้อมูลจริงทั้ง 4 ส่วนผ่าน props และส่งฟังก์ชันบันทึก (เรียก API) ผ่าน :actions — หน้าจอจะรอผลก่อนอัปเดต และแสดง "บันทึกไม่สำเร็จ" ถ้าฟังก์ชัน throw',
     props: {
-      initialLunchSlotId: { type: "'slot-1' | 'slot-2' | 'slot-3'", defaultLabel: "'slot-2'" },
+      initialLunchSlotId: { type: 'string', defaultLabel: "'slot-2'" },
+      lunchSlots: { type: 'LunchSlot[]', defaultLabel: 'lunchSlotOptions' },
       initialHolidays: { type: 'SpecialHoliday[]', defaultLabel: 'defaultSpecialHolidays' },
       initialDelegation: { type: 'ActingDelegation | null', defaultLabel: 'defaultActiveDelegation' },
       initialProfile: { type: 'ManagerProfile', defaultLabel: 'defaultManagerProfile' },
       staffList: { type: 'StaffMember[]', defaultLabel: 'staff' },
+      formDefaults: { type: '{ holidayDateKey?, delegation? }', defaultLabel: 'defaultFormValues (demo)' },
+      actions: { type: 'SettingsActions | null', defaultLabel: 'null' },
     },
     emits: {
       'save-lunch-slot': {
         payload: '{ slotId, start, end, minutes }',
-        description: 'ส่งช่วงเวลาพักกลางวันที่บันทึกใหม่',
+        description: 'บันทึกช่วงเวลาพักกลางวันสำเร็จ',
+      },
+      'add-holiday': {
+        payload: 'SpecialHoliday',
+        description: 'เพิ่มวันหยุดพิเศษสำเร็จ (รวม id ที่ actions.addHoliday คืนมา)',
+      },
+      'remove-holiday': {
+        payload: 'SpecialHoliday',
+        description: 'ลบวันหยุดพิเศษสำเร็จ',
       },
       'change-holidays': {
         payload: 'SpecialHoliday[]',
-        description: 'ส่งรายการวันหยุดพิเศษล่าสุดทุกครั้งที่เพิ่มหรือลบ',
+        description: 'รายการวันหยุดพิเศษล่าสุดทุกครั้งที่เพิ่มหรือลบ',
       },
       'save-delegation': {
         payload: 'ActingDelegation | null',
-        description: 'ส่งข้อมูลการมอบหมายผู้จัดการชั่วคราว (หรือ null เมื่อยกเลิก)',
+        description: 'บันทึกการมอบหมายผู้จัดการชั่วคราวสำเร็จ (null เมื่อยกเลิก)',
+      },
+      'revoke-delegation': {
+        payload: 'ActingDelegation',
+        description: 'ยกเลิกการมอบหมายสำเร็จ (ส่งข้อมูลเดิมที่ถูกยกเลิก)',
       },
       'save-profile': {
         payload: 'ManagerProfile',
-        description: 'ส่งข้อมูลโปรไฟล์ที่บันทึก (ชื่อแสดงผล, สีอวาตาร์, รูปโปรไฟล์)',
+        description: 'บันทึกโปรไฟล์สำเร็จ (ชื่อแสดงผล, สีอวาตาร์, รูปโปรไฟล์)',
+      },
+      'action-error': {
+        payload: '{ action, payload, error }',
+        description: 'ฟังก์ชันใน actions throw (ใช้ log หรือแจ้งเตือนเพิ่มเติม)',
       },
     },
     usageWithProps: `<script setup>
+import { ref, onMounted } from 'vue'
 import InterpreterSettings from './interpreter-settings/InterpreterSettings.vue'
+import * as settingsService from './services/settingsService.js'
 
-function onSaveLunch(slot) {
-  console.log('lunch slot:', slot)
+const data = ref(null)
+onMounted(async () => { data.value = await settingsService.fetchSettings() })
+
+// แต่ละฟังก์ชันเรียก API และ throw เมื่อผิดพลาด
+const actions = {
+  saveLunchSlot: settingsService.saveLunchSlot,
+  addHoliday: settingsService.addHoliday,       // คืน { id } ที่ได้จาก DB
+  removeHoliday: settingsService.removeHoliday,
+  saveDelegation: settingsService.saveDelegation,
+  revokeDelegation: settingsService.revokeDelegation,
+  saveProfile: settingsService.saveProfile,     // payload มี photoFile, คืน { photoUrl }
 }
 </script>
 
 <template>
+  <!-- รอข้อมูลก่อน เพราะ component อ่านค่า initial-* ครั้งเดียวตอนสร้าง -->
   <InterpreterSettings
-    initial-lunch-slot-id="slot-2"
-    @save-lunch-slot="onSaveLunch"
+    v-if="data"
+    :initial-lunch-slot-id="data.lunchSlotId"
+    :lunch-slots="data.lunchSlots"
+    :initial-holidays="data.holidays"
+    :initial-delegation="data.delegation"
+    :initial-profile="data.profile"
+    :staff-list="data.staff"
+    :form-defaults="{}"
+    :actions="actions"
   />
 </template>`,
     notes: [
-      'รองรับช่วงเวลาพักกลางวัน 3 รอบ (40 นาที): 11.50–12.30, 12.00–12.40 และ 12.10–12.50',
-      'รองรับอัปโหลดรูปโปรไฟล์จริงในเบราว์เซอร์ (FileReader Data URL) และสลับสีอวาตาร์เริ่มต้น',
+      'ค่า default ของทุก prop เป็นข้อมูล demo — ใช้งานจริงให้ส่งข้อมูลจาก API เข้าไปทุกตัว และส่ง :form-defaults="{}" เพื่อเริ่มฟอร์มว่าง',
+      'ระหว่างรอ actions ปุ่มที่เกี่ยวข้องจะแสดง loading และกดซ้ำไม่ได้',
+      'เลือกรูปโปรไฟล์แล้วแสดงตัวอย่างทันที (Data URL) และส่งไฟล์จริงไปที่ actions.saveProfile ใน payload.photoFile',
       'รองรับ Dark Theme (.customize-dark) และ 3 ภาษา (TH / EN / JA) เต็มรูปแบบ',
     ],
     dataShapes: [
+      {
+        name: 'LunchSlot',
+        file: 'interpreter-settings/settingsSeedData.js',
+        summary: 'ตัวเลือกช่วงเวลาพักกลางวัน 1 รอบ',
+        example: `{
+  id: 'slot-2',
+  round: 2,
+  start: '12.00',
+  end: '12.40',
+  minutes: 40,
+}`,
+      },
+      {
+        name: 'SettingsActions',
+        file: 'interpreter-settings/useInterpreterSettings.js',
+        summary: 'ฟังก์ชัน async สำหรับบันทึกจริง (ส่งเฉพาะตัวที่ต้องการ) — throw เมื่อผิดพลาด',
+        example: `{
+  saveLunchSlot: async ({ slotId, start, end, minutes }) => {},
+  addHoliday: async ({ dateKey, name }) => ({ id }),        // คืน id จริง
+  removeHoliday: async ({ id, dateKey, name }) => {},
+  saveDelegation: async ({ staffId, startDateKey, endDateKey, note }) => ({ id }),
+  revokeDelegation: async (delegation) => {},
+  saveProfile: async ({ displayName, avatarColorId, photoUrl, photoFile }) => ({ photoUrl }),
+}`,
+      },
       {
         name: 'SpecialHoliday',
         file: 'interpreter-settings/settingsSeedData.js',

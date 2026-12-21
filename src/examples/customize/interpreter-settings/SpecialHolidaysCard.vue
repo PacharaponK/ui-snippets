@@ -11,6 +11,10 @@ import { formatHolidayDateBadge, resolveLocalizedText } from './settingsSeedData
 const props = defineProps({
   /** รายการวันหยุดพิเศษที่เรียงตามวันที่แล้ว */
   holidays: { type: Array, required: true },
+  /** กำลังบันทึกวันหยุดใหม่ (แสดง loading บนปุ่มเพิ่ม) */
+  adding: { type: Boolean, default: false },
+  /** id ของวันหยุดที่กำลังลบ (แสดง loading บนปุ่มลบ) */
+  removingId: { type: String, default: '' },
 })
 
 const newDate = defineModel('newDate', { type: [Date, null], default: null })
@@ -67,7 +71,7 @@ const localizedHolidays = computed(() =>
         class="flex-fill min-w-0"
         :aria-label="t('nameAria')"
       />
-      <Button type="submit" size="small" :label="t('addBtn')" class="holiday-add-btn flex-shrink-0">
+      <Button type="submit" size="small" :label="t('addBtn')" :loading="adding" class="holiday-add-btn flex-shrink-0">
         <template #icon><i class="bi bi-plus-lg me-1" aria-hidden="true"></i></template>
       </Button>
     </form>
@@ -93,6 +97,8 @@ const localizedHolidays = computed(() =>
             size="small"
             class="holiday-del-btn flex-shrink-0"
             :aria-label="t('deleteAria', { name: item.displayName })"
+            :loading="removingId === item.id"
+            :disabled="Boolean(removingId) && removingId !== item.id"
             @click="emit('remove', item.id)"
           >
             <template #icon><i class="bi bi-trash3" aria-hidden="true"></i></template>

@@ -675,7 +675,8 @@
     "delegationRevokedNotice": "Revoked acting manager delegation for {name}.",
     "profileNameRequired": "Please enter a display name.",
     "profileSavedNotice": "Saved profile for {name}.",
-    "updatedJustNow": "Today {time}"
+    "updatedJustNow": "Today {time}",
+    "actionFailedNotice": "Could not save. Please try again."
   },
   "LunchSlotCard": {
     "heading": "Lunch Slot",

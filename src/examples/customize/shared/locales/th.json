@@ -675,7 +675,8 @@
     "delegationRevokedNotice": "ยกเลิกการมอบหมายผู้จัดการชั่วคราวของ {name} แล้ว",
     "profileNameRequired": "กรุณาระบุชื่อที่จะแสดงผล",
     "profileSavedNotice": "บันทึกโปรไฟล์ของ {name} เรียบร้อยแล้ว",
-    "updatedJustNow": "วันนี้ {time} น."
+    "updatedJustNow": "วันนี้ {time} น.",
+    "actionFailedNotice": "บันทึกไม่สำเร็จ กรุณาลองใหม่อีกครั้ง"
   },
   "LunchSlotCard": {
     "heading": "จัดการเวลาพักกลางวัน",

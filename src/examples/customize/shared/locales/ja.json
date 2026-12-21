@@ -675,7 +675,8 @@
     "delegationRevokedNotice": "{name} の一時管理者委任を取り消しました",
     "profileNameRequired": "表示名を入力してください",
     "profileSavedNotice": "{name} のプロフィールを保存しました",
-    "updatedJustNow": "本日 {time}"
+    "updatedJustNow": "本日 {time}",
+    "actionFailedNotice": "保存できませんでした。もう一度お試しください。"
   },
   "LunchSlotCard": {
     "heading": "昼休み枠の管理",

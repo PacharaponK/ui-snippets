@@ -1,4 +1,4 @@
-import { computed, ref } from 'vue'
+import { computed, reactive, ref, unref } from 'vue'
 import { createTranslator, customizeLocale } from '../shared/customizeLocale.js'
 import { parseDateKey } from '../shared/dateUtils.js'
 import { staff } from '../shared/scheduleData.js'
@@ -6,21 +6,38 @@ import {
   avatarColorSwatches,
   calculateInclusiveDays,
   defaultActiveDelegation,
+  defaultFormValues,
   defaultLunchSlotId,
   defaultManagerProfile,
   defaultSpecialHolidays,
   formatLunchRange,
   getLunchSlotById,
+  lunchSlotOptions,
   normalizeDateKey,
   resolveLocalizedText,
   validateDelegationRange,
 } from './settingsSeedData.js'
 
+/**
+ * State และการทำงานของหน้า Settings
+ *
+ * options (ทุกตัวไม่บังคับ):
+ * - initialLunchSlotId, initialHolidays, initialDelegation, initialProfile: ค่าตั้งต้น
+ * - staffList (ref | array), lunchSlots (ref | array): ข้อมูลตัวเลือก
+ * - formDefaults: ค่าเริ่มต้นของฟอร์ม ({ holidayDateKey, delegation: { staffId, startDateKey, endDateKey } })
+ * - actions: ฟังก์ชัน async สำหรับบันทึกจริง (เช่นเรียก API) ถ้าส่งมา จะรอผลก่อนอัปเดตหน้าจอ
+ *   ถ้า throw จะไม่อัปเดตหน้าจอและแสดงข้อความ "บันทึกไม่สำเร็จ"
+ *   { saveLunchSlot, addHoliday, removeHoliday, saveDelegation, revokeDelegation, saveProfile }
+ * - onSaveLunchSlot, onChangeHolidays, onAddHoliday, onRemoveHoliday, onSaveDelegation,
+ *   onRevokeDelegation, onSaveProfile, onActionError: callback หลังทำสำเร็จ / เมื่อผิดพลาด
+ */
 export function useInterpreterSettings(options = {}) {
   const t = createTranslator('InterpreterSettings')
 
-  const staffOptions = computed(() => options.staffList?.value ?? staff)
+  const staffOptions = computed(() => unref(options.staffList) ?? staff)
   const staffById = computed(() => Object.fromEntries(staffOptions.value.map(person => [person.id, person])))
+  const lunchSlots = computed(() => unref(options.lunchSlots) ?? lunchSlotOptions)
+  const formDefaults = options.formDefaults ?? defaultFormValues
 
   // === ข้อความแจ้งเตือนกลาง ===
   const notice = ref(null)
@@ -34,32 +51,70 @@ export function useInterpreterSettings(options = {}) {
     notice.value ? t(notice.value.key, notice.value.params) : ''
   ))
 
+  // === สถานะกำลังบันทึก (ใช้แสดง loading บนปุ่ม) ===
+  const pending = reactive({
+    lunch: false,
+    holidayAdd: false,
+    holidayRemoveId: '',
+    delegation: false,
+    profile: false,
+  })
+
+  /**
+   * เรียก action ภายนอก (ถ้ามี) และจับข้อผิดพลาด
+   * คืนค่า { ok, result } โดย result คือค่าที่ action คืนกลับมา
+   */
+  async function runAction(name, payload) {
+    const action = options.actions?.[name]
+    if (typeof action !== 'function') return { ok: true, result: undefined }
+    try {
+      return { ok: true, result: await action(payload) }
+    } catch (error) {
+      showNotice('error', 'actionFailedNotice')
+      options.onActionError?.({ action: name, payload, error })
+      return { ok: false, result: undefined }
+    }
+  }
+
   // === 1. จัดการเวลาพักกลางวัน (Lunch Slot) ===
   const savedLunchSlotId = ref(options.initialLunchSlotId ?? defaultLunchSlotId)
   const selectedLunchSlotId = ref(savedLunchSlotId.value)
 
-  const savedLunchSlot = computed(() => getLunchSlotById(savedLunchSlotId.value))
+  const savedLunchSlot = computed(() => getLunchSlotById(savedLunchSlotId.value, lunchSlots.value))
   const isLunchDirty = computed(() => selectedLunchSlotId.value !== savedLunchSlotId.value)
 
-  function saveLunchSlot() {
-    savedLunchSlotId.value = selectedLunchSlotId.value
-    const slot = savedLunchSlot.value
+  async function saveLunchSlot() {
+    if (pending.lunch) return false
+    const slot = getLunchSlotById(selectedLunchSlotId.value, lunchSlots.value)
+    if (!slot) return false
+    const payload = { slotId: slot.id, start: slot.start, end: slot.end, minutes: slot.minutes }
+
+    pending.lunch = true
+    const { ok } = await runAction('saveLunchSlot', payload)
+    pending.lunch = false
+    if (!ok) return false
+
+    savedLunchSlotId.value = slot.id
     showNotice('success', 'lunchSavedNotice', { range: formatLunchRange(slot) })
-    options.onSaveLunchSlot?.({ slotId: slot.id, start: slot.start, end: slot.end, minutes: slot.minutes })
+    options.onSaveLunchSlot?.(payload)
+    return true
   }
 
   // === 2. จัดการวันหยุดพิเศษ (Special Holidays) ===
   const holidays = ref(
     (options.initialHolidays ?? defaultSpecialHolidays).map(item => ({ ...item })),
   )
-  const newHolidayDate = ref(parseDateKey('2026-12-31'))
+  const newHolidayDate = ref(
+    formDefaults.holidayDateKey ? parseDateKey(formDefaults.holidayDateKey) : new Date(),
+  )
   const newHolidayName = ref('')
 
   const sortedHolidays = computed(() =>
     [...holidays.value].sort((a, b) => a.dateKey.localeCompare(b.dateKey)),
   )
 
-  function addHoliday() {
+  async function addHoliday() {
+    if (pending.holidayAdd) return false
     const key = normalizeDateKey(newHolidayDate.value)
     const trimmedName = newHolidayName.value.trim()
     if (!key || !trimmedName) {
@@ -70,24 +125,41 @@ export function useInterpreterSettings(options = {}) {
       showNotice('warn', 'holidayDuplicateNotice')
       return false
     }
+
+    pending.holidayAdd = true
+    const { ok, result } = await runAction('addHoliday', { dateKey: key, name: trimmedName })
+    pending.holidayAdd = false
+    if (!ok) return false
+
+    // ถ้า action คืนข้อมูลที่บันทึกแล้ว (เช่นมี id จริงจาก DB) ให้ใช้ค่านั้น
     const created = {
       id: `hol-${key}-${Date.now()}`,
       dateKey: key,
       name: trimmedName,
+      ...(result && typeof result === 'object' ? result : {}),
     }
     holidays.value = [...holidays.value, created]
     newHolidayName.value = ''
     showNotice('success', 'holidayAddedNotice', { name: trimmedName })
+    options.onAddHoliday?.(created)
     options.onChangeHolidays?.(sortedHolidays.value)
     return true
   }
 
-  function removeHoliday(id) {
+  async function removeHoliday(id) {
     const target = holidays.value.find(item => item.id === id)
-    if (!target) return
+    if (!target || pending.holidayRemoveId) return false
+
+    pending.holidayRemoveId = id
+    const { ok } = await runAction('removeHoliday', { ...target })
+    pending.holidayRemoveId = ''
+    if (!ok) return false
+
     holidays.value = holidays.value.filter(item => item.id !== id)
     showNotice('info', 'holidayRemovedNotice', { name: resolveLocalizedText(target.name) })
+    options.onRemoveHoliday?.(target)
     options.onChangeHolidays?.(sortedHolidays.value)
+    return true
   }
 
   // === 3. มอบหมายผู้จัดการชั่วคราว (Acting Manager Delegation) ===
@@ -97,10 +169,11 @@ export function useInterpreterSettings(options = {}) {
       : { ...(options.initialDelegation ?? defaultActiveDelegation) },
   )
 
-  const delegationStaffId = ref('iris')
+  const delegationDraft = formDefaults.delegation ?? {}
+  const delegationStaffId = ref(delegationDraft.staffId ?? '')
   const delegationNote = ref('')
-  const delegationStartDate = ref(parseDateKey('2026-12-01'))
-  const delegationEndDate = ref(parseDateKey('2026-12-05'))
+  const delegationStartDate = ref(delegationDraft.startDateKey ? parseDateKey(delegationDraft.startDateKey) : null)
+  const delegationEndDate = ref(delegationDraft.endDateKey ? parseDateKey(delegationDraft.endDateKey) : null)
 
   const delegationDurationDays = computed(() =>
     calculateInclusiveDays(delegationStartDate.value, delegationEndDate.value),
@@ -125,7 +198,8 @@ export function useInterpreterSettings(options = {}) {
     delegationEndDate.value = null
   }
 
-  function saveDelegation() {
+  async function saveDelegation() {
+    if (pending.delegation) return false
     const err = validateDelegationRange(
       delegationStaffId.value,
       delegationStartDate.value,
@@ -136,12 +210,19 @@ export function useInterpreterSettings(options = {}) {
       return false
     }
     const person = staffById.value[delegationStaffId.value]
-    const next = {
+    const draft = {
       staffId: delegationStaffId.value,
       startDateKey: normalizeDateKey(delegationStartDate.value),
       endDateKey: normalizeDateKey(delegationEndDate.value),
       note: delegationNote.value.trim(),
     }
+
+    pending.delegation = true
+    const { ok, result } = await runAction('saveDelegation', draft)
+    pending.delegation = false
+    if (!ok) return false
+
+    const next = { ...draft, ...(result && typeof result === 'object' ? result : {}) }
     activeDelegation.value = next
     showNotice('success', 'delegationSavedNotice', {
       name: person?.name ?? next.staffId,
@@ -151,12 +232,21 @@ export function useInterpreterSettings(options = {}) {
     return true
   }
 
-  function revokeDelegation() {
-    if (!activeDelegation.value) return
+  async function revokeDelegation() {
+    if (!activeDelegation.value || pending.delegation) return false
+    const previous = { ...activeDelegation.value }
     const prevName = activeDelegationStaff.value?.name ?? ''
+
+    pending.delegation = true
+    const { ok } = await runAction('revokeDelegation', previous)
+    pending.delegation = false
+    if (!ok) return false
+
     activeDelegation.value = null
     showNotice('info', 'delegationRevokedNotice', { name: prevName })
+    options.onRevokeDelegation?.(previous)
     options.onSaveDelegation?.(null)
+    return true
   }
 
   // === 4. จัดการโปรไฟล์ (Profile Settings) ===
@@ -165,6 +255,7 @@ export function useInterpreterSettings(options = {}) {
   const draftDisplayName = ref(baseProfile.displayName)
   const draftAvatarColorId = ref(baseProfile.avatarColorId || 'emerald')
   const draftPhotoUrl = ref(baseProfile.photoUrl || '')
+  const draftPhotoFile = ref(null)
   const lastUpdatedAt = ref(null)
 
   const activeSwatch = computed(() =>
@@ -174,7 +265,7 @@ export function useInterpreterSettings(options = {}) {
   const isProfileDirty = computed(() => (
     draftDisplayName.value.trim() !== savedProfile.value.displayName
     || draftAvatarColorId.value !== savedProfile.value.avatarColorId
-    || draftPhotoUrl.value !== savedProfile.value.photoUrl
+    || draftPhotoUrl.value !== (savedProfile.value.photoUrl || '')
   ))
 
   const updatedLabel = computed(() => {
@@ -186,35 +277,58 @@ export function useInterpreterSettings(options = {}) {
     return t('updatedJustNow', { time: hhmm })
   })
 
-  function setProfilePhoto(dataUrl) {
+  /** dataUrl ใช้แสดงตัวอย่างรูป / file คือไฟล์จริงสำหรับอัปโหลดขึ้น server */
+  function setProfilePhoto(dataUrl, file = null) {
     draftPhotoUrl.value = dataUrl || ''
+    draftPhotoFile.value = file
   }
 
   function removeProfilePhoto() {
     draftPhotoUrl.value = ''
+    draftPhotoFile.value = null
   }
 
   function cancelProfileDraft() {
     draftDisplayName.value = savedProfile.value.displayName
     draftAvatarColorId.value = savedProfile.value.avatarColorId
-    draftPhotoUrl.value = savedProfile.value.photoUrl
+    draftPhotoUrl.value = savedProfile.value.photoUrl || ''
+    draftPhotoFile.value = null
   }
 
-  function saveProfile() {
+  async function saveProfile() {
+    if (pending.profile) return false
     const cleanName = draftDisplayName.value.trim()
     if (!cleanName) {
       showNotice('warn', 'profileNameRequired')
       return false
     }
+    const payload = {
+      displayName: cleanName,
+      avatarColorId: draftAvatarColorId.value,
+      photoUrl: draftPhotoUrl.value,
+      photoFile: draftPhotoFile.value,
+    }
+
+    pending.profile = true
+    const { ok, result } = await runAction('saveProfile', payload)
+    pending.profile = false
+    if (!ok) return false
+
+    // action คืน { photoUrl } (URL จริงหลังอัปโหลด) หรือข้อมูลโปรไฟล์ที่บันทึกแล้วได้
+    const serverProfile = result && typeof result === 'object' ? result : {}
     savedProfile.value = {
       ...savedProfile.value,
       displayName: cleanName,
       avatarColorId: draftAvatarColorId.value,
       photoUrl: draftPhotoUrl.value,
+      ...serverProfile,
     }
-    draftDisplayName.value = cleanName
+    draftDisplayName.value = savedProfile.value.displayName
+    draftAvatarColorId.value = savedProfile.value.avatarColorId
+    draftPhotoUrl.value = savedProfile.value.photoUrl || ''
+    draftPhotoFile.value = null
     lastUpdatedAt.value = new Date()
-    showNotice('success', 'profileSavedNotice', { name: cleanName })
+    showNotice('success', 'profileSavedNotice', { name: savedProfile.value.displayName })
     options.onSaveProfile?.({ ...savedProfile.value })
     return true
   }
@@ -222,9 +336,11 @@ export function useInterpreterSettings(options = {}) {
   return {
     staffOptions,
     staffById,
+    lunchSlots,
     notice,
     noticeText,
     clearNotice,
+    pending,
     // Lunch Slot
     savedLunchSlotId,
     selectedLunchSlotId,
@@ -255,6 +371,7 @@ export function useInterpreterSettings(options = {}) {
     draftDisplayName,
     draftAvatarColorId,
     draftPhotoUrl,
+    draftPhotoFile,
     activeSwatch,
     isProfileDirty,
     updatedLabel,

@@ -2,15 +2,19 @@
 import Button from 'primevue/button'
 import Tag from 'primevue/tag'
 import { createTranslator } from '../shared/customizeLocale.js'
-import { formatLunchRange, lunchSlotOptions } from './settingsSeedData.js'
+import { formatLunchRange, getLunchSlotById, lunchSlotOptions } from './settingsSeedData.js'
 
-defineProps({
+const props = defineProps({
+  /** ตัวเลือกช่วงเวลาพักกลางวัน ({ id, round, start, end, minutes }[]) */
+  slots: { type: Array, default: () => lunchSlotOptions },
   /** รหัสช่วงเวลาพักกลางวันที่กำลังเลือก */
   selectedId: { type: String, required: true },
   /** รหัสช่วงเวลาพักกลางวันที่บันทึกใช้งานอยู่ */
   savedId: { type: String, required: true },
   /** มีการเปลี่ยนค่าที่ยังไม่บันทึกหรือไม่ */
   dirty: { type: Boolean, default: false },
+  /** กำลังบันทึก (แสดง loading บนปุ่ม) */
+  saving: { type: Boolean, default: false },
 })
 
 const emit = defineEmits(['select', 'save'])
@@ -18,8 +22,8 @@ const emit = defineEmits(['select', 'save'])
 const t = createTranslator('LunchSlotCard')
 
 function savedRangeText(savedId) {
-  const slot = lunchSlotOptions.find(opt => opt.id === savedId) ?? lunchSlotOptions[1]
-  return formatLunchRange(slot)
+  const slot = getLunchSlotById(savedId, props.slots)
+  return slot ? formatLunchRange(slot) : ''
 }
 </script>
 
@@ -39,7 +43,7 @@ function savedRangeText(savedId) {
       </div>
 
       <div class="row row-cols-1 row-cols-md-3 g-3" role="radiogroup" :aria-label="t('heading')">
-        <div v-for="opt in lunchSlotOptions" :key="opt.id" class="col">
+        <div v-for="opt in slots" :key="opt.id" class="col">
           <button
             type="button"
             role="radio"
@@ -76,6 +80,7 @@ function savedRangeText(savedId) {
         size="small"
         :label="t('saveBtn')"
         :disabled="!dirty && selectedId === savedId"
+        :loading="saving"
         @click="emit('save')"
       >
         <template #icon><i class="bi bi-check2 me-1" aria-hidden="true"></i></template>

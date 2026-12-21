@@ -33,7 +33,7 @@ test('calculateInclusiveDays and validateDelegationRange check inclusive day cou
   assert.equal(extractInitials('Maya Patel'), 'MP')
 })
 
-test('useInterpreterSettings manages lunch slot, special holidays, delegation, and profile', () => {
+test('useInterpreterSettings manages lunch slot, special holidays, delegation, and profile', async () => {
   setCustomizeLocale('th')
   let savedLunch = null
   let savedProfile = null
@@ -45,7 +45,7 @@ test('useInterpreterSettings manages lunch slot, special holidays, delegation, a
   // Lunch slot update
   state.selectedLunchSlotId.value = 'slot-1'
   assert.equal(state.isLunchDirty.value, true)
-  state.saveLunchSlot()
+  assert.equal(await state.saveLunchSlot(), true)
   assert.equal(state.savedLunchSlotId.value, 'slot-1')
   assert.equal(savedLunch.start, '11.50')
   assert.equal(savedLunch.end, '12.30')
@@ -54,16 +54,16 @@ test('useInterpreterSettings manages lunch slot, special holidays, delegation, a
   const beforeCount = state.holidays.value.length
   state.newHolidayDate.value = parseDateKey('2026-12-31')
   state.newHolidayName.value = 'วันสิ้นปี'
-  assert.equal(state.addHoliday(), true)
+  assert.equal(await state.addHoliday(), true)
   assert.equal(state.holidays.value.length, beforeCount + 1)
 
   // Duplicate date rejected
   state.newHolidayDate.value = parseDateKey('2026-12-31')
   state.newHolidayName.value = 'ซ้ำ'
-  assert.equal(state.addHoliday(), false)
+  assert.equal(await state.addHoliday(), false)
 
   const added = state.holidays.value.find(h => h.dateKey === '2026-12-31')
-  state.removeHoliday(added.id)
+  assert.equal(await state.removeHoliday(added.id), true)
   assert.equal(state.holidays.value.length, beforeCount)
 
   // Delegation assign & revoke
@@ -71,17 +71,109 @@ test('useInterpreterSettings manages lunch slot, special holidays, delegation, a
   state.delegationStartDate.value = parseDateKey('2026-12-01')
   state.delegationEndDate.value = parseDateKey('2026-12-05')
   state.delegationNote.value = 'ประชุมประจำปี'
-  assert.equal(state.saveDelegation(), true)
+  assert.equal(await state.saveDelegation(), true)
   assert.equal(state.activeDelegation.value.staffId, 'iris')
   assert.equal(state.activeDelegationDays.value, 5)
-  state.revokeDelegation()
+  assert.equal(await state.revokeDelegation(), true)
   assert.equal(state.activeDelegation.value, null)
 
   // Profile update & reset
   state.draftDisplayName.value = 'Maya P.'
   state.draftAvatarColorId.value = 'indigo'
   assert.equal(state.isProfileDirty.value, true)
-  assert.equal(state.saveProfile(), true)
+  assert.equal(await state.saveProfile(), true)
   assert.equal(savedProfile.displayName, 'Maya P.')
   assert.equal(savedProfile.avatarColorId, 'indigo')
+})
+
+test('useInterpreterSettings waits for async actions and uses values returned by the server', async () => {
+  setCustomizeLocale('th')
+  const calls = []
+  const state = useInterpreterSettings({
+    initialHolidays: [],
+    initialDelegation: null,
+    staffList: [{ id: 'u1', name: 'Ann Lee' }],
+    lunchSlots: [
+      { id: 'a', round: 1, start: '11.30', end: '12.30', minutes: 60 },
+      { id: 'b', round: 2, start: '12.30', end: '13.30', minutes: 60 },
+    ],
+    initialLunchSlotId: 'a',
+    formDefaults: {},
+    actions: {
+      saveLunchSlot: async payload => { calls.push(['lunch', payload]) },
+      addHoliday: async payload => ({ id: 'db-42', ...payload }),
+      removeHoliday: async payload => { calls.push(['remove', payload.id]) },
+      saveDelegation: async payload => ({ id: 'del-7', ...payload }),
+      revokeDelegation: async payload => { calls.push(['revoke', payload.id]) },
+      saveProfile: async payload => {
+        calls.push(['profile', payload.photoFile?.name ?? null])
+        return { photoUrl: 'https://cdn.example/p.png' }
+      },
+    },
+  })
+
+  // ฟอร์มว่างเมื่อส่ง formDefaults = {}
+  assert.equal(state.delegationStaffId.value, '')
+  assert.equal(state.delegationStartDate.value, null)
+  assert.ok(state.newHolidayDate.value instanceof Date)
+
+  // ตัวเลือกพักกลางวันจากภายนอก
+  assert.equal(state.savedLunchSlot.value.start, '11.30')
+  state.selectedLunchSlotId.value = 'b'
+  assert.equal(await state.saveLunchSlot(), true)
+  assert.deepEqual(calls.shift(), ['lunch', { slotId: 'b', start: '12.30', end: '13.30', minutes: 60 }])
+
+  // ใช้ id จริงที่ server คืนมา
+  state.newHolidayDate.value = parseDateKey('2027-01-02')
+  state.newHolidayName.value = 'Bridge holiday'
+  assert.equal(await state.addHoliday(), true)
+  assert.equal(state.holidays.value[0].id, 'db-42')
+  assert.equal(await state.removeHoliday('db-42'), true)
+  assert.deepEqual(calls.shift(), ['remove', 'db-42'])
+
+  state.delegationStaffId.value = 'u1'
+  state.delegationStartDate.value = parseDateKey('2027-01-04')
+  state.delegationEndDate.value = parseDateKey('2027-01-05')
+  assert.equal(await state.saveDelegation(), true)
+  assert.equal(state.activeDelegation.value.id, 'del-7')
+  assert.equal(await state.revokeDelegation(), true)
+  assert.deepEqual(calls.shift(), ['revoke', 'del-7'])
+
+  // ไฟล์รูปถูกส่งไปกับ payload และใช้ URL จริงหลังอัปโหลด
+  state.setProfilePhoto('data:image/png;base64,AAAA', { name: 'me.png' })
+  assert.equal(await state.saveProfile(), true)
+  assert.deepEqual(calls.shift(), ['profile', 'me.png'])
+  assert.equal(state.savedProfile.value.photoUrl, 'https://cdn.example/p.png')
+  assert.equal(state.draftPhotoUrl.value, 'https://cdn.example/p.png')
+  assert.equal(state.isProfileDirty.value, false)
+})
+
+test('useInterpreterSettings keeps the previous state and shows an error when an action fails', async () => {
+  setCustomizeLocale('th')
+  const errors = []
+  let saved = null
+  const state = useInterpreterSettings({
+    initialHolidays: [],
+    actions: {
+      saveLunchSlot: async () => { throw new Error('500') },
+      addHoliday: async () => { throw new Error('500') },
+    },
+    onSaveLunchSlot: payload => { saved = payload },
+    onActionError: payload => errors.push(payload.action),
+  })
+
+  const before = state.savedLunchSlotId.value
+  state.selectedLunchSlotId.value = 'slot-1'
+  assert.equal(await state.saveLunchSlot(), false)
+  assert.equal(state.savedLunchSlotId.value, before)
+  assert.equal(saved, null)
+  assert.equal(state.notice.value.severity, 'error')
+  assert.equal(state.noticeText.value, 'บันทึกไม่สำเร็จ กรุณาลองใหม่อีกครั้ง')
+  assert.equal(state.pending.lunch, false)
+
+  state.newHolidayName.value = 'Test'
+  assert.equal(await state.addHoliday(), false)
+  assert.equal(state.holidays.value.length, 0)
+  assert.equal(state.newHolidayName.value, 'Test')
+  assert.deepEqual(errors, ['saveLunchSlot', 'addHoliday'])
 })
