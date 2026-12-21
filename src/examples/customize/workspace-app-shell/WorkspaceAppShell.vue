@@ -145,7 +145,7 @@ function openManagementFromNotifications() {
         </button>
       </nav>
 
-      <div class="flex-fill p-3 p-md-4">
+      <div class="flex-fill min-w-0 p-3 p-md-4">
         <Card class="border shadow-none h-100">
           <template #content>
             <div class="d-flex align-items-start justify-content-between flex-wrap gap-2 mb-3">

@@ -147,7 +147,7 @@ function resetAll() {
         </Tabs>
       </div>
 
-      <div class="d-flex align-items-center gap-2 flex-shrink-0">
+      <div class="d-flex flex-wrap align-items-center gap-2">
         <div class="framework-filter" role="group" aria-label="กรองหน้าตามบทบาท">
           <button
             v-for="role in roleOptions"
@@ -227,7 +227,7 @@ function resetAll() {
             </span>
           </div>
 
-          <div class="d-flex flex-wrap align-items-center gap-1 flex-shrink-0">
+          <div class="customize-canvas-actions d-flex flex-wrap align-items-center gap-1 min-w-0">
             <button
               type="button"
               class="text-button customize-canvas-action"
@@ -267,7 +267,7 @@ function resetAll() {
         <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-2">
           <p class="customize-page-desc mb-0">{{ activePage.description }}</p>
 
-          <div v-if="!previewFullscreen" class="preview-viewport-switch d-none d-md-inline-flex flex-shrink-0" role="group" aria-label="ขนาดความกว้างหน้าจอ">
+          <div v-if="!previewFullscreen" class="preview-viewport-switch d-none d-lg-inline-flex flex-shrink-0" role="group" aria-label="ขนาดความกว้างหน้าจอ">
             <button
               v-for="mode in viewportOptions"
               :key="mode.id"

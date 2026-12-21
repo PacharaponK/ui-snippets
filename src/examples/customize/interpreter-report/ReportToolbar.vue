@@ -49,7 +49,7 @@ const filterLabel = computed(() => {
         aria-label="ช่วงก่อนหน้า"
         @click="emit('shift-range', -1)"
       />
-      <span class="small fw-semibold text-body-emphasis text-center text-nowrap px-1" style="min-width: 9rem">
+      <span class="report-range-label small fw-semibold text-body-emphasis text-center text-nowrap px-1">
         {{ rangeLabel }}
       </span>
       <Button
@@ -109,7 +109,17 @@ const filterLabel = computed(() => {
 </template>
 
 <style scoped>
-.report-interpreter-filter { min-width: 9.25rem; }
+.report-interpreter-filter { min-width: 9.25rem; max-width: 100%; }
+.report-range-label { min-width: 8.25rem; }
+.report-toolbar :deep(.p-selectbutton) { max-width: 100%; flex-wrap: wrap; }
 .report-toolbar :deep(.p-togglebutton),
 .report-toolbar :deep(.p-button) { font-size: 0.76rem; }
+
+@media (max-width: 575.98px) {
+  .report-range-label { min-width: 6.75rem; font-size: 0.75rem; }
+  .report-toolbar :deep(.p-togglebutton) {
+    padding: 0.34rem 0.5rem;
+    font-size: 0.7rem;
+  }
+}
 </style>

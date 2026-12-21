@@ -170,7 +170,7 @@ const barColors = {
 </template>
 
 <style scoped>
-.panel-card { overflow: hidden; border: 1px solid #e2e8f0; border-radius: 0.75rem; background: #fff; }
+.panel-card { min-width: 0; overflow: hidden; border: 1px solid #e2e8f0; border-radius: 0.75rem; background: #fff; }
 .panel-header { min-height: 3.5rem; border-bottom: 1px solid #e2e8f0; background: #f8fafc; }
 .panel-footer { border-top: 1px solid #e2e8f0; background: #f8fafc; color: #64748b; font-size: 0.69rem; }
 .soft-box { border: 1px solid #e2e8f0; background: #f8fafc; }

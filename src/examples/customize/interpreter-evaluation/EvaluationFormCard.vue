@@ -72,8 +72,8 @@ function submitForm() {
 <template>
   <div class="d-grid gap-3">
     <!-- Session Summary Card -->
-    <div class="evaluation-summary-card eval-card d-flex align-items-center justify-content-between flex-wrap gap-3 px-4 py-3">
-      <div>
+    <div class="evaluation-summary-card eval-card d-flex align-items-center justify-content-between flex-wrap gap-3 px-3 px-sm-4 py-3">
+      <div class="min-w-0">
         <div class="d-flex align-items-center flex-wrap gap-2">
           <h2 class="fw-bold mb-0" style="color: #0f172a; font-size: 1.06rem">{{ session.service }}</h2>
           <Tag value="ประชุมเสร็จสิ้น" class="status-pill px-3" data-tone="available" data-variant="soft" data-dot="false" style="--pill-fill: #f0fdf4; --pill-text: #15803d" />
@@ -83,7 +83,7 @@ function submitForm() {
         </div>
       </div>
 
-      <div class="soft-box d-flex align-items-center gap-2 rounded-3 px-3 py-2" style="min-width: 16.5rem">
+      <div class="soft-box d-flex align-items-center gap-2 rounded-3 px-3 py-2" style="min-width: min(16.5rem, 100%); max-width: 100%">
         <Avatar
           :label="session.staff.initials"
           shape="circle"
@@ -110,12 +110,12 @@ function submitForm() {
       </div>
 
       <!-- ความพึงพอใจโดยรวม (คำนวณอัตโนมัติ) -->
-      <div class="soft-box d-flex align-items-center justify-content-between flex-wrap gap-3 rounded-3 px-4 py-3">
+      <div class="soft-box d-flex align-items-center justify-content-between flex-wrap gap-3 rounded-3 px-3 px-sm-4 py-3">
         <div>
           <div class="fw-bold" style="color: #0f172a; font-size: 0.875rem">ความพึงพอใจโดยรวม (คำนวณอัตโนมัติ)</div>
           <div class="mt-1" style="color: #64748b; font-size: 0.75rem">ค่าเฉลี่ยจากคะแนนประเมินรายด้านทั้ง 4 หัวข้อ</div>
         </div>
-        <div class="d-flex align-items-center gap-4">
+        <div class="d-flex flex-wrap align-items-center gap-3">
           <Rating :model-value="Math.round(overallScore)" readonly class="star-rating star-rating-lg" aria-label="คะแนนความพึงพอใจโดยรวม">
             <template #onicon><i class="bi bi-star-fill star-on" aria-hidden="true"></i></template>
             <template #officon><i class="bi bi-star-fill star-off" aria-hidden="true"></i></template>
@@ -206,7 +206,7 @@ function submitForm() {
           <span>ส่งแบบประเมินแบบไม่ระบุตัวตน (ซ่อนชื่อผู้ประเมินและรหัสงานต่อทั้งล่ามและผู้จัดการ)</span>
         </label>
 
-        <div class="d-flex align-items-center gap-2">
+        <div class="d-flex flex-wrap align-items-center gap-2">
           <Button type="button" class="btn-plain footer-button" style="min-width: 8.5rem" label="ข้ามไปงานถัดไป" @click="emit('skip')" />
           <Button
             type="submit"

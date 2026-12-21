@@ -69,7 +69,7 @@ function exportCsv() {
           aria-label="เดือนก่อนหน้า"
           @click="shiftMonth(-1)"
         />
-        <span class="small fw-semibold text-body-emphasis text-center text-nowrap px-3" style="min-width: 11.5rem">
+        <span class="feedback-month-label small fw-semibold text-body-emphasis text-center text-nowrap px-2 px-sm-3">
           {{ currentMonth.label }}
         </span>
         <Button
@@ -117,3 +117,19 @@ function exportCsv() {
     </div>
   </section>
 </template>
+
+<style scoped>
+.interpreter-feedback,
+.interpreter-feedback .col-xl-5 {
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+}
+
+.interpreter-feedback .col-xl-7 {
+  min-width: 0;
+}
+
+.feedback-month-label {
+  min-width: 9rem;
+}
+</style>

@@ -69,8 +69,8 @@ function queueDot(queue) {
 
         <!-- แถบค้นหาและตัวกรอง -->
         <div class="filter-bar d-flex flex-wrap align-items-center justify-content-between gap-2 px-3 py-2">
-          <div class="d-flex flex-wrap align-items-center gap-2">
-            <IconField style="width: 16.5rem">
+          <div class="d-flex flex-wrap align-items-center gap-2 min-w-0 flex-grow-1">
+            <IconField class="directory-search-field">
               <InputIcon class="bi bi-search" />
               <InputText
                 :id="`${uid}-dir-search`"
@@ -118,7 +118,7 @@ function queueDot(queue) {
                 <th>เวลาทำงาน / กะพิเศษ</th>
                 <th>สถานะวันนี้</th>
                 <th>ภาระงานวันนี้</th>
-                <th style="width: 2.5rem"><span class="visually-hidden">เปิดรายละเอียด</span></th>
+                <th class="position-relative" style="width: 2.5rem"><span class="visually-hidden">เปิดรายละเอียด</span></th>
               </tr>
             </thead>
             <tbody>
@@ -277,10 +277,18 @@ function queueDot(queue) {
 <style scoped>
 /* การ์ดหลัก: ขอบ #e2e8f0 มุม 12px */
 .panel-card {
+  position: relative;
+  min-width: 0;
   overflow: hidden;
   border: 1px solid #e2e8f0;
   border-radius: 0.75rem;
   background: #fff;
+}
+
+.directory-search-field {
+  flex: 1 1 11rem;
+  max-width: 16.5rem;
+  min-width: 0;
 }
 
 .panel-header { min-height: 3.5rem; border-bottom: 1px solid #e2e8f0; background: #f8fafc; }

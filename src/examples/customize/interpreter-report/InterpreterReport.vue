@@ -81,3 +81,15 @@ const barOption = computed(() => {
     />
   </section>
 </template>
+
+<style scoped>
+.interpreter-report,
+.interpreter-report .col-xl-5 {
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+}
+
+.interpreter-report .col-xl-7 {
+  min-width: 0;
+}
+</style>
