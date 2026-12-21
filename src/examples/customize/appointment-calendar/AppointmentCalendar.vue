@@ -39,7 +39,7 @@ const props = defineProps({
   filters: { type: Object, default: null },
 })
 
-const emit = defineEmits(['update:date', 'update:role', 'update:view'])
+const emit = defineEmits(['update:date', 'update:role', 'update:view', 'update:balance-preview'])
 
 const filtersRef = computed(() => props.filters)
 
@@ -78,6 +78,7 @@ watch(() => props.date, next => {
 watch(selectedDate, value => emit('update:date', value))
 watch(roleMode, value => emit('update:role', value))
 watch(viewMode, value => emit('update:view', value))
+watch(() => Boolean(balancePreview.value), active => emit('update:balance-preview', active), { immediate: true })
 
 const viewModes = computed(() => {
   const base = [

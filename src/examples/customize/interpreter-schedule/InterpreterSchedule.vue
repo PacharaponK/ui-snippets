@@ -29,6 +29,7 @@ const roleMode = ref(props.initialRole)
 const viewMode = ref(props.initialView)
 const activeFilters = ref(null)
 const sidebarOpen = ref(props.initialSidebarOpen)
+const isBalancePreview = ref(false)
 
 watch(() => props.initialRole, next => {
   if (next && next !== roleMode.value) roleMode.value = next
@@ -71,8 +72,14 @@ function toggleSidebar() {
       <ScheduleKpiCards :period="kpiPeriod" :show-period-switch="false" />
     </div>
 
-    <div class="schedule-page-body" :class="{ 'is-sidebar-collapsed': !sidebarOpen }">
-      <div v-show="!sidebarOpen" class="schedule-sidebar-rail">
+    <div
+      class="schedule-page-body"
+      :class="{
+        'is-sidebar-collapsed': !sidebarOpen && !isBalancePreview,
+        'is-balance-preview': isBalancePreview,
+      }"
+    >
+      <div v-show="!sidebarOpen && !isBalancePreview" class="schedule-sidebar-rail">
         <Button
           type="button"
           text
@@ -91,7 +98,7 @@ function toggleSidebar() {
         </Button>
       </div>
 
-      <aside v-show="sidebarOpen" class="schedule-page-sidebar" :aria-label="t('sidebarAria')">
+      <aside v-show="sidebarOpen && !isBalancePreview" class="schedule-page-sidebar" :aria-label="t('sidebarAria')">
         <div class="schedule-sidebar-header d-flex align-items-center justify-content-between gap-2 px-2 py-1">
           <span class="schedule-sidebar-title d-inline-flex align-items-center gap-1">
             <i class="bi bi-sliders2" aria-hidden="true"></i>
@@ -138,6 +145,7 @@ function toggleSidebar() {
           :filters="activeFilters"
           @update:role="roleMode = $event"
           @update:view="viewMode = $event"
+          @update:balance-preview="isBalancePreview = $event"
         />
       </div>
     </div>
@@ -337,6 +345,10 @@ function toggleSidebar() {
     grid-template-columns: 12.5rem minmax(0, 1fr);
   }
 
+  .schedule-page-body.is-balance-preview {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .schedule-page-body.is-sidebar-collapsed {
     grid-template-columns: 2.5rem minmax(0, 1fr);
     gap: 0.55rem;
@@ -358,6 +370,10 @@ function toggleSidebar() {
   .schedule-page-body {
     grid-template-columns: 13.5rem minmax(0, 1fr);
     gap: 0.85rem;
+  }
+
+  .schedule-page-body.is-balance-preview {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .schedule-page-body.is-sidebar-collapsed {

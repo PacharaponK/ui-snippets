@@ -1,5 +1,5 @@
-import { dateKey, isWeekend } from '../shared/dateUtils'
-import { departments, meetingTopics, staff } from '../shared/scheduleData'
+import { dateKey, isWeekend } from '../shared/dateUtils.js'
+import { departments, meetingTopics, staff } from '../shared/scheduleData.js'
 
 // === ค่าคงที่เวลาทำงานและช่วงพักเที่ยง (07:00 – 18:00 ครอบคลุมกะ Flex & OT) ===
 export const firstMinute = 7 * 60
@@ -23,16 +23,15 @@ export const todaySeedEntries = [
   ['maya', 900, 1020, 'Noah Banks', 'ประชุมแผนการตลาด', 'confirmed', 'Marketing', 'ROOM101', '082-991-4432', '', false, false],
   ['leo', 480, 510, 'Charlie Kim', 'ประชุมด่วนทีมขาย', 'completed', 'Sales', 'ROOM105', '084-112-3345', '', false, false],
   ['leo', 540, 600, 'Morgan Tate', 'ตรวจเยี่ยมโรงงาน', 'completed', 'Operations', 'Plant A', '089-778-2211', '', false, false],
-  ['leo', 660, 720, 'พักกลางวัน', '', 'blocked', '', '', '', '', false, false],
-  ['leo', 870, 990, 'Ellis Green', 'ประชุมแผนการตลาด', 'confirmed', 'Marketing', 'ROOM201', '085-667-8890', '', false, false],
+  ['leo', 780, 840, 'Ellis Green', 'ประชุมแผนการตลาด', 'confirmed', 'Marketing', 'ROOM201', '085-667-8890', '', false, false],
   ['nia', 480, 600, 'Robin Wells', 'ประชุมทีมวิศวกรรม', 'completed', 'Engineering', 'ROOM301', '081-889-0023', '', false, false],
-  ['nia', 630, 690, 'Harper Ellis', 'เจรจาสัญญาคู่ค้า', 'pending', 'Legal', 'ROOM401', '083-445-6677', 'คำขอจองด่วนเริ่มภายใน 2 ชั่วโมง', false, false],
-  ['nia', 780, 840, 'อบรมคำศัพท์', '', 'blocked', '', '', '', '', false, false],
-  ['nia', 900, 1020, 'Sasha Cole', 'เจรจาสัญญาคู่ค้า', 'confirmed', 'Legal', 'ROOM401', '087-223-9901', '', false, false],
+  ['nia', 630, 720, 'Harper Ellis', 'เจรจาสัญญาคู่ค้า', 'pending', 'Legal', 'ROOM401', '083-445-6677', 'คำขอจองด่วนเริ่มภายใน 2 ชั่วโมง', false, false],
+  ['nia', 780, 870, 'Sasha Cole', 'เจรจาสัญญาคู่ค้า', 'confirmed', 'Legal', 'ROOM401', '087-223-9901', '', false, false],
+  ['nia', 900, 1020, 'Victor Han', 'ประชุมทีมวิศวกรรม', 'confirmed', 'Engineering', 'ROOM302', '087-223-9902', '', false, false],
   ['kai', 480, 600, 'Drew Adams', 'ตรวจเยี่ยมโรงงาน', 'completed', 'Operations', 'Plant B', '089-334-1122', '', false, false],
   ['kai', 630, 720, 'Cameron Price', 'ประชุมแผนการตลาด', 'confirmed', 'Marketing', 'ROOM102', '086-778-5544', '', false, false],
-  ['kai', 810, 840, 'เตรียมคำศัพท์เฉพาะ', '', 'blocked', '', '', '', '', false, false],
-  ['kai', 840, 990, 'Jamie Hill', 'ประชุมออนไลน์', 'pending', 'Sales', 'Online', '082-119-6655', '', false, false],
+  ['kai', 780, 870, 'Jamie Hill', 'ประชุมออนไลน์', 'pending', 'Sales', 'Online', '082-119-6655', '', false, false],
+  ['kai', 870, 960, 'Tessa Park', 'ตรวจเยี่ยมโรงงาน', 'confirmed', 'Operations', 'Plant B', '082-119-6688', '', false, false],
   ['kai', 1020, 1080, 'คู่ค้าต่างประเทศ', 'OT · ประชุมคู่ค้า', 'confirmed', 'Operations', 'Online', '089-334-1122', 'อนุมัติ OT ล่วงเวลา 17:00 – 18:00 น.', false, true],
   ['rosa', 480, 540, 'Riley James', 'เจรจาสัญญาคู่ค้า', 'completed', 'Legal', 'ROOM402', '081-443-2299', '', false, false],
   ['rosa', 630, 690, 'Tessa Chen', 'ประชุมแผนการตลาด', 'pending', 'Marketing', 'ROOM101', '084-887-3321', '', false, false],
@@ -44,15 +43,12 @@ export const todaySeedEntries = [
   ['iris', 900, 1020, 'Finn Baker', 'ประชุมแผนการตลาด', 'confirmed', 'Marketing', 'ROOM103', '086-332-8899', '', false, false],
   ['owen', 480, 540, 'Evan Hale', 'ประชุมด่วนทีมขาย', 'completed', 'Sales', 'ROOM202', '082-554-7766', '', false, false],
   ['owen', 600, 720, 'Omar King', 'ตรวจเยี่ยมโรงงาน', 'confirmed', 'Operations', 'Plant A', '089-112-9988', '', false, false],
-  ['owen', 840, 960, 'Inez Scott', 'ประชุมแผนการตลาด', 'confirmed', 'Marketing', 'ROOM104', '084-667-2233', '', false, false],
+  ['owen', 960, 990, 'Inez Scott', 'ประชุมด่วนทีมขาย', 'confirmed', 'Sales', 'ROOM104', '084-667-2233', '', false, false],
   ['leah', 540, 600, 'Ada Flynn', 'ประชุมทีมวิศวกรรม', 'completed', 'Engineering', 'ROOM301', '085-889-1144', '', false, false],
   ['leah', 660, 720, 'Liam Shaw', 'เจรจาสัญญาคู่ค้า', 'pending', 'Legal', 'ROOM403', '081-334-5566', '', false, false],
-  ['leah', 780, 840, 'Rina Moore', 'เจรจาสัญญาคู่ค้า', 'confirmed', 'Legal', 'ROOM403', '083-778-9900', '', false, false],
-  ['leah', 900, 1020, 'อบรมคำศัพท์', '', 'blocked', '', '', '', '', false, false],
   ['theo', 420, 540, 'Max Rivera', 'ตรวจเยี่ยมโรงงาน', 'completed', 'Operations', 'Plant B', '087-112-3344', '', false, false],
   ['theo', 630, 690, 'Hana Cole', 'ประชุมแผนการตลาด', 'confirmed', 'Marketing', 'ROOM101', '086-445-6677', '', false, false],
-  ['theo', 810, 840, 'แปลเอกสารประกอบ', '', 'blocked', '', '', '', '', false, false],
-  ['theo', 870, 930, 'Dean Park', 'ประชุมออนไลน์', 'pending', 'Engineering', 'Online', '089-990-1122', '', false, false],
+  ['theo', 780, 810, 'แปลเอกสารประกอบ', '', 'blocked', '', '', '', '', false, false],
 ]
 
 // === สร้างรายการจองเริ่มต้นทั้งเดือน ===

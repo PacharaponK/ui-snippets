@@ -217,7 +217,7 @@ const footerHint = computed(() => {
           class="appointment-entry"
           :class="{
             'appointment-compact': entry.end - entry.start <= 30,
-            'is-elapsed-full': isElapsedFull(entry, todayKey, now),
+            'is-elapsed-full': isElapsedFull(entry, todayKey, now) && !(previewOverlay.active && Boolean(previewOverlay.movedFrom[entry.id])),
             'is-preview-dim': previewOverlay.active && !previewOverlay.movedFrom[entry.id],
             'is-preview-moved': previewOverlay.active && Boolean(previewOverlay.movedFrom[entry.id]),
             'is-just-moved': !previewOverlay.active && entry.id === lastMovedId,
