@@ -1,5 +1,6 @@
 <script setup>
-import { computed, nextTick, onUnmounted, ref, useTemplateRef, watch } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, ref, useTemplateRef, watch } from 'vue'
+import { annotateLineForIde, buildWorkspaceIndex, createFileNavigator } from '../../utils/ideNavigation'
 import { extractFileApi, extractFileOutline, findFocusRange } from '../../utils/sourceInspector'
 import { buildFileGraph, ROLE_META } from '../../utils/workspaceAnatomy'
 import { parseSfcBlocks, splitTokensForMatches, tokenizeFileLines } from '../../utils/vueHighlight'
@@ -18,11 +19,16 @@ const props = defineProps({
 
 const emit = defineEmits(['select-file', 'toggle-fullscreen', 'toggle-split', 'download-zip'])
 
+const viewerRoot = useTemplateRef('viewerRoot')
 const codeBlock = useTemplateRef('codeBlock')
 const searchInput = useTemplateRef('searchInput')
+const quickOpenInput = useTemplateRef('quickOpenInput')
+
 const treeOpen = ref(true)
 const selectedPath = ref('')
-const history = ref([])
+const openTabs = ref([])
+const scrollPositions = new Map()
+const history = ref([]) // Array<{ path: string, lineNumber: number }>
 const historyIndex = ref(-1)
 const activeTab = ref('all')
 const wrap = ref(false)
@@ -31,16 +37,63 @@ const matchIndex = ref(0)
 const focusContext = ref(null)
 const inspectorMode = ref('')
 const flashLine = ref(null)
+const activeLineNumber = ref(1)
+const activeSymbol = ref('')
+const ctrlHeld = ref(false)
 const copiedFile = ref(false)
 const copiedToken = ref('')
+
+// Hover / Peek definition card state
+const peekState = ref(null) // { target, x, y, pinned }
+let peekShowTimer
+let peekHideTimer
+
+// Quick Open palette (Ctrl+P)
+const quickOpenVisible = ref(false)
+const quickOpenQuery = ref('')
+const quickOpenIndex = ref(0)
 
 let flashTimer
 let copyFileTimer
 let copyTokenTimer
+
+function onGlobalKeydown(event) {
+  if (event.key === 'Control' || event.key === 'Meta') {
+    ctrlHeld.value = true
+  }
+}
+
+function onGlobalKeyup(event) {
+  if (event.key === 'Control' || event.key === 'Meta') {
+    ctrlHeld.value = false
+  }
+}
+
+function clearCtrlHeld() {
+  ctrlHeld.value = false
+}
+
+onMounted(() => {
+  window.addEventListener('keydown', onGlobalKeydown)
+  window.addEventListener('keyup', onGlobalKeyup)
+  window.addEventListener('blur', clearCtrlHeld)
+  document.addEventListener('visibilitychange', clearCtrlHeld)
+
+  if (window.matchMedia?.('(min-width: 1200px)').matches && !props.split) {
+    inspectorMode.value = 'info'
+  }
+})
+
 onUnmounted(() => {
+  window.removeEventListener('keydown', onGlobalKeydown)
+  window.removeEventListener('keyup', onGlobalKeyup)
+  window.removeEventListener('blur', clearCtrlHeld)
+  document.removeEventListener('visibilitychange', clearCtrlHeld)
   clearTimeout(flashTimer)
   clearTimeout(copyFileTimer)
   clearTimeout(copyTokenTimer)
+  clearTimeout(peekShowTimer)
+  clearTimeout(peekHideTimer)
 })
 
 const effectiveFiles = computed(() => {
@@ -65,15 +118,31 @@ const activeFile = computed(
 
 const isMultiFile = computed(() => effectiveFiles.value.length > 1)
 const fileGraph = computed(() => buildFileGraph(effectiveFiles.value))
+const workspaceIndex = computed(() => buildWorkspaceIndex(effectiveFiles.value))
+const fileNavigator = computed(() => createFileNavigator(activeFile.value, workspaceIndex.value))
+
 const activeFileRelation = computed(() => fileGraph.value[activeFile.value.path] ?? { uses: [], usedBy: [] })
 const activeFileRoleMeta = computed(() => ROLE_META[activeFile.value.role] ?? ROLE_META.module)
 const activeFileNote = computed(
   () => props.fileNotes?.[activeFile.value.path] || activeFileRoleMeta.value.description,
 )
 
+const openTabFiles = computed(() =>
+  openTabs.value
+    .map(path => effectiveFiles.value.find(file => file.path === path))
+    .filter(Boolean),
+)
+
 const canGoBack = computed(() => historyIndex.value > 0)
 const canGoForward = computed(() => historyIndex.value >= 0 && historyIndex.value < history.value.length - 1)
-const showHistoryNav = computed(() => isMultiFile.value && history.value.length > 1)
+const showHistoryNav = computed(() => isMultiFile.value || history.value.length > 1)
+
+const languageLabel = computed(() => {
+  if (activeFile.value.language === 'vue') return 'Vue SFC'
+  if (activeFile.value.language === 'js') return 'JavaScript'
+  if (activeFile.value.language === 'css') return 'CSS'
+  return 'Plain Text'
+})
 
 const outlineItems = computed(() =>
   extractFileOutline(activeFile.value.sourceCode, activeFile.value.language),
@@ -102,9 +171,24 @@ const outlineKindLabels = {
   style: 'CSS',
 }
 
+const navKindLabels = {
+  'import-path': 'ไฟล์',
+  'component-tag': 'Component',
+  'import-symbol': 'Import',
+  'local-symbol': 'Local',
+  'css-var': 'CSS Token',
+}
+
 function fileBasename(filePath) {
   const parts = filePath.split('/')
   return parts[parts.length - 1] || filePath
+}
+
+function noteForPath(filePath) {
+  if (props.fileNotes?.[filePath]) return props.fileNotes[filePath]
+  const file = effectiveFiles.value.find(item => item.path === filePath)
+  const meta = ROLE_META[file?.role] ?? ROLE_META.module
+  return meta.description
 }
 
 const blocks = computed(() =>
@@ -191,45 +275,299 @@ function activeFileIconClass(file) {
   return 'bi-filetype-js tree-icon-js'
 }
 
-function tokensForLine(line) {
-  const ranges = lineMatchMap.value.get(line.lineNumber)
-  if (!ranges?.length) return line.tokens
-  const isCurrentFileAndLine = activeMatch.value?.filePath === activeFile.value.path
-    && activeMatch.value?.lineNumber === line.lineNumber
-  const activeRange = isCurrentFileAndLine
-    ? { start: activeMatch.value.start, end: activeMatch.value.end }
-    : null
-  return splitTokensForMatches(line.tokens, ranges, activeRange)
+const annotatedLines = computed(() => {
+  const resolve = fileNavigator.value
+  const matchMap = lineMatchMap.value
+  const active = activeMatch.value
+  const currentPath = activeFile.value.path
+
+  return visibleLines.value.map(line => {
+    const ranges = matchMap.get(line.lineNumber)
+    let baseTokens = line.tokens
+    if (ranges?.length) {
+      const isCurrentFileAndLine = active?.filePath === currentPath && active?.lineNumber === line.lineNumber
+      const activeRange = isCurrentFileAndLine ? { start: active.start, end: active.end } : null
+      baseTokens = splitTokensForMatches(line.tokens, ranges, activeRange)
+    }
+    return {
+      ...line,
+      tokens: annotateLineForIde(baseTokens, line, resolve),
+    }
+  })
+})
+
+function isSymbolHighlighted(token) {
+  if (!activeSymbol.value || !token?.text) return false
+  if (token.type !== 'plain' && token.type !== 'tag' && token.type !== 'var') return false
+  return token.text === activeSymbol.value
 }
 
-function importTargetFor(token) {
-  if (token.type !== 'string' || !activeFile.value.imports) return null
-  const unquoted = token.text.replace(/^['"`]|['"`]$/g, '')
-  return activeFile.value.imports[unquoted] ?? null
-}
+// === Quick Open (Ctrl+P) Results ===
+const quickOpenResults = computed(() => {
+  const raw = quickOpenQuery.value.trim().toLowerCase()
+  const symbolMode = raw.startsWith('@')
+  const needle = symbolMode ? raw.slice(1).trim() : raw
 
-function openFile(path, { recordHistory = true, preserveFocus = false } = {}) {
-  if (!path || !effectiveFiles.value.some(file => file.path === path)) return
-  if (recordHistory && history.value[historyIndex.value] !== path) {
-    const nextHistory = history.value.slice(0, historyIndex.value + 1)
-    nextHistory.push(path)
-    history.value = nextHistory
-    historyIndex.value = nextHistory.length - 1
+  const items = []
+
+  if (!symbolMode) {
+    for (const file of effectiveFiles.value) {
+      const note = noteForPath(file.path)
+      const haystack = `${file.name} ${file.path} ${note}`.toLowerCase()
+      if (!needle || haystack.includes(needle)) {
+        items.push({
+          key: `file:${file.path}`,
+          type: 'file',
+          label: file.name,
+          sub: file.path,
+          note,
+          path: file.path,
+          lineNumber: 1,
+          iconClass: activeFileIconClass(file),
+        })
+      }
+    }
   }
+
+  if (symbolMode || needle.length >= 2) {
+    for (const sym of workspaceIndex.value.allSymbols) {
+      const haystack = `${sym.name} ${sym.fileName}`.toLowerCase()
+      if (!needle || haystack.includes(needle)) {
+        items.push({
+          key: `sym:${sym.path}:${sym.lineNumber}:${sym.name}`,
+          type: 'symbol',
+          label: sym.name,
+          badge: sym.kind,
+          sub: `${sym.path}:${sym.lineNumber}`,
+          note: '',
+          path: sym.path,
+          lineNumber: sym.lineNumber,
+          iconClass: 'bi-braces tree-icon-js',
+        })
+      }
+    }
+  }
+
+  return items.slice(0, 18)
+})
+
+function recordScrollPosition() {
+  if (activeFile.value?.path && codeBlock.value) {
+    scrollPositions.set(activeFile.value.path, codeBlock.value.scrollTop)
+  }
+}
+
+function pushHistoryEntry(path, lineNumber = 1) {
+  const current = history.value[historyIndex.value]
+  if (current && current.path === path && current.lineNumber === lineNumber) return
+  const nextHistory = history.value.slice(0, historyIndex.value + 1)
+  nextHistory.push({ path, lineNumber })
+  history.value = nextHistory
+  historyIndex.value = nextHistory.length - 1
+}
+
+function ensureTabOpen(path) {
+  if (!openTabs.value.includes(path)) {
+    openTabs.value = [...openTabs.value, path]
+  }
+}
+
+function openFile(path, { recordHistory = true, preserveFocus = false, lineNumber = null, fromLine = null } = {}) {
+  if (!path || !effectiveFiles.value.some(file => file.path === path)) return
+
+  clearPeek(true)
+  recordScrollPosition()
+
+  if (recordHistory) {
+    if (fromLine && selectedPath.value) {
+      const cur = history.value[historyIndex.value]
+      if (cur && cur.path === selectedPath.value) {
+        history.value[historyIndex.value] = { path: selectedPath.value, lineNumber: fromLine }
+      }
+    }
+    pushHistoryEntry(path, lineNumber || 1)
+  }
+
+  ensureTabOpen(path)
+
   if (!preserveFocus || focusContext.value?.path !== path) {
     focusContext.value = null
   }
-  if (path === selectedPath.value) return
-  selectedPath.value = path
-  activeTab.value = 'all'
-  if (codeBlock.value) codeBlock.value.scrollTop = 0
+
+  const changedFile = path !== selectedPath.value
+  if (changedFile) {
+    selectedPath.value = path
+    activeTab.value = 'all'
+    activeSymbol.value = ''
+  }
+
+  if (lineNumber && lineNumber > 0) {
+    activeLineNumber.value = lineNumber
+    nextTick(() => jumpToLine(lineNumber))
+  } else if (changedFile) {
+    activeLineNumber.value = 1
+    nextTick(() => {
+      if (codeBlock.value) {
+        codeBlock.value.scrollTop = scrollPositions.get(path) ?? 0
+      }
+    })
+  }
+}
+
+function closeTab(path) {
+  if (openTabs.value.length <= 1) return
+  const idx = openTabs.value.indexOf(path)
+  if (idx === -1) return
+
+  const nextTabs = openTabs.value.filter(item => item !== path)
+  openTabs.value = nextTabs
+
+  if (selectedPath.value === path) {
+    const fallback = nextTabs[Math.min(idx, nextTabs.length - 1)]
+    if (fallback) openFile(fallback, { recordHistory: true })
+  }
 }
 
 function goHistory(step) {
   const nextIdx = historyIndex.value + step
   if (nextIdx < 0 || nextIdx >= history.value.length) return
   historyIndex.value = nextIdx
-  openFile(history.value[nextIdx], { recordHistory: false })
+  const entry = history.value[nextIdx]
+  openFile(entry.path, {
+    recordHistory: false,
+    lineNumber: entry.lineNumber > 1 ? entry.lineNumber : null,
+  })
+}
+
+function navigateToTarget(target, fromLineNumber = activeLineNumber.value) {
+  if (!target?.targetPath) return
+  clearPeek(true)
+  if (target.targetPath === activeFile.value.path && target.lineNumber) {
+    pushHistoryEntry(activeFile.value.path, fromLineNumber)
+    pushHistoryEntry(target.targetPath, target.lineNumber)
+    activeLineNumber.value = target.lineNumber
+    activeSymbol.value = target.symbol || ''
+    jumpToLine(target.lineNumber)
+    return
+  }
+  openFile(target.targetPath, {
+    recordHistory: true,
+    lineNumber: target.lineNumber || 1,
+    fromLine: fromLineNumber,
+  })
+}
+
+function onTokenClick(event, token, lineNumber) {
+  activeLineNumber.value = lineNumber
+  const target = token.navTarget
+  const isModifierClick = event.ctrlKey || event.metaKey
+
+  if (target && (isModifierClick || target.kind === 'import-path')) {
+    event.preventDefault()
+    event.stopPropagation()
+    navigateToTarget(target, lineNumber)
+    return
+  }
+
+  if (token.type === 'plain' || token.type === 'tag' || token.type === 'var') {
+    const trimmed = token.text.trim()
+    if (/^(?:--)?[A-Za-z_$][\w$-]*$/.test(trimmed)) {
+      activeSymbol.value = activeSymbol.value === trimmed ? '' : trimmed
+    }
+  }
+
+  if (target) {
+    showPeekAtElement(event.currentTarget, target, lineNumber, { pinned: true })
+  } else {
+    clearPeek(true)
+  }
+}
+
+function showPeekAtElement(el, target, fromLine, { pinned = false } = {}) {
+  const root = viewerRoot.value
+  if (!el || !root) return
+  const rootRect = root.getBoundingClientRect()
+  const elRect = el.getBoundingClientRect()
+  const cardWidth = 340
+  const maxLeft = Math.max(8, rootRect.width - cardWidth - 12)
+  const left = Math.min(Math.max(8, elRect.left - rootRect.left), maxLeft)
+  const spaceBelow = rootRect.bottom - elRect.bottom
+  const top = spaceBelow > 190
+    ? elRect.bottom - rootRect.top + 6
+    : Math.max(44, elRect.top - rootRect.top - 172)
+
+  peekState.value = { target, fromLine, left, top, pinned }
+}
+
+function onTokenEnter(event, token, lineNumber) {
+  if (!token.navTarget) return
+  clearTimeout(peekHideTimer)
+  clearTimeout(peekShowTimer)
+  const targetEl = event.currentTarget
+  const delay = ctrlHeld.value ? 40 : 260
+  peekShowTimer = setTimeout(() => {
+    showPeekAtElement(targetEl, token.navTarget, lineNumber, { pinned: false })
+  }, delay)
+}
+
+function onTokenLeave() {
+  clearTimeout(peekShowTimer)
+  if (peekState.value?.pinned) return
+  clearTimeout(peekHideTimer)
+  peekHideTimer = setTimeout(() => {
+    if (!peekState.value?.pinned) peekState.value = null
+  }, 160)
+}
+
+function keepPeekOpen() {
+  clearTimeout(peekHideTimer)
+}
+
+function clearPeek(force = false) {
+  clearTimeout(peekShowTimer)
+  clearTimeout(peekHideTimer)
+  if (force || !peekState.value?.pinned) {
+    peekState.value = null
+  }
+}
+
+function openQuickOpen() {
+  clearPeek(true)
+  quickOpenVisible.value = true
+  quickOpenQuery.value = ''
+  quickOpenIndex.value = 0
+  nextTick(() => quickOpenInput.value?.focus())
+}
+
+function closeQuickOpen() {
+  quickOpenVisible.value = false
+}
+
+function selectQuickOpenItem(item) {
+  if (!item) return
+  closeQuickOpen()
+  openFile(item.path, {
+    recordHistory: true,
+    lineNumber: item.lineNumber > 1 ? item.lineNumber : null,
+  })
+}
+
+function onQuickOpenKeydown(event) {
+  const count = quickOpenResults.value.length
+  if (event.key === 'Escape') {
+    event.preventDefault()
+    event.stopPropagation()
+    closeQuickOpen()
+  } else if (event.key === 'ArrowDown' && count) {
+    event.preventDefault()
+    quickOpenIndex.value = (quickOpenIndex.value + 1) % count
+  } else if (event.key === 'ArrowUp' && count) {
+    event.preventDefault()
+    quickOpenIndex.value = (quickOpenIndex.value - 1 + count) % count
+  } else if (event.key === 'Enter' && count) {
+    event.preventDefault()
+    selectQuickOpenItem(quickOpenResults.value[quickOpenIndex.value] ?? quickOpenResults.value[0])
+  }
 }
 
 function clearQuery() {
@@ -242,7 +580,7 @@ function scrollToLine(lineNumber, smooth = false) {
   const row = block?.querySelector(`.source-line[data-line="${lineNumber}"]`)
   const firstRow = block?.querySelector('.source-line')
   if (!block || !row || !firstRow) return
-  const top = Math.max(0, row.offsetTop - firstRow.offsetTop - 28)
+  const top = Math.max(0, row.offsetTop - firstRow.offsetTop - 44)
   block.scrollTo({ top, left: 0, behavior: smooth ? 'smooth' : 'auto' })
 }
 
@@ -251,6 +589,7 @@ async function jumpToLine(lineNumber) {
     activeTab.value = 'all'
     await nextTick()
   }
+  activeLineNumber.value = lineNumber
   scrollToLine(lineNumber, true)
   clearTimeout(flashTimer)
   flashLine.value = lineNumber
@@ -300,6 +639,7 @@ async function revealMatch() {
   await nextTick()
   if (!activeMatch.value) return
 
+  activeLineNumber.value = activeMatch.value.lineNumber
   scrollToLine(activeMatch.value.lineNumber)
   const block = codeBlock.value
   const mark = block?.querySelector('mark.is-active-match') ?? block?.querySelector('mark')
@@ -331,10 +671,7 @@ let skipNextQueryWatch = false
 
 async function openFileAtLine(targetPath, lineNumber) {
   if (!effectiveFiles.value.some(file => file.path === targetPath)) return
-  openFile(targetPath, { recordHistory: true })
-  activeTab.value = 'all'
-  await nextTick()
-  await jumpToLine(lineNumber)
+  openFile(targetPath, { recordHistory: true, lineNumber })
 }
 
 async function openFileAtFocus({ path: targetPath, query: focusQuery = '', goal = '', hint = '' }) {
@@ -346,15 +683,11 @@ async function openFileAtFocus({ path: targetPath, query: focusQuery = '', goal 
     ? { path: targetPath, ...range, goal, hint }
     : (goal || hint ? { path: targetPath, startLine: 1, endLine: 1, matchedLine: 1, goal, hint } : null)
 
-  openFile(targetPath, { recordHistory: true, preserveFocus: true })
-  activeTab.value = 'all'
-  await nextTick()
-
-  if (range) {
-    scrollToLine(range.startLine, true)
-  } else if (codeBlock.value) {
-    codeBlock.value.scrollTop = 0
-  }
+  openFile(targetPath, {
+    recordHistory: true,
+    preserveFocus: true,
+    lineNumber: range?.startLine ?? null,
+  })
 }
 
 async function openFileAndSearch(targetPath, searchText = '') {
@@ -389,11 +722,17 @@ watch(
   () => {
     const initial = entryFile.value?.path ?? ''
     selectedPath.value = initial
-    history.value = initial ? [initial] : []
+    openTabs.value = initial ? [initial] : []
+    scrollPositions.clear()
+    history.value = initial ? [{ path: initial, lineNumber: 1 }] : []
     historyIndex.value = initial ? 0 : -1
     focusContext.value = null
     activeTab.value = 'all'
+    activeLineNumber.value = 1
+    activeSymbol.value = ''
     matchIndex.value = 0
+    clearPeek(true)
+    quickOpenVisible.value = false
   },
   { immediate: true },
 )
@@ -406,6 +745,12 @@ watch(
         path: file.path,
         name: file.name,
         sourceCode: file.sourceCode,
+      })
+      nextTick(() => {
+        viewerRoot.value?.querySelector('.workspace-open-tab.is-active')?.scrollIntoView({
+          block: 'nearest',
+          inline: 'nearest',
+        })
       })
     }
   },
@@ -421,26 +766,67 @@ watch(query, () => {
   revealMatch()
 })
 
+watch(quickOpenQuery, () => {
+  quickOpenIndex.value = 0
+})
+
 watch(() => props.split, isSplit => {
   treeOpen.value = !isSplit
+  if (isSplit) inspectorMode.value = ''
 })
 
 function onViewerKeydown(event) {
-  if ((event.ctrlKey || event.metaKey) && !event.altKey && event.key.toLowerCase() === 'f') {
+  const mod = event.ctrlKey || event.metaKey
+  if (mod && !event.altKey && event.key.toLowerCase() === 'f') {
     event.preventDefault()
     searchInput.value?.focus()
     searchInput.value?.select()
     return
   }
-  if (event.key === 'Escape' && event.target !== searchInput.value && activeFocus.value && !props.fullscreen) {
-    event.stopPropagation()
-    focusContext.value = null
+  if (mod && !event.altKey && event.key.toLowerCase() === 'p') {
+    event.preventDefault()
+    if (quickOpenVisible.value) closeQuickOpen()
+    else openQuickOpen()
+    return
+  }
+  if (event.altKey && !mod && event.key === 'ArrowLeft' && canGoBack.value) {
+    event.preventDefault()
+    goHistory(-1)
+    return
+  }
+  if (event.altKey && !mod && event.key === 'ArrowRight' && canGoForward.value) {
+    event.preventDefault()
+    goHistory(1)
+    return
+  }
+  if (event.key === 'Escape') {
+    if (quickOpenVisible.value) {
+      event.stopPropagation()
+      closeQuickOpen()
+      return
+    }
+    if (peekState.value) {
+      event.stopPropagation()
+      clearPeek(true)
+      return
+    }
+    if (event.target !== searchInput.value && activeFocus.value && !props.fullscreen) {
+      event.stopPropagation()
+      focusContext.value = null
+    }
   }
 }
 </script>
 
 <template>
-  <div id="detail-source-code" class="customize-source-viewer viewer-frame" @keydown="onViewerKeydown">
+  <div
+    id="detail-source-code"
+    ref="viewerRoot"
+    class="customize-source-viewer viewer-frame position-relative"
+    :class="{ 'is-ctrl-held': ctrlHeld }"
+    @keydown="onViewerKeydown"
+    @click="clearPeek(true)"
+  >
     <div class="viewer-top-bar">
       <div class="viewer-top-left min-w-0">
         <button
@@ -449,19 +835,19 @@ function onViewerKeydown(event) {
           class="viewer-icon-btn"
           :class="{ 'is-active': treeOpen }"
           :aria-expanded="treeOpen"
-          :title="treeOpen ? 'ซ่อนรายการไฟล์' : 'แสดงรายการไฟล์'"
+          :title="treeOpen ? 'ซ่อน Explorer' : 'แสดง Explorer'"
           aria-label="Toggle file tree"
           @click="treeOpen = !treeOpen"
         >
           <i class="bi" :class="treeOpen ? 'bi-layout-sidebar-inset' : 'bi-layout-sidebar'" aria-hidden="true"></i>
         </button>
 
-        <div v-if="showHistoryNav" class="viewer-history-group" role="group" aria-label="File history">
+        <div v-if="showHistoryNav" class="viewer-history-group" role="group" aria-label="Navigation history">
           <button
             type="button"
             class="viewer-icon-btn"
-            title="ไฟล์ก่อนหน้า"
-            aria-label="Previous file"
+            title="ย้อนกลับ (Alt+←)"
+            aria-label="Go back"
             :disabled="!canGoBack"
             @click="goHistory(-1)"
           >
@@ -470,8 +856,8 @@ function onViewerKeydown(event) {
           <button
             type="button"
             class="viewer-icon-btn"
-            title="ไฟล์ถัดไป"
-            aria-label="Next file"
+            title="ไปข้างหน้า (Alt+→)"
+            aria-label="Go forward"
             :disabled="!canGoForward"
             @click="goHistory(1)"
           >
@@ -491,10 +877,22 @@ function onViewerKeydown(event) {
           </template>
         </nav>
 
-        <span class="workspace-line-count d-none d-sm-inline">{{ activeFile.lineCount }} lines</span>
+        <span class="workspace-line-count d-none d-md-inline">{{ activeFile.lineCount }} lines</span>
       </div>
 
       <div class="viewer-top-right">
+        <button
+          v-if="isMultiFile"
+          type="button"
+          class="viewer-action-btn viewer-quick-open-btn d-none d-sm-inline-flex"
+          title="เปิดไฟล์หรือฟังก์ชันอย่างรวดเร็ว (Ctrl+P)"
+          @click.stop="openQuickOpen"
+        >
+          <i class="bi bi-command" aria-hidden="true"></i>
+          <span class="d-none d-xl-inline">เปิดไฟล์</span>
+          <kbd class="viewer-kbd">Ctrl+P</kbd>
+        </button>
+
         <form role="search" aria-label="Search source code" class="viewer-search" @submit.prevent="moveMatch(1)">
           <i class="bi bi-search viewer-search-icon" aria-hidden="true"></i>
           <label class="visually-hidden" for="source-search">ค้นหาในโค้ด</label>
@@ -503,7 +901,7 @@ function onViewerKeydown(event) {
             ref="searchInput"
             v-model="query"
             type="search"
-            :placeholder="isMultiFile ? 'ค้นหา…' : 'ค้นหา…'"
+            placeholder="ค้นหา (Ctrl+F)…"
             autocomplete="off"
             @keydown.shift.enter.prevent="moveMatch(-1)"
             @keydown.esc.stop="clearQuery"
@@ -600,6 +998,40 @@ function onViewerKeydown(event) {
       />
 
       <div class="code-viewer workspace-code-pane">
+        <!-- IDE Open File Tabs -->
+        <div v-if="isMultiFile && openTabFiles.length" class="workspace-open-tabs" role="tablist" aria-label="Open files">
+          <div class="workspace-tab-strip">
+            <div
+              v-for="tabFile in openTabFiles"
+              :key="tabFile.path"
+              class="workspace-open-tab"
+              :class="{ 'is-active': tabFile.path === activeFile.path }"
+              @auxclick.middle.prevent="closeTab(tabFile.path)"
+            >
+              <button
+                type="button"
+                role="tab"
+                class="workspace-open-tab-btn"
+                :aria-selected="tabFile.path === activeFile.path"
+                :title="tabFile.path"
+                @click="openFile(tabFile.path)"
+              >
+                <i class="bi" :class="activeFileIconClass(tabFile)" aria-hidden="true"></i>
+                <span>{{ tabFile.name }}</span>
+              </button>
+              <button
+                v-if="openTabFiles.length > 1"
+                type="button"
+                class="workspace-tab-close"
+                :aria-label="`ปิด ${tabFile.name}`"
+                @click.stop="closeTab(tabFile.path)"
+              >
+                <i class="bi bi-x" aria-hidden="true"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
         <div class="viewer-sub-bar">
           <div class="viewer-sub-left min-w-0">
             <div v-if="blocks.length > 1" class="code-viewer-tabs" role="tablist" aria-label="Vue file sections">
@@ -704,17 +1136,39 @@ function onViewerKeydown(event) {
           :style="{ '--source-line-digits': lineDigits }"
           tabindex="0"
           :aria-label="`Source code of ${activeFile.name}`"
-        ><code><template v-for="(line, idx) in visibleLines" :key="line.lineNumber"><span class="source-line" :class="{ 'is-focused': isFocusedLine(line.lineNumber), 'is-flash': flashLine === line.lineNumber }" :data-line="line.lineNumber"><span aria-hidden="true" class="source-line-number" :data-number="line.lineNumber"></span><template v-for="(token, tIdx) in tokensForLine(line)" :key="tIdx"><button
-          v-if="importTargetFor(token)"
-          type="button"
-          class="source-import-link"
-          :class="'tok-' + token.type"
-          :title="`เปิด ${importTargetFor(token)}`"
-          @click="openFile(importTargetFor(token))"
-        ><mark v-if="token.matched" :class="{ 'is-active-match': token.matched === 'active' }">{{ token.text }}</mark><template v-else>{{ token.text }}</template></button><mark
+          @scroll="clearPeek(true)"
+        ><code><template v-for="(line, idx) in annotatedLines" :key="line.lineNumber"><span
+          class="source-line"
+          :class="{
+            'is-active-line': activeLineNumber === line.lineNumber,
+            'is-focused': isFocusedLine(line.lineNumber),
+            'is-flash': flashLine === line.lineNumber,
+          }"
+          :data-line="line.lineNumber"
+          @click="activeLineNumber = line.lineNumber"
+        ><span aria-hidden="true" class="source-line-number" :data-number="line.lineNumber"></span><template v-for="(token, tIdx) in line.tokens" :key="tIdx"><span
+          v-if="token.navTarget"
+          role="link"
+          tabindex="-1"
+          class="ide-nav-token"
+          :class="[
+            'tok-' + token.type,
+            `is-nav-${token.navTarget.kind}`,
+            { 'is-symbol-match': isSymbolHighlighted(token) },
+          ]"
+          :data-nav-target="token.navTarget.targetPath"
+          :data-nav-line="token.navTarget.lineNumber"
+          @mouseenter="onTokenEnter($event, token, line.lineNumber)"
+          @mouseleave="onTokenLeave"
+          @click.stop="onTokenClick($event, token, line.lineNumber)"
+        ><mark v-if="token.matched" :class="{ 'is-active-match': token.matched === 'active' }">{{ token.text }}</mark><template v-else>{{ token.text }}</template></span><mark
           v-else-if="token.matched"
           :class="['tok-' + token.type, { 'is-active-match': token.matched === 'active' }]"
-        >{{ token.text }}</mark><span v-else :class="'tok-' + token.type">{{ token.text }}</span></template></span>{{ idx < visibleLines.length - 1 ? '\n' : '' }}</template></code></pre>
+        >{{ token.text }}</mark><span
+          v-else
+          :class="['tok-' + token.type, { 'is-symbol-match': isSymbolHighlighted(token) }]"
+          @click="onTokenClick($event, token, line.lineNumber)"
+        >{{ token.text }}</span></template></span>{{ idx < annotatedLines.length - 1 ? '\n' : '' }}</template></code></pre>
       </div>
 
       <aside v-if="inspectorMode" class="workspace-inspector-pane" aria-label="Code inspector">
@@ -793,9 +1247,14 @@ function onViewerKeydown(event) {
               </div>
             </div>
 
-            <p v-if="!activeFileRelation.uses.length && !activeFileRelation.usedBy.length" class="inspector-empty mb-0">
-              ไม่มีการเชื่อมโยงกับไฟล์อื่นในชุดนี้
-            </p>
+            <div class="ide-tips-box">
+              <div class="inspector-section-title mb-1">คีย์ลัดแบบ IDE</div>
+              <ul class="ide-tips-list list-unstyled mb-0">
+                <li><kbd>Ctrl</kbd> + คลิก ชื่อไฟล์, Tag, ฟังก์ชัน หรือ CSS var เพื่อกระโดดไปนิยาม</li>
+                <li><kbd>Ctrl</kbd> + <kbd>P</kbd> เปิดไฟล์หรือค้นหาฟังก์ชันเร็ว</li>
+                <li><kbd>Alt</kbd> + <kbd>←</kbd> / <kbd>→</kbd> ย้อนกลับจุดที่เพิ่งกระโดดมา</li>
+              </ul>
+            </div>
           </div>
         </div>
 
@@ -940,6 +1399,139 @@ function onViewerKeydown(event) {
         </div>
       </aside>
     </div>
+
+    <!-- IDE Status Bar -->
+    <footer class="viewer-status-bar">
+      <div class="viewer-status-left min-w-0">
+        <span class="viewer-status-role" :data-role="activeFile.role">{{ activeFileRoleMeta.shortLabel }}</span>
+        <span class="viewer-status-note text-truncate">{{ activeFileNote }}</span>
+        <button
+          v-if="isMultiFile && activeFileRelation.uses.length"
+          type="button"
+          class="viewer-status-chip d-none d-md-inline-flex"
+          @click.stop="inspectorMode = 'info'"
+        >
+          <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
+          <span>ใช้ {{ activeFileRelation.uses.length }} ไฟล์</span>
+        </button>
+        <button
+          v-if="isMultiFile && activeFileRelation.usedBy.length"
+          type="button"
+          class="viewer-status-chip d-none d-md-inline-flex"
+          @click.stop="inspectorMode = 'info'"
+        >
+          <i class="bi bi-diagram-2" aria-hidden="true"></i>
+          <span>ถูกใช้ {{ activeFileRelation.usedBy.length }} ที่</span>
+        </button>
+      </div>
+
+      <div class="viewer-status-right">
+        <span class="viewer-status-hint d-none d-sm-inline-flex" :class="{ 'is-active': ctrlHeld }">
+          <i class="bi bi-cursor" aria-hidden="true"></i>
+          <span>Ctrl + Click ไปที่นิยาม</span>
+        </span>
+        <span class="viewer-status-item">Ln {{ activeLineNumber }} / {{ activeFile.lineCount }}</span>
+        <span class="viewer-status-item d-none d-sm-inline">{{ languageLabel }}</span>
+      </div>
+    </footer>
+
+    <!-- IDE Hover / Click Peek Definition Popover -->
+    <div
+      v-if="peekState"
+      class="ide-peek-card"
+      :style="{ left: `${peekState.left}px`, top: `${peekState.top}px` }"
+      role="dialog"
+      aria-label="Definition preview"
+      @mouseenter="keepPeekOpen"
+      @mouseleave="onTokenLeave"
+      @click.stop
+    >
+      <div class="ide-peek-header">
+        <div class="d-flex align-items-center gap-2 min-w-0">
+          <span class="ide-peek-kind">{{ navKindLabels[peekState.target.kind] || 'นิยาม' }}</span>
+          <span class="ide-peek-path text-truncate">
+            {{ peekState.target.targetPath }}<template v-if="peekState.target.lineNumber > 1">:{{ peekState.target.lineNumber }}</template>
+          </span>
+        </div>
+        <button
+          type="button"
+          class="ide-peek-go-btn"
+          @click="navigateToTarget(peekState.target, peekState.fromLine)"
+        >
+          <span>เปิด</span>
+          <i class="bi bi-arrow-right" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <div v-if="peekState.target.detail || noteForPath(peekState.target.targetPath)" class="ide-peek-note">
+        {{ peekState.target.kind === 'css-var' ? `${peekState.target.symbol}: ${peekState.target.detail}` : noteForPath(peekState.target.targetPath) }}
+      </div>
+
+      <pre v-if="peekState.target.preview?.length" class="ide-peek-code"><code><div
+        v-for="row in peekState.target.preview"
+        :key="row.lineNumber"
+        class="ide-peek-line"
+        :class="{ 'is-target': row.lineNumber === peekState.target.lineNumber }"
+      ><span class="ide-peek-ln">{{ row.lineNumber }}</span><span>{{ row.text || ' ' }}</span></div></code></pre>
+
+      <div class="ide-peek-footer">
+        <span>กด <kbd>Ctrl</kbd> + คลิกซ้าย เพื่อกระโดดทันที</span>
+      </div>
+    </div>
+
+    <!-- IDE Quick Open Palette (Ctrl+P) -->
+    <div
+      v-if="quickOpenVisible"
+      class="ide-quick-open-backdrop"
+      @click.stop="closeQuickOpen"
+    >
+      <div
+        class="ide-quick-open"
+        role="dialog"
+        aria-modal="true"
+        aria-label="เปิดไฟล์หรือสัญลักษณ์อย่างรวดเร็ว"
+        @click.stop
+      >
+        <div class="ide-quick-open-input-wrap">
+          <i class="bi bi-search" aria-hidden="true"></i>
+          <input
+            ref="quickOpenInput"
+            v-model="quickOpenQuery"
+            type="text"
+            placeholder="พิมพ์ชื่อไฟล์ หรือขึ้นต้นด้วย @ เพื่อหาฟังก์ชัน/export..."
+            autocomplete="off"
+            @keydown="onQuickOpenKeydown"
+          >
+          <kbd class="viewer-kbd">Esc</kbd>
+        </div>
+
+        <ul v-if="quickOpenResults.length" class="ide-quick-open-list" role="listbox">
+          <li v-for="(item, idx) in quickOpenResults" :key="item.key" role="none">
+            <button
+              type="button"
+              role="option"
+              class="ide-quick-open-item"
+              :class="{ 'is-selected': idx === quickOpenIndex }"
+              :aria-selected="idx === quickOpenIndex"
+              @mouseenter="quickOpenIndex = idx"
+              @click="selectQuickOpenItem(item)"
+            >
+              <i class="bi" :class="item.iconClass" aria-hidden="true"></i>
+              <div class="min-w-0 flex-grow-1">
+                <div class="d-flex align-items-center gap-2">
+                  <span class="ide-quick-open-name text-truncate">{{ item.label }}</span>
+                  <span v-if="item.badge" class="ide-peek-kind">{{ item.badge }}</span>
+                </div>
+                <div class="ide-quick-open-sub text-truncate">
+                  {{ item.sub }}<template v-if="item.note"> · {{ item.note }}</template>
+                </div>
+              </div>
+            </button>
+          </li>
+        </ul>
+        <div v-else class="ide-quick-open-empty">ไม่พบไฟล์หรือสัญลักษณ์ที่ตรงกัน</div>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -1069,6 +1661,17 @@ function onViewerKeydown(event) {
   cursor: not-allowed;
 }
 
+.viewer-kbd {
+  padding: 0.08rem 0.3rem;
+  border: 1px solid #444775;
+  border-radius: 0.25rem;
+  background: #1b1c34;
+  color: #b7b3da;
+  font-family: var(--font-code);
+  font-size: 0.6rem;
+  line-height: 1.2;
+}
+
 .viewer-search {
   display: inline-flex;
   align-items: center;
@@ -1152,8 +1755,8 @@ function onViewerKeydown(event) {
   align-items: center;
   justify-content: space-between;
   gap: 0.4rem;
-  min-height: 2.2rem;
-  padding: 0.28rem 0.65rem;
+  min-height: 2.15rem;
+  padding: 0.26rem 0.65rem;
   border-bottom: 1px solid #2b2c4e;
   background: #1d1e37;
 }
@@ -1184,6 +1787,55 @@ function onViewerKeydown(event) {
   font-size: 0.71rem;
 }
 
+/* IDE Line & Navigable Token Highlights */
+.source-line.is-active-line {
+  background: #ffffff09;
+}
+
+.ide-nav-token {
+  border-radius: 2px;
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  text-decoration-color: transparent;
+  text-underline-offset: 2px;
+  cursor: text;
+  transition: background-color 110ms ease, text-decoration-color 110ms ease;
+}
+
+.ide-nav-token.is-nav-import-path {
+  text-decoration-color: #7fdbca80;
+  cursor: pointer;
+}
+
+.ide-nav-token.is-nav-import-path:hover {
+  text-decoration-style: solid;
+  text-decoration-color: currentColor;
+  background: #7fdbca18;
+}
+
+.ide-nav-token:hover {
+  background: #8a80f31e;
+  text-decoration-color: #9e95f590;
+}
+
+.viewer-frame.is-ctrl-held .ide-nav-token {
+  text-decoration-style: solid;
+  text-decoration-color: #8a80f388;
+  cursor: pointer;
+}
+
+.viewer-frame.is-ctrl-held .ide-nav-token:hover {
+  background: #6c61e838;
+  text-decoration-color: #c7bfff;
+  color: #ffffff;
+}
+
+.is-symbol-match {
+  background: #6c61e830;
+  border-radius: 2px;
+  box-shadow: inset 0 0 0 1px #8a80f350;
+}
+
 .source-line mark {
   background: #ffe18a59;
   color: #fff6d6;
@@ -1194,6 +1846,314 @@ function onViewerKeydown(event) {
   background: #ffe18a;
   color: #211b09;
   outline: 1px solid #ffd147;
+}
+
+/* IDE Status Bar */
+.viewer-status-bar {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-height: 1.9rem;
+  padding: 0.22rem 0.65rem;
+  border-top: 1px solid #2e2f52;
+  background: #17182d;
+  color: #9aa0c4;
+  font-size: 0.67rem;
+}
+
+.viewer-status-left,
+.viewer-status-right {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.viewer-status-left {
+  flex: 1 1 12rem;
+}
+
+.viewer-status-role {
+  flex: 0 0 auto;
+  padding: 0.05rem 0.38rem;
+  border-radius: 0.25rem;
+  background: #2f2c5d;
+  color: #dcd5ff;
+  font-weight: 700;
+  font-size: 0.6rem;
+  text-transform: uppercase;
+}
+
+.viewer-status-note {
+  color: #b8b3d6;
+}
+
+.viewer-status-chip {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 0.26rem;
+  padding: 0.08rem 0.42rem;
+  border: 1px solid #303259;
+  border-radius: 999px;
+  background: #21223e;
+  color: #c7c2e6;
+  font-size: 0.64rem;
+  cursor: pointer;
+}
+
+.viewer-status-chip:hover {
+  border-color: #6b63d1;
+  background: #2d2b57;
+  color: #ffffff;
+}
+
+.viewer-status-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  padding: 0.06rem 0.42rem;
+  border-radius: 0.28rem;
+  color: #9aa0c4;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.viewer-status-hint.is-active {
+  background: #4f46e5;
+  color: #ffffff;
+}
+
+.viewer-status-item {
+  font-family: var(--font-code);
+  font-size: 0.65rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* IDE Tips inside Inspector */
+.ide-tips-box {
+  padding: 0.55rem 0.65rem;
+  border: 1px solid #2b2d52;
+  border-radius: 0.45rem;
+  background: #1d1f3a;
+}
+
+.ide-tips-list {
+  display: grid;
+  gap: 0.38rem;
+  color: #b4b0d6;
+  font-size: 0.68rem;
+  line-height: 1.45;
+}
+
+.ide-tips-list kbd,
+.ide-peek-footer kbd {
+  padding: 0.04rem 0.28rem;
+  border: 1px solid #444775;
+  border-radius: 0.22rem;
+  background: #252748;
+  color: #e4ddff;
+  font-family: var(--font-code);
+  font-size: 0.62rem;
+}
+
+/* IDE Hover / Click Peek Popover */
+.ide-peek-card {
+  position: absolute;
+  z-index: 30;
+  width: min(21.5rem, calc(100% - 1rem));
+  overflow: hidden;
+  border: 1px solid #4b4886;
+  border-radius: 0.55rem;
+  background: #191a32;
+  box-shadow: 0 12px 32px rgb(9 8 24 / 0.62);
+  color: #e4ddff;
+}
+
+.ide-peek-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.42rem 0.58rem;
+  border-bottom: 1px solid #2d2e54;
+  background: #222342;
+}
+
+.ide-peek-kind {
+  flex: 0 0 auto;
+  padding: 0.05rem 0.35rem;
+  border-radius: 0.25rem;
+  background: #373275;
+  color: #ded6ff;
+  font-size: 0.6rem;
+  font-weight: 700;
+}
+
+.ide-peek-path {
+  color: #c8c3e6;
+  font-family: var(--font-code);
+  font-size: 0.67rem;
+}
+
+.ide-peek-go-btn {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 0.24rem;
+  padding: 0.14rem 0.46rem;
+  border: 1px solid #6b63d1;
+  border-radius: 0.32rem;
+  background: #4f46e5;
+  color: #ffffff;
+  font-size: 0.65rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.ide-peek-go-btn:hover {
+  background: #4338ca;
+}
+
+.ide-peek-note {
+  padding: 0.38rem 0.58rem;
+  border-bottom: 1px solid #262849;
+  color: #b7b3da;
+  font-size: 0.69rem;
+  line-height: 1.4;
+}
+
+.ide-peek-code {
+  margin: 0;
+  padding: 0.42rem 0.5rem;
+  overflow-x: auto;
+  background: #141528;
+  color: #e6e2ff;
+  font: 0.68rem/1.55 var(--font-code);
+}
+
+.ide-peek-line {
+  display: flex;
+  gap: 0.5rem;
+  white-space: pre;
+}
+
+.ide-peek-line.is-target {
+  background: #6c61e82c;
+  border-radius: 2px;
+}
+
+.ide-peek-ln {
+  flex: 0 0 2rem;
+  text-align: right;
+  color: #71779e;
+  user-select: none;
+}
+
+.ide-peek-footer {
+  padding: 0.3rem 0.58rem;
+  border-top: 1px solid #262849;
+  background: #1d1e38;
+  color: #8f95bc;
+  font-size: 0.64rem;
+}
+
+/* IDE Quick Open (Ctrl+P) */
+.ide-quick-open-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 2.8rem 0.75rem 1rem;
+  background: rgb(11 10 26 / 0.56);
+}
+
+.ide-quick-open {
+  width: min(32rem, 100%);
+  max-height: min(24rem, 80%);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid #534d99;
+  border-radius: 0.6rem;
+  background: #1d1e37;
+  box-shadow: 0 18px 42px rgb(8 7 22 / 0.72);
+}
+
+.ide-quick-open-input-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.55rem 0.7rem;
+  border-bottom: 1px solid #2e2f54;
+  background: #242544;
+  color: #9fa4c4;
+}
+
+.ide-quick-open-input-wrap input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: #ffffff;
+  font-size: 0.78rem;
+}
+
+.ide-quick-open-input-wrap input::placeholder {
+  color: #848ab0;
+}
+
+.ide-quick-open-list {
+  flex: 1 1 auto;
+  margin: 0;
+  padding: 0.35rem;
+  list-style: none;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.ide-quick-open-item {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  width: 100%;
+  padding: 0.42rem 0.55rem;
+  border: 1px solid transparent;
+  border-radius: 0.4rem;
+  background: transparent;
+  color: #dcd7f5;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ide-quick-open-item.is-selected,
+.ide-quick-open-item:hover {
+  border-color: #534d99;
+  background: #2f2c5d;
+  color: #ffffff;
+}
+
+.ide-quick-open-name {
+  font-family: var(--font-code);
+  font-size: 0.74rem;
+  font-weight: 600;
+}
+
+.ide-quick-open-sub {
+  color: #959bc0;
+  font-size: 0.66rem;
+}
+
+.ide-quick-open-empty {
+  padding: 1.25rem;
+  color: #8f95bc;
+  font-size: 0.75rem;
+  text-align: center;
 }
 
 @media (max-width: 575px) {

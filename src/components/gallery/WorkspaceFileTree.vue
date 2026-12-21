@@ -124,6 +124,11 @@ const roleBadges = {
 
 <template>
   <aside class="workspace-tree" aria-label="Workspace files">
+    <div class="workspace-tree-header d-none d-lg-flex">
+      <span class="workspace-tree-title">Explorer</span>
+      <span class="workspace-tree-total">{{ files.length }} ไฟล์</span>
+    </div>
+
     <div class="workspace-tree-mobile d-lg-none">
       <label class="visually-hidden" for="workspace-file-select">เลือกไฟล์</label>
       <select

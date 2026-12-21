@@ -1572,7 +1572,7 @@ html:has(.detail-source-fullscreen) {
 }
 
 .main-content:has(.customize-pages-showcase),
-.main-content:has(.customize-stage.is-wide-preview) {
+.main-content:has(.customize-stage) {
   width: min(100%, 116rem);
   padding-inline: clamp(1rem, 2vw, 1.75rem);
 }
@@ -2254,6 +2254,7 @@ html:has(.customize-page-canvas.is-fullscreen) {
 
 .workspace-open-tab.is-active {
   border-color: #6b63d6;
+  box-shadow: inset 0 2px 0 #8a80f3;
   background: #2b2a55;
   color: #ffffff;
 }
