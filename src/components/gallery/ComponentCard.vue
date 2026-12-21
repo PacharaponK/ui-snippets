@@ -38,7 +38,15 @@ const usedInPages = computed(() => {
         <span v-if="isWorkspace" class="card-file-count">{{ workspaceCount }} ไฟล์</span>
       </div>
       <p>{{ example.description }}</p>
-      <div v-if="usedInPages.length || example.componentRoleLabel" class="card-context-row d-flex flex-wrap align-items-center gap-1 mt-2">
+      <div v-if="example.kind === 'page' || usedInPages.length || example.componentRoleLabel" class="card-context-row d-flex flex-wrap align-items-center gap-1 mt-2">
+        <RouterLink
+          v-if="example.kind === 'page'"
+          class="card-page-link-pill"
+          :to="galleryLocation({ category: customizeCategoryId, view: 'pages', page: example.id })"
+        >
+          <i class="bi bi-window-stack" aria-hidden="true"></i>
+          <span>เปิดในแท็บหน้าเต็ม ({{ example.pageLabel || example.name }})</span>
+        </RouterLink>
         <RouterLink
           v-for="page in usedInPages"
           :key="page.id"
@@ -48,7 +56,7 @@ const usedInPages = computed(() => {
           <i class="bi bi-window-stack" aria-hidden="true"></i>
           <span>ใช้ในหน้า {{ page.pageLabel || page.name }}</span>
         </RouterLink>
-        <span v-if="!usedInPages.length && example.componentRoleLabel" class="card-role-note-pill">
+        <span v-if="example.kind !== 'page' && !usedInPages.length && example.componentRoleLabel" class="card-role-note-pill">
           <i class="bi bi-layout-sidebar" aria-hidden="true"></i>
           <span>{{ example.componentRoleLabel }}</span>
         </span>

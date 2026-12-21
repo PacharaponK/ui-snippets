@@ -76,12 +76,14 @@ function handleFilterChange(payload) {
 <style scoped>
 .interpreter-schedule-page {
   min-width: 0;
+  container-type: inline-size;
+  container-name: schedule-page;
 }
 
 .schedule-page-body {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 1rem;
+  gap: 0.85rem;
   align-items: start;
   min-width: 0;
 }
@@ -89,13 +91,15 @@ function handleFilterChange(payload) {
 .schedule-page-sidebar {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 1rem;
+  gap: 0.85rem;
   align-items: start;
   min-width: 0;
 }
 
 .schedule-page-main {
   min-width: 0;
+  container-type: inline-size;
+  container-name: schedule-main;
 }
 
 .schedule-page-sidebar :deep(.mini-calendar-wrap),
@@ -110,22 +114,51 @@ function handleFilterChange(payload) {
 
 .schedule-page-main :deep(.schedule-grid),
 .schedule-page-main :deep(.hours-summary-grid) {
-  min-width: 74rem;
+  grid-template-columns: 2.85rem repeat(var(--staff-count), minmax(0, 1fr));
+  min-width: 52rem;
 }
 
 .schedule-page-main :deep(.week-grid) {
-  min-width: 76rem;
+  min-width: 56rem;
 }
 
-@media (min-width: 768px) and (max-width: 1199.98px) {
+@container schedule-main (max-width: 1060px) {
+  .schedule-page-main :deep(.staff-heading) {
+    gap: 0.24rem;
+    padding: 0.35rem 0.24rem;
+  }
+
+  .schedule-page-main :deep(.staff-avatar) {
+    width: 1.45rem !important;
+    height: 1.45rem !important;
+    font-size: 0.54rem !important;
+  }
+
+  .schedule-page-main :deep(.appointment-entry) {
+    padding: 0.2rem 0.32rem;
+  }
+
+  .schedule-page-main :deep(.hours-summary-cell) {
+    padding: 0.3rem 0.28rem;
+  }
+}
+
+@container schedule-page (min-width: 680px) and (max-width: 1019.98px) {
   .schedule-page-sidebar {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-@media (min-width: 1200px) {
+@container schedule-page (min-width: 1020px) {
   .schedule-page-body {
-    grid-template-columns: 16.5rem minmax(0, 1fr);
+    grid-template-columns: 14.5rem minmax(0, 1fr);
+  }
+}
+
+@container schedule-page (min-width: 1320px) {
+  .schedule-page-body {
+    grid-template-columns: 15.75rem minmax(0, 1fr);
+    gap: 1rem;
   }
 }
 </style>

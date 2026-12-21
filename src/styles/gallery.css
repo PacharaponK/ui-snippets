@@ -1562,6 +1562,12 @@ html:has(.detail-source-fullscreen) {
   font-variant-numeric: tabular-nums;
 }
 
+.main-content:has(.customize-pages-showcase),
+.main-content:has(.customize-stage.is-wide-preview) {
+  width: min(100%, 116rem);
+  padding-inline: clamp(1rem, 2vw, 1.75rem);
+}
+
 .customize-page-canvas {
   display: flex;
   flex-direction: column;
@@ -1572,6 +1578,28 @@ html:has(.detail-source-fullscreen) {
   background: var(--white);
   box-shadow: 0 2px 6px #25234c08;
   overflow: hidden;
+}
+
+html:has(.customize-page-canvas.is-fullscreen) {
+  overflow: hidden;
+}
+
+.customize-page-canvas.is-fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 1050;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.customize-page-canvas.is-fullscreen .customize-page-stage-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
 }
 
 .customize-page-canvas-header {
@@ -1673,7 +1701,7 @@ html:has(.detail-source-fullscreen) {
 
 .customize-page-stage-body {
   min-width: 0;
-  padding: 0.85rem;
+  padding: 0.55rem;
   background: var(--white);
 }
 
@@ -1684,7 +1712,7 @@ html:has(.detail-source-fullscreen) {
 .customize-page-stage-body .preview-stage {
   align-items: stretch;
   justify-content: flex-start;
-  padding: 1rem;
+  padding: 0.75rem;
   overflow-x: auto;
 }
 

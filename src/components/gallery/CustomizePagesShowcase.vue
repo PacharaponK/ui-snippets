@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref, watch } from 'vue'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import Button from 'primevue/button'
 import Tab from 'primevue/tab'
 import TabList from 'primevue/tablist'
@@ -20,6 +20,24 @@ const emit = defineEmits(['select-page', 'clear-filters', 'switch-to-components'
 
 const activeRole = ref('all')
 const previewViewport = ref('full')
+const previewFullscreen = ref(false)
+
+function toggleFullscreen() {
+  previewFullscreen.value = !previewFullscreen.value
+  if (previewFullscreen.value) {
+    previewViewport.value = 'full'
+  }
+}
+
+function onKeydown(event) {
+  if (event.key === 'Escape' && previewFullscreen.value) {
+    event.preventDefault()
+    previewFullscreen.value = false
+  }
+}
+
+onMounted(() => window.addEventListener('keydown', onKeydown))
+onUnmounted(() => window.removeEventListener('keydown', onKeydown))
 
 const viewportOptions = [
   { id: 'full', label: 'Full', icon: 'bi-display' },
@@ -120,7 +138,14 @@ function resetAll() {
       </div>
     </div>
 
-    <article v-if="activePage" class="customize-page-canvas" :aria-labelledby="`page-canvas-${activePage.id}`">
+    <article
+      v-if="activePage"
+      class="customize-page-canvas"
+      :class="{ 'is-fullscreen': previewFullscreen }"
+      :role="previewFullscreen ? 'dialog' : undefined"
+      :aria-modal="previewFullscreen ? 'true' : undefined"
+      :aria-labelledby="`page-canvas-${activePage.id}`"
+    >
       <header class="customize-page-canvas-header">
         <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
           <div class="d-flex flex-wrap align-items-center gap-2 min-w-0">
@@ -146,6 +171,16 @@ function resetAll() {
           </div>
 
           <div class="d-flex flex-wrap align-items-center gap-1 flex-shrink-0">
+            <button
+              type="button"
+              class="text-button customize-canvas-action"
+              :aria-pressed="previewFullscreen"
+              :title="previewFullscreen ? 'ออกจากเต็มจอ (Esc)' : 'ขยายพรีวิวเต็มจอ'"
+              @click="toggleFullscreen"
+            >
+              <i class="bi" :class="previewFullscreen ? 'bi-fullscreen-exit' : 'bi-arrows-fullscreen'" aria-hidden="true"></i>
+              <span>{{ previewFullscreen ? 'ออกเต็มจอ' : 'เต็มจอ' }}</span>
+            </button>
             <RouterLink
               class="text-button customize-canvas-action"
               :to="{ name: 'component', params: { id: activePage.id }, query: { tab: 'code' } }"
@@ -175,7 +210,7 @@ function resetAll() {
         <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-2">
           <p class="customize-page-desc mb-0">{{ activePage.description }}</p>
 
-          <div class="preview-viewport-switch d-none d-md-inline-flex flex-shrink-0" role="group" aria-label="ขนาดความกว้างหน้าจอ">
+          <div v-if="!previewFullscreen" class="preview-viewport-switch d-none d-md-inline-flex flex-shrink-0" role="group" aria-label="ขนาดความกว้างหน้าจอ">
             <button
               v-for="mode in viewportOptions"
               :key="mode.id"

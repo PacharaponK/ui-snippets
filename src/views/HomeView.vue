@@ -28,19 +28,26 @@ const customizePageEntries = computed(() =>
     .filter(entry => entry.kind === 'page')
     .sort((a, b) => (a.pageOrder ?? 99) - (b.pageOrder ?? 99)),
 )
-const customizeComponentEntries = computed(() =>
-  customizeEntries.value.filter(entry => entry.kind !== 'page'),
+const customizeComponentOnlyCount = computed(() =>
+  customizeEntries.value.filter(entry => entry.kind !== 'page').length,
 )
 
 const customizeKit = computed(() => summarizeCustomizeKit(customizeEntries.value))
-const customizeComponentsKit = computed(() => summarizeCustomizeKit(customizeComponentEntries.value))
+const activeKind = ref('all')
 const activeTag = ref('all')
 const activeSharedFile = ref(null)
 
 watch([isCustomizeGallery, activeCustomizeView], () => {
+  activeKind.value = 'all'
   activeTag.value = 'all'
   activeSharedFile.value = null
 })
+
+const kindOptions = computed(() => [
+  { id: 'all', name: 'ทั้งหมด', count: customizeEntries.value.length },
+  { id: 'component', name: 'ชิ้นส่วนย่อย', count: customizeComponentOnlyCount.value },
+  { id: 'page', name: 'หน้าเต็ม', count: customizePageEntries.value.length },
+])
 
 const THAI_TOPIC_LABELS = {
   all: 'ทั้งหมด',
@@ -75,14 +82,14 @@ const THAI_TOPIC_LABELS = {
 
 const topicOptions = computed(() => [
   { id: 'all', name: 'ทั้งหมด' },
-  ...customizeComponentsKit.value.filterTags.map(tag => ({
+  ...customizeKit.value.filterTags.map(tag => ({
     id: tag,
     name: THAI_TOPIC_LABELS[tag] || (tag === 'kpi' ? 'KPI' : tag[0].toUpperCase() + tag.slice(1)),
   })),
 ])
 
 const sharedFileOptions = computed(() =>
-  customizeComponentsKit.value.sharedFiles.map(shared => ({
+  customizeKit.value.sharedFiles.map(shared => ({
     value: shared.path,
     label: `${shared.name} (${shared.usedByComponents.length})`,
     path: shared.path,
@@ -121,16 +128,21 @@ const customizePageResults = computed(() =>
 )
 
 const customizeComponentResults = computed(() =>
-  customizeComponentEntries.value.filter(entry => {
+  customizeEntries.value.filter(entry => {
+    const matchesKind = activeKind.value === 'all'
+      || (activeKind.value === 'page' ? entry.kind === 'page' : entry.kind !== 'page')
     const matchesTopic = activeTag.value === 'all' || entry.tags?.includes(activeTag.value)
     const matchesShared = !activeSharedFile.value
       || entry.workspaceFiles?.some(file => file.path === activeSharedFile.value)
-    return matchesTopic && matchesShared && matchesSearch(entry)
+    return matchesKind && matchesTopic && matchesShared && matchesSearch(entry)
   }),
 )
 
 const hasActiveComponentFilters = computed(() =>
-  Boolean(filters.value.search.trim()) || activeTag.value !== 'all' || Boolean(activeSharedFile.value),
+  Boolean(filters.value.search.trim())
+  || activeKind.value !== 'all'
+  || activeTag.value !== 'all'
+  || Boolean(activeSharedFile.value),
 )
 
 const hasActiveFilters = computed(() => {
@@ -177,6 +189,7 @@ function selectCustomizePage(pageId) {
 }
 
 function clearFilters() {
+  activeKind.value = 'all'
   activeTag.value = 'all'
   activeSharedFile.value = null
   router.push(
@@ -193,7 +206,7 @@ function clearFilters() {
       <div class="d-flex flex-wrap align-items-baseline gap-2">
         <h1 id="customize-title">Customize</h1>
         <span class="customize-header-count" aria-live="polite">
-          {{ customizePageEntries.length }} หน้า · {{ customizeComponentEntries.length }} Components · {{ customizeKit.uniqueFileCount }} ไฟล์
+          {{ customizePageEntries.length }} หน้า · {{ customizeEntries.length }} รายการ · {{ customizeKit.uniqueFileCount }} ไฟล์
         </span>
       </div>
       <p>รวมหน้าใช้งานเต็มรูปแบบและ Vue component ย่อยแบบ multi-file พร้อมดูโค้ด, คู่มือติดตั้ง และดาวน์โหลด ZIP</p>
@@ -230,16 +243,31 @@ function clearFilters() {
 
     <section v-else class="gallery-section customize-gallery-section" aria-label="Customize components">
       <div class="gallery-toolbar customize-gallery-toolbar">
-        <div class="framework-filter" role="group" aria-label="กรองตามหมวดหมู่">
-          <button
-            v-for="item in topicOptions"
-            :key="item.id"
-            type="button"
-            :aria-pressed="activeTag === item.id"
-            @click="activeTag = item.id"
-          >
-            {{ item.name }}
-          </button>
+        <div class="d-flex flex-wrap align-items-center gap-2">
+          <div class="framework-filter" role="group" aria-label="กรองตามประเภท">
+            <button
+              v-for="item in kindOptions"
+              :key="item.id"
+              type="button"
+              :aria-pressed="activeKind === item.id"
+              @click="activeKind = item.id"
+            >
+              {{ item.name }}
+              <span class="customize-role-count">{{ item.count }}</span>
+            </button>
+          </div>
+
+          <div class="framework-filter" role="group" aria-label="กรองตามหมวดหมู่">
+            <button
+              v-for="item in topicOptions"
+              :key="item.id"
+              type="button"
+              :aria-pressed="activeTag === item.id"
+              @click="activeTag = item.id"
+            >
+              {{ item.name }}
+            </button>
+          </div>
         </div>
 
         <div class="d-flex align-items-center gap-2">
