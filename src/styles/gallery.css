@@ -551,6 +551,8 @@
   display: inline-block;
   min-height: 1lh;
   padding-inline-start: calc((var(--source-line-digits, 2) + 2) * 1ch);
+  /* keep blank lines the same height so indent guides stay continuous */
+  vertical-align: top;
 }
 
 .source-line-number {
@@ -564,6 +566,31 @@
 
 .source-line-number::before {
   content: attr(data-number);
+}
+
+/* Indent guides + rainbow indentation (toggle: "Indent" button in the code viewers) */
+.indent-guide {
+  --guide-rgb: 255 213 79;
+  display: inline-block;
+  width: calc(var(--indent-unit, 2) * 1ch);
+  height: 1lh;
+  vertical-align: top;
+  background: rgb(var(--guide-rgb) / 0.07);
+  box-shadow: inset 1px 0 0 rgb(var(--guide-rgb) / 0.42);
+  white-space: pre;
+  pointer-events: none;
+}
+
+.indent-guide[data-rainbow='0'] { --guide-rgb: 255 213 79; }
+.indent-guide[data-rainbow='1'] { --guide-rgb: 129 199 132; }
+.indent-guide[data-rainbow='2'] { --guide-rgb: 240 143 192; }
+.indent-guide[data-rainbow='3'] { --guide-rgb: 77 208 225; }
+.indent-guide[data-rainbow='4'] { --guide-rgb: 179 157 219; }
+.indent-guide[data-rainbow='5'] { --guide-rgb: 255 171 145; }
+
+.indent-guide.is-active {
+  background: rgb(var(--guide-rgb) / 0.13);
+  box-shadow: inset 1.5px 0 0 rgb(var(--guide-rgb) / 0.9);
 }
 
 .tok-keyword { color: #c792ea; }

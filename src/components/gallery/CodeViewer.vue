@@ -1,5 +1,11 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
+import {
+  decorateLinesWithIndentGuides,
+  detectIndentUnit,
+  indentGuidesEnabled,
+  setIndentGuidesEnabled,
+} from '../../utils/indentGuides'
 import { parseSfcBlocks, tokenizeSfcLines } from '../../utils/vueHighlight'
 
 const props = defineProps({
@@ -25,6 +31,14 @@ const visibleLines = computed(() => {
   if (!block) return allLines.value
   return allLines.value.slice(block.startLine, block.endLine + 1)
 })
+
+const indentUnit = computed(() => detectIndentUnit(visibleLines.value.map(line => line.text)))
+
+const renderedLines = computed(() => (
+  indentGuidesEnabled.value
+    ? decorateLinesWithIndentGuides(visibleLines.value)
+    : visibleLines.value.map(line => ({ ...line, guides: [] }))
+))
 
 const lineDigits = computed(() => {
   const maxNumber = visibleLines.value[visibleLines.value.length - 1]?.lineNumber ?? 1
@@ -65,24 +79,36 @@ function blockLineCount(block) {
       </div>
       <span v-else class="code-viewer-lang">Vue SFC</span>
 
-      <button
-        type="button"
-        class="code-tab code-wrap-toggle"
-        :aria-pressed="wrap"
-        title="Toggle word wrap"
-        @click="wrap = !wrap"
-      >
-        <i class="pi pi-align-left" aria-hidden="true"></i>
-        <span>Wrap</span>
-      </button>
+      <div class="d-flex align-items-center gap-1">
+        <button
+          type="button"
+          class="code-tab code-wrap-toggle"
+          :aria-pressed="wrap"
+          title="Toggle word wrap"
+          @click="wrap = !wrap"
+        >
+          <i class="pi pi-align-left" aria-hidden="true"></i>
+          <span>Wrap</span>
+        </button>
+        <button
+          type="button"
+          class="code-tab code-indent-toggle"
+          :aria-pressed="indentGuidesEnabled"
+          title="เส้นแนว indent + สีรุ้งตามระดับ (Rainbow indent)"
+          @click="setIndentGuidesEnabled(!indentGuidesEnabled)"
+        >
+          <i class="bi bi-text-indent-left" aria-hidden="true"></i>
+          <span>Indent</span>
+        </button>
+      </div>
     </div>
 
     <pre
       class="source-code position-relative"
-      :class="{ 'is-wrapped': wrap }"
-      :style="{ '--source-line-digits': lineDigits }"
+      :class="{ 'is-wrapped': wrap, 'has-indent-guides': indentGuidesEnabled }"
+      :style="{ '--source-line-digits': lineDigits, '--indent-unit': indentUnit }"
       tabindex="0"
       aria-label="Vue single-file component source"
-    ><code><template v-for="(line, idx) in visibleLines" :key="line.lineNumber"><span class="source-line"><span aria-hidden="true" class="source-line-number" :data-number="line.lineNumber"></span><span v-for="(token, tIdx) in line.tokens" :key="tIdx" :class="'tok-' + token.type">{{ token.text }}</span></span>{{ idx < visibleLines.length - 1 ? '\n' : '' }}</template></code></pre>
+    ><code><template v-for="(line, idx) in renderedLines" :key="line.lineNumber"><span class="source-line"><span aria-hidden="true" class="source-line-number" :data-number="line.lineNumber"></span><span v-for="guide in line.guides" :key="'g' + guide.depth" class="indent-guide" :data-rainbow="guide.color">{{ guide.text }}</span><span v-for="(token, tIdx) in line.tokens" :key="tIdx" :class="'tok-' + token.type">{{ token.text }}</span></span>{{ idx < renderedLines.length - 1 ? '\n' : '' }}</template></code></pre>
   </div>
 </template>

@@ -3,6 +3,14 @@ import { computed, nextTick, onMounted, onUnmounted, ref, useTemplateRef, watch 
 import { annotateLineForIde, buildWorkspaceIndex, createFileNavigator } from '../../utils/ideNavigation'
 import { extractFileApi, extractFileOutline, findFocusRange } from '../../utils/sourceInspector'
 import { buildFileGraph, ROLE_META } from '../../utils/workspaceAnatomy'
+import {
+  buildLineGuides,
+  computeIndentLevels,
+  detectIndentUnit,
+  findActiveGuide,
+  indentGuidesEnabled,
+  setIndentGuidesEnabled,
+} from '../../utils/indentGuides'
 import { parseSfcBlocks, splitTokensForMatches, tokenizeFileLines } from '../../utils/vueHighlight'
 import WorkspaceFileTree from './WorkspaceFileTree.vue'
 import { customizeLocale, SUPPORTED_LOCALES } from '../../examples/customize/shared/customizeLocale'
@@ -293,13 +301,35 @@ function activeFileIconClass(file) {
   return 'bi-filetype-js tree-icon-js'
 }
 
+// Indent guides + rainbow indentation (levels depend only on the visible lines)
+const indentLayout = computed(() => {
+  const texts = visibleLines.value.map(line => line.text ?? '')
+  const unit = detectIndentUnit(texts)
+  return { texts, unit, levels: computeIndentLevels(texts, unit) }
+})
+
+// Highlighted guide for the block around the active line (kept separate so clicks don't re-tokenize)
+const activeGuide = computed(() => {
+  if (!indentGuidesEnabled.value) return null
+  const { texts, levels } = indentLayout.value
+  const index = visibleLines.value.findIndex(line => line.lineNumber === activeLineNumber.value)
+  return findActiveGuide(levels, texts, index)
+})
+
+function isGuideActive(guide, lineIndex) {
+  const active = activeGuide.value
+  return Boolean(active && guide.depth === active.depth && lineIndex >= active.start && lineIndex <= active.end)
+}
+
 const annotatedLines = computed(() => {
   const resolve = fileNavigator.value
   const matchMap = lineMatchMap.value
   const active = activeMatch.value
   const currentPath = activeFile.value.path
+  const showGuides = indentGuidesEnabled.value
+  const { unit, levels } = indentLayout.value
 
-  return visibleLines.value.map(line => {
+  return visibleLines.value.map((line, lineIndex) => {
     const ranges = matchMap.get(line.lineNumber)
     let baseTokens = line.tokens
     if (ranges?.length) {
@@ -307,10 +337,9 @@ const annotatedLines = computed(() => {
       const activeRange = isCurrentFileAndLine ? { start: active.start, end: active.end } : null
       baseTokens = splitTokensForMatches(line.tokens, ranges, activeRange)
     }
-    return {
-      ...line,
-      tokens: annotateLineForIde(baseTokens, line, resolve),
-    }
+    const tokens = annotateLineForIde(baseTokens, line, resolve)
+    if (!showGuides) return { ...line, tokens, guides: [] }
+    return { ...line, ...buildLineGuides(line.text ?? '', tokens, levels[lineIndex], unit) }
   })
 })
 
@@ -1134,6 +1163,16 @@ function onViewerKeydown(event) {
               <i class="bi bi-text-wrap" aria-hidden="true"></i>
               <span>Wrap</span>
             </button>
+            <button
+              type="button"
+              class="code-tab"
+              :aria-pressed="indentGuidesEnabled"
+              title="เส้นแนว indent + สีรุ้งตามระดับ (Rainbow indent)"
+              @click="setIndentGuidesEnabled(!indentGuidesEnabled)"
+            >
+              <i class="bi bi-text-indent-left" aria-hidden="true"></i>
+              <span>Indent</span>
+            </button>
           </div>
         </div>
 
@@ -1159,8 +1198,8 @@ function onViewerKeydown(event) {
           id="customize-source-lines"
           ref="codeBlock"
           class="source-code position-relative"
-          :class="{ 'is-wrapped': wrap }"
-          :style="{ '--source-line-digits': lineDigits }"
+          :class="{ 'is-wrapped': wrap, 'has-indent-guides': indentGuidesEnabled }"
+          :style="{ '--source-line-digits': lineDigits, '--indent-unit': indentLayout.unit }"
           tabindex="0"
           :aria-label="`Source code of ${activeFile.name}`"
           @scroll="clearPeek(true)"
@@ -1173,7 +1212,13 @@ function onViewerKeydown(event) {
           }"
           :data-line="line.lineNumber"
           @click="activeLineNumber = line.lineNumber"
-        ><span aria-hidden="true" class="source-line-number" :data-number="line.lineNumber"></span><template v-for="(token, tIdx) in line.tokens" :key="tIdx"><span
+        ><span aria-hidden="true" class="source-line-number" :data-number="line.lineNumber"></span><span
+          v-for="guide in line.guides"
+          :key="'g' + guide.depth"
+          class="indent-guide"
+          :class="{ 'is-active': isGuideActive(guide, idx) }"
+          :data-rainbow="guide.color"
+        >{{ guide.text }}</span><template v-for="(token, tIdx) in line.tokens" :key="tIdx"><span
           v-if="token.navTarget"
           role="link"
           tabindex="-1"
