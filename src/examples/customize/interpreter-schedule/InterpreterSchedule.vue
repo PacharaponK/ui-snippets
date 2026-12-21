@@ -83,7 +83,7 @@ function handleFilterChange(payload) {
 .schedule-page-body {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 0.85rem;
+  gap: 0.75rem;
   align-items: start;
   min-width: 0;
 }
@@ -91,7 +91,7 @@ function handleFilterChange(payload) {
 .schedule-page-sidebar {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 0.85rem;
+  gap: 0.75rem;
   align-items: start;
   min-width: 0;
 }
@@ -106,6 +106,23 @@ function handleFilterChange(payload) {
 .schedule-page-sidebar :deep(.filter-panel-wrap) {
   max-width: 100% !important;
   margin-inline: 0 !important;
+}
+
+.schedule-page-sidebar :deep(.mini-card .p-card-body) {
+  padding: 0.7rem !important;
+}
+
+.schedule-page-sidebar :deep(.filter-card) {
+  padding: 0.75rem !important;
+}
+
+.schedule-page-sidebar :deep(.mini-day-btn) {
+  height: 1.625rem;
+}
+
+.schedule-page-sidebar :deep(.mini-day-mark) {
+  width: 1.3rem;
+  height: 1.3rem;
 }
 
 .schedule-page-main :deep(.schedule-scroll) {
@@ -143,22 +160,22 @@ function handleFilterChange(payload) {
   }
 }
 
-@container schedule-page (min-width: 680px) and (max-width: 1019.98px) {
+@container schedule-page (min-width: 680px) and (max-width: 979.98px) {
   .schedule-page-sidebar {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-@container schedule-page (min-width: 1020px) {
+@container schedule-page (min-width: 980px) {
   .schedule-page-body {
-    grid-template-columns: 14.5rem minmax(0, 1fr);
+    grid-template-columns: 12.5rem minmax(0, 1fr);
   }
 }
 
-@container schedule-page (min-width: 1320px) {
+@container schedule-page (min-width: 1400px) {
   .schedule-page-body {
-    grid-template-columns: 15.75rem minmax(0, 1fr);
-    gap: 1rem;
+    grid-template-columns: 13.5rem minmax(0, 1fr);
+    gap: 0.85rem;
   }
 }
 </style>

@@ -22,7 +22,7 @@
   --accent: #5045d8;
   --accent-strong: #4036bf;
   --accent-light: #eeecff;
-  --sidebar-width: 15.25rem;
+  --sidebar-width: 13.5rem;
   --content-padding: clamp(1.25rem, 3vw, 2.75rem);
   --content-max: 92rem;
   --bs-body-font-family: var(--font-ui);
