@@ -1,10 +1,10 @@
 <script setup>
-import { computed, onMounted, onUnmounted, ref } from 'vue'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import Avatar from 'primevue/avatar'
 import { createTranslator } from '../shared/customizeLocale'
 import { formatRange, formatTime } from '../shared/dateUtils'
 import { avatarColorFor, getStatusLabel, initialsFor, staffAvatarStyle } from '../shared/scheduleData'
-import { firstMinute, hourMarks, slotMinutes, slots } from './calendarSeedData'
+import { firstMinute, hourMarks, lunchEnd, slotMinutes, slots } from './calendarSeedData'
 import {
   dailyHoursTone,
   effectiveStatus,
@@ -33,7 +33,6 @@ const props = defineProps({
   currentCustomerName: { type: String, default: 'Jordan Lee' },
   lastMovedId: { type: Number, default: null },
   previewOverlay: { type: Object, default: () => ({ active: false, ghosts: [], moves: [], movedFrom: {}, deltas: {} }) },
-  hoveredMoveId: { type: Number, default: null },
 })
 
 const emit = defineEmits([
@@ -43,8 +42,23 @@ const emit = defineEmits([
   'drag-end',
   'drag-hover',
   'drop-slot',
-  'hover-move',
 ])
+
+// === โฟกัสลูกศรทีละรายการ (Hover ชั่วคราว + คลิกกรอบเดิม/ป้ายเลขเพื่อล็อกไฮไลต์) ===
+const hoveredMoveId = ref(null)
+const pinnedMoveId = ref(null)
+const activeMoveId = computed(() => hoveredMoveId.value ?? pinnedMoveId.value)
+
+function togglePinMove(entryId) {
+  pinnedMoveId.value = pinnedMoveId.value === entryId ? null : entryId
+}
+
+watch(() => props.previewOverlay.active, active => {
+  if (!active) {
+    hoveredMoveId.value = null
+    pinnedMoveId.value = null
+  }
+})
 
 // === วัดขนาดพื้นที่กริดเพื่อวาดเส้นลูกศรย้ายคิวแบบสัดส่วนจริง (1:1 px ไม่บิดเบี้ยว) ===
 const arrowLayerRef = ref(null)
@@ -79,9 +93,11 @@ const balanceArrows = computed(() => {
 
   const colIndexById = Object.fromEntries(props.staffSchedule.map((person, idx) => [person.id, idx]))
   const colW = width / colCount
+  let prevDir = 1
+  let prevEnd = -1
 
   return moves
-    .map((move, i) => {
+    .map((move) => {
       const fromIdx = colIndexById[move.fromStaffId]
       const toIdx = colIndexById[move.toStaffId]
       if (fromIdx === undefined || toIdx === undefined || fromIdx === toIdx) return null
@@ -91,13 +107,24 @@ const balanceArrows = computed(() => {
       const x2 = (toIdx + (goingRight ? 0.16 : 0.84)) * colW
       const midSlot = ((move.start + move.end) / 2 - firstMinute) / slotMinutes
       const baseY = (midSlot / slots) * height
-      // เหลื่อมระดับความสูงเล็กน้อยเมื่อมีลูกศรหลายเส้น เพื่อไม่ให้ทับกัน
-      const stagger = ((i % 2 === 0 ? -1 : 1) * (8 + i * 3))
-      const y1 = Math.max(18, Math.min(height - 18, baseY + stagger * 0.35))
+
+      // เลือกทิศโค้งหลบการ์ดด้านล่าง: คิวที่เริ่มติดหลังพักเที่ยงโค้งขึ้นสู่พื้นที่ว่างพักเที่ยง และคิวที่เวลาซ้อนกันโค้งคนละฝั่ง
+      let arcDir
+      if (move.start >= lunchEnd && move.start <= lunchEnd + 15) {
+        arcDir = -1
+      } else if (move.start < prevEnd) {
+        arcDir = -prevDir
+      } else {
+        arcDir = goingRight ? -1 : 1
+      }
+      prevDir = arcDir
+      prevEnd = Math.max(prevEnd, move.end)
+
+      const y1 = Math.max(18, Math.min(height - 18, baseY))
       const y2 = y1
 
       const spanCols = Math.abs(toIdx - fromIdx)
-      const arcLift = Math.min(48, 18 + spanCols * 6) * (i % 2 === 0 ? -1 : 1)
+      const arcLift = Math.min(44, 22 + spanCols * 5) * arcDir
       const cx = (x1 + x2) / 2
       const cy = Math.max(14, Math.min(height - 14, y1 + arcLift))
 
@@ -157,17 +184,22 @@ function ghostsFor(staffId) {
     : []
 }
 
-function deltaLabel(staffId) {
+const hasAnyDelta = computed(() =>
+  Object.values(props.previewOverlay.deltas ?? {}).some(diff => Boolean(diff)),
+)
+
+function deltaInfo(staffId) {
   const diff = props.previewOverlay.deltas?.[staffId]
-  if (!diff) return ''
-  const abs = Number.isInteger(diff) ? Math.abs(diff) : Math.abs(diff).toFixed(1)
-  return diff > 0 ? `+${abs}` : `-${abs}`
+  if (!diff) return null
+  const amount = formatHoursShort(Math.abs(diff))
+  return {
+    text: diff > 0 ? `+${amount}` : `−${amount}`,
+    tone: diff > 0 ? 'up' : 'down',
+  }
 }
 
 function percentText(person) {
   const pct = Math.round((person.totalHours / 8) * 100)
-  const delta = deltaLabel(person.id)
-  if (delta) return `${pct}% ${delta}`
   return person.hasOt ? `${pct}%·OT` : `${pct}%`
 }
 
@@ -180,7 +212,7 @@ const footerHint = computed(() => {
 
 <template>
   <div class="schedule-scroll" role="region" :aria-label="t('regionAria')" tabindex="0">
-    <div class="schedule-grid" :style="{ '--staff-count': staffSchedule.length, '--slot-count': slots }">
+    <div class="schedule-grid" :style="{ '--staff-count': staffSchedule.length, '--slot-count': slots }" @click="pinnedMoveId = null">
       <div class="schedule-corner bg-body-tertiary text-body-secondary fw-semibold" aria-hidden="true">{{ t('time') }}</div>
       <div v-for="person in staffSchedule" :key="person.id" class="staff-heading bg-body-tertiary">
         <Avatar
@@ -192,7 +224,7 @@ const footerHint = computed(() => {
         />
         <div class="min-w-0">
           <div class="text-truncate fw-semibold" style="font-size: 0.75rem; color: var(--cz-text)">{{ person.name }}</div>
-          <div v-if="staffSubtitle(person)" class="text-nowrap" style="font-size: 0.63rem" :style="{ color: staffSubtitle(person).color }">
+          <div v-if="staffSubtitle(person)" class="text-truncate" style="font-size: 0.63rem" :style="{ color: staffSubtitle(person).color }">
             {{ staffSubtitle(person).text }}
           </div>
         </div>
@@ -278,17 +310,25 @@ const footerHint = computed(() => {
           />
         </template>
 
-        <!-- กรอบเส้นประตำแหน่งเดิมระหว่างพรีวิวปรับสมดุล -->
-        <div
+        <!-- กรอบเส้นประตำแหน่งเดิมระหว่างพรีวิวปรับสมดุล (ชี้หรือคลิกเพื่อโฟกัสลูกศร) -->
+        <button
           v-for="ghost in ghostsFor(person.id)"
           :key="`ghost-${ghost.entryId}`"
+          type="button"
           class="balance-ghost d-flex flex-column align-items-center justify-content-center text-center px-1"
+          :class="{
+            'is-focused': activeMoveId === ghost.entryId,
+            'is-muted': activeMoveId && activeMoveId !== ghost.entryId,
+          }"
           :style="{ gridRow: `${rowAt(ghost.start)} / ${rowAt(ghost.end)}` }"
-          aria-hidden="true"
+          :aria-pressed="pinnedMoveId === ghost.entryId"
+          @mouseenter="hoveredMoveId = ghost.entryId"
+          @mouseleave="hoveredMoveId = null"
+          @click.stop="togglePinMove(ghost.entryId)"
         >
           <span class="fw-semibold" style="font-size: 0.62rem; color: var(--cz-accent-text)">{{ t('previousSlot') }}</span>
           <span class="text-truncate mw-100" style="font-size: 0.54rem; color: var(--cz-text-muted)">{{ ghost.label }}</span>
-        </div>
+        </button>
 
         <button
           v-for="entry in person.entries"
@@ -299,9 +339,9 @@ const footerHint = computed(() => {
           :class="{
             'appointment-compact': entry.end - entry.start <= 30,
             'is-elapsed-full': isElapsedFull(entry, todayKey, now) && !(previewOverlay.active && Boolean(previewOverlay.movedFrom[entry.id])),
-            'is-preview-dim': previewOverlay.active && (!previewOverlay.movedFrom[entry.id] || (hoveredMoveId && hoveredMoveId !== entry.id)),
+            'is-preview-dim': previewOverlay.active && (!previewOverlay.movedFrom[entry.id] || (activeMoveId && activeMoveId !== entry.id)),
             'is-preview-moved': previewOverlay.active && Boolean(previewOverlay.movedFrom[entry.id]),
-            'is-preview-focused': previewOverlay.active && hoveredMoveId === entry.id,
+            'is-preview-focused': previewOverlay.active && activeMoveId === entry.id,
             'is-just-moved': !previewOverlay.active && entry.id === lastMovedId,
           }"
           :data-status="displayStatus(entry)"
@@ -309,9 +349,9 @@ const footerHint = computed(() => {
           :data-own="isOwnEntry(entry) || null"
           :style="{ gridRow: `${rowAt(entry.start)} / ${rowAt(entry.end)}` }"
           :aria-label="isMaskedForCustomer(entry) ? t('busyAria', { range: formatRange(entry.start, entry.end) }) : entryLabel(entry, todayKey, now)"
-          @click="!isMaskedForCustomer(entry) && emit('inspect-entry', entry)"
-          @mouseenter="previewOverlay.active && previewOverlay.movedFrom[entry.id] && emit('hover-move', entry.id)"
-          @mouseleave="previewOverlay.active && previewOverlay.movedFrom[entry.id] && emit('hover-move', null)"
+          @click.stop="!isMaskedForCustomer(entry) && emit('inspect-entry', entry)"
+          @mouseenter="previewOverlay.active && previewOverlay.movedFrom[entry.id] && (hoveredMoveId = entry.id)"
+          @mouseleave="previewOverlay.active && previewOverlay.movedFrom[entry.id] && (hoveredMoveId = null)"
           @dragstart="roleMode === 'manager' && emit('drag-start', $event, entry)"
           @dragend="emit('drag-end')"
         >
@@ -374,8 +414,8 @@ const footerHint = computed(() => {
             :key="`arrow-${arrow.entryId}`"
             class="balance-arrow-group"
             :class="{
-              'is-focused': hoveredMoveId === arrow.entryId,
-              'is-muted': hoveredMoveId && hoveredMoveId !== arrow.entryId,
+              'is-focused': activeMoveId === arrow.entryId,
+              'is-muted': activeMoveId && activeMoveId !== arrow.entryId,
             }"
           >
             <path :d="arrow.path" class="balance-arrow-halo" fill="none" />
@@ -386,8 +426,14 @@ const footerHint = computed(() => {
               :transform="`translate(${arrow.x2.toFixed(1)}, ${arrow.y2.toFixed(1)}) rotate(${arrow.angleDeg.toFixed(1)})`"
               class="balance-arrow-head"
             />
-            <g :transform="`translate(${arrow.labelX.toFixed(1)}, ${arrow.labelY.toFixed(1)})`">
-              <circle r="9.5" class="balance-arrow-badge-bg" />
+            <g
+              class="balance-arrow-badge"
+              :transform="`translate(${arrow.labelX.toFixed(1)}, ${arrow.labelY.toFixed(1)})`"
+              @mouseenter="hoveredMoveId = arrow.entryId"
+              @mouseleave="hoveredMoveId = null"
+              @click.stop="togglePinMove(arrow.entryId)"
+            >
+              <circle r="10" class="balance-arrow-badge-bg" />
               <text text-anchor="middle" dominant-baseline="central" class="balance-arrow-badge-text">{{ arrow.index }}</text>
             </g>
           </g>
@@ -417,9 +463,10 @@ const footerHint = computed(() => {
       <div v-for="person in staffSchedule" :key="`sum-${person.id}`" class="hours-summary-cell">
         <template v-if="person.onLeave">
           <div class="d-flex align-items-center justify-content-between gap-1">
-            <span class="fw-semibold text-body-secondary" style="font-size: 0.68rem">{{ formatHoursShort(0) }}</span>
+            <span class="fw-semibold text-body-secondary text-nowrap" style="font-size: 0.68rem">{{ formatHoursShort(0) }}</span>
             <span class="hours-pct-pill bg-body-secondary text-body-secondary text-nowrap">{{ t('leave') }}</span>
           </div>
+          <div v-if="hasAnyDelta" class="hours-delta-row"><span class="hours-delta-empty">—</span></div>
           <div class="hours-bar-track"><span class="hours-bar-fill" style="width: 0%"></span></div>
         </template>
         <template v-else>
@@ -428,6 +475,12 @@ const footerHint = computed(() => {
             <span class="hours-pct-pill text-nowrap" :class="`tone-load-${dailyHoursTone(person.totalHours)}`">
               {{ percentText(person) }}
             </span>
+          </div>
+          <div v-if="hasAnyDelta" class="hours-delta-row">
+            <span v-if="deltaInfo(person.id)" class="hours-delta-chip" :class="`is-${deltaInfo(person.id).tone}`">
+              {{ deltaInfo(person.id).text }}
+            </span>
+            <span v-else class="hours-delta-empty">—</span>
           </div>
           <div class="hours-bar-track">
             <span
@@ -697,12 +750,15 @@ const footerHint = computed(() => {
   z-index: 3;
   grid-column: 2 / -1;
   grid-row: 2;
+  align-self: start;
   width: 100%;
-  height: 100%;
+  height: calc(var(--slot-count) * var(--sched-slot-height));
   pointer-events: none;
 }
 
 .balance-arrows-svg {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
   height: 100%;
@@ -750,16 +806,27 @@ const footerHint = computed(() => {
   fill: #3730a3;
 }
 
+.balance-arrow-badge {
+  pointer-events: auto;
+  cursor: pointer;
+}
+
 .balance-arrow-badge-bg {
   fill: #4f46e5;
   stroke: #ffffff;
   stroke-width: 2;
+  transition: transform 0.14s ease, fill 0.14s ease;
+}
+
+.balance-arrow-group.is-focused .balance-arrow-badge-bg {
+  fill: #3730a3;
 }
 
 .balance-arrow-badge-text {
   fill: #ffffff;
   font-size: 10px;
   font-weight: 700;
+  pointer-events: none;
 }
 
 :global(.customize-dark .balance-arrow-halo) {
@@ -807,12 +874,29 @@ const footerHint = computed(() => {
 
 .balance-ghost {
   grid-column: 1;
-  z-index: 1;
+  z-index: 2;
   margin: 2px 0.15rem;
   border: 1.5px dashed #818cf8;
   border-radius: 0.45rem;
   background: rgb(238 242 255 / 0.45);
-  pointer-events: none;
+  cursor: pointer;
+  transition: opacity 0.16s ease, border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.balance-ghost.is-focused {
+  border-color: #4338ca;
+  background: rgb(224 231 255 / 0.72);
+  box-shadow: 0 0 0 2px rgb(79 70 229 / 0.18);
+}
+
+.balance-ghost.is-muted {
+  opacity: 0.35;
+}
+
+:global(.customize-dark .balance-ghost.is-focused) {
+  border-color: #a5b4fc;
+  background: rgba(99, 102, 241, 0.24);
+  box-shadow: 0 0 0 2px rgba(129, 140, 248, 0.28);
 }
 
 /* === แถบสรุปรวมชั่วโมงวันนี้ === */
@@ -833,7 +917,7 @@ const footerHint = computed(() => {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 0.25rem;
+  gap: 0.22rem;
   min-width: 0;
   padding: 0.35rem 0.45rem;
   border-right: 1px solid #e2e8f0;
@@ -843,6 +927,42 @@ const footerHint = computed(() => {
   border-radius: 0.25rem;
   font-size: 0.56rem;
   font-weight: 700;
+}
+.hours-delta-row {
+  display: flex;
+  align-items: center;
+  min-height: 0.95rem;
+  font-size: 0.58rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+.hours-delta-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.06rem 0.32rem;
+  border-radius: 999px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.hours-delta-chip.is-down {
+  background: #ecfdf5;
+  color: #047857;
+}
+.hours-delta-chip.is-up {
+  background: #eef2ff;
+  color: #4338ca;
+}
+.hours-delta-empty {
+  color: var(--cz-text-muted);
+  opacity: 0.45;
+}
+:global(.customize-dark .hours-delta-chip.is-down) {
+  background: rgba(16, 185, 129, 0.18);
+  color: #6ee7b7;
+}
+:global(.customize-dark .hours-delta-chip.is-up) {
+  background: rgba(99, 102, 241, 0.22);
+  color: #a5b4fc;
 }
 .hours-bar-track { height: 0.22rem; border-radius: 999px; background: #e2e8f0; overflow: hidden; }
 .hours-bar-fill { display: block; height: 100%; border-radius: 999px; transition: width 0.2s ease; }

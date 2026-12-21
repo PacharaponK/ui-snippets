@@ -15,6 +15,11 @@ test('planAutoBalance rebalances overloaded staff cleanly in both morning and ev
     assert.ok(plan.afterStats.overloaded < plan.beforeStats.overloaded, 'overloaded staff should decrease')
     assert.ok(plan.afterStats.spread < plan.beforeStats.spread, 'hour spread should narrow')
 
+    // Moves are sorted chronologically so arrow badges 1..N read top-to-bottom
+    for (let i = 1; i < plan.moves.length; i += 1) {
+      assert.ok(plan.moves[i].start >= plan.moves[i - 1].start, 'moves should be sorted by start time')
+    }
+
     // Never moves completed, blocked, or OT entries
     for (const move of plan.moves) {
       const original = list.find(e => e.id === move.entryId)

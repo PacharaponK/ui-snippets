@@ -41,6 +41,9 @@
     "previewTitle": "Auto-Balance Preview",
     "unsavedBadge": "Unsaved",
     "previewMeta": "{date} · {count} moved",
+    "previewOverloadedPill": "Overloaded {before} → {after}",
+    "previewSpreadPill": "Spread {before} → {after}h",
+    "previewAlreadyBalanced": "Already balanced",
     "previewSwitchAria": "Switch between before and after auto-balance",
     "discard": "Discard",
     "saveSchedule": "Save Schedule",
@@ -109,19 +112,6 @@
     "privacyTitle": "Hide booking details on schedule",
     "privacyDesc": "Other users only see “Busy” (managers and the interpreter still see full details)."
   },
-  "AutoBalanceSidebar": {
-    "regionAria": "Auto-balance summary",
-    "summaryTitle": "Balance Summary",
-    "overloaded": "Overloaded (Red)",
-    "normalLoad": "Normal Load",
-    "staffCountDelta": "{before} → {after} staff",
-    "hourSpread": "Hour Spread",
-    "lockedNote": "Completed bookings and blocked slots are locked.",
-    "movedTitle": "Moved Bookings",
-    "ghostHint": "Dashed outlines on the grid mark previous slots.",
-    "alreadyBalanced": "Today’s schedule is already balanced. No bookings need to move without changing client times.",
-    "hoursUnit": "h"
-  },
   "CalendarDayView": {
     "regionAria": "Daily interpreter schedule",
     "leave": "On Leave",
@@ -141,7 +131,7 @@
     "legendAria": "Booking status legend",
     "elapsed": "Elapsed",
     "ownQueue": "Your Bookings",
-    "hintPreview": "Preview before saving · Review moved bookings, then save or discard above",
+    "hintPreview": "Preview before saving · Hover or click a previous slot or arrow badge to focus",
     "hintCustomer": "Click an open slot to book an interpreter · Click your booking to view or edit",
     "hintManager": "Click an open slot to book · Drag a card to reassign interpreter or time (auto-recalculates hours)"
   },

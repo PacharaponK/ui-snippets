@@ -41,6 +41,9 @@
     "previewTitle": "スケジュール自動調整プレビュー",
     "unsavedBadge": "未保存",
     "previewMeta": "{date} · {count}件を移動",
+    "previewOverloadedPill": "過負荷 {before} → {after}名",
+    "previewSpreadPill": "時間差 {before} → {after}時間",
+    "previewAlreadyBalanced": "調整済み",
     "previewSwitchAria": "調整前・調整後の表示切替",
     "discard": "破棄",
     "saveSchedule": "スケジュールを保存",
@@ -109,19 +112,6 @@
     "privacyTitle": "スケジュール上の詳細を非表示にする",
     "privacyDesc": "他のユーザーには「予定あり」のみ表示されます（管理者と担当通訳者は全詳細を閲覧可能）。"
   },
-  "AutoBalanceSidebar": {
-    "regionAria": "バランス調整サマリー",
-    "summaryTitle": "バランス調整の結果",
-    "overloaded": "過負荷（赤）",
-    "normalLoad": "適正負荷",
-    "staffCountDelta": "{before} → {after}名",
-    "hourSpread": "時間差",
-    "lockedNote": "完了済みの予約とブロック時間は固定されています。",
-    "movedTitle": "移動する予約",
-    "ghostHint": "グリッド上の点線枠は移動前の位置を示します。",
-    "alreadyBalanced": "本日のスケジュールは既にバランスが取れています。顧客の時間を変更せずに移動すべき予約はありません。",
-    "hoursUnit": "時間"
-  },
   "CalendarDayView": {
     "regionAria": "日別通訳スケジュール",
     "leave": "休暇",
@@ -141,7 +131,7 @@
     "legendAria": "予約ステータス凡例",
     "elapsed": "経過時間",
     "ownQueue": "あなたの予約",
-    "hintPreview": "保存前プレビュー · 移動内容を確認し、上部から保存または破棄してください",
+    "hintPreview": "保存前プレビュー · 移動前枠または矢印番号をホバー・クリックして個別確認",
     "hintCustomer": "空き枠をクリックして予約 · 自分の予約をクリックして詳細確認・編集",
     "hintManager": "空き枠をクリックして予約 · カードをドラッグして担当者や時間を変更（稼働時間を自動計算）"
   },

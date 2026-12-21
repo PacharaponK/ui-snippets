@@ -6,7 +6,6 @@ import { createTranslator } from '../shared/customizeLocale'
 import '../shared/tokens.css'
 import AppointmentDetailsDialog from './AppointmentDetailsDialog.vue'
 import AppointmentEditorDialog from './AppointmentEditorDialog.vue'
-import AutoBalanceSidebar from './AutoBalanceSidebar.vue'
 import CalendarDayView from './CalendarDayView.vue'
 import CalendarMonthView from './CalendarMonthView.vue'
 import CalendarOverviewView from './CalendarOverviewView.vue'
@@ -79,9 +78,7 @@ watch(selectedDate, value => emit('update:date', value))
 watch(roleMode, value => emit('update:role', value))
 watch(viewMode, value => emit('update:view', value))
 
-const hoveredMoveId = ref(null)
 watch(() => Boolean(balancePreview.value), active => {
-  if (!active) hoveredMoveId.value = null
   emit('update:balance-preview', active)
 }, { immediate: true })
 
@@ -163,8 +160,24 @@ function deleteFromDetails(id) {
             {{ t('unsavedBadge') }}
           </span>
         </div>
-        <div class="text-body-secondary" style="font-size: 0.72rem">
-          {{ t('previewMeta', { date: dateLabel, count: balancePreview.moves.length }) }}
+        <div class="d-flex align-items-center flex-wrap gap-2 mt-1">
+          <span class="text-body-secondary" style="font-size: 0.72rem">
+            {{ t('previewMeta', { date: dateLabel, count: balancePreview.moves.length }) }}
+          </span>
+          <template v-if="balancePreview.moves.length">
+            <span
+              class="preview-stat-pill"
+              :class="balancePreview.afterStats.overloaded < balancePreview.beforeStats.overloaded ? 'is-improved' : ''"
+            >
+              {{ t('previewOverloadedPill', { before: balancePreview.beforeStats.overloaded, after: balancePreview.afterStats.overloaded }) }}
+            </span>
+            <span class="preview-stat-pill is-accent">
+              {{ t('previewSpreadPill', { before: balancePreview.beforeStats.spread.toFixed(1), after: balancePreview.afterStats.spread.toFixed(1) }) }}
+            </span>
+          </template>
+          <span v-else class="preview-stat-pill is-improved">
+            {{ t('previewAlreadyBalanced') }}
+          </span>
         </div>
       </div>
 
@@ -237,35 +250,24 @@ function deleteFromDetails(id) {
       </div>
     </div>
 
-    <div v-if="viewMode === 'day'" class="d-flex flex-column flex-lg-row min-w-0">
-      <AutoBalanceSidebar
-        v-if="balancePreview"
-        :preview="balancePreview"
-        :hovered-move-id="hoveredMoveId"
-        @hover-move="hoveredMoveId = $event"
-      />
-      <div class="flex-fill min-w-0">
-        <CalendarDayView
-          :staff-schedule="staffSchedule"
-          :today-key="todayKey"
-          :now="now"
-          :current-minute="currentMinute"
-          :drag-hover-target="dragHoverTarget"
-          :role-mode="roleMode"
-          :current-customer-name="currentCustomerName"
-          :last-moved-id="lastMove?.entryId ?? null"
-          :preview-overlay="previewOverlay"
-          :hovered-move-id="hoveredMoveId"
-          @hover-move="hoveredMoveId = $event"
-          @select-slot="openSlotDialog"
-          @inspect-entry="inspectEntry"
-          @drag-start="onDragStart"
-          @drag-end="onDragEnd"
-          @drag-hover="dragHoverTarget = $event"
-          @drop-slot="onDropSlot"
-        />
-      </div>
-    </div>
+    <CalendarDayView
+      v-if="viewMode === 'day'"
+      :staff-schedule="staffSchedule"
+      :today-key="todayKey"
+      :now="now"
+      :current-minute="currentMinute"
+      :drag-hover-target="dragHoverTarget"
+      :role-mode="roleMode"
+      :current-customer-name="currentCustomerName"
+      :last-moved-id="lastMove?.entryId ?? null"
+      :preview-overlay="previewOverlay"
+      @select-slot="openSlotDialog"
+      @inspect-entry="inspectEntry"
+      @drag-start="onDragStart"
+      @drag-end="onDragEnd"
+      @drag-hover="dragHoverTarget = $event"
+      @drop-slot="onDropSlot"
+    />
 
     <CalendarWeekView
       v-else-if="viewMode === 'week'"
@@ -345,3 +347,36 @@ function deleteFromDetails(id) {
     </div>
   </section>
 </template>
+
+<style scoped>
+.preview-stat-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.1rem 0.5rem;
+  border: 1px solid var(--cz-border);
+  border-radius: 999px;
+  background: var(--cz-bg-subtle);
+  color: var(--cz-text-body);
+  font-size: 0.67rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.preview-stat-pill.is-improved {
+  border-color: var(--load-normal-border, #a7f3d0);
+  background: var(--load-normal-bg, #ecfdf5);
+  color: var(--load-normal-text, #047857);
+}
+
+.preview-stat-pill.is-accent {
+  border-color: var(--cz-accent-border);
+  background: var(--cz-accent-soft);
+  color: var(--cz-accent-text);
+}
+
+:global(.customize-dark .preview-stat-pill.is-improved) {
+  border-color: rgba(52, 211, 153, 0.35);
+  background: rgba(16, 185, 129, 0.16);
+  color: #6ee7b7;
+}
+</style>

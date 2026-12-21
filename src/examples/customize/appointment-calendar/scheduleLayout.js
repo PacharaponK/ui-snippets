@@ -363,6 +363,9 @@ export function planAutoBalance(allEntries, dayKey, todayKey, nowDate) {
   }
 
   const { working, beforeHours, afterHours, moves } = result
+  // เรียงรายการย้ายตามเวลาเริ่ม (เช้า → เย็น) เพื่อให้หมายเลขลูกศร 1–N ไล่จากบนลงล่าง
+  moves.sort((a, b) => a.start - b.start || a.end - b.end || a.entryId - b.entryId)
+
   const stats = (map) => {
     const vals = activeStaff.map(p => map[p.id] ?? 0)
     const max = vals.length ? Math.max(...vals) : 0

@@ -56,7 +56,6 @@ test('collectWorkspaceFiles auto-traces only dependencies used by each customize
     'appointment-calendar/useScheduleDrag.js',
     'appointment-calendar/calendarSeedData.js',
     'appointment-calendar/CalendarDayView.vue',
-    'appointment-calendar/AutoBalanceSidebar.vue',
     'appointment-calendar/CalendarWeekView.vue',
     'appointment-calendar/CalendarMonthView.vue',
     'appointment-calendar/CalendarOverviewView.vue',
