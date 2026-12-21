@@ -193,13 +193,6 @@ const footerHint = computed(() => {
           />
         </template>
 
-        <span
-          v-if="currentMinute !== null"
-          class="current-time-line"
-          :style="{ '--time-row': rowAt(currentMinute) - 1 }"
-          aria-hidden="true"
-        ></span>
-
         <!-- กรอบเส้นประตำแหน่งเดิมระหว่างพรีวิวปรับสมดุล -->
         <div
           v-for="ghost in ghostsFor(person.id)"
@@ -277,6 +270,14 @@ const footerHint = computed(() => {
           </template>
         </button>
       </div>
+
+      <!-- เส้นคาดเวลาปัจจุบันต่อเนื่องตลอดทุกคอลัมน์ (อยู่เหนือการ์ด, วันลา และแถบพักเที่ยง) -->
+      <div
+        v-if="currentMinute !== null"
+        class="current-time-line"
+        :style="{ '--time-row': rowAt(currentMinute) - 1 }"
+        aria-hidden="true"
+      ></div>
     </div>
 
     <!-- แถบสรุปรวมชั่วโมงปฏิบัติงานวันนี้ต่อคน (มุมมองผู้จัดการ) -->
@@ -348,7 +349,7 @@ const footerHint = computed(() => {
 .staff-heading {
   position: sticky;
   top: 0;
-  z-index: 4;
+  z-index: 6;
   display: flex;
   align-items: center;
   gap: 0.35rem;
@@ -359,7 +360,7 @@ const footerHint = computed(() => {
   border-bottom: 1px solid var(--p-surface-200, #e2e8f0);
 }
 
-.schedule-corner { left: 0; z-index: 5; justify-content: center; font-size: 0.74rem; }
+.schedule-corner { left: 0; z-index: 7; justify-content: center; font-size: 0.74rem; }
 
 .time-rail,
 .staff-lane {
@@ -371,7 +372,7 @@ const footerHint = computed(() => {
   border-right: 1px solid var(--p-surface-200, #e2e8f0);
 }
 
-.time-rail { position: sticky; left: 0; z-index: 3; grid-column: 1; grid-row: 2; }
+.time-rail { position: sticky; left: 0; z-index: 5; grid-column: 1; grid-row: 2; }
 
 .time-label {
   grid-column: 1;
@@ -444,27 +445,48 @@ const footerHint = computed(() => {
 .open-slot-target:hover,
 .open-slot-target.is-drag-over { background: rgb(238 242 255 / 0.75); }
 
-.current-time-label,
 .current-time-line {
-  position: absolute;
-  top: calc(var(--time-row) * var(--sched-slot-height));
+  position: relative;
+  z-index: 4;
+  grid-column: 2 / -1;
+  grid-row: 2;
+  align-self: start;
+  margin-top: calc(var(--time-row) * var(--sched-slot-height));
+  height: 2px;
+  background: #ef4444;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.75);
+  transform: translateY(-1px);
   pointer-events: none;
 }
 
-.current-time-line { z-index: 3; inset-inline: 0; border-top: 2px solid #ef4444; }
+.current-time-line::before {
+  position: absolute;
+  top: 50%;
+  left: -4px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ef4444;
+  box-shadow: 0 0 0 1.5px #fff;
+  content: '';
+  transform: translateY(-50%);
+}
 
 .current-time-label {
-  right: 0.25rem;
+  position: absolute;
+  top: calc(var(--time-row) * var(--sched-slot-height));
+  inset-inline: 0.14rem;
   z-index: 5;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 3rem;
-  height: 1.25rem;
+  height: 1.2rem;
   background: #ef4444;
   transform: translateY(-50%);
-  font-size: 0.65rem;
+  font-size: 0.62rem;
   font-variant-numeric: tabular-nums;
+  line-height: 1;
+  pointer-events: none;
 }
 
 /* === การ์ดรายการจอง === */
