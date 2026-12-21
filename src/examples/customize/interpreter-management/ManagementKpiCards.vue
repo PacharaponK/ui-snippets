@@ -4,98 +4,7 @@ import ProgressBar from 'primevue/progressbar'
 import Tag from 'primevue/tag'
 import { createTranslator } from '../shared/customizeLocale'
 
-const t = createTranslator({
-  overviewAria: {
-    th: 'สรุปภาพรวมล่าม',
-    en: 'Interpreter overview summary',
-    ja: '通訳概要サマリー',
-  },
-  totalTitle: {
-    th: 'ล่ามทั้งหมด',
-    en: 'Total Interpreters',
-    ja: '総通訳数',
-  },
-  peopleCount: {
-    th: '{count} คน',
-    en: '{count} staff',
-    ja: '{count}名',
-  },
-  availablePill: {
-    th: 'พร้อมปฏิบัติงาน {count} คน',
-    en: '{count} available',
-    ja: '対応可能 {count}名',
-  },
-  totalBreakdown: {
-    th: 'กะปกติ {regular} · Flex {flex} · OT {ot} · ลางาน {leave}',
-    en: 'Regular {regular} · Flex {flex} · OT {ot} · Leave {leave}',
-    ja: '通常 {regular} · フレックス {flex} · OT {ot} · 休暇 {leave}',
-  },
-  flexTitle: {
-    th: 'เวลาทำงานยืดหยุ่น (Flex)',
-    en: 'Flexible Hours (Flex)',
-    ja: 'フレックス勤務 (Flex)',
-  },
-  flexPill: {
-    th: '{pct}% ของทีม',
-    en: '{pct}% of team',
-    ja: 'チームの{pct}%',
-  },
-  flexProgressAria: {
-    th: 'สัดส่วน Flex {pct}%',
-    en: 'Flex share {pct}%',
-    ja: 'フレックス比率 {pct}%',
-  },
-  otTitle: {
-    th: 'งานล่วงเวลา (OT) สัปดาห์นี้',
-    en: 'Overtime (OT) This Week',
-    ja: '今週の残業 (OT)',
-  },
-  otHours: {
-    th: '{hours} ชม.',
-    en: '{hours} hrs',
-    ja: '{hours}時間',
-  },
-  otPill: {
-    th: 'บันทึกแล้ว {count} รายการ',
-    en: '{count} logged',
-    ja: '登録済 {count}件',
-  },
-  otNoteToday: {
-    th: 'วันนี้: {name} ({time})',
-    en: 'Today: {name} ({time})',
-    ja: '本日：{name} ({time})',
-  },
-  otNoteEmpty: {
-    th: 'ยังไม่มีการบันทึก OT',
-    en: 'No OT recorded yet',
-    ja: '残業の登録はありません',
-  },
-  leaveTitle: {
-    th: 'วันลาที่บันทึกเดือนนี้',
-    en: 'Logged Leave This Month',
-    ja: '今月の登録休暇',
-  },
-  leaveCount: {
-    th: '{count} รายการ',
-    en: '{count} entries',
-    ja: '{count}件',
-  },
-  leavePill: {
-    th: 'บล็อกตารางแล้ว',
-    en: 'Schedule blocked',
-    ja: 'スケジュールブロック済',
-  },
-  leaveNoteToday: {
-    th: 'วันนี้: {name} ({type})',
-    en: 'Today: {name} ({type})',
-    ja: '本日：{name} ({type})',
-  },
-  leaveNoteEmpty: {
-    th: 'ไม่มีวันลาในเดือนนี้',
-    en: 'No leave recorded this month',
-    ja: '今月の休暇登録はありません',
-  },
-})
+const t = createTranslator('ManagementKpiCards')
 
 // === Props ===
 const props = defineProps({
@@ -147,7 +56,7 @@ const cards = computed(() => {
     {
       id: 'ot',
       title: t('otTitle'),
-      value: t('otHours', { hours: props.otHoursApproved }),
+      value: t('hoursValue', { hours: props.otHoursApproved }),
       icon: 'bi-clock',
       iconTone: 'neutral',
       pill: t('otPill', { count: otItems.length }),

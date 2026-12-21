@@ -5,30 +5,7 @@ import Dialog from 'primevue/dialog'
 import { createTranslator, overlayThemeClass } from '../shared/customizeLocale'
 import { staffAvatarStyle } from '../shared/scheduleData'
 
-const t = createTranslator({
-  title: {
-    th: 'ยืนยันการลบรายชื่อล่าม',
-    en: 'Confirm Interpreter Removal',
-    ja: '通訳削除の確認',
-  },
-  subtitle: {
-    th: 'นำรายชื่อออกจากศูนย์ล่ามสำนักงานใหญ่',
-    en: 'Remove from HQ Interpreter Center',
-    ja: '本社通訳センターの名簿から削除します',
-  },
-  warningTitle: {
-    th: 'การลบจะนำล่ามออกจากตารางจองล่วงหน้าทันที',
-    en: 'This interpreter will be removed from upcoming schedules immediately.',
-    ja: '削除すると今後の予約スケジュールから直ちに除外されます。',
-  },
-  warningDesc: {
-    th: 'โดยระบบจะยังคงเก็บประวัติการจองเดิมทั้งหมดไว้ในรายงานย้อนหลัง',
-    en: 'All historical booking records will be preserved in past reports.',
-    ja: '過去の予約履歴はレポートにそのまま保持されます。',
-  },
-  btnCancel: { th: 'ยกเลิก', en: 'Cancel', ja: 'キャンセル' },
-  btnConfirm: { th: 'ยืนยันการลบล่าม', en: 'Confirm Removal', ja: '削除を確定' },
-})
+const t = createTranslator('DeleteInterpreterDialog')
 
 // === Props & Events ===
 const props = defineProps({
@@ -79,7 +56,7 @@ function confirmDelete() {
     </div>
 
     <template #footer>
-      <Button type="button" size="small" class="btn-plain" :label="t('btnCancel')" @click="emit('update:visible', false)" />
+      <Button type="button" size="small" class="btn-plain" :label="t('cancel')" @click="emit('update:visible', false)" />
       <Button type="button" size="small" class="btn-solid-danger" :label="t('btnConfirm')" @click="confirmDelete" />
     </template>
   </Dialog>

@@ -9,38 +9,7 @@ import ScheduleKpiCards from '../schedule-kpi-cards/ScheduleKpiCards.vue'
 import { createTranslator } from '../shared/customizeLocale'
 import { staff, statusItems } from '../shared/scheduleData'
 
-const t = createTranslator({
-  pageAria: {
-    th: 'หน้าตารางนัดหมายล่าม',
-    en: 'Interpreter schedule page',
-    ja: '通訳スケジュールページ',
-  },
-  sidebarLabel: {
-    th: 'ปฏิทิน & ตัวกรอง',
-    en: 'Calendar & Filters',
-    ja: 'カレンダー・フィルター',
-  },
-  sidebarAria: {
-    th: 'ปฏิทินย่อและตัวกรอง',
-    en: 'Mini calendar and filters',
-    ja: 'ミニカレンダーとフィルター',
-  },
-  showSidebar: {
-    th: 'แสดงแถบปฏิทินและตัวกรอง',
-    en: 'Show calendar & filters sidebar',
-    ja: 'カレンダーとフィルターを表示',
-  },
-  hideSidebarAria: {
-    th: 'ซ่อนแถบปฏิทินและตัวกรอง',
-    en: 'Hide calendar & filters sidebar',
-    ja: 'カレンダーとフィルターを非表示',
-  },
-  hideSidebarTitle: {
-    th: 'ซ่อนแถบด้านซ้าย',
-    en: 'Hide left sidebar',
-    ja: '左サイドバーを隠す',
-  },
-})
+const t = createTranslator('InterpreterSchedule')
 
 // === Props ===
 const props = defineProps({

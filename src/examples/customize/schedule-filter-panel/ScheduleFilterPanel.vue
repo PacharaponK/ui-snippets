@@ -10,29 +10,7 @@ import { createTranslator } from '../shared/customizeLocale'
 import { getStatusLabel, staff, statusItems } from '../shared/scheduleData'
 import '../shared/tokens.css'
 
-const t = createTranslator({
-  sectionAria: { th: 'ตัวกรองตารางจองล่าม', en: 'Interpreter schedule filters', ja: '通訳スケジュールフィルター' },
-  roleSwitchAria: { th: 'บทบาทมุมมองตัวกรอง', en: 'Filter view role', ja: 'フィルター表示ロール' },
-  roleManager: { th: 'ผู้จัดการ', en: 'Manager', ja: '管理者' },
-  roleCustomer: { th: 'ลูกค้า', en: 'Customer', ja: '顧客' },
-  searchLabel: { th: 'ค้นหา', en: 'Search', ja: '検索' },
-  searchCustomer: { th: 'ค้นหาล่าม...', en: 'Search interpreters...', ja: '通訳者を検索...' },
-  searchManager: { th: 'ค้นหาผู้จองหรือล่าม...', en: 'Search requester or interpreter...', ja: '予約者・通訳者を検索...' },
-  statusHeading: { th: 'สถานะ', en: 'Status', ja: 'ステータス' },
-  reset: { th: 'รีเซ็ต', en: 'Reset', ja: 'リセット' },
-  staffHeading: { th: 'กรองล่าม', en: 'Interpreters', ja: '通訳者フィルター' },
-  staffAll: { th: 'ทั้งหมด ({total})', en: 'All ({total})', ja: 'すべて ({total})' },
-  staffPartial: {
-    th: '{selected} / {total} คน · ล้าง',
-    en: '{selected} / {total} · Reset',
-    ja: '{selected} / {total}名 · リセット',
-  },
-  emptyStaff: {
-    th: 'ไม่พบชื่อล่ามที่ค้นหา',
-    en: 'No matching interpreters found',
-    ja: '一致する通訳者が見つかりません',
-  },
-})
+const t = createTranslator('ScheduleFilterPanel')
 
 const props = defineProps({
   /** บทบาทเริ่มต้น ('manager' | 'customer') */

@@ -12,33 +12,7 @@ defineProps({
   totalReviews: { type: Number, required: true },
 })
 
-const t = createTranslator({
-  title: {
-    th: 'ความคิดเห็นล่าสุดจากลูกค้า (Feedback)',
-    en: 'Latest Client Comments (Feedback)',
-    ja: 'クライアントからの最新コメント（フィードバック）',
-  },
-  subtitle: {
-    th: "รายการ 'ไม่ระบุตัวตน' จะซ่อนชื่อผู้ประเมินและรหัสงานต่อทั้งล่ามและผู้จัดการ",
-    en: "'Anonymous' entries hide the evaluator name and booking code from both interpreters and managers.",
-    ja: '「匿名」の回答は、通訳者・管理者の双方に対して評価者名と予約コードを非表示にします。',
-  },
-  latestBadge: {
-    th: 'ล่าสุด {shown}/{total}',
-    en: 'Latest {shown}/{total}',
-    ja: '最新 {shown}/{total}件',
-  },
-  quote: {
-    th: '“{text}”',
-    en: '“{text}”',
-    ja: '「{text}」',
-  },
-  improvePrefix: {
-    th: 'ปรับปรุง: {tag}',
-    en: 'Improve: {tag}',
-    ja: '改善: {tag}',
-  },
-})
+const t = createTranslator('FeedbackCommentsPanel')
 
 const scoreClass = (score) => scoreToneMeta[scoreTone(score)].className
 </script>

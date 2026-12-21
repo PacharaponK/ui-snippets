@@ -1387,6 +1387,7 @@ html:has(.detail-source-fullscreen) {
 .tree-icon-js { color: #ffcb6b; }
 .tree-icon-css { color: #82aaff; }
 .tree-icon-mock { color: #c792ea; }
+.tree-icon-json { color: #f5c27a; }
 
 .tree-name {
   min-width: 0;
@@ -1419,6 +1420,11 @@ html:has(.detail-source-fullscreen) {
 .tree-role-badge[data-role='tokens'] {
   background: #213757;
   color: #9ec5ff;
+}
+
+.tree-role-badge[data-role='locale'] {
+  background: #4a3a1f;
+  color: #f5c27a;
 }
 
 .tree-role-badge[data-role='mock'] {

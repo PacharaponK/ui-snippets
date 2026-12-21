@@ -35,6 +35,12 @@ export const ROLE_META = {
     icon: 'pi-palette',
     description: 'ตัวแปรสีสถานะและจุดสัญลักษณ์ที่ใช้ในตาราง',
   },
+  locale: {
+    label: 'Locale Messages (i18n)',
+    shortLabel: 'i18n',
+    icon: 'pi-language',
+    description: 'ข้อความ UI แยกไฟล์ตามภาษา (th / en / ja) ใช้ร่วมกันทุก component ผ่าน createTranslator',
+  },
   module: {
     label: 'Helper Modules',
     shortLabel: 'helper',
@@ -341,8 +347,8 @@ const ARCHITECTURE_LAYERS = [
   {
     id: 'foundation',
     title: '4. Seed Data & Shared',
-    subtitle: 'ข้อมูลตั้งต้น, utility และตัวแปรสีสถานะ',
-    roles: ['mock', 'shared', 'tokens'],
+    subtitle: 'ข้อมูลตั้งต้น, utility, ตัวแปรสีสถานะ และไฟล์ภาษา',
+    roles: ['mock', 'shared', 'tokens', 'locale'],
   },
 ]
 

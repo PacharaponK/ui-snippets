@@ -15,38 +15,7 @@ import { effectiveStatus } from './scheduleLayout'
 import { useCalendarSchedule } from './useCalendarSchedule'
 
 // === คำแปล 3 ภาษา (TH / EN / JA) ===
-const t = createTranslator({
-  calendarRegion: { th: 'ตารางจองล่าม, {date}', en: 'Interpreter Schedule, {date}', ja: '通訳スケジュール、{date}' },
-  roleManager: { th: 'ผู้จัดการ', en: 'Manager', ja: '管理者' },
-  roleCustomer: { th: 'ลูกค้า', en: 'Customer', ja: '依頼者' },
-  stageBefore: { th: 'ก่อนปรับ', en: 'Before', ja: '調整前' },
-  stageAfter: { th: 'หลังปรับ', en: 'After', ja: '調整後' },
-  viewDay: { th: 'วัน', en: 'Day', ja: '日' },
-  viewWeek: { th: 'สัปดาห์', en: 'Week', ja: '週' },
-  viewMonth: { th: 'เดือน', en: 'Month', ja: '月' },
-  viewOverview: { th: 'ภาพรวม', en: 'Overview', ja: '一覧' },
-  previewTitle: { th: 'พรีวิวปรับสมดุลตาราง', en: 'Auto-Balance Preview', ja: 'スケジュール自動調整プレビュー' },
-  unsavedBadge: { th: 'ยังไม่ได้บันทึก', en: 'Unsaved', ja: '未保存' },
-  previewMeta: { th: '{date} · ย้าย {count} รายการ', en: '{date} · {count} moved', ja: '{date} · {count}件を移動' },
-  previewSwitchAria: {
-    th: 'สลับมุมมองก่อนและหลังปรับสมดุล',
-    en: 'Switch between before and after auto-balance',
-    ja: '調整前・調整後の表示切替',
-  },
-  discard: { th: 'ไม่บันทึก', en: 'Discard', ja: '破棄' },
-  saveSchedule: { th: 'บันทึกตาราง', en: 'Save Schedule', ja: 'スケジュールを保存' },
-  dateNavAria: { th: 'นำทางวันที่', en: 'Date navigation', ja: '日付ナビゲーション' },
-  prev: { th: 'ก่อนหน้า', en: 'Previous', ja: '前へ' },
-  today: { th: 'วันนี้', en: 'Today', ja: '今日' },
-  next: { th: 'ถัดไป', en: 'Next', ja: '次へ' },
-  roleAria: { th: 'มุมมองบทบาทผู้ใช้', en: 'User role view', ja: 'ユーザー役割切替' },
-  viewAria: { th: 'มุมมองปฏิทิน', en: 'Calendar view', ja: 'カレンダー表示切替' },
-  autoBalance: { th: 'ปรับสมดุลอัตโนมัติ', en: 'Auto-Balance', ja: '自動バランス' },
-  blockTime: { th: 'ปิดช่วงเวลา', en: 'Block Time', ja: '時間ブロック' },
-  newBooking: { th: '+ จองล่ามใหม่', en: '+ New Booking', ja: '+ 新規予約' },
-  undo: { th: 'เลิกทำ', en: 'Undo', ja: '元に戻す' },
-  closeToast: { th: 'ปิดการแจ้งเตือน', en: 'Dismiss notification', ja: '通知を閉じる' },
-})
+const t = createTranslator('AppointmentCalendar')
 
 // === สถานะและข้อมูลจาก Composable ===
 const roleOptions = computed(() => [

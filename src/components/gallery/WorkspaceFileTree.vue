@@ -110,6 +110,7 @@ function toggleFolder(folderPath) {
 function fileIconClass(file) {
   if (file.language === 'vue') return 'bi-file-earmark-code tree-icon-vue'
   if (file.language === 'css') return 'bi-filetype-css tree-icon-css'
+  if (file.language === 'json') return 'bi-translate tree-icon-json'
   if (file.role === 'mock') return 'bi-database tree-icon-mock'
   return 'bi-filetype-js tree-icon-js'
 }
@@ -119,6 +120,7 @@ const roleBadges = {
   entry: 'entry',
   mock: 'seed',
   tokens: 'theme',
+  locale: 'i18n',
 }
 </script>
 

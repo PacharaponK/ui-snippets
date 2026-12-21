@@ -489,7 +489,7 @@ export function tokenizeFileLines(source, language = 'vue') {
 
   return lines.map((text, index) => {
     let tokens
-    if (language === 'js') {
+    if (language === 'js' || language === 'json') {
       tokens = tokenizeScriptLine(text, state)
     } else if (language === 'css') {
       tokens = tokenizeStyleLine(text, state)

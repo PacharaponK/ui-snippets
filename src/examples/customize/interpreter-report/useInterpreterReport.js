@@ -4,42 +4,7 @@ import { getLocalizedMeetingService, staff } from '../shared/scheduleData.js'
 import { buildCsv, buildReport, dailyTone, formatNumber } from './reportMetrics.js'
 import { getLocalizedWeeklyMeta, initialDailyMovableQueues, reportStaffOrder, weeklyReport } from './reportSeedData.js'
 
-const t = createTranslator({
-  flexShift: { th: 'Flex Shift', en: 'Flex Shift', ja: 'フレックス' },
-  totalQueues: { th: '{count} คิวทั้งหมด', en: '{count} total queues', ja: '全{count}件' },
-  completedQueues: { th: 'เสร็จสิ้น {count}', en: '{count} completed', ja: '完了 {count}' },
-  upcomingQueues: { th: 'กำลังจะเริ่ม {count}', en: '{count} upcoming', ja: '予定 {count}' },
-  reassignedMsg: {
-    th: 'ย้ายคิว "{service}" ({hours} ชม.) จาก {from} ให้ {to} แล้ว',
-    en: 'Reassigned "{service}" ({hours} hrs) from {from} to {to}',
-    ja: '「{service}」({hours}時間) を {from} から {to} に引き継ぎました',
-  },
-  openedBalanceMsg: {
-    th: 'เปิดหน้าต่างปรับสมดุลคิวของ {name} แล้ว',
-    en: 'Opened workload balancer for {name}',
-    ja: '{name} の負荷調整パネルを開きました',
-  },
-  alreadyBalancedMsg: {
-    th: 'ตารางปฏิบัติงานอยู่ในเกณฑ์สมดุลแล้ว (ไม่มีล่ามภาระงานสูงเกิน 7 ชม.)',
-    en: 'Schedule is already balanced (no interpreter above 7 hrs)',
-    ja: 'スケジュールはすでに均衡しています (7時間超の通訳者なし)',
-  },
-  quickShiftMsg: {
-    th: 'ไปยังหน้าจัดการกะ / OT / วันลาของ {name}',
-    en: 'Navigated to Shift / OT / Leave settings for {name}',
-    ja: '{name} のシフト・残業・休暇管理へ移動しました',
-  },
-  quickScheduleMsg: {
-    th: 'เปิดตารางรายวันเต็มจอสำหรับ {range}',
-    en: 'Opened full-screen daily schedule for {range}',
-    ja: '{range} の日次スケジュールを全画面で開きました',
-  },
-  exportedMsg: {
-    th: 'ส่งออก {fileName} แล้ว ({rows} แถว)',
-    en: 'Exported {fileName} ({rows} rows)',
-    ja: '{fileName} を出力しました ({rows}行)',
-  },
-})
+const t = createTranslator('useInterpreterReport')
 
 // === Composable หลักของหน้ารายงานชั่วโมงปฏิบัติงานล่าม ===
 export function useInterpreterReport({ initialPeriod = 'daily' } = {}) {

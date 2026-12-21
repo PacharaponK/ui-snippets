@@ -18,43 +18,7 @@ const props = defineProps({
 
 const emit = defineEmits(['open-day', 'inspect-entry'])
 
-const t = createTranslator({
-  bannerTitle: {
-    th: 'ภาพรวมตารางรายวันทั้งเดือน · {month}',
-    en: 'Full-Month Daily Overview · {month}',
-    ja: '月間日別スケジュール一覧 · {month}',
-  },
-  bannerSubtitle: {
-    th: 'แสดงตารางรายวันแบบละเอียด 5 วันทำการ/แถว (จ.–ศ.) ครบทั้ง {weeks} สัปดาห์ · คลิกหัววันเพื่อเจาะดูหน้ารายวัน',
-    en: 'Detailed daily grids across 5 weekdays/row (Mon–Fri) for all {weeks} weeks · Click any day header to open Day view',
-    ja: '全{weeks}週間の平日5日（月〜金）を詳細タイムラインで表示 · 日付ヘッダーをクリックして日表示へ',
-  },
-  regionAria: {
-    th: 'ภาพรวมตารางรายวันทั้งเดือน',
-    en: 'Full-month daily schedule overview',
-    ja: '月間日別スケジュール一覧',
-  },
-  specialHoliday: { th: 'วันหยุดพิเศษ', en: 'Special Holiday', ja: '特別休日' },
-  holidayNote: {
-    th: 'ไม่เปิดให้บริการจองล่ามตลอดทั้งวัน',
-    en: 'Interpreter booking is closed all day',
-    ja: '終日、通訳予約の受付を休止しています',
-  },
-  today: { th: 'วันนี้', en: 'Today', ja: '今日' },
-  timeCorner: { th: 'เวลา', en: 'Time', ja: '時間' },
-  lunchLabel: { th: 'พักเที่ยง · 12:00–13:00', en: 'Lunch · 12:00–13:00', ja: '昼休憩 · 12:00–13:00' },
-  leave: { th: 'ลางาน', en: 'On Leave', ja: '休暇' },
-  nextMonth: { th: 'เดือนถัดไป', en: 'Next month', ja: '翌月' },
-  prevMonth: { th: 'เดือนก่อนหน้า', en: 'Prev month', ja: '前月' },
-  completedCount: { th: 'เสร็จสิ้น {n}', en: '{n} done', ja: '完了 {n}' },
-  confirmedCount: { th: 'ยืนยัน {n}', en: '{n} conf.', ja: '確定 {n}' },
-  pendingCount: { th: 'รอ {n}', en: '{n} pend.', ja: '待ち {n}' },
-  footerHint: {
-    th: 'เลื่อนแนวนอนดูครบ 5 วันต่อแถว (จ.–ศ.) · คลิกหัววันเพื่อเปิดมุมมองรายวันเต็ม',
-    en: 'Scroll horizontally to view all 5 weekdays (Mon–Fri) · Click any day header for full Day view',
-    ja: '横スクロールで平日5日（月〜金）を表示 · 日付ヘッダーをクリックして詳細な日表示へ',
-  },
-})
+const t = createTranslator('CalendarOverviewView')
 
 function formatQueueCount(count) {
   const locale = customizeLocale.value
@@ -193,7 +157,7 @@ function daySummaryText(day) {
                   :style="{ '--staff-count': day.staffEntries.length }"
                 >
                   <div class="overview-corner d-flex align-items-center justify-content-center text-body-secondary fw-semibold">
-                    {{ t('timeCorner') }}
+                    {{ t('time') }}
                   </div>
                   <div
                     v-for="person in day.staffEntries"

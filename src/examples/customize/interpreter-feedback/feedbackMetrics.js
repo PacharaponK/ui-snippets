@@ -8,29 +8,7 @@ import {
 
 // === Pure helpers สำหรับสรุปผลประเมินล่าม (ไม่มี state, ทดสอบได้ตรงๆ) ===
 
-const t = createTranslator({
-  anonymous: { th: 'ไม่ระบุตัวตน', en: 'Anonymous', ja: '匿名' },
-  evaluatorMeta: {
-    th: 'ผู้ประเมิน: {who} · {date}',
-    en: 'Evaluator: {who} · {date}',
-    ja: '評価者: {who} · {date}',
-  },
-  noIssues: { th: 'ไม่มีประเด็น', en: 'No issues', ja: '特になし' },
-  teamAvgCsv: {
-    th: 'เฉลี่ยทั้งทีม ({count} ล่าม)',
-    en: 'Team Average ({count} interpreters)',
-    ja: 'チーム平均 ({count}名)',
-  },
-  colInterpreter: { th: 'ล่าม', en: 'Interpreter', ja: '通訳者' },
-  colReviews: { th: 'จำนวนรีวิว', en: 'Reviews', ja: 'レビュー数' },
-  colAvg: { th: 'คะแนนเฉลี่ย', en: 'Avg Score', ja: '平均スコア' },
-  colAccuracy: { th: 'เนื้อหา', en: 'Accuracy', ja: '正確さ' },
-  colFluency: { th: 'สื่อสาร', en: 'Fluency', ja: '流暢さ' },
-  colTerminology: { th: 'ศัพท์', en: 'Terminology', ja: '専門用語' },
-  colPunctuality: { th: 'ตรงเวลา', en: 'Punctuality', ja: '時間厳守' },
-  colTopStrength: { th: 'จุดเด่นหลัก', en: 'Top Strength', ja: '主な強み' },
-  colTopImprovement: { th: 'ควรปรับปรุง', en: 'Needs Improvement', ja: '改善点' },
-})
+const t = createTranslator('feedbackMetrics')
 
 /**
  * แปลงคะแนนเฉลี่ยเป็นโทนสี: high (≥ 4.5 เขียว) · mid (4.0–4.4 เหลืองอำพัน) · low (< 4.0 แดง)
@@ -94,14 +72,14 @@ function csvEscape(value) {
  */
 export function buildFeedbackCsv(month, staffById, locale = customizeLocale.value) {
   const header = [
-    t('colInterpreter', null, locale),
+    t('interpreter', null, locale),
     t('colReviews', null, locale),
-    t('colAvg', null, locale),
-    t('colAccuracy', null, locale),
-    t('colFluency', null, locale),
+    t('avgScore', null, locale),
+    t('accuracy', null, locale),
+    t('fluency', null, locale),
     t('colTerminology', null, locale),
     t('colPunctuality', null, locale),
-    t('colTopStrength', null, locale),
+    t('topStrength', null, locale),
     t('colTopImprovement', null, locale),
   ]
   const body = month.rows.map(row => [

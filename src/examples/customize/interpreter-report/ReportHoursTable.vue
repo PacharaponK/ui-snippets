@@ -19,9 +19,7 @@ const props = defineProps({
 
 const emit = defineEmits(['manage-person'])
 
-const t = createTranslator({
-  ratioAria: { th: 'สัดส่วน {value}', en: 'Share {value}', ja: '比率 {value}' },
-})
+const t = createTranslator('ReportHoursTable')
 
 const footerColumns = computed(() => props.table.columns.slice(props.table.footer.span))
 

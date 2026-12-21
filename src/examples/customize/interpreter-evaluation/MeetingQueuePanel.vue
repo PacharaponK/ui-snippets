@@ -23,44 +23,7 @@ const props = defineProps({
 const emit = defineEmits(['update:activeTab', 'update:searchQuery', 'select'])
 const uid = useId()
 
-const t = createTranslator({
-  title: { th: 'รายการประชุมของฉัน', en: 'My Meetings', ja: '自分の会議一覧' },
-  subtitle: {
-    th: 'เลือกงานที่เสร็จสิ้นแล้วเพื่อส่งแบบประเมินให้ผู้จัดการ',
-    en: 'Select a completed session to submit feedback to the manager',
-    ja: '終了した会議を選択して管理者へ評価を送信します',
-  },
-  tabPending: { th: 'รอประเมิน ({count})', en: 'Pending ({count})', ja: '未評価 ({count})' },
-  tabEvaluated: { th: 'ประเมินแล้ว ({count})', en: 'Evaluated ({count})', ja: '評価済み ({count})' },
-  tabsAria: { th: 'แท็บสถานะการประเมิน', en: 'Evaluation status tabs', ja: '評価ステータスタブ' },
-  searchPlaceholder: {
-    th: 'ค้นหาหัวข้อประชุมหรือชื่อล่าม...',
-    en: 'Search meeting topic or interpreter...',
-    ja: '会議名または通訳者名で検索...',
-  },
-  searchAria: {
-    th: 'ค้นหาหัวข้อประชุมหรือชื่อล่าม',
-    en: 'Search meeting topic or interpreter',
-    ja: '会議名または通訳者名で検索',
-  },
-  pendingBadge: { th: 'รอประเมิน', en: 'Pending', ja: '未評価' },
-  interpreterLabel: { th: 'ล่าม: {name}', en: 'Interpreter: {name}', ja: '通訳: {name}' },
-  emptySearch: {
-    th: 'ไม่พบรายการประชุมที่ตรงกับคำค้นหา',
-    en: 'No meetings match your search',
-    ja: '条件に一致する会議が見つかりません',
-  },
-  hintRemaining: {
-    th: 'เหลือ {count} รายการที่รอการประเมิน',
-    en: '{count} meetings awaiting evaluation',
-    ja: '未評価の会議が残り {count} 件あります',
-  },
-  hintHistory: {
-    th: 'ดูประวัติและคะแนนย้อนหลังได้ในแท็บ "ประเมินแล้ว ({count})"',
-    en: 'View past scores in the "Evaluated ({count})" tab',
-    ja: '過去の履歴とスコアは「評価済み ({count})」タブで確認できます',
-  },
-})
+const t = createTranslator('MeetingQueuePanel')
 
 const tabOptions = computed(() => [
   { id: 'pending', label: t('tabPending', { count: props.pendingCount }) },

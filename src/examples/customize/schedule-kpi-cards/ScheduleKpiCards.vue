@@ -7,11 +7,7 @@ import { createTranslator, customizeLocale } from '../shared/customizeLocale'
 import { defaultKpiPeriods, getLocalizedKpiPeriods } from './kpiSeedData'
 import '../shared/tokens.css'
 
-const t = createTranslator({
-  sectionAria: { th: 'สรุปสถิติการจองล่าม', en: 'Interpreter booking KPI summary', ja: '通訳予約KPIサマリー' },
-  heading: { th: 'ภาพรวมตัวเลขสำคัญ', en: 'Key metrics overview', ja: '主要指標サマリー' },
-  periodSwitchAria: { th: 'ช่วงเวลาสถิติ', en: 'Metrics period', ja: '集計期間' },
-})
+const t = createTranslator('ScheduleKpiCards')
 
 // === Props & สถานะช่วงเวลา ===
 const props = defineProps({

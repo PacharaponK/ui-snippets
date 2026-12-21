@@ -15,33 +15,7 @@ const props = defineProps({
   month: { type: Object, required: true },
 })
 
-const t = createTranslator({
-  title: {
-    th: 'คะแนนเฉลี่ยรายด้าน (4 หัวข้อ) และสรุปแท็ก',
-    en: 'Average Score by Criterion (4 Areas) & Tag Summary',
-    ja: '項目別平均スコア（4項目）とタグ集計',
-  },
-  subtitle: {
-    th: 'คำนวณจาก {count} แบบประเมินในเดือน{month} (คะแนนเต็ม 5.0)',
-    en: 'Calculated from {count} evaluations in {month} (out of 5.0)',
-    ja: '{month}の{count}件の評価から算出（5.0点満点）',
-  },
-  scoreAria: {
-    th: '{label} {score} จาก 5',
-    en: '{label} {score} out of 5',
-    ja: '{label} 5点中 {score}',
-  },
-  topStrengthsTitle: {
-    th: 'จุดเด่นที่ลูกค้าประทับใจ (Top Tags)',
-    en: 'Top Client-Praised Strengths (Top Tags)',
-    ja: 'クライアントから高評価の強み（上位タグ）',
-  },
-  topImprovementsTitle: {
-    th: 'สิ่งที่ควรปรับปรุง (จากแบบประเมิน)',
-    en: 'Areas for Improvement (From Evaluations)',
-    ja: '改善が望まれる点（評価より）',
-  },
-})
+const t = createTranslator('FeedbackCriteriaPanel')
 
 const monthLabel = computed(() => localizeFeedbackMonthLabel(props.month))
 

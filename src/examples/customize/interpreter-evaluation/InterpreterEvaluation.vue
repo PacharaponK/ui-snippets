@@ -15,18 +15,7 @@ const props = defineProps({
 
 const emit = defineEmits(['submit'])
 
-const t = createTranslator({
-  sectionAria: {
-    th: 'ระบบประเมินผลงานล่าม',
-    en: 'Interpreter evaluation system',
-    ja: '通訳評価システム',
-  },
-  submittedBanner: {
-    th: 'ส่งแบบประเมิน "{service}" ({staff}) เรียบร้อยแล้ว',
-    en: 'Submitted evaluation for "{service}" ({staff})',
-    ja: '「{service}」（{staff}）の評価を送信しました',
-  },
-})
+const t = createTranslator('InterpreterEvaluation')
 
 // === สถานะรายการประชุมและการส่งผลประเมิน ===
 const sessions = ref(props.initialSessions.map(item => ({ ...item, scores: { ...item.scores } })))

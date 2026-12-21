@@ -6,9 +6,7 @@ defineProps({
   marks: { type: Array, required: true },
 })
 
-const t = createTranslator({
-  ariaLabel: { th: 'เส้นเกณฑ์ในกราฟ', en: 'Chart reference thresholds', ja: 'グラフ基準線' },
-})
+const t = createTranslator('ReportMarkLegend')
 
 const lineColor = (tone) => (tone === 'neutral' ? 'var(--cz-chart-neutral-solid, #94a3b8)' : `var(--load-${tone}-solid)`)
 const textColor = (tone) => (tone === 'neutral' ? 'var(--bs-secondary-color)' : `var(--load-${tone}-text)`)

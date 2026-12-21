@@ -112,6 +112,12 @@ export function extractFileOutline(sourceCode = '', language = 'js') {
     }
   } else if (language === 'css') {
     scanCssLines(lines, 0, lines.length - 1, items)
+  } else if (language === 'json') {
+    // Locale bundles: list each top-level namespace ("common", "InterpreterSchedule", …)
+    lines.forEach((line, idx) => {
+      const nsMatch = line.match(/^ {2}"([^"]+)":\s*\{/)
+      if (nsMatch) items.push({ id: `ns-${idx + 1}`, label: nsMatch[1], kind: 'section', lineNumber: idx + 1 })
+    })
   } else {
     scanJsLines(lines, 0, lines.length - 1, items)
   }
@@ -448,6 +454,7 @@ export function extractFileApi(sourceCode = '', language = 'js') {
   if (language === 'css') {
     return { ...empty, tokens: parseCssTokens(lines, 0, lines.length - 1) }
   }
+  if (language === 'json') return empty
 
   const exports = []
   for (let idx = 0; idx < lines.length; idx += 1) {

@@ -142,6 +142,7 @@ const languageLabel = computed(() => {
   if (activeFile.value.language === 'vue') return 'Vue SFC'
   if (activeFile.value.language === 'js') return 'JavaScript'
   if (activeFile.value.language === 'css') return 'CSS'
+  if (activeFile.value.language === 'json') return 'JSON'
   return 'Plain Text'
 })
 
@@ -180,6 +181,12 @@ const navKindLabels = {
   'css-var': 'CSS Token',
   'i18n-key': 'i18n · 3 ภาษา',
 }
+
+const peekLocation = computed(() => {
+  const target = peekState.value?.target
+  if (!target) return { targetPath: '', lineNumber: 1 }
+  return target.kind === 'i18n-key' ? resolveI18nLocation(target) : target
+})
 
 /** Splits a translation string so `{param}` placeholders can be highlighted. */
 function splitPlaceholders(text = '') {
@@ -281,6 +288,7 @@ const lineMatchMap = computed(() => {
 function activeFileIconClass(file) {
   if (file.language === 'vue') return 'bi-file-earmark-code tree-icon-vue'
   if (file.language === 'css') return 'bi-filetype-css tree-icon-css'
+  if (file.language === 'json') return 'bi-translate tree-icon-json'
   if (file.role === 'mock') return 'bi-database tree-icon-mock'
   return 'bi-filetype-js tree-icon-js'
 }
@@ -449,7 +457,14 @@ function goHistory(step) {
   })
 }
 
-function navigateToTarget(target, fromLineNumber = activeLineNumber.value) {
+/** i18n targets jump to the JSON file of the requested (or active preview) language. */
+function resolveI18nLocation(target, locale = customizeLocale.value) {
+  const loc = target?.locations?.[locale]
+  return loc ? { ...target, targetPath: loc.path, lineNumber: loc.lineNumber } : target
+}
+
+function navigateToTarget(rawTarget, fromLineNumber = activeLineNumber.value) {
+  const target = rawTarget?.kind === 'i18n-key' ? resolveI18nLocation(rawTarget) : rawTarget
   if (!target?.targetPath) return
   clearPeek(true)
   if (target.targetPath === activeFile.value.path && target.lineNumber) {
@@ -1463,7 +1478,7 @@ function onViewerKeydown(event) {
         <div class="d-flex align-items-center gap-2 min-w-0">
           <span class="ide-peek-kind">{{ navKindLabels[peekState.target.kind] || 'นิยาม' }}</span>
           <span class="ide-peek-path text-truncate">
-            {{ peekState.target.targetPath }}<template v-if="peekState.target.lineNumber > 1">:{{ peekState.target.lineNumber }}</template>
+            {{ peekLocation.targetPath }}<template v-if="peekLocation.lineNumber > 1">:{{ peekLocation.lineNumber }}</template>
           </span>
         </div>
         <button
@@ -1478,16 +1493,21 @@ function onViewerKeydown(event) {
 
       <template v-if="peekState.target.kind === 'i18n-key'">
         <div class="ide-peek-note">
-          <code class="ide-peek-i18n-call">{{ peekState.target.translator }}('{{ peekState.target.symbol }}')</code>
-          <span class="ms-1">ข้อความทั้ง 3 ภาษาของคีย์นี้</span>
+          <code class="ide-peek-i18n-call"><template v-if="peekState.target.translator">{{ peekState.target.translator }}('{{ peekState.target.symbol }}')</template><template v-else>{{ peekState.target.namespace }}.{{ peekState.target.symbol }}</template></code>
+          <span v-if="peekState.target.translator && peekState.target.namespace" class="ide-peek-i18n-ns">
+            → {{ peekState.target.namespace }}.{{ peekState.target.symbol }}
+          </span>
+          <span v-if="peekState.target.namespace === 'common'" class="ide-peek-i18n-shared">ใช้ร่วมกัน</span>
         </div>
         <dl class="ide-peek-i18n-list">
           <div
             v-for="lang in SUPPORTED_LOCALES"
             :key="lang.id"
             class="ide-peek-i18n-row"
-            :class="{ 'is-current': customizeLocale === lang.id }"
+            :class="{ 'is-current': customizeLocale === lang.id, 'is-jumpable': peekState.target.locations?.[lang.id] }"
             :lang="lang.id"
+            :title="peekState.target.locations?.[lang.id] ? `เปิด ${peekState.target.locations[lang.id].path}:${peekState.target.locations[lang.id].lineNumber}` : undefined"
+            @click="peekState.target.locations?.[lang.id] && navigateToTarget(resolveI18nLocation(peekState.target, lang.id), peekState.fromLine)"
           >
             <dt class="ide-peek-i18n-lang" :title="lang.label">{{ lang.shortLabel }}</dt>
             <dd class="ide-peek-i18n-text">
@@ -1516,7 +1536,7 @@ function onViewerKeydown(event) {
       ><span class="ide-peek-ln">{{ row.lineNumber }}</span><span>{{ row.text || ' ' }}</span></div></code></pre>
 
       <div class="ide-peek-footer">
-        <span v-if="peekState.target.kind === 'i18n-key'">กด <kbd>Ctrl</kbd> + คลิกซ้าย เพื่อไปยังตารางคำแปล</span>
+        <span v-if="peekState.target.kind === 'i18n-key'">คลิกแถวภาษาเพื่อเปิดไฟล์ JSON · <kbd>Ctrl</kbd> + คลิก = ภาษาที่เลือกอยู่</span>
         <span v-else>กด <kbd>Ctrl</kbd> + คลิกซ้าย เพื่อกระโดดทันที</span>
       </div>
     </div>
@@ -2121,6 +2141,31 @@ function onViewerKeydown(event) {
   color: #f5c27a;
   font-family: var(--font-code);
   font-size: 0.68rem;
+}
+
+.ide-peek-i18n-ns {
+  margin-left: 0.3rem;
+  color: #8f95bc;
+  font-family: var(--font-code);
+  font-size: 0.64rem;
+}
+
+.ide-peek-i18n-shared {
+  margin-left: 0.35rem;
+  padding: 0.02rem 0.32rem;
+  border-radius: 999px;
+  background: #4a3a1f;
+  color: #f5c27a;
+  font-size: 0.58rem;
+  font-weight: 700;
+}
+
+.ide-peek-i18n-row.is-jumpable {
+  cursor: pointer;
+}
+
+.ide-peek-i18n-row.is-jumpable:hover {
+  background: #8a80f31a;
 }
 
 .ide-peek-i18n-list {

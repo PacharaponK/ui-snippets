@@ -9,31 +9,7 @@ defineProps({
   preview: { type: Object, required: true },
 })
 
-const t = createTranslator({
-  regionAria: { th: 'สรุปผลปรับสมดุลตาราง', en: 'Auto-balance summary', ja: 'バランス調整サマリー' },
-  summaryTitle: { th: 'ผลลัพธ์การปรับสมดุล', en: 'Balance Summary', ja: 'バランス調整の結果' },
-  overloaded: { th: 'งานล้น (แดง)', en: 'Overloaded (Red)', ja: '過負荷（赤）' },
-  normalLoad: { th: 'เกณฑ์ปกติ', en: 'Normal Load', ja: '適正負荷' },
-  staffCountDelta: { th: '{before} → {after} คน', en: '{before} → {after} staff', ja: '{before} → {after}名' },
-  hourSpread: { th: 'ช่วงห่าง ชม.', en: 'Hour Spread', ja: '時間差' },
-  lockedNote: {
-    th: 'ล็อกงานที่เสร็จสิ้นและช่วงปิดเวลาไว้แล้ว',
-    en: 'Completed bookings and blocked slots are locked.',
-    ja: '完了済みの予約とブロック時間は固定されています。',
-  },
-  movedTitle: { th: 'รายการที่ย้าย', en: 'Moved Bookings', ja: '移動する予約' },
-  ghostHint: {
-    th: 'กรอบเส้นประบนตารางแสดงตำแหน่งเดิม',
-    en: 'Dashed outlines on the grid mark previous slots.',
-    ja: 'グリッド上の点線枠は移動前の位置を示します。',
-  },
-  alreadyBalanced: {
-    th: 'ตารางวันนี้สมดุลดีอยู่แล้ว ไม่พบคิวที่ควรย้ายโดยไม่เลื่อนเวลาลูกค้า',
-    en: 'Today’s schedule is already balanced. No bookings need to move without changing client times.',
-    ja: '本日のスケジュールは既にバランスが取れています。顧客の時間を変更せずに移動すべき予約はありません。',
-  },
-  hoursUnit: { th: 'ชม.', en: 'h', ja: '時間' },
-})
+const t = createTranslator('AutoBalanceSidebar')
 
 const staffById = Object.fromEntries(staff.map(person => [person.id, person]))
 const firstName = (id) => staffById[id]?.name.split(' ')[0] ?? id

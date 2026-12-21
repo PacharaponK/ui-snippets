@@ -23,23 +23,7 @@ const props = defineProps({
   initialMonthIndex: { type: Number, default: defaultFeedbackMonthIndex },
 })
 
-const t = createTranslator({
-  sectionAria: {
-    th: 'สรุปผลประเมินและ Feedback ล่าม ({month})',
-    en: 'Interpreter Evaluation & Feedback Summary ({month})',
-    ja: '通訳評価・フィードバック集計（{month}）',
-  },
-  monthGroupAria: { th: 'เลือกเดือน', en: 'Select month', ja: '月を選択' },
-  prevMonthAria: { th: 'เดือนก่อนหน้า', en: 'Previous month', ja: '前月' },
-  nextMonthAria: { th: 'เดือนถัดไป', en: 'Next month', ja: '翌月' },
-  legendAria: { th: 'เกณฑ์สีคะแนนประเมิน', en: 'Evaluation score legend', ja: '評価スコアの凡例' },
-  exportCsv: { th: 'ส่งออก CSV', en: 'Export CSV', ja: 'CSV出力' },
-  exportNotice: {
-    th: 'ส่งออก {fileName} แล้ว ({count} แถว)',
-    en: 'Exported {fileName} ({count} rows)',
-    ja: '{fileName} をエクスポートしました（{count}件）',
-  },
-})
+const t = createTranslator('InterpreterFeedback')
 
 // === สถานะเดือนที่เลือกและข้อความแจ้งเตือน ===
 const staffById = Object.fromEntries(staff.map(person => [person.id, person]))
@@ -95,7 +79,7 @@ function exportCsv() {
           severity="secondary"
           size="small"
           :disabled="!canPrev"
-          :aria-label="t('prevMonthAria')"
+          :aria-label="t('prevMonth')"
           @click="shiftMonth(-1)"
         />
         <span class="feedback-month-label small fw-semibold text-body-emphasis text-center text-nowrap px-2 px-sm-3">
@@ -107,7 +91,7 @@ function exportCsv() {
           severity="secondary"
           size="small"
           :disabled="!canNext"
-          :aria-label="t('nextMonthAria')"
+          :aria-label="t('nextMonth')"
           @click="shiftMonth(1)"
         />
       </div>

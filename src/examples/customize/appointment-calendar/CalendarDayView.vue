@@ -20,50 +20,7 @@ import {
   rowAt,
 } from './scheduleLayout'
 
-const t = createTranslator({
-  regionAria: { th: 'ตารางจองล่ามรายวัน', en: 'Daily interpreter schedule', ja: '日別通訳スケジュール' },
-  timeCorner: { th: 'เวลา', en: 'Time', ja: '時間' },
-  leave: { th: 'ลางาน', en: 'On Leave', ja: '休暇' },
-  leaveAllDay: { th: 'ลางานทั้งวัน', en: 'On Leave All Day', ja: '終日休暇' },
-  unavailable: { th: 'ไม่พร้อมให้บริการ', en: 'Unavailable', ja: '対応不可' },
-  lunchBreak: {
-    th: 'ปิดช่วงเวลา · พักเที่ยง 12:00 – 13:00',
-    en: 'Blocked · Lunch Break 12:00 – 13:00',
-    ja: 'ブロック · 昼休憩 12:00 – 13:00',
-  },
-  bookSlotAria: {
-    th: 'จองล่าม {name} เวลา {time}',
-    en: 'Book {name} at {time}',
-    ja: '{name}を{time}に予約',
-  },
-  previousSlot: { th: 'ตำแหน่งเดิม', en: 'Previous slot', ja: '移動前' },
-  busyAria: { th: 'ไม่ว่าง {range}', en: 'Busy {range}', ja: '予定あり {range}' },
-  busyOt: { th: 'ไม่ว่าง (OT)', en: 'Busy (OT)', ja: '予定あり (OT)' },
-  busy: { th: 'ไม่ว่าง', en: 'Busy', ja: '予定あり' },
-  movedFrom: { th: 'จาก {name}', en: 'From {name}', ja: '{name}から' },
-  justMoved: { th: 'ย้ายมาใหม่', en: 'Moved', ja: '移動済み' },
-  hoursSummaryAria: { th: 'รวมชั่วโมงปฏิบัติงานวันนี้', en: 'Total working hours today', ja: '本日の合計稼働時間' },
-  totalHoursLine1: { th: 'รวม ชม.', en: 'Total', ja: '合計' },
-  totalHoursLine2: { th: 'วันนี้', en: 'Today', ja: '本日' },
-  legendAria: { th: 'สถานะการจอง', en: 'Booking status legend', ja: '予約ステータス凡例' },
-  elapsed: { th: 'เวลาที่ผ่านมา', en: 'Elapsed', ja: '経過時間' },
-  ownQueue: { th: 'คิวของคุณ', en: 'Your Bookings', ja: 'あなたの予約' },
-  hintPreview: {
-    th: 'พรีวิวก่อนบันทึก · ตรวจสอบรายการย้ายแล้วกดบันทึกหรือยกเลิกด้านบน',
-    en: 'Preview before saving · Review moved bookings, then save or discard above',
-    ja: '保存前プレビュー · 移動内容を確認し、上部から保存または破棄してください',
-  },
-  hintCustomer: {
-    th: 'คลิกช่วงเวลาว่างเพื่อจองล่าม · คลิกคิวของคุณเพื่อดูหรือแก้ไข',
-    en: 'Click an open slot to book an interpreter · Click your booking to view or edit',
-    ja: '空き枠をクリックして予約 · 自分の予約をクリックして詳細確認・編集',
-  },
-  hintManager: {
-    th: 'คลิกช่องว่างเพื่อจองล่าม · ลากการ์ดเพื่อย้ายล่ามหรือเวลา (คำนวณ ชม. อัตโนมัติ)',
-    en: 'Click an open slot to book · Drag a card to reassign interpreter or time (auto-recalculates hours)',
-    ja: '空き枠をクリックして予約 · カードをドラッグして担当者や時間を変更（稼働時間を自動計算）',
-  },
-})
+const t = createTranslator('CalendarDayView')
 
 // === Props & Events ===
 const props = defineProps({
@@ -143,7 +100,7 @@ const footerHint = computed(() => {
 <template>
   <div class="schedule-scroll" role="region" :aria-label="t('regionAria')" tabindex="0">
     <div class="schedule-grid" :style="{ '--staff-count': staffSchedule.length, '--slot-count': slots }">
-      <div class="schedule-corner bg-body-tertiary text-body-secondary fw-semibold" aria-hidden="true">{{ t('timeCorner') }}</div>
+      <div class="schedule-corner bg-body-tertiary text-body-secondary fw-semibold" aria-hidden="true">{{ t('time') }}</div>
       <div v-for="person in staffSchedule" :key="person.id" class="staff-heading bg-body-tertiary">
         <Avatar
           :label="person.initials"

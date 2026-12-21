@@ -20,51 +20,7 @@ const props = defineProps({
 
 const emit = defineEmits(['update:visible', 'reassign', 'quick-action'])
 
-const t = createTranslator({
-  todayLoad: { th: 'ภาระงานวันนี้ ({day})', en: 'Workload Today ({day})', ja: '本日の負荷 ({day})' },
-  onLeave: { th: 'ลางาน', en: 'On Leave', ja: '休暇中' },
-  baseRatio: { th: '/ {base} ชม. ({ratio}%)', en: '/ {base} hrs ({ratio}%)', ja: '/ {base}時間 ({ratio}%)' },
-  workloadAria: { th: 'ภาระงาน {ratio}%', en: 'Workload {ratio}%', ja: '負荷率 {ratio}%' },
-  leaveFullDay: { th: 'ลางานทั้งวัน · ไม่มีคิวปฏิบัติงาน', en: 'Full-day leave · No assigned queues', ja: '終日休暇 · 担当案件なし' },
-  movableTitle: { th: 'คิวที่ย้ายได้วันนี้', en: 'Movable Queues Today', ja: '本日引き継ぎ可能な案件' },
-  queueCount: { th: '{count} รายการ', en: '{count} queues', ja: '{count}件' },
-  excludeHint: { th: 'ไม่รวมคิวที่เสร็จสิ้นแล้วและ OT', en: 'Excludes completed & OT queues', ja: '完了済み・OT案件を除く' },
-  emptyLeave: {
-    th: 'ล่ามลางานในวันนี้ ไม่มีคิวที่ต้องจัดการ',
-    en: 'Interpreter is on leave today; no queues to manage',
-    ja: '本日は休暇中のため、対応が必要な案件はありません',
-  },
-  emptyNone: {
-    th: 'ไม่มีคิวที่สามารถย้ายได้ในขณะนี้',
-    en: 'No movable queues available right now',
-    ja: '現在引き継ぎ可能な案件はありません',
-  },
-  bookedBy: {
-    th: 'ผู้จอง: {customer} · {time} ({hours})',
-    en: 'Booked by: {customer} · {time} ({hours})',
-    ja: '予約者: {customer} · {time} ({hours})',
-  },
-  statusConfirmed: { th: 'ยืนยันแล้ว', en: 'Confirmed', ja: '確定済み' },
-  statusPending: { th: 'รอยืนยัน', en: 'Pending', ja: '承認待ち' },
-  chooseCandidate: {
-    th: 'เลือกล่ามที่รับคิวแทนได้ ({count} คน)',
-    en: 'Select replacement interpreter ({count} available)',
-    ja: '引き継ぎ先の通訳者を選択 ({count}名)',
-  },
-  sortHint: { th: 'เรียงจากภาระงานน้อยสุด', en: 'Sorted by lowest load', ja: '負荷の低い順' },
-  hoursArrow: { th: '{from} → {to} ชม.', en: '{from} → {to} hrs', ja: '{from} → {to}時間' },
-  cancel: { th: 'ยกเลิก', en: 'Cancel', ja: 'キャンセル' },
-  confirmReassign: { th: 'ยืนยันย้ายคิวให้ {name}', en: 'Confirm reassignment to {name}', ja: '{name} に引き継ぎ確定' },
-  selectCandidatePrompt: { th: 'เลือกล่ามที่รับแทน', en: 'Select an interpreter', ja: '引き継ぎ先を選択' },
-  availableCount: {
-    th: 'มีล่ามว่างช่วงเวลานี้ {count} คน',
-    en: '{count} interpreters available for this slot',
-    ja: 'この時間帯に空き通訳者 {count}名',
-  },
-  moveQueue: { th: 'ย้ายคิว', en: 'Reassign', ja: '引き継ぎ' },
-  manageShift: { th: 'จัดการกะ / OT / วันลา', en: 'Manage Shift / OT / Leave', ja: 'シフト・残業・休暇管理' },
-  openSchedule: { th: 'เปิดตารางรายวันเต็มจอ', en: 'Open Full Daily Schedule', ja: '日次スケジュールを全画面表示' },
-})
+const t = createTranslator('InterpreterActionsDrawer')
 
 const expandedQueueId = ref(null)
 const selectedCandidateId = ref(null)

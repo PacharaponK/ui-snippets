@@ -5,70 +5,7 @@ import Tag from 'primevue/tag'
 import { createTranslator } from '../shared/customizeLocale'
 import { staffAvatarStyle } from '../shared/scheduleData'
 
-const t = createTranslator({
-  heading: {
-    th: 'รายการวันลาที่ผู้จัดการบันทึก ({count} รายการ)',
-    en: 'Manager-Recorded Leave ({count})',
-    ja: '管理者登録の休暇一覧（{count}件）',
-  },
-  colInterpreter: { th: 'ล่าม', en: 'Interpreter', ja: '通訳' },
-  colLeaveType: { th: 'ประเภทการลา', en: 'Leave Type', ja: '休暇種別' },
-  colDate: { th: 'วันที่ลา', en: 'Leave Date', ja: '休暇日' },
-  colScheduleStatus: { th: 'สถานะบนตาราง', en: 'Schedule Status', ja: 'スケジュール状態' },
-  colNote: { th: 'หมายเหตุ', en: 'Note', ja: '備考' },
-  colManage: { th: 'จัดการ', en: 'Action', ja: '操作' },
-  btnEdit: { th: 'แก้ไขวันลา', en: 'Edit Leave', ja: '休暇を編集' },
-  emptyRows: {
-    th: 'ยังไม่มีรายการวันลาที่บันทึกไว้',
-    en: 'No leave entries recorded yet',
-    ja: '登録済みの休暇はありません',
-  },
-  footerHint: {
-    th: 'วันลาที่ผู้จัดการบันทึกจะป้องกันไม่ให้ลูกค้าและผู้จัดการจองซ้อนในตารางโดยอัตโนมัติ',
-    en: 'Manager-recorded leave automatically prevents double-booking by clients and managers.',
-    ja: '管理者が登録した休暇は、顧客・管理者による重複予約を自動的に防止します。',
-  },
-  footerLink: {
-    th: 'ดูตารางจองล่ามทั้งหมด →',
-    en: 'View full booking schedule →',
-    ja: '予約スケジュール全体を見る →',
-  },
-  overviewTitle: {
-    th: 'ภาพรวมวันลาทีม · พฤศจิกายน 2569',
-    en: 'Team Leave Overview · November 2026',
-    ja: 'チーム休暇概要 · 2026年11月',
-  },
-  capacityLine: {
-    th: 'กำลังพลพร้อมงาน: {available} / {total} คน · บล็อกตารางแล้ว',
-    en: 'Available staff: {available} / {total} · Schedule blocked',
-    ja: '稼働可能人員：{available} / {total}名 · ブロック済',
-  },
-  emptyOverview: {
-    th: 'ไม่มีวันลาที่บันทึกในเดือนนี้',
-    en: 'No leave recorded this month',
-    ja: '今月の休暇登録はありません',
-  },
-  syncTitle: {
-    th: 'การเชื่อมต่อกับตารางจองล่าม',
-    en: 'Booking Schedule Integration',
-    ja: '予約スケジュールとの連携',
-  },
-  syncBullet1: {
-    th: '• ระบบตรวจสอบคิวจองล่วงหน้าอัตโนมัติเมื่อผู้จัดการบันทึกวันลา',
-    en: '• Automatically checks upcoming bookings when a manager records leave',
-    ja: '• 管理者が休暇を登録すると既存予約を自動的に確認します',
-  },
-  syncBullet2: {
-    th: '• หากมีคิวชน ระบบแจ้งเตือนให้สลับล่ามอื่นแทนทันที',
-    en: '• Alerts immediately to reassign another interpreter if conflicts exist',
-    ja: '• 予約が重複する場合は別の通訳への振替を即座に通知します',
-  },
-  btnCheckSchedule: {
-    th: 'ตรวจสอบตารางจองวันนี้ →',
-    en: "Check Today's Schedule →",
-    ja: '本日の予約表を確認 →',
-  },
-})
+const t = createTranslator('LeaveTabPanel')
 
 // === Props & Events ===
 defineProps({
@@ -95,12 +32,12 @@ const emit = defineEmits(['open-shift'])
           <table class="panel-table w-100 mb-0">
             <thead>
               <tr>
-                <th>{{ t('colInterpreter') }}</th>
+                <th>{{ t('interpreterColumn') }}</th>
                 <th>{{ t('colLeaveType') }}</th>
                 <th>{{ t('colDate') }}</th>
                 <th>{{ t('colScheduleStatus') }}</th>
                 <th>{{ t('colNote') }}</th>
-                <th>{{ t('colManage') }}</th>
+                <th>{{ t('action') }}</th>
               </tr>
             </thead>
             <tbody>
@@ -138,7 +75,7 @@ const emit = defineEmits(['open-shift'])
 
         <div class="panel-footer d-flex align-items-center justify-content-between flex-wrap gap-2 px-3 py-2">
           <span>{{ t('footerHint') }}</span>
-          <span class="fw-semibold footer-link">{{ t('footerLink') }}</span>
+          <span class="fw-semibold footer-link">{{ t('viewFullSchedule') }}</span>
         </div>
       </div>
     </div>

@@ -1,6 +1,12 @@
 import { parseSfcBlocks } from './vueHighlight.js'
 
-import { extractTranslationTables, findTranslationCalls, splitTokensForTranslationCalls } from './i18nInspector.js'
+import {
+  buildLocaleCatalog,
+  extractTranslationTables,
+  findLocaleKeyOnLine,
+  findTranslationCalls,
+  splitTokensForTranslationCalls,
+} from './i18nInspector.js'
 
 function toKebabCase(name) {
   return name
@@ -288,6 +294,7 @@ export function buildWorkspaceIndex(files = []) {
   }
 
   return {
+    localeCatalog: buildLocaleCatalog(files),
     fileMap,
     exportsByPath,
     localsByPath,
@@ -321,7 +328,7 @@ export function createFileNavigator(file, workspaceIndex) {
     return getSnippetLines((targetFile.sourceCode || '').split(/\r?\n/), lineNumber, 0, 4)
   }
 
-  const translationTables = extractTranslationTables(file.sourceCode)
+  const translationTables = extractTranslationTables(file.sourceCode, workspaceIndex.localeCatalog)
 
   function resolveToken(token, line) {
     if (!token?.text) return null
@@ -422,12 +429,15 @@ export function createFileNavigator(file, workspaceIndex) {
       kind: 'i18n-key',
       symbol: call.key,
       translator: call.translator,
-      targetPath: file.path,
+      namespace: entry.namespace ?? null,
+      targetPath: entry.targetPath || file.path,
       lineNumber: entry.lineNumber,
+      locations: entry.locations ?? null,
       translations: { th: entry.th ?? '', en: entry.en ?? '', ja: entry.ja ?? '' },
     }
   }
   resolveToken.translationTables = translationTables
+  resolveToken.findLocaleKey = lineNumber => findLocaleKeyOnLine(workspaceIndex.localeCatalog, file.path, lineNumber)
 
   return resolveToken
 }
@@ -442,8 +452,10 @@ export function annotateLineForIde(tokens = [], line, resolveToken) {
 
   // `t('key')` calls → hoverable token(s) that show every translation (TH / EN / JA)
   const tables = resolveToken?.translationTables
-  if (tables?.size && line?.text && line.kind !== 'style' && line.kind !== 'css') {
-    const calls = findTranslationCalls(line.text, tables)
+  const localeKey = line?.kind === 'json' ? resolveToken?.findLocaleKey?.(line.lineNumber) : null
+  if (localeKey || (tables?.size && line?.text && line.kind !== 'style' && line.kind !== 'css')) {
+    // JSON locale bundles: the `"key"` on each line; source files: every `t('key')` call
+    const calls = localeKey ? [localeKey] : findTranslationCalls(line.text, tables)
     if (calls.length) {
       const joined = tokens.map(token => token.text).join('')
       if (joined === line.text) tokens = splitTokensForTranslationCalls(tokens, calls)

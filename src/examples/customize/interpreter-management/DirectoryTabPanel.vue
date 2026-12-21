@@ -12,198 +12,7 @@ import { formatTime } from '../shared/dateUtils'
 import { getLocalizedLeaveLabel, getStatusLabel, staffAvatarStyle } from '../shared/scheduleData'
 import { getShiftFilterOptions, getStatusFilterOptions, resolveText } from './managementSeedData'
 
-const t = createTranslator({
-  searchPlaceholder: {
-    th: 'ค้นหาชื่อล่าม...',
-    en: 'Search interpreter name...',
-    ja: '通訳名で検索...',
-  },
-  searchAria: {
-    th: 'ค้นหาชื่อล่าม',
-    en: 'Search interpreter',
-    ja: '通訳を検索',
-  },
-  shiftFilterAria: {
-    th: 'กรองตามกะงาน',
-    en: 'Filter by shift',
-    ja: 'シフトで絞り込み',
-  },
-  statusFilterAria: {
-    th: 'กรองตามสถานะ',
-    en: 'Filter by status',
-    ja: 'ステータスで絞り込み',
-  },
-  showingCount: {
-    th: 'แสดง {shown} จาก {total} รายการ',
-    en: 'Showing {shown} of {total}',
-    ja: '{total}件中 {shown}件表示',
-  },
-  colInterpreter: {
-    th: 'ล่าม',
-    en: 'Interpreter',
-    ja: '通訳',
-  },
-  colShift: {
-    th: 'เวลาทำงาน / กะพิเศษ',
-    en: 'Working Hours / Shift',
-    ja: '勤務時間 / 特別シフト',
-  },
-  colStatus: {
-    th: 'สถานะวันนี้',
-    en: "Today's Status",
-    ja: '本日のステータス',
-  },
-  colWorkload: {
-    th: 'ภาระงานวันนี้',
-    en: "Today's Workload",
-    ja: '本日の稼働状況',
-  },
-  colDetails: {
-    th: 'เปิดรายละเอียด',
-    en: 'Open details',
-    ja: '詳細を開く',
-  },
-  regularShiftDot: {
-    th: '· กะปกติ',
-    en: '· Regular',
-    ja: '· 通常シフト',
-  },
-  flexShiftTag: {
-    th: 'Flex Shift',
-    en: 'Flex Shift',
-    ja: 'フレックス',
-  },
-  workloadCell: {
-    th: '{queues} คิว · {hours} ชม.',
-    en: '{queues} queues · {hours} hrs',
-    ja: '{queues}件 · {hours}時間',
-  },
-  emptyRows: {
-    th: 'ไม่พบรายชื่อล่ามที่ตรงกับเงื่อนไข',
-    en: 'No interpreters match the current filters',
-    ja: '条件に一致する通訳が見つかりません',
-  },
-  footerHint: {
-    th: 'คลิกที่แถวล่ามเพื่อดูรายละเอียดและจัดการกะงานด้านขวา',
-    en: 'Click any row to view details and manage shifts on the right',
-    ja: '行をクリックすると右側に詳細とシフト設定が表示されます',
-  },
-  footerLink: {
-    th: 'ดูตารางจองล่ามทั้งหมด →',
-    en: 'View full booking schedule →',
-    ja: '予約スケジュール全体を見る →',
-  },
-  inspectorTitle: {
-    th: 'รายละเอียดล่ามที่เลือก',
-    en: 'Selected Interpreter',
-    ja: '選択中の通訳詳細',
-  },
-  statQueuesLabel: {
-    th: 'คิววันนี้',
-    en: 'Queues Today',
-    ja: '本日の件数',
-  },
-  statQueuesValue: {
-    th: '{count} คิว',
-    en: '{count}',
-    ja: '{count}件',
-  },
-  statHoursLabel: {
-    th: 'ชั่วโมงวันนี้',
-    en: 'Hours Today',
-    ja: '本日の時間',
-  },
-  statHoursValue: {
-    th: '{hours} ชม.',
-    en: '{hours} hrs',
-    ja: '{hours}時間',
-  },
-  statOtLabel: {
-    th: 'OT วันนี้',
-    en: 'OT Today',
-    ja: '本日のOT',
-  },
-  statOtPositive: {
-    th: '+{hours} ชม.',
-    en: '+{hours} hrs',
-    ja: '+{hours}時間',
-  },
-  statOtZero: {
-    th: '0 ชม.',
-    en: '0 hrs',
-    ja: '0時間',
-  },
-  shiftSectionTitle: {
-    th: 'ตารางกะงานและสิทธิ์พิเศษ',
-    en: 'Shift Schedule & Permissions',
-    ja: 'シフト・特別権限',
-  },
-  standardShiftLine: {
-    th: 'เวลาปฏิบัติงานมาตรฐาน: {shift} น. ({type})',
-    en: 'Standard hours: {shift} ({type})',
-    ja: '標準勤務時間：{shift}（{type}）',
-  },
-  shiftTypeRegular: {
-    th: 'กะปกติ',
-    en: 'Regular Shift',
-    ja: '通常シフト',
-  },
-  shiftTypeFlex: {
-    th: 'Flex Shift',
-    en: 'Flex Shift',
-    ja: 'フレックス',
-  },
-  otTodayBanner: {
-    th: '● OT ล่วงเวลาวันนี้ · {range} (+{hours} ชม.)',
-    en: '● Overtime today · {range} (+{hours} hrs)',
-    ja: '● 本日の残業 · {range} (+{hours}時間)',
-  },
-  leaveQuotaTitle: {
-    th: 'โควต้าวันลาคงเหลือ',
-    en: 'Remaining Leave Quota',
-    ja: '残休暇日数',
-  },
-  annualLeaveLabel: {
-    th: 'ลาพักร้อน',
-    en: 'Annual Leave',
-    ja: '年次有給',
-  },
-  personalLeaveLabel: {
-    th: 'ลากิจ',
-    en: 'Personal Leave',
-    ja: '私用休暇',
-  },
-  daysRemaining: {
-    th: '{left} / {total} วัน',
-    en: '{left} / {total} days',
-    ja: '{left} / {total}日',
-  },
-  todayQueuesTitle: {
-    th: 'คิวงานวันนี้ (อ. 24 พ.ย.)',
-    en: "Today's Queues (Tue, Nov 24)",
-    ja: '本日の予定（11月24日・火）',
-  },
-  noQueuesToday: {
-    th: 'ไม่มีคิวงานในวันนี้',
-    en: 'No queues scheduled today',
-    ja: '本日の予定はありません',
-  },
-  btnManageShift: {
-    th: 'ตั้งค่า OT / Flex / บันทึกวันลา',
-    en: 'Manage OT / Flex / Leave',
-    ja: '残業・フレックス・休暇を設定',
-  },
-  btnEdit: {
-    th: 'แก้ไขข้อมูลล่าม',
-    en: 'Edit Interpreter',
-    ja: '通訳情報を編集',
-  },
-  btnDelete: {
-    th: 'ลบรายชื่อล่ามออกจากระบบ',
-    en: 'Remove Interpreter',
-    ja: '通訳をシステムから削除',
-  },
-})
+const t = createTranslator('DirectoryTabPanel')
 
 // === Props & Events ===
 defineProps({
@@ -248,7 +57,7 @@ function shiftTagFor(person) {
   if (person.shiftType === 'ot' && person.otInfo) {
     return { label: `OT ${otRangeCompact(person.otInfo)}`, tone: 'ot' }
   }
-  if (person.shiftType === 'flex') return { label: t('flexShiftTag'), tone: 'flex' }
+  if (person.shiftType === 'flex') return { label: t('flexShift'), tone: 'flex' }
   if (person.shiftType === 'leave') {
     return { label: getLocalizedLeaveLabel(person.leaveLabel || 'ลางาน', customizeLocale.value), tone: 'leave' }
   }
@@ -330,7 +139,7 @@ function queueDot(queue) {
           <table class="directory-table w-100 mb-0">
             <thead>
               <tr>
-                <th>{{ t('colInterpreter') }}</th>
+                <th>{{ t('interpreterColumn') }}</th>
                 <th>{{ t('colShift') }}</th>
                 <th>{{ t('colStatus') }}</th>
                 <th>{{ t('colWorkload') }}</th>
@@ -395,7 +204,7 @@ function queueDot(queue) {
 
         <div class="panel-footer d-flex align-items-center justify-content-between flex-wrap gap-2 px-3 py-2">
           <span>{{ t('footerHint') }}</span>
-          <span class="fw-semibold footer-link">{{ t('footerLink') }}</span>
+          <span class="fw-semibold footer-link">{{ t('viewFullSchedule') }}</span>
         </div>
       </div>
     </div>
@@ -437,7 +246,7 @@ function queueDot(queue) {
             <div class="col-4">
               <div class="stat-box rounded-2 px-3 py-2">
                 <div class="stat-label">{{ t('statHoursLabel') }}</div>
-                <div class="stat-value">{{ t('statHoursValue', { hours: hoursLabel(selectedInterpreter.hoursToday) }) }}</div>
+                <div class="stat-value">{{ t('hoursValue', { hours: hoursLabel(selectedInterpreter.hoursToday) }) }}</div>
               </div>
             </div>
             <div class="col-4">
@@ -456,7 +265,7 @@ function queueDot(queue) {
               {{
                 t('standardShiftLine', {
                   shift: selectedInterpreter.shiftLabel,
-                  type: selectedInterpreter.shiftType === 'flex' ? t('shiftTypeFlex') : t('shiftTypeRegular'),
+                  type: selectedInterpreter.shiftType === 'flex' ? t('flexShift') : t('regularShift'),
                 })
               }}
             </div>
@@ -513,7 +322,7 @@ function queueDot(queue) {
 
           <div class="d-grid gap-2 border-top pt-3">
             <Button class="inspector-action" style="min-height: 2.5rem" :label="t('btnManageShift')" @click="emit('open-shift', selectedInterpreter.id)" />
-            <Button size="small" class="btn-plain inspector-action" style="min-height: 2.375rem" :label="t('btnEdit')" @click="emit('open-edit', selectedInterpreter)" />
+            <Button size="small" class="btn-plain inspector-action" style="min-height: 2.375rem" :label="t('editInterpreter')" @click="emit('open-edit', selectedInterpreter)" />
             <Button size="small" class="btn-outline-danger-soft inspector-action is-minor" style="min-height: 2.25rem" :label="t('btnDelete')" @click="emit('open-delete', selectedInterpreter)" />
           </div>
         </div>

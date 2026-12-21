@@ -5,23 +5,7 @@ import TabList from 'primevue/tablist'
 import Tabs from 'primevue/tabs'
 import { createTranslator } from '../shared/customizeLocale'
 
-const t = createTranslator({
-  tabsAria: {
-    th: 'หมวดหมู่การจัดการล่าม',
-    en: 'Interpreter management categories',
-    ja: '通訳管理カテゴリ',
-  },
-  btnShift: {
-    th: 'ตั้งค่า OT / Flex / ลา',
-    en: 'Manage OT / Flex / Leave',
-    ja: '残業・フレックス・休暇設定',
-  },
-  btnAdd: {
-    th: '+ เพิ่มล่ามใหม่',
-    en: '+ Add Interpreter',
-    ja: '+ 通訳を追加',
-  },
-})
+const t = createTranslator('ManagementTabs')
 
 // === Props & Events ===
 defineProps({

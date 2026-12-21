@@ -6,14 +6,7 @@ import Tag from 'primevue/tag'
 import { createTranslator, customizeLocale, overlayThemeClass } from '../shared/customizeLocale'
 import { localizeNotification } from './shellSeedData'
 
-const t = createTranslator({
-  title: { th: 'การแจ้งเตือน ({count})', en: 'Notifications ({count})', ja: '通知 ({count})' },
-  pendingTag: { th: 'รอยืนยัน {count}', en: '{count} pending', ja: '承認待ち {count}件' },
-  closeAria: { th: 'ปิดรายการแจ้งเตือน', en: 'Close notifications', ja: '通知を閉じる' },
-  unreadSuffix: { th: ' (ยังไม่อ่าน)', en: ' (unread)', ja: ' (未読)' },
-  markAllRead: { th: 'อ่านทั้งหมด', en: 'Mark all read', ja: 'すべて既読にする' },
-  viewAll: { th: 'ดูรายการจัดการทั้งหมด →', en: 'View all management items →', ja: '管理一覧をすべて見る →' },
-})
+const t = createTranslator('NotificationPopover')
 
 // === Props & Events ===
 const props = defineProps({

@@ -16,56 +16,7 @@ import {
 } from './shellSeedData'
 import '../shared/tokens.css'
 
-const t = createTranslator({
-  sectionAria: { th: 'โครงสร้างระบบหลัก', en: 'Workspace application shell', ja: 'ワークスペースアプリシェル' },
-  roleSwitchAria: { th: 'สลับบทบาทผู้ใช้งาน', en: 'Switch user role', ja: 'ユーザーロール切替' },
-  roleManager: { th: 'ผู้จัดการ', en: 'Manager', ja: '管理者' },
-  roleCustomer: { th: 'ลูกค้า', en: 'Customer', ja: '顧客' },
-  profileRoleManager: { th: 'ผู้จัดการศูนย์ล่าม', en: 'Interpreter Center Manager', ja: '通訳センター管理者' },
-  profileRoleCustomer: { th: 'ผู้จองบริการ', en: 'Service Requester', ja: '予約依頼者' },
-  notifAriaUnread: {
-    th: 'การแจ้งเตือน ({count} รายการยังไม่อ่าน)',
-    en: 'Notifications ({count} unread)',
-    ja: '通知 (未読{count}件)',
-  },
-  notifAria: { th: 'การแจ้งเตือน', en: 'Notifications', ja: '通知' },
-  helpTitle: { th: 'คีย์ลัดและศูนย์ช่วยเหลือ', en: 'Keyboard Shortcuts & Help Center', ja: 'ショートカットとヘルプセンター' },
-  mainNavAria: { th: 'เมนูหลัก', en: 'Main navigation', ja: 'メインナビゲーション' },
-  canvasDesc: {
-    th: 'พื้นที่แสดงผลหลักของระบบจองและจัดการล่าม · รองรับทั้งมุมมองผู้จัดการและลูกค้า',
-    en: 'Main workspace canvas for interpreter booking and management · Supports both manager and customer views',
-    ja: '通訳予約・管理システムのメイン表示エリア · 管理者ビューと顧客ビューの両方に対応',
-  },
-  unreadBtn: {
-    th: 'แจ้งเตือนยังไม่อ่าน ({count})',
-    en: 'Unread notifications ({count})',
-    ja: '未読通知 ({count})',
-  },
-  activeRoleHeading: { th: 'บทบาทที่กำลังใช้งาน', en: 'Active role', ja: '現在のロール' },
-  managerCapabilities: {
-    th: 'จัดการตาราง, อนุมัติคำขอ, OT & วันลา',
-    en: 'Manage schedules, approve requests, OT & leave',
-    ja: 'スケジュール管理・申請承認・OT/休暇管理',
-  },
-  customerCapabilities: {
-    th: 'ดูตารางว่าง, จองล่าม, ประเมินผลงาน',
-    en: 'Check availability, book interpreters, submit evaluations',
-    ja: '空き状況確認・通訳予約・評価提出',
-  },
-  selectedMenuHeading: { th: 'เมนูที่เลือกอยู่', en: 'Selected menu', ja: '選択中のメニュー' },
-  selectedMenuHint: {
-    th: '{label} — คลิกไอคอนแถบด้านซ้ายหรือกระดิ่งแจ้งเตือนด้านบนเพื่อทดสอบการสลับหน้า',
-    en: '{label} — Click icons on the left rail or the notification bell above to test navigation',
-    ja: '{label} — 左サイドバーのアイコンまたは上部の通知ベルをクリックして画面切替を試せます',
-  },
-  footerSync: {
-    th: 'ซิงค์ข้อมูลอัตโนมัติ · อัปเดตเมื่อ 2 วินาทีก่อน · ศูนย์ล่ามสำนักงานใหญ่',
-    en: 'Auto-synced · Updated 2s ago · HQ Interpreter Center',
-    ja: '自動同期中 · 2秒前に更新 · 本社通訳センター',
-  },
-  footerShortcuts: { th: 'คีย์ลัด (?)', en: 'Shortcuts (?)', ja: 'ショートカット (?)' },
-  footerHelpCenter: { th: 'ศูนย์ช่วยเหลือ', en: 'Help Center', ja: 'ヘルプセンター' },
-})
+const t = createTranslator('WorkspaceAppShell')
 
 // === สถานะบทบาท เมนูหลัก และการแจ้งเตือน ===
 const roleOptions = computed(() => [

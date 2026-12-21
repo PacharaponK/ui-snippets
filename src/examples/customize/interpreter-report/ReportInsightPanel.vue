@@ -13,10 +13,7 @@ const props = defineProps({
   insight: { type: Object, required: true },
 })
 
-const t = createTranslator({
-  segmentLabel: { th: '{percent}% ({count} คน)', en: '{percent}% ({count} staff)', ja: '{percent}% ({count}名)' },
-  groupCount: { th: '{count} คน · {percent}%', en: '{count} staff · {percent}%', ja: '{count}名 · {percent}%' },
-})
+const t = createTranslator('ReportInsightPanel')
 
 const columnOption = computed(() => {
   const chart = props.insight.chart

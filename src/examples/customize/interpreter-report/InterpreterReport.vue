@@ -19,13 +19,7 @@ const props = defineProps({
   initialPeriod: { type: String, default: 'daily' },
 })
 
-const t = createTranslator({
-  sectionAria: {
-    th: 'รายงานชั่วโมงปฏิบัติงานล่าม ({suffix})',
-    en: 'Interpreter Hours Report ({suffix})',
-    ja: '通訳者稼働時間レポート ({suffix})',
-  },
-})
+const t = createTranslator('InterpreterReport')
 
 // === สถานะและตัวควบคุมจาก Composable ===
 const { state, views, actions } = useInterpreterReport({ initialPeriod: props.initialPeriod })

@@ -2,15 +2,20 @@
  * Static helpers that let the source viewer show every translation of a
  * `t('key')` call (TH / EN / JA) without executing the snippet code.
  *
- * Supports both table styles used in the Customize workspaces:
+ * Main style (shared JSON bundles, one file per language):
+ *   shared/locales/th.json → { "common": { … }, "InterpreterSchedule": { "pageAria": "…" } }
+ *   const t = createTranslator('InterpreterSchedule')   // looks up namespace, then `common`
+ *
+ * Inline tables are still understood for quick prototypes:
  *   const t = createTranslator({ key: { th: '…', en: '…', ja: '…' } })
- *   const MESSAGES = { key: { … } }
  *   const t = createTranslator(MESSAGES)
  */
 
 export const I18N_LOCALES = ['th', 'en', 'ja']
 
 const TRANSLATOR_PATTERN = /\b(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*createTranslator\s*\(\s*/g
+const LOCALE_FILE_PATTERN = /(?:^|\/)locales\/(th|en|ja)\.json$/
+const JSON_KEY_LINE = /^(\s*)"((?:\\.|[^"\\])*)"\s*:\s*(\{|")/
 const KEY_PATTERN = /^(?:([A-Za-z_$][\w$]*)|'((?:\\.|[^'\\])*)'|"((?:\\.|[^"\\])*)")\s*:\s*/
 
 function lineNumberAt(source, offset) {
@@ -197,10 +202,102 @@ export function parseTranslationTable(source, braceOffset) {
 }
 
 /**
- * Finds every `createTranslator(...)` binding in a file.
- * Returns `Map<translatorName, Map<key, entry>>`.
+ * Indexes a pretty-printed locale JSON file (`{ "ns": { "key": "text" } }`).
+ * Returns `{ messages, lines: Map<'ns.key', lineNumber>, keyAtLine: Map<lineNumber, { namespace, key, start, end }> }`.
  */
-export function extractTranslationTables(sourceCode = '') {
+export function parseLocaleBundle(sourceCode = '') {
+  let messages = {}
+  try {
+    messages = JSON.parse(sourceCode || '{}')
+  } catch {
+    messages = {}
+  }
+
+  const lines = new Map()
+  const keyAtLine = new Map()
+  const stack = []
+  sourceCode.split(/\r?\n/).forEach((text, idx) => {
+    const match = text.match(JSON_KEY_LINE)
+    if (match) {
+      const name = JSON.parse(`"${match[2]}"`)
+      if (match[3] === '{') {
+        stack.push(name)
+        return
+      }
+      if (stack.length === 1) {
+        const lineNumber = idx + 1
+        const start = match[1].length
+        lines.set(`${stack[0]}.${name}`, lineNumber)
+        keyAtLine.set(lineNumber, { namespace: stack[0], key: name, start, end: start + match[2].length + 2 })
+      }
+      return
+    }
+    if (/^\s*\}/.test(text)) stack.pop()
+  })
+
+  return { messages, lines, keyAtLine }
+}
+
+/**
+ * Finds `locales/{th,en,ja}.json` in a workspace and indexes each one.
+ * Returns `{ th: { path, messages, lines, keyAtLine }, en: …, ja: … }` (missing locales omitted).
+ */
+export function buildLocaleCatalog(files = []) {
+  const catalog = {}
+  for (const file of files) {
+    const locale = file?.path?.match(LOCALE_FILE_PATTERN)?.[1]
+    if (!locale) continue
+    catalog[locale] = { path: file.path, ...parseLocaleBundle(file.sourceCode) }
+  }
+  return catalog
+}
+
+/**
+ * Resolves `namespace.key` (falling back to `common.key`) across every locale bundle.
+ * Returns `{ key, namespace, th, en, ja, lineNumber, targetPath, locations }` or `null`.
+ */
+export function resolveCatalogEntry(catalog, namespace, key) {
+  const locales = I18N_LOCALES.filter(locale => catalog?.[locale])
+  if (!locales.length) return null
+
+  const hasKey = ns => locales.some(locale => catalog[locale].messages?.[ns]?.[key] != null)
+  const resolvedNs = hasKey(namespace) ? namespace : (hasKey('common') ? 'common' : null)
+  if (!resolvedNs) return null
+
+  const entry = { key, namespace: resolvedNs, locations: {} }
+  for (const locale of I18N_LOCALES) {
+    const bundle = catalog[locale]
+    entry[locale] = bundle?.messages?.[resolvedNs]?.[key] ?? ''
+    const lineNumber = bundle?.lines.get(`${resolvedNs}.${key}`)
+    if (bundle && lineNumber) entry.locations[locale] = { path: bundle.path, lineNumber }
+  }
+  const primary = entry.locations.th ?? Object.values(entry.locations)[0]
+  entry.targetPath = primary?.path ?? ''
+  entry.lineNumber = primary?.lineNumber ?? 1
+  return entry
+}
+
+/** Lazily resolves keys for one JSON namespace (namespace first, then `common`). */
+function createNamespaceTable(catalog, namespace) {
+  const cache = new Map()
+  return {
+    namespace,
+    get(key) {
+      if (!cache.has(key)) cache.set(key, resolveCatalogEntry(catalog, namespace, key))
+      return cache.get(key) ?? undefined
+    },
+    has(key) {
+      return this.get(key) != null
+    },
+  }
+}
+
+/**
+ * Finds every `createTranslator(...)` binding in a file.
+ * Returns `Map<translatorName, table>` where `table.get(key)` gives `{ key, th, en, ja, lineNumber, … }`.
+ * Pass the workspace locale `catalog` to resolve `createTranslator('Namespace')` against the JSON bundles.
+ */
+export function extractTranslationTables(sourceCode = '', catalog = null) {
   const tables = new Map()
   if (!sourceCode || !sourceCode.includes('createTranslator')) return tables
 
@@ -208,6 +305,12 @@ export function extractTranslationTables(sourceCode = '') {
     const name = match[1]
     const argOffset = match.index + match[0].length
     let braceOffset = -1
+
+    const namespaceLiteral = sourceCode.slice(argOffset).match(/^(['"])([\w$.-]+)\1\s*\)/)
+    if (namespaceLiteral) {
+      if (catalog && Object.keys(catalog).length) tables.set(name, createNamespaceTable(catalog, namespaceLiteral[2]))
+      continue
+    }
 
     if (sourceCode[argOffset] === '{') {
       braceOffset = argOffset
@@ -226,6 +329,20 @@ export function extractTranslationTables(sourceCode = '') {
   }
 
   return tables
+}
+
+/**
+ * For a locale JSON file, returns the key range on `lineNumber` (the quoted `"key"`) with its entry.
+ */
+export function findLocaleKeyOnLine(catalog, filePath, lineNumber) {
+  const locale = filePath?.match(LOCALE_FILE_PATTERN)?.[1]
+  const bundle = locale && catalog?.[locale]
+  if (!bundle || bundle.path !== filePath) return null
+  const hit = bundle.keyAtLine.get(lineNumber)
+  if (!hit) return null
+  const entry = resolveCatalogEntry(catalog, hit.namespace, hit.key)
+  if (!entry) return null
+  return { start: hit.start, end: hit.end, translator: null, key: hit.key, entry }
 }
 
 /**

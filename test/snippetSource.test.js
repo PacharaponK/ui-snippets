@@ -89,6 +89,9 @@ test('collectWorkspaceFiles auto-traces only dependencies used by each customize
     'schedule-kpi-cards/ScheduleKpiCards.vue',
     'schedule-kpi-cards/kpiSeedData.js',
     'shared/customizeLocale.js',
+    'shared/locales/en.json',
+    'shared/locales/ja.json',
+    'shared/locales/th.json',
     'shared/tokens.css',
   ])
   assert.deepEqual(kpiWs.externalDependencies, [
@@ -102,6 +105,9 @@ test('collectWorkspaceFiles auto-traces only dependencies used by each customize
   const shellWs = await collectWorkspaceFiles(shellPath)
   assert.deepEqual(shellWs.workspaceFiles.map(file => file.path).sort(), [
     'shared/customizeLocale.js',
+    'shared/locales/en.json',
+    'shared/locales/ja.json',
+    'shared/locales/th.json',
     'shared/tokens.css',
     'workspace-app-shell/NotificationPopover.vue',
     'workspace-app-shell/WorkspaceAppShell.vue',

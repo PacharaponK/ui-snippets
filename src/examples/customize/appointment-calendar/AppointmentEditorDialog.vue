@@ -31,84 +31,7 @@ const props = defineProps({
 
 const emit = defineEmits(['update:visible'])
 
-const t = createTranslator({
-  titleEditBlock: { th: 'แก้ไขช่วงเวลาปิดรับจอง', en: 'Edit Blocked Time', ja: 'ブロック時間を編集' },
-  titleNewBlock: { th: 'ปิดช่วงเวลา', en: 'Block Time', ja: '時間をブロック' },
-  titleEditBooking: { th: 'แก้ไขการจองล่าม', en: 'Edit Booking', ja: '予約を編集' },
-  titleNewBooking: { th: 'จองล่ามใหม่', en: 'New Booking', ja: '新規通訳予約' },
-  subtitleBlock: {
-    th: 'กันช่วงเวลาที่ล่ามไม่พร้อมปฏิบัติงานในตาราง',
-    en: 'Reserve an unavailable slot on the interpreter’s schedule',
-    ja: '通訳者が対応不可の時間帯をスケジュール上で確保します',
-  },
-  subtitleCustomer: {
-    th: 'เลือกประเภทงาน ล่าม และช่วงเวลาที่สะดวก',
-    en: 'Choose meeting topic, interpreter, and preferred time',
-    ja: '会議内容・通訳者・ご希望の時間帯を選択してください',
-  },
-  subtitleEdit: {
-    th: 'แก้ไขรายละเอียดรหัส {code}',
-    en: 'Edit details for {code}',
-    ja: '予約番号 {code} の詳細を編集',
-  },
-  subtitleNew: {
-    th: 'เพิ่มรายการจองล่ามใหม่ลงในตาราง',
-    en: 'Add a new interpreter booking to the schedule',
-    ja: '新しい通訳予約をスケジュールに追加します',
-  },
-  saveCustomer: { th: 'ยืนยันการจอง', en: 'Confirm Booking', ja: '予約を確定' },
-  saveChanges: { th: 'บันทึกการแก้ไข', en: 'Save Changes', ja: '変更を保存' },
-  saveBlock: { th: 'บันทึกช่วงไม่ว่าง', en: 'Save Block', ja: 'ブロックを保存' },
-  saveBooking: { th: 'บันทึกการจอง', en: 'Save Booking', ja: '予約を保存' },
-  reasonLabel: { th: 'เหตุผล', en: 'Reason', ja: '理由' },
-  reasonPlaceholder: {
-    th: 'พักกลางวัน / เตรียมคำศัพท์ / แปลเอกสาร...',
-    en: 'Lunch break / Glossary prep / Document translation...',
-    ja: '昼休憩 / 用語準備 / 資料翻訳...',
-  },
-  topicLabel: { th: 'หัวข้อการประชุม / กิจกรรม', en: 'Meeting Topic / Activity', ja: '会議トピック・業務内容' },
-  dateLabel: { th: 'วันที่', en: 'Date', ja: '日付' },
-  timeRangeLabel: { th: 'ช่วงเวลา', en: 'Time Slot', ja: '時間帯' },
-  preferredStaffLabel: { th: 'ล่ามที่ต้องการ', en: 'Preferred Interpreter', ja: '希望する通訳者' },
-  customerNoteLabel: {
-    th: 'หัวข้อประชุม / หมายเหตุถึงล่าม (ไม่บังคับ)',
-    en: 'Meeting Notes for Interpreter (Optional)',
-    ja: '通訳者への備考・会議メモ（任意）',
-  },
-  customerNotePlaceholder: {
-    th: 'ระบุหัวข้อการประชุม ลิงก์ออนไลน์ หรือเอกสารอ้างอิง...',
-    en: 'Add meeting agenda, online meeting link, or reference docs...',
-    ja: '議題・オンライン会議リンク・参考資料などを記入...',
-  },
-  requesterNameLabel: { th: 'ชื่อผู้จอง', en: 'Requester Name', ja: '予約者名' },
-  requesterNamePlaceholder: {
-    th: 'กรอกชื่อผู้จองหรือเบอร์ภายใน...',
-    en: 'Enter requester name or extension...',
-    ja: '予約者名または内線番号を入力...',
-  },
-  staffLabel: { th: 'ล่าม', en: 'Interpreter', ja: '通訳者' },
-  startTimeLabel: { th: 'เวลาเริ่ม', en: 'Start Time', ja: '開始時刻' },
-  endTimeLabel: { th: 'เวลาสิ้นสุด', en: 'End Time', ja: '終了時刻' },
-  departmentLabel: { th: 'แผนก', en: 'Department', ja: '部署' },
-  locationLabel: { th: 'ห้อง / สถานที่', en: 'Room / Location', ja: '会議室・場所' },
-  blockHelpNote: {
-    th: 'ช่วงเวลาที่ปิดจะแสดงเป็นแถบสีเทาและไม่สามารถจองซ้อนได้',
-    en: 'Blocked slots appear shaded and prevent overlapping bookings.',
-    ja: 'ブロック時間は網掛けで表示され、重複予約を防ぎます。',
-  },
-  statusLabel: { th: 'สถานะการจอง', en: 'Booking Status', ja: '予約ステータス' },
-  privacyTitle: {
-    th: 'ซ่อนรายละเอียดของงานในตาราง',
-    en: 'Hide booking details on schedule',
-    ja: 'スケジュール上の詳細を非表示にする',
-  },
-  privacyDesc: {
-    th: 'ผู้ใช้อื่นจะเห็นเพียงสถานะ "ไม่ว่าง" (ผู้จัดการและล่ามยังเห็นรายละเอียดเต็ม)',
-    en: 'Other users only see “Busy” (managers and the interpreter still see full details).',
-    ja: '他のユーザーには「予定あり」のみ表示されます（管理者と担当通訳者は全詳細を閲覧可能）。',
-  },
-  cancel: { th: 'ยกเลิก', en: 'Cancel', ja: 'キャンセル' },
-})
+const t = createTranslator('AppointmentEditorDialog')
 
 // === สถานะฟอร์มและข้อความหัวข้อ ===
 const uid = useId()
@@ -281,7 +204,7 @@ function submit() {
       <template v-if="isCustomerForm">
         <div class="row g-3">
           <div class="col-6">
-            <label class="form-label" :for="`${uid}-date`">{{ t('dateLabel') }}</label>
+            <label class="form-label" :for="`${uid}-date`">{{ t('date') }}</label>
             <Select
               :input-id="`${uid}-date`"
               v-model="draft.date"
@@ -293,7 +216,7 @@ function submit() {
             />
           </div>
           <div class="col-6">
-            <label class="form-label" :for="`${uid}-range`">{{ t('timeRangeLabel') }}</label>
+            <label class="form-label" :for="`${uid}-range`">{{ t('timeSlot') }}</label>
             <Select
               :input-id="`${uid}-range`"
               :model-value="draft.start"
@@ -346,7 +269,7 @@ function submit() {
 
         <div class="row g-3">
           <div class="col-6">
-            <label class="form-label" :for="`${uid}-date`">{{ t('dateLabel') }}</label>
+            <label class="form-label" :for="`${uid}-date`">{{ t('date') }}</label>
             <Select
               :input-id="`${uid}-date`"
               v-model="draft.date"
@@ -358,7 +281,7 @@ function submit() {
             />
           </div>
           <div class="col-6">
-            <label class="form-label" :for="`${uid}-staff`">{{ t('staffLabel') }}</label>
+            <label class="form-label" :for="`${uid}-staff`">{{ t('interpreter') }}</label>
             <Select
               :input-id="`${uid}-staff`"
               v-model="draft.staffId"

@@ -20,19 +20,7 @@ const props = defineProps({
 
 const emit = defineEmits(['update:period', 'update:selectedIds', 'shift-range', 'export', 'balance'])
 
-const t = createTranslator({
-  filterAll: { th: 'ล่าม: ทั้งหมด ({total})', en: 'Interpreters: All ({total})', ja: '通訳者: 全員 ({total})' },
-  filterPartial: { th: 'ล่าม: {count}/{total} คน', en: 'Interpreters: {count}/{total}', ja: '通訳者: {count}/{total}名' },
-  periodAria: { th: 'ช่วงเวลารายงาน', en: 'Report period', ja: 'レポート期間' },
-  rangeAria: { th: 'เลือกช่วงวันที่', en: 'Select date range', ja: '日付範囲を選択' },
-  prevRange: { th: 'ช่วงก่อนหน้า', en: 'Previous period', ja: '前の期間' },
-  nextRange: { th: 'ช่วงถัดไป', en: 'Next period', ja: '次の期間' },
-  searchInterpreter: { th: 'ค้นหาล่าม', en: 'Search interpreter', ja: '通訳者を検索' },
-  filterInterpreterAria: { th: 'กรองล่าม', en: 'Filter interpreters', ja: '通訳者を絞り込み' },
-  legendAria: { th: 'เกณฑ์สีภาระงาน', en: 'Workload color legend', ja: '負荷レベルの凡例' },
-  exportCsv: { th: 'ส่งออก CSV', en: 'Export CSV', ja: 'CSV出力' },
-  balanceSchedule: { th: 'ปรับสมดุลตาราง', en: 'Balance Schedule', ja: 'スケジュール最適化' },
-})
+const t = createTranslator('ReportToolbar')
 
 const periodOptionsList = computed(() => getPeriodOptions(customizeLocale.value))
 

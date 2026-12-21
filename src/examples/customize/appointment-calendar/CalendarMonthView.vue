@@ -13,22 +13,7 @@ defineProps({
 
 const emit = defineEmits(['open-day'])
 
-const t = createTranslator({
-  gridAria: { th: 'สรุปตารางจองล่ามรายเดือน', en: 'Monthly interpreter schedule summary', ja: '月間通訳スケジュール一覧' },
-  today: { th: 'วันนี้', en: 'Today', ja: '今日' },
-  specialHoliday: { th: 'วันหยุดพิเศษ', en: 'Special Holiday', ja: '特別休日' },
-  weekend: { th: 'วันหยุด', en: 'Weekend', ja: '休日' },
-  statConfirmed: { th: 'ยืนยัน {n}', en: 'Conf. {n}', ja: '確定 {n}' },
-  statPending: { th: 'รอยืนยัน {n}', en: 'Pend. {n}', ja: '待ち {n}' },
-  statCompleted: { th: 'เสร็จสิ้น {n}', en: 'Done {n}', ja: '完了 {n}' },
-  statBlocked: { th: 'ไม่ว่าง {n}', en: 'Block {n}', ja: '不可 {n}' },
-  statOpen: { th: 'ว่าง {n} ช่วง', en: '{n} open', ja: '空き {n}枠' },
-  footerHint: {
-    th: 'คลิกวันที่เพื่อดูตารางรายวัน · กรอบสีม่วงคือวันนี้',
-    en: 'Click any date to open Day view · Indigo border marks today',
-    ja: '日付をクリックして日表示へ · 紫の枠が今日です',
-  },
-})
+const t = createTranslator('CalendarMonthView')
 
 const weekdayHeaders = computed(() => getMonWeekdays(customizeLocale.value))
 

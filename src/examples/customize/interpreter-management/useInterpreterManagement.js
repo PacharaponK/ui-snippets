@@ -10,54 +10,6 @@ import {
   staffTodayQueues,
 } from './managementSeedData'
 
-const MESSAGES = {
-  regularGroupLabel: {
-    th: 'กะปกติ ({count} คน)',
-    en: 'Regular ({count})',
-    ja: '通常シフト ({count}名)',
-  },
-  flexSuffix: {
-    th: '{shift} (Flex)',
-    en: '{shift} (Flex)',
-    ja: '{shift} (フレックス)',
-  },
-  otSuffix: {
-    th: '{shift} + OT',
-    en: '{shift} + OT',
-    ja: '{shift} + OT',
-  },
-  updatedInterpreter: {
-    th: 'อัปเดตข้อมูลของ {name} เรียบร้อยแล้ว',
-    en: 'Updated profile for {name}.',
-    ja: '{name}の情報を更新しました。',
-  },
-  addedInterpreter: {
-    th: 'เพิ่มรายชื่อล่าม "{name}" เข้าระบบแล้ว',
-    en: 'Added interpreter "{name}" to the directory.',
-    ja: '通訳「{name}」を名簿に追加しました。',
-  },
-  deletedInterpreter: {
-    th: 'นำรายชื่อ {name} ออกจากศูนย์ล่ามเรียบร้อยแล้ว',
-    en: 'Removed {name} from the interpreter center.',
-    ja: '{name}を通訳センターから削除しました。',
-  },
-  savedOt: {
-    th: 'บันทึก OT ล่วงเวลาให้ {name} แล้ว',
-    en: 'Saved overtime (OT) for {name}.',
-    ja: '{name}の残業 (OT) を登録しました。',
-  },
-  savedFlex: {
-    th: 'บันทึก Flex Shift ให้ {name} แล้ว',
-    en: 'Saved Flex Shift for {name}.',
-    ja: '{name}のフレックスシフトを登録しました。',
-  },
-  savedLeave: {
-    th: 'บันทึกวันลาของ {name} และบล็อกตารางแล้ว',
-    en: 'Recorded leave for {name} and blocked the schedule.',
-    ja: '{name}の休暇を登録し、スケジュールをブロックしました。',
-  },
-}
-
 const LOCALIZED_RECORDS = {
   otTitle: { th: 'OT · ล่วงเวลา', en: 'OT · Overtime', ja: 'OT · 残業' },
   otApprovedNote: { th: 'อนุมัติงานล่วงเวลา', en: 'Approved overtime', ja: '承認済み残業' },
@@ -70,7 +22,7 @@ const LOCALIZED_RECORDS = {
   leaveDefaultNote: { th: 'บันทึกโดยผู้จัดการ', en: 'Recorded by manager', ja: '管理者による登録' },
 }
 
-const t = createTranslator(MESSAGES)
+const t = createTranslator('useInterpreterManagement')
 
 export function useInterpreterManagement({ initialTab = 'directory' } = {}) {
   // === สถานะหลักของข้อมูลล่าม OT/Flex และวันลา ===

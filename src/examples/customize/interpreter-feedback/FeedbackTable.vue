@@ -17,42 +17,7 @@ const props = defineProps({
   rows: { type: Array, required: true },
 })
 
-const t = createTranslator({
-  title: {
-    th: 'ตารางสรุปผลประเมินรายบุคคล ({month})',
-    en: 'Individual Evaluation Summary ({month})',
-    ja: '個人別評価サマリー（{month}）',
-  },
-  subtitle: {
-    th: 'คะแนนเฉลี่ยจากลูกค้า รายด้าน 4 หัวข้อ และแท็กจุดเด่น / สิ่งที่ควรปรับปรุง',
-    en: 'Client average ratings across 4 criteria with top strength and improvement tags',
-    ja: 'クライアント評価の平均スコア（4項目）と主な強み・改善タグ',
-  },
-  totalEvaluations: {
-    th: '{count} แบบประเมิน',
-    en: '{count} evaluations',
-    ja: '{count}件の評価',
-  },
-  reviewsCount: {
-    th: '{count} รีวิว',
-    en: '{count} reviews',
-    ja: '{count}件のレビュー',
-  },
-  colInterpreter: { th: 'ล่าม', en: 'Interpreter', ja: '通訳者' },
-  colAvg: { th: 'คะแนนเฉลี่ย', en: 'Avg Score', ja: '平均スコア' },
-  colAccuracy: { th: 'เนื้อหา', en: 'Accuracy', ja: '正確さ' },
-  colFluency: { th: 'สื่อสาร', en: 'Fluency', ja: '流暢さ' },
-  colTerminology: { th: 'ศัพท์', en: 'Terms', ja: '専門用語' },
-  colPunctuality: { th: 'ตรงเวลา', en: 'Punctual', ja: '時間厳守' },
-  colTopStrength: { th: 'จุดเด่นหลัก', en: 'Top Strength', ja: '主な強み' },
-  colTopImprovement: { th: 'ควรปรับปรุง', en: 'To Improve', ja: '改善点' },
-  noIssues: { th: '— ไม่มีประเด็น', en: '— No issues', ja: '— 特になし' },
-  teamFooter: {
-    th: 'เฉลี่ยทั้งทีม ({staffCount} ล่าม · {reviews} รีวิว)',
-    en: 'Team avg ({staffCount} interpreters · {reviews} reviews)',
-    ja: 'チーム平均（{staffCount}名 · {reviews}件）',
-  },
-})
+const t = createTranslator('FeedbackTable')
 
 const monthLabel = computed(() => localizeFeedbackMonthLabel(props.month))
 
@@ -91,7 +56,7 @@ const subScoreClass = (score) => (score < 4.0 ? 'fw-semibold sub-score-low' : 'f
         class="feedback-table flex-fill"
         :pt="{ tableContainer: { class: 'border-top' } }"
       >
-        <Column field="staffId" :header="t('colInterpreter')" frozen>
+        <Column field="staffId" :header="t('interpreter')" frozen>
           <template #body="{ data }">
             <div class="d-flex align-items-center gap-2 text-nowrap">
               <Avatar
@@ -109,7 +74,7 @@ const subScoreClass = (score) => (score < 4.0 ? 'fw-semibold sub-score-low' : 'f
           </template>
         </Column>
 
-        <Column field="avg" :header="t('colAvg')" :pt="centerPt">
+        <Column field="avg" :header="t('avgScore')" :pt="centerPt">
           <template #body="{ data }">
             <span
               class="feedback-score-chip d-inline-flex align-items-center justify-content-center gap-1 border rounded-2 fw-bold text-nowrap py-1"
@@ -122,13 +87,13 @@ const subScoreClass = (score) => (score < 4.0 ? 'fw-semibold sub-score-low' : 'f
           </template>
         </Column>
 
-        <Column field="accuracy" :header="t('colAccuracy')" :pt="centerPt">
+        <Column field="accuracy" :header="t('accuracy')" :pt="centerPt">
           <template #body="{ data }">
             <span class="small" :class="subScoreClass(data.accuracy)">{{ data.accuracy.toFixed(1) }}</span>
           </template>
         </Column>
 
-        <Column field="fluency" :header="t('colFluency')" :pt="centerPt">
+        <Column field="fluency" :header="t('fluency')" :pt="centerPt">
           <template #body="{ data }">
             <span class="small" :class="subScoreClass(data.fluency)">{{ data.fluency.toFixed(1) }}</span>
           </template>
@@ -146,7 +111,7 @@ const subScoreClass = (score) => (score < 4.0 ? 'fw-semibold sub-score-low' : 'f
           </template>
         </Column>
 
-        <Column field="topStrength" :header="t('colTopStrength')">
+        <Column field="topStrength" :header="t('topStrength')">
           <template #body="{ data }">
             <span class="d-inline-block border rounded-2 tone-load-normal fw-semibold text-nowrap px-2 py-1" style="font-size: 0.68rem">
               {{ localizeFeedbackTag(data.topStrength) }}

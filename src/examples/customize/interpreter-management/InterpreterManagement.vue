@@ -13,28 +13,7 @@ import ShiftLeaveDialog from './ShiftLeaveDialog.vue'
 import { useInterpreterManagement } from './useInterpreterManagement'
 import '../shared/tokens.css'
 
-const t = createTranslator({
-  sectionAria: {
-    th: 'หน้าจัดการล่าม กะงาน OT และวันลา',
-    en: 'Interpreter, Shift, OT and Leave Management',
-    ja: '通訳・シフト・残業・休暇管理',
-  },
-  tabDirectory: {
-    th: 'รายชื่อล่าม',
-    en: 'Directory',
-    ja: '通訳一覧',
-  },
-  tabOtFlex: {
-    th: 'OT & Flex',
-    en: 'OT & Flex',
-    ja: '残業 & フレックス',
-  },
-  tabLeave: {
-    th: 'วันลา',
-    en: 'Leave',
-    ja: '休暇',
-  },
-})
+const t = createTranslator('InterpreterManagement')
 
 const props = defineProps({
   /** แท็บเริ่มต้น ('directory' | 'ot-flex' | 'leave') */

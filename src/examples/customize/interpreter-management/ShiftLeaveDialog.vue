@@ -9,21 +9,7 @@ import { createTranslator, customizeLocale, overlayThemeClass, pickLocale } from
 import { parseDateKey, shortThaiDate } from '../shared/dateUtils'
 import { getShiftSettingTypes } from './managementSeedData'
 
-const t = createTranslator({
-  title: { th: 'จัดการเวลาทำงาน / OT / วันลา', en: 'Manage Shift / OT / Leave', ja: '勤務時間・残業・休暇設定' },
-  subtitle: {
-    th: 'กำหนดสิทธิ์ OT, Flex Time หรือบันทึกวันลาของล่าม',
-    en: 'Assign OT, Flex Time, or log interpreter leave',
-    ja: '残業・フレックス勤務の設定や休暇登録を行います',
-  },
-  labelStaff: { th: 'เลือกล่าม', en: 'Select Interpreter', ja: '通訳を選択' },
-  labelType: { th: 'ประเภทการตั้งค่า', en: 'Setting Type', ja: '設定タイプ' },
-  labelDate: { th: 'วันที่', en: 'Date', ja: '日付' },
-  labelRange: { th: 'ช่วงเวลา', en: 'Time Slot', ja: '時間帯' },
-  labelReason: { th: 'เหตุผล / หมายเหตุ', en: 'Reason / Note', ja: '理由・備考' },
-  btnCancel: { th: 'ยกเลิก', en: 'Cancel', ja: 'キャンセル' },
-  btnSave: { th: 'บันทึกการตั้งค่า', en: 'Save Settings', ja: '設定を保存' },
-})
+const t = createTranslator('ShiftLeaveDialog')
 
 const DEFAULT_REASONS = {
   ot: {
@@ -224,7 +210,7 @@ function submit() {
 
       <div class="row g-3">
         <div class="col-6">
-          <label class="form-label" :for="`${uid}-date`">{{ t('labelDate') }}</label>
+          <label class="form-label" :for="`${uid}-date`">{{ t('date') }}</label>
           <Select
             :input-id="`${uid}-date`"
             v-model="dateKey"
@@ -236,7 +222,7 @@ function submit() {
           />
         </div>
         <div class="col-6">
-          <label class="form-label" :for="`${uid}-range`">{{ t('labelRange') }}</label>
+          <label class="form-label" :for="`${uid}-range`">{{ t('timeSlot') }}</label>
           <Select
             :input-id="`${uid}-range`"
             v-model="timeRange"
@@ -256,7 +242,7 @@ function submit() {
     </form>
 
     <template #footer>
-      <Button type="button" size="small" class="btn-plain" :label="t('btnCancel')" @click="emit('update:visible', false)" />
+      <Button type="button" size="small" class="btn-plain" :label="t('cancel')" @click="emit('update:visible', false)" />
       <Button type="submit" size="small" :form="`${uid}-form`" :label="t('btnSave')" />
     </template>
   </Dialog>

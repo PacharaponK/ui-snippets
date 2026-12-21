@@ -126,13 +126,7 @@ export function hasScheduleConflict(entries, candidate) {
   )
 }
 
-const t = createTranslator({
-  leave: { th: 'ลางาน', en: 'On Leave', ja: '休暇' },
-  available: { th: 'ว่าง', en: 'Open', ja: '空き' },
-  pendingBadge: { th: 'รอ {n}', en: 'Pending {n}', ja: '承認待ち {n}' },
-  blockedBadge: { th: 'ไม่ว่าง {n}', en: 'Blocked {n}', ja: '不可 {n}' },
-  freeWindow: { th: 'ว่าง {duration}', en: 'Free {duration}', ja: '空き {duration}' },
-})
+const t = createTranslator('scheduleLayout')
 
 const EXTRA_CALENDAR_TEXT_I18N = {
   'อบรมคำศัพท์': { th: 'อบรมคำศัพท์', en: 'Terminology Training', ja: '専門用語研修' },

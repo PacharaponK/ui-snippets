@@ -7,95 +7,7 @@ import Tag from 'primevue/tag'
 import { createTranslator } from '../shared/customizeLocale'
 import { staffAvatarStyle } from '../shared/scheduleData'
 
-const t = createTranslator({
-  heading: {
-    th: 'รายการ OT & Flex ที่ผู้จัดการบันทึก ({count} รายการ)',
-    en: 'Manager-Recorded OT & Flex ({count})',
-    ja: '管理者登録の残業・フレックス一覧（{count}件）',
-  },
-  colInterpreter: { th: 'ล่าม', en: 'Interpreter', ja: '通訳' },
-  colType: { th: 'ประเภท', en: 'Type', ja: '区分' },
-  colDate: { th: 'วันที่มีผล', en: 'Effective Date', ja: '適用日' },
-  colTime: { th: 'ช่วงเวลา', en: 'Time Slot', ja: '時間帯' },
-  colDetails: { th: 'รายละเอียด', en: 'Details', ja: '詳細' },
-  colManage: { th: 'จัดการ', en: 'Action', ja: '操作' },
-  btnEdit: { th: 'แก้ไข / ตั้งค่า', en: 'Edit / Configure', ja: '編集・設定' },
-  emptyRows: {
-    th: 'ยังไม่มีรายการ OT หรือ Flex ที่บันทึกไว้',
-    en: 'No OT or Flex entries recorded yet',
-    ja: '登録済みの残業・フレックスはありません',
-  },
-  footerHint: {
-    th: 'การบันทึก OT หรือ Flex โดยผู้จัดการจะอัปเดตช่วงเวลาพร้อมให้บริการบนตารางจองทันที',
-    en: 'Manager-recorded OT or Flex immediately updates availability on the booking schedule.',
-    ja: '管理者が登録した残業・フレックスは予約スケジュールの対応可能枠へ即時反映されます。',
-  },
-  footerLink: {
-    th: 'ดูตารางจองล่ามทั้งหมด →',
-    en: 'View full booking schedule →',
-    ja: '予約スケジュール全体を見る →',
-  },
-  panelTitle: {
-    th: 'โควต้า OT และไทม์ไลน์เวลาทำงาน',
-    en: 'OT Quota & Working Hours Timeline',
-    ja: '残業枠 & 勤務時間タイムライン',
-  },
-  quotaTitle: {
-    th: 'โควต้า OT ทีมประจำสัปดาห์',
-    en: 'Weekly Team OT Quota',
-    ja: 'チーム週間残業枠',
-  },
-  quotaValue: {
-    th: '{used} / {limit} ชม. ({pct}%)',
-    en: '{used} / {limit} hrs ({pct}%)',
-    ja: '{used} / {limit}時間 ({pct}%)',
-  },
-  quotaAria: {
-    th: 'สัดส่วนโควต้า OT ที่ใช้แล้ว',
-    en: 'Used OT quota share',
-    ja: '残業枠の使用率',
-  },
-  quotaSummaryNamed: {
-    th: 'บันทึกแล้ว {used} ชม. ({names})  ·  คงเหลือ {left} ชม.',
-    en: 'Logged {used} hrs ({names})  ·  Remaining {left} hrs',
-    ja: '登録済 {used}時間（{names}） · 残り {left}時間',
-  },
-  quotaSummaryEmpty: {
-    th: 'บันทึกแล้ว 0 ชม.  ·  คงเหลือ {left} ชม.',
-    en: 'Logged 0 hrs  ·  Remaining {left} hrs',
-    ja: '登録済 0時間 · 残り {left}時間',
-  },
-  timelineTitle: {
-    th: 'เปรียบเทียบช่วงเวลาปฏิบัติงาน (07:00 – 19:00)',
-    en: 'Working Hours Comparison (07:00 – 19:00)',
-    ja: '勤務時間帯の比較（07:00 – 19:00）',
-  },
-  policyTitle: {
-    th: 'หลักเกณฑ์กะงานและค่าล่วงเวลา',
-    en: 'Shift & Overtime Policy',
-    ja: 'シフト・残業規定',
-  },
-  policy1: {
-    th: '• กะมาตรฐาน 08:00–17:00 น. (รวมพักเที่ยง 12:00–13:00 น.)',
-    en: '• Standard shift: 08:00–17:00 (including 12:00–13:00 lunch break)',
-    ja: '• 標準シフト：08:00–17:00（昼休憩 12:00–13:00 を含む）',
-  },
-  policy2: {
-    th: '• Flex Shift ปรับเลื่อนเวลาเข้า-ออกได้ ±1 ชม. โดยครบ 8 ชม.ทำงาน',
-    en: '• Flex Shift: adjust start/end by ±1 hr while keeping 8 working hours',
-    ja: '• フレックス：8時間勤務を維持しつつ始業・終業を±1時間調整可能',
-  },
-  policy3: {
-    th: '• ผู้จัดการบันทึก OT ล่วงเวลาได้สูงสุด 2 ชม./วัน และเปิดให้จองในตารางทันที',
-    en: '• Managers can record up to 2 hrs/day of OT, immediately bookable on the schedule',
-    ja: '• 管理者は1日最大2時間まで残業登録でき、スケジュールに即時反映されます',
-  },
-  policy4: {
-    th: '• สิทธิ์ OT จะถูกบันทึกในรายงานชั่วโมงปฏิบัติงานอัตโนมัติ',
-    en: '• Approved OT hours are automatically included in working-hour reports',
-    ja: '• 登録された残業時間は勤務時間レポートへ自動的に集計されます',
-  },
-})
+const t = createTranslator('OtFlexTabPanel')
 
 // === Props & Events ===
 const props = defineProps({
@@ -161,12 +73,12 @@ const quotaSummary = computed(() => {
           <table class="panel-table w-100 mb-0">
             <thead>
               <tr>
-                <th>{{ t('colInterpreter') }}</th>
+                <th>{{ t('interpreterColumn') }}</th>
                 <th>{{ t('colType') }}</th>
                 <th>{{ t('colDate') }}</th>
-                <th>{{ t('colTime') }}</th>
+                <th>{{ t('timeSlot') }}</th>
                 <th>{{ t('colDetails') }}</th>
-                <th>{{ t('colManage') }}</th>
+                <th>{{ t('action') }}</th>
               </tr>
             </thead>
             <tbody>
@@ -202,7 +114,7 @@ const quotaSummary = computed(() => {
 
         <div class="panel-footer d-flex align-items-center justify-content-between flex-wrap gap-2 px-3 py-2">
           <span>{{ t('footerHint') }}</span>
-          <span class="fw-semibold footer-link">{{ t('footerLink') }}</span>
+          <span class="fw-semibold footer-link">{{ t('viewFullSchedule') }}</span>
         </div>
       </div>
     </div>

@@ -20,29 +20,7 @@ defineProps({
 
 const emit = defineEmits(['open-day'])
 
-const t = createTranslator({
-  regionAria: { th: 'ภาพรวมตารางรายสัปดาห์', en: 'Weekly schedule overview', ja: '週間スケジュール一覧' },
-  dateCorner: { th: 'วันที่', en: 'Date', ja: '日付' },
-  today: { th: 'วันนี้', en: 'Today', ja: '今日' },
-  specialHoliday: { th: 'วันหยุดพิเศษ', en: 'Special Holiday', ja: '特別休日' },
-  weeklyHours: { th: 'รวม ชม. สัปดาห์นี้', en: 'Weekly Hours', ja: '週間合計時間' },
-  weeklyHoursRatio: {
-    th: '{total} / {base} ชม.',
-    en: '{total} / {base}h',
-    ja: '{total} / {base}時間',
-  },
-  available: { th: 'ว่าง', en: 'Open', ja: '空き' },
-  hourlyGuide: {
-    th: 'แบ่งรายชั่วโมง (08:00–17:00)',
-    en: 'Hourly grid (08:00–17:00)',
-    ja: '1時間区切り (08:00–17:00)',
-  },
-  footerHint: {
-    th: 'คลิกที่ช่องเพื่อดูตารางรายวัน · ป้ายสีส้มคือรายการรอยืนยัน',
-    en: 'Click any cell to open Day view · Amber pills indicate pending requests',
-    ja: 'セルをクリックして日表示へ · オレンジのバッジは承認待ちです',
-  },
-})
+const t = createTranslator('CalendarWeekView')
 
 function formatQueueCount(count) {
   const locale = customizeLocale.value
@@ -68,7 +46,7 @@ function badgeTone(kind) {
   <div class="schedule-scroll" role="region" :aria-label="t('regionAria')" tabindex="0">
     <div class="week-grid" :style="{ '--staff-count': staffList.length }">
       <div class="week-corner">
-        <span class="fw-bold" style="font-size: 0.8rem; color: var(--cz-text)">{{ t('dateCorner') }}</span>
+        <span class="fw-bold" style="font-size: 0.8rem; color: var(--cz-text)">{{ t('date') }}</span>
         <span style="font-size: 0.64rem; color: var(--cz-text-muted)">{{ monthShortFormat.format(selectedDate) }}</span>
       </div>
       <div v-for="person in staffList" :key="person.id" class="week-staff-heading">

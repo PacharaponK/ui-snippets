@@ -20,27 +20,7 @@ import {
 } from '../shared/dateUtils'
 import '../shared/tokens.css'
 
-const t = createTranslator({
-  sectionAria: { th: 'ปฏิทินย่อ', en: 'Mini calendar', ja: 'ミニカレンダー' },
-  modeSwitchAria: { th: 'รูปแบบปฏิทินย่อ', en: 'Mini calendar mode', ja: 'ミニカレンダー表示モード' },
-  modeDate: { th: 'รายวัน', en: 'Daily', ja: '日別' },
-  modeMonth: { th: 'รายเดือน', en: 'Monthly', ja: '月別' },
-  prevYear: { th: 'ปีก่อนหน้า', en: 'Previous year', ja: '前年' },
-  nextYear: { th: 'ปีถัดไป', en: 'Next year', ja: '翌年' },
-  prevMonth: { th: 'เดือนก่อนหน้า', en: 'Previous month', ja: '前月' },
-  nextMonth: { th: 'เดือนถัดไป', en: 'Next month', ja: '翌月' },
-  specialHoliday: {
-    th: 'วันหยุดพิเศษ · {days} {month}',
-    en: 'Special holidays · {month} {days}',
-    ja: '特別休日 · {month}{days}日',
-  },
-  holidayDayAria: {
-    th: '{day} (วันหยุด)',
-    en: '{day} (Holiday)',
-    ja: '{day}日 (祝日)',
-  },
-  selectedPrefix: { th: 'เลือกอยู่:', en: 'Selected:', ja: '選択中:' },
-})
+const t = createTranslator('MiniCalendar')
 
 // === สถานะวันที่ที่เลือกและตัวสลับโหมด ===
 const pickerModes = computed(() => [

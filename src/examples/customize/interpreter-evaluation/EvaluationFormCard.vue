@@ -28,73 +28,7 @@ const props = defineProps({
 const emit = defineEmits(['submit', 'skip'])
 const uid = useId()
 
-const t = createTranslator({
-  completedTag: { th: 'ประชุมเสร็จสิ้น', en: 'Completed', ja: '会議終了' },
-  assignedInterpreter: { th: 'ล่ามผู้ปฏิบัติงาน', en: 'Assigned Interpreter', ja: '担当通訳者' },
-  formTitle: {
-    th: 'แบบประเมินคุณภาพการปฏิบัติงานของล่าม',
-    en: 'Interpreter Performance Evaluation',
-    ja: '通訳パフォーマンス評価フォーム',
-  },
-  formSubtitle: {
-    th: 'กรุณาให้คะแนนตามความเป็นจริงเพื่อนำไปพัฒนาและประเมินผลงานพนักงาน',
-    en: 'Please rate honestly to support coaching and performance reviews',
-    ja: '今後の品質向上と人事評価のため、率直な評価をご入力ください',
-  },
-  submittedTag: { th: 'ส่งแบบประเมินแล้ว', en: 'Submitted', ja: '評価送信済み' },
-  overallTitle: {
-    th: 'ความพึงพอใจโดยรวม (คำนวณอัตโนมัติ)',
-    en: 'Overall Satisfaction (Auto-calculated)',
-    ja: '総合満足度（自動計算）',
-  },
-  overallSubtitle: {
-    th: 'ค่าเฉลี่ยจากคะแนนประเมินรายด้านทั้ง 4 หัวข้อ',
-    en: 'Average score across all 4 evaluation criteria',
-    ja: '4つの評価項目の平均スコア',
-  },
-  overallAria: {
-    th: 'คะแนนความพึงพอใจโดยรวม',
-    en: 'Overall satisfaction score',
-    ja: '総合満足度スコア',
-  },
-  badgeExcellent: { th: 'ดีมาก ({score} / 5)', en: 'Excellent ({score} / 5)', ja: '非常に良い ({score} / 5)' },
-  badgeGood: { th: 'ดี ({score} / 5)', en: 'Good ({score} / 5)', ja: '良い ({score} / 5)' },
-  badgeAverage: { th: 'ปานกลาง ({score} / 5)', en: 'Average ({score} / 5)', ja: '普通 ({score} / 5)' },
-  badgeImprove: { th: 'ควรปรับปรุง ({score} / 5)', en: 'Needs improvement ({score} / 5)', ja: '要改善 ({score} / 5)' },
-  criteriaHeading: {
-    th: 'ประเมินรายด้าน (ใช้สำหรับวิเคราะห์ผลงานรายบุคคล)',
-    en: 'Criteria Ratings (Used for individual performance analysis)',
-    ja: '項目別評価（個人パフォーマンス分析に使用）',
-  },
-  strengthsHeading: {
-    th: 'จุดเด่นที่ประทับใจ (เลือกได้หลายข้อ)',
-    en: 'Key Strengths (Select all that apply)',
-    ja: '良かった点（複数選択可）',
-  },
-  improvementsHeading: {
-    th: 'สิ่งที่ควรปรับปรุง (ไม่บังคับ)',
-    en: 'Areas to Improve (Optional)',
-    ja: '改善してほしい点（任意）',
-  },
-  commentHeading: {
-    th: 'ความคิดเห็นและข้อเสนอแนะเพิ่มเติมถึงผู้จัดการ (ไม่บังคับ)',
-    en: 'Additional Comments & Suggestions for Manager (Optional)',
-    ja: '管理者への追加コメント・ご提案（任意）',
-  },
-  commentPlaceholder: {
-    th: 'ระบุข้อสังเกตหรือข้อเสนอแนะเพิ่มเติมเกี่ยวกับการทำงานของล่าม...',
-    en: "Share observations or suggestions about the interpreter's performance...",
-    ja: '通訳者の対応に関する気づきやご提案をご記入ください...',
-  },
-  anonymousLabel: {
-    th: 'ส่งแบบประเมินแบบไม่ระบุตัวตน (ซ่อนชื่อผู้ประเมินและรหัสงานต่อทั้งล่ามและผู้จัดการ)',
-    en: 'Submit anonymously (hides evaluator name and booking code from both interpreter and manager)',
-    ja: '匿名で評価を送信する（通訳者・管理者の双方に評価者名と予約コードを非表示にします）',
-  },
-  skipBtn: { th: 'ข้ามไปงานถัดไป', en: 'Skip to Next', ja: '次の会議へスキップ' },
-  updateBtn: { th: 'อัปเดตแบบประเมิน', en: 'Update Evaluation', ja: '評価を更新' },
-  submitBtn: { th: 'ส่งแบบประเมิน', en: 'Submit Evaluation', ja: '評価を送信' },
-})
+const t = createTranslator('EvaluationFormCard')
 
 const scores = ref({ ...props.session.scores })
 const selectedStrengths = ref([...props.session.strengths])

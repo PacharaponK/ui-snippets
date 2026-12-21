@@ -91,6 +91,7 @@ function getLanguage(filePath) {
   if (ext === '.vue') return 'vue'
   if (ext === '.js' || ext === '.mjs' || ext === '.ts') return 'js'
   if (ext === '.css') return 'css'
+  if (ext === '.json') return 'json'
   return 'text'
 }
 
@@ -98,6 +99,7 @@ function inferRole(relPath, isEntry, language) {
   if (isEntry) return 'entry'
   const name = path.posix.basename(relPath)
   if (name === 'tokens.css') return 'tokens'
+  if (language === 'json' && /(^|\/)locales\//.test(relPath)) return 'locale'
   if (/seed|mock/i.test(name)) return 'mock'
   if (relPath.startsWith('shared/')) return 'shared'
   if (/^use[A-Z].*\.js$/.test(name)) return 'composable'

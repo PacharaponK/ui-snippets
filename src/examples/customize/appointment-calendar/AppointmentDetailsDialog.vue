@@ -20,57 +20,7 @@ const props = defineProps({
 
 const emit = defineEmits(['update:visible', 'edit', 'delete', 'approve', 'reject'])
 
-const t = createTranslator({
-  titleBlock: { th: 'รายละเอียดช่วงไม่ว่าง', en: 'Blocked Time Details', ja: 'ブロック時間の詳細' },
-  titleApprove: { th: 'อนุมัติคำขอจองล่าม', en: 'Approve Booking Request', ja: '予約リクエストの承認' },
-  titleDetails: { th: 'รายละเอียดการจองล่าม', en: 'Booking Details', ja: '通訳予約の詳細' },
-  subtitlePending: {
-    th: 'รหัสการจอง {code} · รอการยืนยัน',
-    en: 'Booking {code} · Pending approval',
-    ja: '予約番号 {code} · 承認待ち',
-  },
-  subtitleCode: { th: 'รหัสการจอง {code}', en: 'Booking {code}', ja: '予約番号 {code}' },
-  bookedBy: { th: 'ผู้จอง: {name}', en: 'Booked by: {name}', ja: '予約者: {name}' },
-  blockNote: {
-    th: 'ช่วงเวลาที่ล่ามไม่พร้อมรับงาน',
-    en: 'Interpreter unavailable during this time slot',
-    ja: 'この時間帯は通訳者が対応不可です',
-  },
-  date: { th: 'วันที่', en: 'Date', ja: '日付' },
-  timeAndDuration: { th: 'เวลา & ระยะเวลา', en: 'Time & Duration', ja: '時間・所要時間' },
-  minutesUnit: { th: '{mins} นาที', en: '{mins} min', ja: '{mins}分' },
-  assignedStaff: { th: 'ล่ามผู้ปฏิบัติงาน', en: 'Assigned Interpreter', ja: '担当通訳者' },
-  departmentRoom: { th: 'แผนก · ห้อง', en: 'Department · Room', ja: '部署・場所' },
-  noteLabel: { th: 'หมายเหตุ: {note}', en: 'Note: {note}', ja: '備考: {note}' },
-  pendingTitle: {
-    th: 'คำขอจองใหม่ · รอผู้จัดการอนุมัติ',
-    en: 'New request · Awaiting manager approval',
-    ja: '新規リクエスト · 管理者承認待ち',
-  },
-  pendingSub: {
-    th: 'จะแจ้งเตือนผู้จองอัตโนมัติ',
-    en: 'Requester will be notified automatically',
-    ja: '予約者へ自動通知されます',
-  },
-  privacyTitle: {
-    th: 'ซ่อนรายละเอียดจากผู้ใช้อื่น',
-    en: 'Details hidden from other users',
-    ja: '他のユーザーから詳細を非表示',
-  },
-  privacySub: {
-    th: 'แสดงเฉพาะผู้จัดการและล่าม',
-    en: 'Visible to managers & interpreter only',
-    ja: '管理者と担当通訳者のみ閲覧可能',
-  },
-  reject: { th: 'ปฏิเสธคำขอ', en: 'Reject', ja: '却下' },
-  edit: { th: 'แก้ไข', en: 'Edit', ja: '編集' },
-  approve: { th: 'อนุมัติการจอง', en: 'Approve Booking', ja: '予約を承認' },
-  deleteBlock: { th: 'ลบช่วงไม่ว่าง', en: 'Delete Block', ja: 'ブロックを削除' },
-  cancelBooking: { th: 'ยกเลิกการจอง', en: 'Cancel Booking', ja: '予約をキャンセル' },
-  close: { th: 'ปิด', en: 'Close', ja: '閉じる' },
-  editBlock: { th: 'แก้ไขช่วงไม่ว่าง', en: 'Edit Block', ja: 'ブロックを編集' },
-  editBooking: { th: 'แก้ไขการจอง', en: 'Edit Booking', ja: '予約を編集' },
-})
+const t = createTranslator('AppointmentDetailsDialog')
 
 // === สถานะช่วยแสดงผลใน Dialog ===
 const isBlock = computed(() => props.entry?.status === 'blocked')
@@ -143,7 +93,7 @@ const accentColors = {
           </div>
         </div>
         <div class="col-6">
-          <div class="detail-label">{{ t('assignedStaff') }}</div>
+          <div class="detail-label">{{ t('assignedInterpreter') }}</div>
           <div class="detail-value d-flex align-items-center gap-2">
             <Avatar
               v-if="staffMember"

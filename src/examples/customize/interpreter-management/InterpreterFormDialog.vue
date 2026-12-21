@@ -7,33 +7,7 @@ import Select from 'primevue/select'
 import { createTranslator, customizeLocale, overlayThemeClass } from '../shared/customizeLocale'
 import { getWorkPatternOptions, resolveText } from './managementSeedData'
 
-const t = createTranslator({
-  titleEdit: { th: 'แก้ไขข้อมูลล่าม', en: 'Edit Interpreter', ja: '通訳情報を編集' },
-  titleAdd: { th: 'เพิ่มล่ามใหม่', en: 'Add New Interpreter', ja: '新しい通訳を追加' },
-  subtitleEdit: {
-    th: 'อัปเดตโปรไฟล์และเวลาปฏิบัติงานของล่ามในระบบ',
-    en: 'Update interpreter profile and working hours',
-    ja: '通訳のプロフィールと勤務時間を更新します',
-  },
-  subtitleAdd: {
-    th: 'สร้างโปรไฟล์ล่ามและกำหนดเวลาปฏิบัติงานในระบบ',
-    en: 'Create an interpreter profile and assign working hours',
-    ja: '通訳プロフィールを作成し、勤務時間を設定します',
-  },
-  labelName: { th: 'ชื่อ-นามสกุล', en: 'Full Name', ja: '氏名' },
-  labelPattern: { th: 'รูปแบบเวลาทำงาน', en: 'Work Shift Pattern', ja: '勤務パターン' },
-  labelStart: { th: 'เวลาเริ่มงาน', en: 'Start Time', ja: '始業時間' },
-  labelEnd: { th: 'เวลาเลิกงาน', en: 'End Time', ja: '終業時間' },
-  labelNote: { th: 'หมายเหตุเพิ่มเติม', en: 'Additional Notes', ja: '補足メモ' },
-  notePlaceholder: {
-    th: 'พร้อมรับงานแปลเอกสารและประชุมโรงงาน...',
-    en: 'Available for document translation and factory meetings...',
-    ja: '書類翻訳・工場会議の通訳対応可能...',
-  },
-  btnCancel: { th: 'ยกเลิก', en: 'Cancel', ja: 'キャンセル' },
-  btnSaveEdit: { th: 'บันทึกการแก้ไข', en: 'Save Changes', ja: '変更を保存' },
-  btnSaveAdd: { th: 'เพิ่มล่ามใหม่', en: 'Add Interpreter', ja: '通訳を追加' },
-})
+const t = createTranslator('InterpreterFormDialog')
 
 // === Props & Events ===
 const props = defineProps({
@@ -109,7 +83,7 @@ function submit() {
   >
     <template #header>
       <div>
-        <div class="dialog-title">{{ isEditing ? t('titleEdit') : t('titleAdd') }}</div>
+        <div class="dialog-title">{{ isEditing ? t('editInterpreter') : t('titleAdd') }}</div>
         <div class="dialog-subtitle mt-1">{{ isEditing ? t('subtitleEdit') : t('subtitleAdd') }}</div>
       </div>
     </template>
@@ -152,8 +126,8 @@ function submit() {
     </form>
 
     <template #footer>
-      <Button type="button" size="small" class="btn-plain" :label="t('btnCancel')" @click="emit('update:visible', false)" />
-      <Button type="submit" size="small" :form="`${uid}-form`" :label="isEditing ? t('btnSaveEdit') : t('btnSaveAdd')" />
+      <Button type="button" size="small" class="btn-plain" :label="t('cancel')" @click="emit('update:visible', false)" />
+      <Button type="submit" size="small" :form="`${uid}-form`" :label="isEditing ? t('saveChanges') : t('btnSaveAdd')" />
     </template>
   </Dialog>
 </template>
