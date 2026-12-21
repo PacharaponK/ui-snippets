@@ -1,6 +1,7 @@
 import { parseSfcBlocks } from './vueHighlight.js'
 
 import { extractCssClassDefinitions, findClassRangesByLine } from './cssClassIndex.js'
+import { buildPropIndex } from './propTracker.js'
 import {
   buildLocaleCatalog,
   extractTranslationTables,
@@ -310,9 +311,31 @@ export function buildWorkspaceIndex(files = []) {
     }
   }
 
+  // Props: definitions, script/template usages and parent attributes across every .vue file
+  const bindingsByPath = new Map()
+  const bindingsFor = file => {
+    if (!bindingsByPath.has(file.path)) {
+      bindingsByPath.set(file.path, extractImportedBindings(file.sourceCode, file.language, file.imports))
+    }
+    return bindingsByPath.get(file.path)
+  }
+  const propIndex = buildPropIndex(files, {
+    resolveComponent(file, tagName) {
+      for (const [localName, binding] of bindingsFor(file)) {
+        if (!binding.targetPath.endsWith('.vue')) continue
+        if (localName === tagName || toKebabCase(localName) === tagName) return binding.targetPath
+      }
+      return null
+    },
+    shadowNames(file) {
+      return new Set([...(localsByPath.get(file.path)?.keys() ?? []), ...bindingsFor(file).keys()])
+    },
+  })
+
   return {
     localeCatalog: buildLocaleCatalog(files),
     cssClasses,
+    propIndex,
     fileMap,
     exportsByPath,
     localsByPath,
@@ -481,6 +504,49 @@ export function createFileNavigator(file, workspaceIndex) {
     classTargetCache.set(className, target)
     return target
   }
+  // Props: definition keys, props.x, template usages and parent `:prop` attributes
+  const propRangesByLine = workspaceIndex.propIndex?.rangesByPath.get(file.path) ?? new Map()
+  const propTargetCache = new Map()
+  function resolvePropTarget(range) {
+    const cacheKey = `${range.ownerPath}#${range.prop}#${range.role}`
+    if (propTargetCache.has(cacheKey)) return propTargetCache.get(cacheKey)
+    const def = workspaceIndex.propIndex.defsByPath.get(range.ownerPath)?.props.get(range.prop)
+    if (!def) return null
+    const ownerFile = workspaceIndex.fileMap.get(range.ownerPath)
+    const ownerLines = (ownerFile?.sourceCode || '').split(/\r?\n/)
+    const propKey = `${range.ownerPath}#${range.prop}`
+    const usages = workspaceIndex.propIndex.usages.get(propKey) ?? []
+    // On the definition itself, Ctrl+Click goes to the first usage (in this file first)
+    const firstUsage = usages.find(item => item.path === range.ownerPath) ?? usages[0]
+    const jump = range.role === 'definition' && firstUsage
+      ? { targetPath: firstUsage.path, lineNumber: firstUsage.lineNumber }
+      : { targetPath: range.ownerPath, lineNumber: def.lineNumber }
+    const target = {
+      kind: 'prop',
+      symbol: range.prop,
+      role: range.role,
+      propKey,
+      ownerPath: range.ownerPath,
+      ownerName: ownerFile?.name ?? range.ownerPath,
+      definitionLine: def.lineNumber,
+      ...jump,
+      preview: getSnippetLines(ownerLines, def.lineNumber, 0, 3),
+      prop: {
+        type: def.type || 'Any',
+        required: Boolean(def.required),
+        defaultValue: def.defaultValue || '',
+        description: def.description || '',
+        isModel: Boolean(def.isModel),
+      },
+      usages,
+    }
+    propTargetCache.set(cacheKey, target)
+    return target
+  }
+  resolveToken.findPropRanges = lineNumber => (propRangesByLine.get(lineNumber) ?? [])
+    .map(range => ({ ...range, navTarget: resolvePropTarget(range) }))
+    .filter(range => range.navTarget)
+
   resolveToken.findClassRanges = lineNumber => (classRangesByLine.get(lineNumber) ?? [])
     .map(range => ({ ...range, navTarget: resolveCssClass(range.className) }))
     .filter(range => range.navTarget)
@@ -511,6 +577,12 @@ export function annotateLineForIde(tokens = [], line, resolveToken) {
     const classRanges = resolveToken.findClassRanges(line.lineNumber)
       .filter(range => !ranges.some(other => range.start < other.end && range.end > other.start))
     ranges = [...ranges, ...classRanges].sort((a, b) => a.start - b.start)
+  }
+  // Props get a distinctive underline wherever they appear (script, template, parent attributes)
+  if (resolveToken?.findPropRanges && line?.kind !== 'style' && line?.kind !== 'css' && line?.kind !== 'json') {
+    const propRanges = resolveToken.findPropRanges(line.lineNumber)
+      .filter(range => !ranges.some(other => range.start < other.end && range.end > other.start))
+    if (propRanges.length) ranges = [...ranges, ...propRanges].sort((a, b) => a.start - b.start)
   }
   if (ranges.length && line?.text) {
     const joined = tokens.map(token => token.text).join('')

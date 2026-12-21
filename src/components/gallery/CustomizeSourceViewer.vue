@@ -48,6 +48,7 @@ const inspectorMode = ref('')
 const flashLine = ref(null)
 const activeLineNumber = ref(1)
 const activeSymbol = ref('')
+const activePropKey = ref('') // `${ownerPath}#${prop}` — highlights every place this prop appears
 const ctrlHeld = ref(false)
 const copiedFile = ref(false)
 const copiedToken = ref('')
@@ -188,6 +189,7 @@ const navKindLabels = {
   'local-symbol': 'Local',
   'css-var': 'CSS Token',
   'css-class': 'CSS Class',
+  prop: 'Prop',
   'i18n-key': 'i18n · 3 ภาษา',
 }
 
@@ -196,6 +198,12 @@ const peekLocation = computed(() => {
   if (!target) return { targetPath: '', lineNumber: 1 }
   return target.kind === 'i18n-key' ? resolveI18nLocation(target) : target
 })
+
+const propRoleLabels = {
+  script: 'script',
+  template: 'template',
+  'parent-attr': 'ส่งจาก parent',
+}
 
 /** Splits a translation string so `{param}` placeholders can be highlighted. */
 function splitPlaceholders(text = '') {
@@ -517,6 +525,13 @@ function onTokenClick(event, token, lineNumber) {
   const target = token.navTarget
   const isModifierClick = event.ctrlKey || event.metaKey
 
+  if (target?.kind === 'prop' && !isModifierClick) {
+    activePropKey.value = activePropKey.value === target.propKey ? '' : target.propKey
+    activeSymbol.value = ''
+    showPeekAtElement(event.currentTarget, target, lineNumber, { pinned: true })
+    return
+  }
+
   if (target && (isModifierClick || target.kind === 'import-path')) {
     event.preventDefault()
     event.stopPropagation()
@@ -544,8 +559,10 @@ function showPeekAtElement(el, target, fromLine, { pinned = false } = {}) {
   const rootRect = root.getBoundingClientRect()
   const elRect = el.getBoundingClientRect()
   const isI18n = target?.kind === 'i18n-key'
-  const cardWidth = isI18n ? 384 : (target?.kind === 'css-class' ? 448 : 340)
-  const classRows = target?.kind === 'css-class' && target.matches?.length > 1 ? Math.min(target.matches.length, 8) : 0
+  const cardWidth = isI18n ? 384 : (target?.kind === 'css-class' || target?.kind === 'prop' ? 448 : 340)
+  const classRows = target?.kind === 'css-class' && target.matches?.length > 1
+    ? Math.min(target.matches.length, 8)
+    : (target?.kind === 'prop' ? Math.min(target.usages?.length ?? 0, 10) + 3 : 0)
   const cardHeight = isI18n ? 200 : 196 + classRows * 24
   const maxLeft = Math.max(8, rootRect.width - cardWidth - 12)
   const left = Math.min(Math.max(8, elRect.left - rootRect.left), maxLeft)
@@ -1228,7 +1245,11 @@ function onViewerKeydown(event) {
           :class="[
             'tok-' + token.type,
             `is-nav-${token.navTarget.kind}`,
-            { 'is-symbol-match': isSymbolHighlighted(token) },
+            token.navTarget.role ? `is-prop-${token.navTarget.role}` : '',
+            {
+              'is-symbol-match': isSymbolHighlighted(token),
+              'is-prop-active': token.navTarget.kind === 'prop' && token.navTarget.propKey === activePropKey,
+            },
           ]"
           :data-nav-target="token.navTarget.targetPath"
           :data-nav-line="token.navTarget.lineNumber"
@@ -1325,6 +1346,7 @@ function onViewerKeydown(event) {
               <div class="inspector-section-title mb-1">คีย์ลัดแบบ IDE</div>
               <ul class="ide-tips-list list-unstyled mb-0">
                 <li><kbd>Ctrl</kbd> + คลิก ชื่อไฟล์, Tag, ฟังก์ชัน, class หรือ CSS var เพื่อกระโดดไปนิยาม</li>
+                <li><span class="ide-tip-prop-sample">prop</span> ขีดเส้นคู่สีชมพู = props · คลิกเพื่อไฮไลต์ทุกจุดที่ใช้</li>
                 <li><kbd>Ctrl</kbd> + <kbd>P</kbd> เปิดไฟล์หรือค้นหาฟังก์ชันเร็ว</li>
                 <li><kbd>Alt</kbd> + <kbd>←</kbd> / <kbd>→</kbd> ย้อนกลับจุดที่เพิ่งกระโดดมา</li>
               </ul>
@@ -1516,7 +1538,7 @@ function onViewerKeydown(event) {
       :style="{ left: `${peekState.left}px`, top: `${peekState.top}px` }"
       role="dialog"
       :aria-label="peekState.target.kind === 'i18n-key' ? 'Translation preview' : 'Definition preview'"
-      :class="{ 'is-i18n': peekState.target.kind === 'i18n-key', 'is-css-class': peekState.target.kind === 'css-class' }"
+      :class="{ 'is-i18n': peekState.target.kind === 'i18n-key', 'is-css-class': peekState.target.kind === 'css-class' || peekState.target.kind === 'prop' }"
       @mouseenter="keepPeekOpen"
       @mouseleave="onTokenLeave"
       @click.stop
@@ -1571,6 +1593,40 @@ function onViewerKeydown(event) {
         </dl>
       </template>
 
+      <template v-else-if="peekState.target.kind === 'prop'">
+        <div class="ide-peek-note ide-peek-prop">
+          <div class="d-flex flex-wrap align-items-center gap-1">
+            <code class="ide-peek-prop-name">{{ peekState.target.symbol }}</code>
+            <span class="ide-peek-prop-chip">{{ peekState.target.prop.type }}</span>
+            <span v-if="peekState.target.prop.required" class="ide-peek-prop-chip is-required">required</span>
+            <span v-if="peekState.target.prop.isModel" class="ide-peek-prop-chip is-model">v-model</span>
+            <span v-if="peekState.target.prop.defaultValue" class="ide-peek-prop-chip">default: {{ peekState.target.prop.defaultValue }}</span>
+          </div>
+          <div class="ide-peek-prop-owner">
+            prop ของ <strong>{{ peekState.target.ownerName }}</strong>
+            <span v-if="peekState.target.role === 'parent-attr'"> · ค่านี้ส่งเข้าไปใน child component</span>
+            <span v-else-if="peekState.target.role === 'definition'"> · จุดประกาศ</span>
+          </div>
+          <div v-if="peekState.target.prop.description" class="ide-peek-prop-desc">{{ peekState.target.prop.description }}</div>
+        </div>
+        <ul class="ide-peek-class-list list-unstyled">
+          <li class="ide-peek-prop-group">ใช้ / ส่งค่า {{ peekState.target.usages.length }} ที่</li>
+          <li v-for="usage in peekState.target.usages.slice(0, 10)" :key="`${usage.path}:${usage.lineNumber}:${usage.role}`">
+            <button
+              type="button"
+              class="ide-peek-class-item"
+              :title="`${usage.path}:${usage.lineNumber}`"
+              @click="navigateToTarget({ ...peekState.target, targetPath: usage.path, lineNumber: usage.lineNumber }, peekState.fromLine)"
+            >
+              <span class="ide-peek-prop-role" :data-role="usage.role">{{ propRoleLabels[usage.role] }}</span>
+              <span class="ide-peek-class-selector text-truncate">{{ usage.text }}</span>
+              <span class="ide-peek-class-loc">{{ fileBasename(usage.path) }}:{{ usage.lineNumber }}</span>
+            </button>
+          </li>
+          <li v-if="peekState.target.usages.length > 10" class="ide-peek-class-more">+{{ peekState.target.usages.length - 10 }} ที่</li>
+        </ul>
+      </template>
+
       <template v-else-if="peekState.target.kind === 'css-class'">
         <div class="ide-peek-note">
           <code class="ide-peek-class-name">.{{ peekState.target.symbol }}</code>
@@ -1605,7 +1661,8 @@ function onViewerKeydown(event) {
       ><span class="ide-peek-ln">{{ row.lineNumber }}</span><span>{{ row.text || ' ' }}</span></div></code></pre>
 
       <div class="ide-peek-footer">
-        <span v-if="peekState.target.kind === 'i18n-key'">คลิกแถวภาษาเพื่อเปิดไฟล์ JSON · <kbd>Ctrl</kbd> + คลิก = ภาษาที่เลือกอยู่</span>
+        <span v-if="peekState.target.kind === 'prop'">คลิก = ไฮไลต์ทุกจุดของ prop นี้ · <kbd>Ctrl</kbd> + คลิก = {{ peekState.target.role === 'definition' ? 'ไปจุดที่ใช้' : 'ไปจุดประกาศ' }}</span>
+        <span v-else-if="peekState.target.kind === 'i18n-key'">คลิกแถวภาษาเพื่อเปิดไฟล์ JSON · <kbd>Ctrl</kbd> + คลิก = ภาษาที่เลือกอยู่</span>
         <span v-else>กด <kbd>Ctrl</kbd> + คลิกซ้าย เพื่อกระโดดทันที</span>
       </div>
     </div>
@@ -2212,6 +2269,107 @@ function onViewerKeydown(event) {
   font-size: 0.68rem;
 }
 
+/* Props: unique pink double underline everywhere a prop appears */
+.ide-nav-token.is-nav-prop {
+  text-decoration-line: underline;
+  text-decoration-style: double;
+  text-decoration-color: #ff8fb1b3;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.ide-nav-token.is-nav-prop.is-prop-definition {
+  color: #ffb3c8;
+  font-weight: 600;
+}
+
+.ide-nav-token.is-nav-prop.is-prop-parent-attr {
+  text-decoration-color: #ff8fb1;
+}
+
+.ide-nav-token.is-nav-prop:hover {
+  background: #ff8fb11f;
+  text-decoration-color: #ff8fb1;
+}
+
+.ide-nav-token.is-nav-prop.is-prop-active {
+  background: #ff8fb133;
+  box-shadow: 0 0 0 1px #ff8fb166;
+  text-decoration-color: #ffc2d4;
+}
+
+.ide-tip-prop-sample {
+  color: #ffb3c8;
+  font-family: var(--font-code);
+  text-decoration: underline double #ff8fb1;
+  text-underline-offset: 3px;
+}
+
+.ide-peek-prop {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.ide-peek-prop-name {
+  color: #ffb3c8;
+  font-family: var(--font-code);
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+
+.ide-peek-prop-chip {
+  padding: 0.02rem 0.36rem;
+  border-radius: 999px;
+  background: #2d2e54;
+  color: #c8c3e6;
+  font-family: var(--font-code);
+  font-size: 0.6rem;
+}
+
+.ide-peek-prop-chip.is-required {
+  background: #5a2340;
+  color: #ffb3c8;
+}
+
+.ide-peek-prop-chip.is-model {
+  background: #1f4a3c;
+  color: #9fe3c6;
+}
+
+.ide-peek-prop-owner,
+.ide-peek-prop-desc {
+  color: #b7b3da;
+  font-size: 0.68rem;
+}
+
+.ide-peek-prop-desc {
+  color: #e4ddff;
+}
+
+.ide-peek-prop-group {
+  padding: 0.15rem 0.58rem 0.25rem;
+  color: #8f95bc;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.ide-peek-prop-role {
+  flex: 0 0 auto;
+  padding: 0.02rem 0.32rem;
+  border-radius: 0.25rem;
+  background: #2d2e54;
+  color: #c8c3e6;
+  font-size: 0.56rem;
+  font-weight: 700;
+}
+
+.ide-peek-prop-role[data-role='parent-attr'] {
+  background: #5a2340;
+  color: #ffb3c8;
+}
+
 .ide-peek-card.is-css-class {
   width: min(28rem, calc(100% - 1rem));
 }
@@ -2255,6 +2413,7 @@ function onViewerKeydown(event) {
 }
 
 .ide-peek-class-selector {
+  flex: 1 1 auto;
   min-width: 0;
   font-family: var(--font-code);
   font-size: 0.68rem;
