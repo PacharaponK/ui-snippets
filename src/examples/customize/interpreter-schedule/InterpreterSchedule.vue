@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import AppointmentCalendar from '../appointment-calendar/AppointmentCalendar.vue'
 import MiniCalendar from '../mini-calendar/MiniCalendar.vue'
 import ScheduleFilterPanel from '../schedule-filter-panel/ScheduleFilterPanel.vue'
@@ -20,6 +20,10 @@ const selectedDate = ref(new Date(now.getFullYear(), now.getMonth(), now.getDate
 const roleMode = ref(props.initialRole)
 const viewMode = ref(props.initialView)
 const activeFilters = ref(null)
+
+watch(() => props.initialRole, next => {
+  if (next && next !== roleMode.value) roleMode.value = next
+})
 
 // ซิงก์ช่วงเวลา KPI ตามมุมมองปฏิทิน (overview แสดงสรุปรายเดือน)
 const kpiPeriod = computed(() => (viewMode.value === 'overview' ? 'month' : viewMode.value))

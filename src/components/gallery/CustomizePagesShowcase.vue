@@ -19,6 +19,7 @@ const props = defineProps({
 const emit = defineEmits(['select-page', 'clear-filters', 'switch-to-components'])
 
 const activeRole = ref('all')
+const dualPageRole = ref('manager')
 const previewViewport = ref('full')
 const previewFullscreen = ref(false)
 
@@ -67,6 +68,28 @@ const activePage = computed(() => {
 
 const activeFramework = computed(() => (activePage.value ? findFramework(activePage.value.framework) : null))
 
+const isDualRolePage = computed(() => {
+  const roles = activePage.value?.roles || []
+  return roles.includes('ผู้จัดการ') && roles.includes('ลูกค้า')
+})
+
+const effectiveDualRole = computed(() => {
+  if (!isDualRolePage.value) return ''
+  if (activeRole.value === 'ลูกค้า') return 'customer'
+  if (activeRole.value === 'ผู้จัดการ') return 'manager'
+  return dualPageRole.value
+})
+
+const activePreviewProps = computed(() => (
+  isDualRolePage.value ? { initialRole: effectiveDualRole.value } : {}
+))
+
+const activePreviewKey = computed(() => (
+  activePage.value
+    ? `${activePage.value.id}:${effectiveDualRole.value || 'default'}`
+    : ''
+))
+
 const entryMap = computed(() => new Map(props.allCustomizeEntries.map(entry => [entry.id, entry])))
 
 const composedComponents = computed(() =>
@@ -77,9 +100,21 @@ const composedComponents = computed(() =>
 
 const hasLocalFilter = computed(() => activeRole.value !== 'all')
 
+watch(activeRole, next => {
+  if (next === 'ลูกค้า') dualPageRole.value = 'customer'
+  else if (next === 'ผู้จัดการ') dualPageRole.value = 'manager'
+})
+
 watch(() => props.searchActive, active => {
   if (active) activeRole.value = 'all'
 })
+
+function selectDualPageRole(roleId) {
+  dualPageRole.value = roleId
+  if (activeRole.value !== 'all') {
+    activeRole.value = roleId === 'customer' ? 'ลูกค้า' : 'ผู้จัดการ'
+  }
+}
 
 function handlePageTabChange(pageId) {
   if (typeof pageId === 'string' && pageId) {
@@ -157,14 +192,36 @@ function resetAll() {
             <span v-if="activeFramework" class="framework-badge" :data-framework="activeFramework.id">
               {{ activeFramework.name }}
             </span>
-            <span
-              v-for="role in activePage.roles || []"
-              :key="role"
-              class="customize-role-pill"
-              :data-role="role === 'ลูกค้า' ? 'customer' : 'manager'"
-            >
-              {{ role }}
-            </span>
+            <div v-if="isDualRolePage" class="customize-dual-role-switch" role="group" aria-label="สลับมุมมองบทบาทของหน้านี้">
+              <button
+                type="button"
+                class="customize-dual-role-btn"
+                data-role="manager"
+                :aria-pressed="effectiveDualRole === 'manager'"
+                @click="selectDualPageRole('manager')"
+              >
+                ผู้จัดการ
+              </button>
+              <button
+                type="button"
+                class="customize-dual-role-btn"
+                data-role="customer"
+                :aria-pressed="effectiveDualRole === 'customer'"
+                @click="selectDualPageRole('customer')"
+              >
+                ลูกค้า
+              </button>
+            </div>
+            <template v-else>
+              <span
+                v-for="role in activePage.roles || []"
+                :key="role"
+                class="customize-role-pill"
+                :data-role="role === 'ลูกค้า' ? 'customer' : 'manager'"
+              >
+                {{ role }}
+              </span>
+            </template>
             <span v-if="activePage.workspaceFiles?.length" class="card-file-count">
               {{ activePage.workspaceFiles.length }} ไฟล์
             </span>
@@ -243,7 +300,7 @@ function resetAll() {
 
       <div class="customize-page-stage-body">
         <div class="preview-viewport-frame" :data-viewport="previewViewport">
-          <ComponentPreview :key="activePage.id" :example="activePage" />
+          <ComponentPreview :key="activePreviewKey" :example="activePage" :preview-props="activePreviewProps" />
         </div>
       </div>
     </article>

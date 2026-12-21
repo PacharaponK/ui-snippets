@@ -1651,6 +1651,48 @@ html:has(.customize-page-canvas.is-fullscreen) {
   color: #166534;
 }
 
+.customize-dual-role-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.14rem;
+  padding: 0.14rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #f3f4fa;
+}
+
+.customize-dual-role-btn {
+  padding: 0.14rem 0.56rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.68rem;
+  font-weight: 660;
+  line-height: 1.25;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+
+.customize-dual-role-btn:hover {
+  color: var(--ink);
+}
+
+.customize-dual-role-btn[data-role='manager'][aria-pressed='true'] {
+  border-color: #d7d1fc;
+  background: #ffffff;
+  color: var(--accent-strong);
+  box-shadow: 0 1px 2px #25204b14;
+}
+
+.customize-dual-role-btn[data-role='customer'][aria-pressed='true'] {
+  border-color: #b7e4d1;
+  background: #ecfaf3;
+  color: #166534;
+  box-shadow: 0 1px 2px #16653414;
+}
+
 .customize-composed-row {
   padding-top: 0.25rem;
 }
