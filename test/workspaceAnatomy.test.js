@@ -54,7 +54,7 @@ test('groupWorkspaceFiles preserves canonical role order and omits empty groups'
   )
   assert.deepEqual(
     groups.find(group => group.role === 'shared').files.map(file => file.name),
-    ['dateUtils.js'],
+    ['customizeLocale.js', 'dateUtils.js'],
   )
 })
 
@@ -91,8 +91,8 @@ test('summarizeCustomizeKit counts unique files across components without double
   assert.equal(kit.componentCount, 3)
   assert.equal(kit.pageCount, 1)
   assert.equal(kit.componentOnlyCount, 2)
-  // calWs has 15 files (including AutoBalanceSidebar.vue), miniWs adds mini-calendar/MiniCalendar.vue (shared/dateUtils.js overlaps)
-  assert.equal(kit.uniqueFileCount, 16)
+  // calWs has 16 files (including shared/customizeLocale.js), miniWs adds mini-calendar/MiniCalendar.vue (shared files overlap)
+  assert.equal(kit.uniqueFileCount, 17)
 
   const dateUtils = kit.sharedFiles.find(file => file.path === 'shared/dateUtils.js')
   assert.deepEqual(dateUtils.usedByComponents, ['Appointment Calendar', 'Mini Calendar', 'Interpreter Schedule'])
@@ -100,9 +100,9 @@ test('summarizeCustomizeKit counts unique files across components without double
   assert.equal(kit.filterTags[0], 'calendar')
 
   const miniAnatomy = summarizeWorkspaceAnatomy(entries[1])
-  // MiniCalendar.vue + shared/dateUtils.js + shared/tokens.css (ธีม indigo)
-  assert.equal(miniAnatomy.totalFiles, 3)
-  assert.ok(miniAnatomy.chips.includes('1 shared'))
+  // MiniCalendar.vue + shared/customizeLocale.js + shared/dateUtils.js + shared/tokens.css
+  assert.equal(miniAnatomy.totalFiles, 4)
+  assert.ok(miniAnatomy.chips.includes('2 shared'))
 })
 
 test('buildArchitectureLayers organizes workspace files into ordered dependency layers', async () => {

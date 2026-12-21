@@ -1,6 +1,7 @@
 <script setup>
 import { computed, ref } from 'vue'
 import Message from 'primevue/message'
+import { createTranslator } from '../shared/customizeLocale'
 import DeleteInterpreterDialog from './DeleteInterpreterDialog.vue'
 import DirectoryTabPanel from './DirectoryTabPanel.vue'
 import InterpreterFormDialog from './InterpreterFormDialog.vue'
@@ -11,6 +12,29 @@ import OtFlexTabPanel from './OtFlexTabPanel.vue'
 import ShiftLeaveDialog from './ShiftLeaveDialog.vue'
 import { useInterpreterManagement } from './useInterpreterManagement'
 import '../shared/tokens.css'
+
+const t = createTranslator({
+  sectionAria: {
+    th: 'หน้าจัดการล่าม กะงาน OT และวันลา',
+    en: 'Interpreter, Shift, OT and Leave Management',
+    ja: '通訳・シフト・残業・休暇管理',
+  },
+  tabDirectory: {
+    th: 'รายชื่อล่าม',
+    en: 'Directory',
+    ja: '通訳一覧',
+  },
+  tabOtFlex: {
+    th: 'OT & Flex',
+    en: 'OT & Flex',
+    ja: '残業 & フレックス',
+  },
+  tabLeave: {
+    th: 'วันลา',
+    en: 'Leave',
+    ja: '休暇',
+  },
+})
 
 const props = defineProps({
   /** แท็บเริ่มต้น ('directory' | 'ot-flex' | 'leave') */
@@ -47,9 +71,9 @@ const {
 
 // === แท็บหัวการ์ด (รายชื่อล่าม / OT & Flex / วันลา) ===
 const tabs = computed(() => [
-  { value: 'directory', label: 'รายชื่อล่าม', count: interpreters.value.length },
-  { value: 'ot-flex', label: 'OT & Flex', count: activeOtFlex.value.length },
-  { value: 'leave', label: 'วันลา', count: approvedLeaves.value.length },
+  { value: 'directory', label: t('tabDirectory'), count: interpreters.value.length },
+  { value: 'ot-flex', label: t('tabOtFlex'), count: activeOtFlex.value.length },
+  { value: 'leave', label: t('tabLeave'), count: approvedLeaves.value.length },
 ])
 
 // === Dialog States ===
@@ -82,7 +106,7 @@ function openDeleteDialog(person) {
 </script>
 
 <template>
-  <section class="interpreter-management indigo-theme w-100" aria-label="หน้าจัดการล่าม กะงาน OT และวันลา">
+  <section class="interpreter-management indigo-theme w-100" :aria-label="t('sectionAria')">
     <!-- สรุปตัวเลขภาพรวมด้านบน -->
     <ManagementKpiCards
       :interpreters="interpreters"

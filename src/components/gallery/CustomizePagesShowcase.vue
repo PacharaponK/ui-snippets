@@ -7,6 +7,7 @@ import Tabs from 'primevue/tabs'
 import { findFramework } from '../../data/componentRegistry'
 import { downloadWorkspaceZip } from '../../utils/workspaceDownload'
 import ComponentPreview from './ComponentPreview.vue'
+import PreviewModeBar from './PreviewModeBar.vue'
 
 const props = defineProps({
   pages: { type: Array, required: true },
@@ -267,7 +268,9 @@ function resetAll() {
         <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-2">
           <p class="customize-page-desc mb-0">{{ activePage.description }}</p>
 
-          <div v-if="!previewFullscreen" class="preview-viewport-switch d-none d-lg-inline-flex flex-shrink-0" role="group" aria-label="ขนาดความกว้างหน้าจอ">
+          <div class="d-flex flex-wrap align-items-center gap-2">
+            <PreviewModeBar compact />
+            <div v-if="!previewFullscreen" class="preview-viewport-switch d-none d-lg-inline-flex flex-shrink-0" role="group" aria-label="ขนาดความกว้างหน้าจอ">
             <button
               v-for="mode in viewportOptions"
               :key="mode.id"
@@ -278,7 +281,8 @@ function resetAll() {
             >
               <i class="bi" :class="mode.icon" aria-hidden="true"></i>
               <span>{{ mode.label }}</span>
-            </button>
+              </button>
+            </div>
           </div>
         </div>
 

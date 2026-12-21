@@ -1,6 +1,6 @@
 // === สร้าง ECharts option จาก view model ของรายงาน (pure function, สีอ่านจาก Design Token) ===
 
-// ชื่อ CSS variable → ค่า fallback (ตรงกับ shared/tokens.css และ PrimeVue Aura)
+// ชื่อ CSS variable → ค่า fallback (ตรงกับ shared/tokens.css และ PrimeVue Aura โหมดสว่าง)
 const tokenFallbacks = {
   '--load-high-fill': '#fef2f2',
   '--load-high-bar': '#fca5a5',
@@ -18,10 +18,21 @@ const tokenFallbacks = {
   '--p-primary-200': '#c7d2fe',
   '--p-primary-600': '#4f46e5',
   '--p-primary-700': '#4338ca',
+  '--cz-chart-grid': '#e2e8f0',
+  '--cz-chart-axis': '#64748b',
+  '--cz-chart-label': '#334155',
+  '--cz-chart-backing': 'rgba(255, 255, 255, 0.92)',
+  '--cz-chart-neutral-fill': '#f1f5f9',
+  '--cz-chart-neutral-bar': '#cbd5e1',
+  '--cz-chart-neutral-solid': '#94a3b8',
+  '--cz-chart-neutral-text': '#64748b',
+  '--cz-bg': '#ffffff',
+  '--cz-border': '#e2e8f0',
+  '--cz-text': '#0f172a',
 }
 
 /**
- * อ่านค่าสีจาก CSS variables ของ element (หรือใช้ fallback เมื่อรันนอกเบราว์เซอร์)
+ * อ่านค่าสีจาก CSS variables ของ element (รองรับทั้ง Light และ Dark mode; ใช้ fallback เมื่อรันนอกเบราว์เซอร์)
  */
 export function resolveChartPalette(element) {
   const style = element && typeof getComputedStyle === 'function' ? getComputedStyle(element) : null
@@ -46,21 +57,46 @@ export function resolveChartPalette(element) {
     low: tone('low'),
     primary,
     primaryStrong: { ...primary, fill: read('--p-primary-200') },
-    neutral: { fill: '#f1f5f9', bar: '#cbd5e1', solid: '#94a3b8', text: '#64748b' },
-    grid: '#e2e8f0',
-    axisText: '#64748b',
-    labelText: '#334155',
+    neutral: {
+      fill: read('--cz-chart-neutral-fill'),
+      bar: read('--cz-chart-neutral-bar'),
+      solid: read('--cz-chart-neutral-solid'),
+      text: read('--cz-chart-neutral-text'),
+    },
+    grid: read('--cz-chart-grid'),
+    axisText: read('--cz-chart-axis'),
+    labelText: read('--cz-chart-label'),
+    labelBacking: read('--cz-chart-backing'),
+    tooltipBg: read('--cz-bg'),
+    tooltipBorder: read('--cz-border'),
+    tooltipText: read('--cz-text'),
     fontFamily: style?.fontFamily || 'system-ui, sans-serif',
   }
 }
 
 const baseTextStyle = (palette) => ({ fontFamily: palette.fontFamily, fontSize: 11, color: palette.labelText })
 
-// พื้นหลังขาวใต้ตัวเลข เพื่อให้อ่านได้แม้เส้นเกณฑ์ลากผ่าน
-const labelBacking = { backgroundColor: 'rgba(255, 255, 255, 0.92)', padding: [1, 3], borderRadius: 3 }
+// พื้นหลังใต้ตัวเลข (ปรับสีตาม Light/Dark ผ่าน palette.labelBacking) เพื่อให้อ่านได้แม้เส้นเกณฑ์ลากผ่าน
+const getLabelBacking = (palette) => ({
+  backgroundColor: palette.labelBacking || tokenFallbacks['--cz-chart-backing'],
+  padding: [1, 3],
+  borderRadius: 3,
+})
+
+const getTooltipStyle = (palette) => ({
+  backgroundColor: palette.tooltipBg || tokenFallbacks['--cz-bg'],
+  borderColor: palette.tooltipBorder || tokenFallbacks['--cz-border'],
+  borderWidth: 1,
+  textStyle: {
+    color: palette.tooltipText || tokenFallbacks['--cz-text'],
+    fontFamily: palette.fontFamily,
+    fontSize: 12,
+  },
+})
 
 // เส้นเกณฑ์แบบเส้นประพร้อมป้ายกำกับด้านบนเส้น (ตรงกับดีไซน์ Penpot)
 function markLineSeries(marks, palette, axis) {
+  const backing = getLabelBacking(palette)
   return {
     type: 'bar',
     data: [],
@@ -87,7 +123,7 @@ function markLineSeries(marks, palette, axis) {
           fontSize: 10,
           fontWeight: 700,
           distance: 6,
-          ...labelBacking,
+          ...backing,
         },
       })),
     },
@@ -111,6 +147,7 @@ export function buildPersonBarOption(chart, palette) {
   const items = [...chart.items].reverse() // ECharts วาดแกน category จากล่างขึ้นบน
   const maxValue = Math.max(chart.axis.max, ...items.map((item) => item.value))
   const axisMax = Math.ceil(maxValue / chart.axis.interval) * chart.axis.interval
+  const backing = getLabelBacking(palette)
 
   return {
     animationDuration: 400,
@@ -119,6 +156,7 @@ export function buildPersonBarOption(chart, palette) {
     tooltip: {
       trigger: 'axis',
       axisPointer: { type: 'shadow' },
+      ...getTooltipStyle(palette),
       formatter: (params) => {
         const point = params[0]
         return `${point.name}<br/><b>${items[point.dataIndex].label}</b>`
@@ -156,7 +194,7 @@ export function buildPersonBarOption(chart, palette) {
             color: palette[item.tone]?.text ?? palette.labelText,
             fontSize: 10,
             fontWeight: 700,
-            ...labelBacking,
+            ...backing,
           },
         })),
       },
@@ -169,6 +207,7 @@ export function buildPersonBarOption(chart, palette) {
  */
 export function buildColumnOption(chart, palette) {
   const maxValue = Math.max(chart.ref?.value ?? 0, ...chart.items.map((item) => item.value))
+  const backing = getLabelBacking(palette)
 
   return {
     animationDuration: 400,
@@ -177,6 +216,7 @@ export function buildColumnOption(chart, palette) {
     tooltip: {
       trigger: 'axis',
       axisPointer: { type: 'shadow' },
+      ...getTooltipStyle(palette),
       formatter: (params) => `${params[0].name.replace('\n', '<br/>')}<br/><b>${chart.items[params[0].dataIndex].label}</b>`,
     },
     xAxis: {
@@ -214,7 +254,7 @@ export function buildColumnOption(chart, palette) {
             color: palette[item.tone]?.text ?? palette.labelText,
             fontSize: chart.compact ? 9 : 11,
             fontWeight: 700,
-            ...labelBacking,
+            ...backing,
           },
         })),
       },

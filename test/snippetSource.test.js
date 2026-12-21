@@ -85,7 +85,12 @@ test('collectWorkspaceFiles auto-traces only dependencies used by each customize
   const kpiPath = fileURLToPath(new URL('../src/examples/customize/schedule-kpi-cards/ScheduleKpiCards.vue', import.meta.url))
   const kpiWs = await collectWorkspaceFiles(kpiPath)
   const kpiPaths = kpiWs.workspaceFiles.map(file => file.path)
-  assert.deepEqual(kpiPaths, ['schedule-kpi-cards/ScheduleKpiCards.vue', 'schedule-kpi-cards/kpiSeedData.js', 'shared/tokens.css'])
+  assert.deepEqual([...kpiPaths].sort(), [
+    'schedule-kpi-cards/ScheduleKpiCards.vue',
+    'schedule-kpi-cards/kpiSeedData.js',
+    'shared/customizeLocale.js',
+    'shared/tokens.css',
+  ])
   assert.deepEqual(kpiWs.externalDependencies, [
     'primevue/progressbar',
     'primevue/selectbutton',
@@ -96,6 +101,7 @@ test('collectWorkspaceFiles auto-traces only dependencies used by each customize
   const shellPath = fileURLToPath(new URL('../src/examples/customize/workspace-app-shell/WorkspaceAppShell.vue', import.meta.url))
   const shellWs = await collectWorkspaceFiles(shellPath)
   assert.deepEqual(shellWs.workspaceFiles.map(file => file.path).sort(), [
+    'shared/customizeLocale.js',
     'shared/tokens.css',
     'workspace-app-shell/NotificationPopover.vue',
     'workspace-app-shell/WorkspaceAppShell.vue',

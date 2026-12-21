@@ -1,15 +1,21 @@
 <script setup>
+import { createTranslator } from '../shared/customizeLocale.js'
+
 // === Legend ของเส้นเกณฑ์ (markLine) ใต้หัวข้อกราฟ ===
 defineProps({
   marks: { type: Array, required: true },
 })
 
-const lineColor = (tone) => (tone === 'neutral' ? '#94a3b8' : `var(--load-${tone}-solid)`)
+const t = createTranslator({
+  ariaLabel: { th: 'เส้นเกณฑ์ในกราฟ', en: 'Chart reference thresholds', ja: 'グラフ基準線' },
+})
+
+const lineColor = (tone) => (tone === 'neutral' ? 'var(--cz-chart-neutral-solid, #94a3b8)' : `var(--load-${tone}-solid)`)
 const textColor = (tone) => (tone === 'neutral' ? 'var(--bs-secondary-color)' : `var(--load-${tone}-text)`)
 </script>
 
 <template>
-  <ul class="d-flex flex-wrap gap-3 list-unstyled mb-2" aria-label="เส้นเกณฑ์ในกราฟ">
+  <ul class="d-flex flex-wrap gap-3 list-unstyled mb-2" :aria-label="t('ariaLabel')">
     <li
       v-for="mark in marks"
       :key="mark.label"

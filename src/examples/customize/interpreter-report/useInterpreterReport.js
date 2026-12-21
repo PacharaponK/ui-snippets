@@ -1,7 +1,45 @@
 import { computed, ref } from 'vue'
-import { staff } from '../shared/scheduleData'
-import { buildCsv, buildReport, dailyTone, formatNumber } from './reportMetrics'
-import { initialDailyMovableQueues, reportStaffOrder, weeklyReport } from './reportSeedData'
+import { createTranslator, customizeLocale } from '../shared/customizeLocale.js'
+import { getLocalizedMeetingService, staff } from '../shared/scheduleData.js'
+import { buildCsv, buildReport, dailyTone, formatNumber } from './reportMetrics.js'
+import { getLocalizedWeeklyMeta, initialDailyMovableQueues, reportStaffOrder, weeklyReport } from './reportSeedData.js'
+
+const t = createTranslator({
+  flexShift: { th: 'Flex Shift', en: 'Flex Shift', ja: 'フレックス' },
+  totalQueues: { th: '{count} คิวทั้งหมด', en: '{count} total queues', ja: '全{count}件' },
+  completedQueues: { th: 'เสร็จสิ้น {count}', en: '{count} completed', ja: '完了 {count}' },
+  upcomingQueues: { th: 'กำลังจะเริ่ม {count}', en: '{count} upcoming', ja: '予定 {count}' },
+  reassignedMsg: {
+    th: 'ย้ายคิว "{service}" ({hours} ชม.) จาก {from} ให้ {to} แล้ว',
+    en: 'Reassigned "{service}" ({hours} hrs) from {from} to {to}',
+    ja: '「{service}」({hours}時間) を {from} から {to} に引き継ぎました',
+  },
+  openedBalanceMsg: {
+    th: 'เปิดหน้าต่างปรับสมดุลคิวของ {name} แล้ว',
+    en: 'Opened workload balancer for {name}',
+    ja: '{name} の負荷調整パネルを開きました',
+  },
+  alreadyBalancedMsg: {
+    th: 'ตารางปฏิบัติงานอยู่ในเกณฑ์สมดุลแล้ว (ไม่มีล่ามภาระงานสูงเกิน 7 ชม.)',
+    en: 'Schedule is already balanced (no interpreter above 7 hrs)',
+    ja: 'スケジュールはすでに均衡しています (7時間超の通訳者なし)',
+  },
+  quickShiftMsg: {
+    th: 'ไปยังหน้าจัดการกะ / OT / วันลาของ {name}',
+    en: 'Navigated to Shift / OT / Leave settings for {name}',
+    ja: '{name} のシフト・残業・休暇管理へ移動しました',
+  },
+  quickScheduleMsg: {
+    th: 'เปิดตารางรายวันเต็มจอสำหรับ {range}',
+    en: 'Opened full-screen daily schedule for {range}',
+    ja: '{range} の日次スケジュールを全画面で開きました',
+  },
+  exportedMsg: {
+    th: 'ส่งออก {fileName} แล้ว ({rows} แถว)',
+    en: 'Exported {fileName} ({rows} rows)',
+    ja: '{fileName} を出力しました ({rows}行)',
+  },
+})
 
 // === Composable หลักของหน้ารายงานชั่วโมงปฏิบัติงานล่าม ===
 export function useInterpreterReport({ initialPeriod = 'daily' } = {}) {
@@ -12,7 +50,7 @@ export function useInterpreterReport({ initialPeriod = 'daily' } = {}) {
   const period = ref(initialPeriod)
   const dayIndex = ref(weeklyReport.defaultDayIndex)
   const selectedIds = ref(interpreterOptions.map((person) => person.id))
-  const feedbackMessage = ref('')
+  const feedbackState = ref(null)
   const drawerVisible = ref(false)
   const activePersonId = ref(null)
   const movableQueues = ref(initialDailyMovableQueues.map((item) => ({ ...item, candidates: [...item.candidates] })))
@@ -24,7 +62,26 @@ export function useInterpreterReport({ initialPeriod = 'daily' } = {}) {
     selectedIds: selectedIds.value,
     dayIndex: dayIndex.value,
     adjustments: dayIndex.value === weeklyReport.defaultDayIndex ? adjustments.value : {},
+    locale: customizeLocale.value,
   }))
+
+  const feedbackMessage = computed({
+    get() {
+      const state = feedbackState.value
+      if (!state) return ''
+      const params = { ...state.params }
+      if (state.rawService) {
+        params.service = getLocalizedMeetingService(state.rawService, customizeLocale.value)
+      }
+      if (state.useRange) {
+        params.range = report.value.rangeLabel
+      }
+      return t(state.key, params)
+    },
+    set(value) {
+      if (!value) feedbackState.value = null
+    },
+  })
 
   // ข้อมูลตัวอย่างเลื่อนได้เฉพาะรายวัน (จ.–ศ. ของสัปดาห์ที่ 48)
   const canPrev = computed(() => period.value === 'daily' && dayIndex.value > 0)
@@ -41,6 +98,8 @@ export function useInterpreterReport({ initialPeriod = 'daily' } = {}) {
     const id = activePersonId.value
     const person = id ? staffById[id] : null
     if (!person) return null
+    const locale = customizeLocale.value
+    const weeklyMeta = getLocalizedWeeklyMeta(locale)
     const raw = weeklyReport.hours[id]?.[dayIndex.value]
     const onLeave = raw == null
     const hours = currentHoursFor(id)
@@ -49,9 +108,9 @@ export function useInterpreterReport({ initialPeriod = 'daily' } = {}) {
     const totalQueues = onLeave ? 0 : Math.max(0, baseQueues + qDelta)
     const note = weeklyReport.shiftNotes[id]?.[dayIndex.value]
     let shiftTag = null
-    if (onLeave) shiftTag = { text: weeklyReport.leaveLabel, className: 'tone-load-high' }
+    if (onLeave) shiftTag = { text: weeklyMeta.leaveLabel, className: 'tone-load-high' }
     else if (note?.kind === 'ot') shiftTag = { text: note.label, className: 'tone-ot' }
-    else if (person.shiftType === 'flex') shiftTag = { text: 'Flex Shift', className: 'tone-info' }
+    else if (person.shiftType === 'flex') shiftTag = { text: t('flexShift', null, locale), className: 'tone-info' }
 
     const otCount = note?.kind === 'ot' ? 1 : 0
     const movableCount = dayIndex.value === weeklyReport.defaultDayIndex
@@ -61,7 +120,11 @@ export function useInterpreterReport({ initialPeriod = 'daily' } = {}) {
       ? 2
       : Math.max(0, totalQueues - movableCount - otCount)
     const upcomingCount = Math.max(0, totalQueues - completedCount - otCount)
-    const breakdownParts = [`${totalQueues} คิวทั้งหมด`, `เสร็จสิ้น ${completedCount}`, `กำลังจะเริ่ม ${upcomingCount}`]
+    const breakdownParts = [
+      t('totalQueues', { count: totalQueues }, locale),
+      t('completedQueues', { count: completedCount }, locale),
+      t('upcomingQueues', { count: upcomingCount }, locale),
+    ]
     if (otCount) breakdownParts.push(`OT ${otCount}`)
 
     return {
@@ -77,10 +140,12 @@ export function useInterpreterReport({ initialPeriod = 'daily' } = {}) {
 
   const activePersonQueues = computed(() => {
     if (!activePersonId.value || dayIndex.value !== weeklyReport.defaultDayIndex) return []
+    const locale = customizeLocale.value
     return movableQueues.value
       .filter((queue) => queue.staffId === activePersonId.value)
       .map((queue) => ({
         ...queue,
+        service: getLocalizedMeetingService(queue.service, locale),
         candidateOptions: queue.candidates
           .filter((cid) => cid !== activePersonId.value && staffById[cid] && weeklyReport.hours[cid]?.[dayIndex.value] != null)
           .map((cid) => ({ person: staffById[cid], currentHours: currentHoursFor(cid) }))
@@ -119,7 +184,15 @@ export function useInterpreterReport({ initialPeriod = 'daily' } = {}) {
     }
     adjustments.value = next
     movableQueues.value = movableQueues.value.filter((item) => item.id !== queueId)
-    feedbackMessage.value = `ย้ายคิว "${queue.service}" (${formatNumber(queue.hours)} ชม.) จาก ${staffById[fromId]?.name} ให้ ${staffById[toStaffId]?.name} แล้ว`
+    feedbackState.value = {
+      key: 'reassignedMsg',
+      rawService: queue.service,
+      params: {
+        hours: formatNumber(queue.hours),
+        from: staffById[fromId]?.name,
+        to: staffById[toStaffId]?.name,
+      },
+    }
   }
 
   function balanceSchedule() {
@@ -127,18 +200,21 @@ export function useInterpreterReport({ initialPeriod = 'daily' } = {}) {
     const overloaded = report.value.table.rows.find((row) => row.cells.action?.highlight)
     if (overloaded) {
       openDrawer(overloaded.id)
-      feedbackMessage.value = `เปิดหน้าต่างปรับสมดุลคิวของ ${staffById[overloaded.id]?.name} แล้ว`
+      feedbackState.value = {
+        key: 'openedBalanceMsg',
+        params: { name: staffById[overloaded.id]?.name },
+      }
     } else {
-      feedbackMessage.value = 'ตารางปฏิบัติงานอยู่ในเกณฑ์สมดุลแล้ว (ไม่มีล่ามภาระงานสูงเกิน 7 ชม.)'
+      feedbackState.value = { key: 'alreadyBalancedMsg', params: {} }
     }
   }
 
   function handleQuickAction(kind) {
     const name = staffById[activePersonId.value]?.name ?? ''
     drawerVisible.value = false
-    feedbackMessage.value = kind === 'shift'
-      ? `ไปยังหน้าจัดการกะ / OT / วันลาของ ${name}`
-      : `เปิดตารางรายวันเต็มจอสำหรับ ${report.value.rangeLabel}`
+    feedbackState.value = kind === 'shift'
+      ? { key: 'quickShiftMsg', params: { name } }
+      : { key: 'quickScheduleMsg', useRange: true, params: {} }
   }
 
   function exportCsv() {
@@ -150,7 +226,10 @@ export function useInterpreterReport({ initialPeriod = 'daily' } = {}) {
     link.download = fileName
     link.click()
     URL.revokeObjectURL(url)
-    feedbackMessage.value = `ส่งออก ${fileName} แล้ว (${report.value.table.rows.length} แถว)`
+    feedbackState.value = {
+      key: 'exportedMsg',
+      params: { fileName, rows: report.value.table.rows.length },
+    }
   }
 
   return {

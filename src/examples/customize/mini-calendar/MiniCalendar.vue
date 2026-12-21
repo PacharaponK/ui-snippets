@@ -4,24 +4,51 @@ import Button from 'primevue/button'
 import Card from 'primevue/card'
 import SelectButton from 'primevue/selectbutton'
 import Tag from 'primevue/tag'
+import { createTranslator, customizeLocale } from '../shared/customizeLocale'
 import {
   addDays,
   dateKey,
+  formatYearLabel,
   fullDateFormat,
+  getMonWeekdays,
+  getShortMonths,
   getSpecialHolidayKeys,
   isWeekend,
   monthTitleFormat,
   parseDateKey,
   startOfWeek,
-  thaiShortMonths,
 } from '../shared/dateUtils'
 import '../shared/tokens.css'
 
+const t = createTranslator({
+  sectionAria: { th: 'ปฏิทินย่อ', en: 'Mini calendar', ja: 'ミニカレンダー' },
+  modeSwitchAria: { th: 'รูปแบบปฏิทินย่อ', en: 'Mini calendar mode', ja: 'ミニカレンダー表示モード' },
+  modeDate: { th: 'รายวัน', en: 'Daily', ja: '日別' },
+  modeMonth: { th: 'รายเดือน', en: 'Monthly', ja: '月別' },
+  prevYear: { th: 'ปีก่อนหน้า', en: 'Previous year', ja: '前年' },
+  nextYear: { th: 'ปีถัดไป', en: 'Next year', ja: '翌年' },
+  prevMonth: { th: 'เดือนก่อนหน้า', en: 'Previous month', ja: '前月' },
+  nextMonth: { th: 'เดือนถัดไป', en: 'Next month', ja: '翌月' },
+  specialHoliday: {
+    th: 'วันหยุดพิเศษ · {days} {month}',
+    en: 'Special holidays · {month} {days}',
+    ja: '特別休日 · {month}{days}日',
+  },
+  holidayDayAria: {
+    th: '{day} (วันหยุด)',
+    en: '{day} (Holiday)',
+    ja: '{day}日 (祝日)',
+  },
+  selectedPrefix: { th: 'เลือกอยู่:', en: 'Selected:', ja: '選択中:' },
+})
+
 // === สถานะวันที่ที่เลือกและตัวสลับโหมด ===
-const pickerModes = [
-  { id: 'date', label: 'รายวัน' },
-  { id: 'month', label: 'รายเดือน' },
-]
+const pickerModes = computed(() => [
+  { id: 'date', label: t('modeDate') },
+  { id: 'month', label: t('modeMonth') },
+])
+const shortMonths = computed(() => getShortMonths(customizeLocale.value))
+const monWeekdays = computed(() => getMonWeekdays(customizeLocale.value))
 
 const now = new Date()
 const initialToday = new Date(now.getFullYear(), now.getMonth(), now.getDate())
@@ -73,8 +100,10 @@ const specialHolidayDaysLabel = computed(() => {
   const days = Array.from(specialHolidayKeys.value)
     .map(key => parseDateKey(key).getDate())
     .sort((a, b) => a - b)
-  const monthAbbr = thaiShortMonths[cursorMonth.value.getMonth()]
-  return days.length ? `วันหยุดพิเศษ · ${days.join(', ')} ${monthAbbr}` : ''
+  if (!days.length) return ''
+  const monthAbbr = shortMonths.value[cursorMonth.value.getMonth()]
+  const daySep = customizeLocale.value === 'ja' ? '・' : ', '
+  return t('specialHoliday', { days: days.join(daySep), month: monthAbbr })
 })
 
 const miniCalendarCells = computed(() => {
@@ -121,7 +150,7 @@ function selectMonthIndex(monthIndex) {
 </script>
 
 <template>
-  <section class="mini-calendar-wrap indigo-theme w-100 mx-auto" style="max-width: 17rem" aria-label="ปฏิทินย่อ">
+  <section class="mini-calendar-wrap indigo-theme w-100 mx-auto" style="max-width: 17rem" :aria-label="t('sectionAria')">
     <div v-if="showModeSwitch" class="d-flex justify-content-center mb-2">
       <SelectButton
         v-model="pickerMode"
@@ -130,7 +159,7 @@ function selectMonthIndex(monthIndex) {
         option-value="id"
         :allow-empty="false"
         size="small"
-        aria-label="รูปแบบปฏิทินย่อ"
+        :aria-label="t('modeSwitchAria')"
       />
     </div>
 
@@ -138,24 +167,24 @@ function selectMonthIndex(monthIndex) {
       <template #content>
         <template v-if="pickerMode === 'month'">
           <div class="d-flex align-items-center justify-content-between mb-2">
-            <span class="small fw-bold">พ.ศ. {{ selectedDate.getFullYear() + 543 }}</span>
+            <span class="mini-year-title small fw-bold">{{ formatYearLabel(selectedDate.getFullYear()) }}</span>
             <div class="d-flex gap-1">
-              <Button text rounded size="small" class="mini-nav" aria-label="ปีก่อนหน้า" @click="moveYear(-1)">
+              <Button text rounded size="small" class="mini-nav" :aria-label="t('prevYear')" @click="moveYear(-1)">
                 <template #icon><i class="bi bi-chevron-left" aria-hidden="true"></i></template>
               </Button>
-              <Button text rounded size="small" class="mini-nav" aria-label="ปีถัดไป" @click="moveYear(1)">
+              <Button text rounded size="small" class="mini-nav" :aria-label="t('nextYear')" @click="moveYear(1)">
                 <template #icon><i class="bi bi-chevron-right" aria-hidden="true"></i></template>
               </Button>
             </div>
           </div>
           <div class="row row-cols-3 g-2">
-            <div v-for="(label, idx) in thaiShortMonths" :key="label" class="col">
+            <div v-for="(label, idx) in shortMonths" :key="idx" class="col">
               <Button
                 size="small"
                 :label="label"
                 :outlined="selectedDate.getMonth() !== idx"
                 :severity="selectedDate.getMonth() === idx ? undefined : 'secondary'"
-                class="w-100"
+                class="mini-month-btn w-100"
                 @click="selectMonthIndex(idx)"
               />
             </div>
@@ -167,20 +196,20 @@ function selectMonthIndex(monthIndex) {
 
         <template v-else>
           <div class="d-flex align-items-center justify-content-between mb-2">
-            <span class="fw-bold" style="color: #0f172a; font-size: 0.75rem">{{ monthTitleFormat.format(cursorMonth) }}</span>
+            <span class="mini-month-title fw-bold">{{ monthTitleFormat.format(cursorMonth) }}</span>
             <div class="d-flex gap-1">
-              <Button text rounded size="small" class="mini-nav" aria-label="เดือนก่อนหน้า" @click="moveMonth(-1)">
+              <Button text rounded size="small" class="mini-nav" :aria-label="t('prevMonth')" @click="moveMonth(-1)">
                 <template #icon><i class="bi bi-chevron-left" aria-hidden="true"></i></template>
               </Button>
-              <Button text rounded size="small" class="mini-nav" aria-label="เดือนถัดไป" @click="moveMonth(1)">
+              <Button text rounded size="small" class="mini-nav" :aria-label="t('nextMonth')" @click="moveMonth(1)">
                 <template #icon><i class="bi bi-chevron-right" aria-hidden="true"></i></template>
               </Button>
             </div>
           </div>
-          <div class="mini-weekdays text-center fw-semibold mb-1" style="color: #94a3b8">
+          <div class="mini-weekdays text-center fw-semibold mb-1">
             <span
-              v-for="(wd, idx) in ['จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส', 'อา']"
-              :key="wd"
+              v-for="(wd, idx) in monWeekdays"
+              :key="idx"
               :class="{ 'is-weekend': idx >= 5 }"
             >
               {{ wd }}
@@ -200,7 +229,7 @@ function selectMonthIndex(monthIndex) {
               }"
               :tabindex="cell.inMonth ? undefined : -1"
               :aria-hidden="cell.inMonth ? undefined : 'true'"
-              :aria-label="cell.isHoliday && cell.inMonth ? `${cell.date.getDate()} (วันหยุด)` : undefined"
+              :aria-label="cell.isHoliday && cell.inMonth ? t('holidayDayAria', { day: cell.date.getDate() }) : undefined"
               @click="selectDate(cell.date)"
             >
               <span class="mini-day-mark">{{ cell.date.getDate() }}</span>
@@ -210,16 +239,24 @@ function selectMonthIndex(monthIndex) {
       </template>
     </Card>
 
-    <div v-if="showFooter" class="text-center text-body-secondary mt-2" style="font-size: 0.75rem">
-      เลือกอยู่: <strong>{{ fullDateFormat.format(selectedDate) }}</strong>
+    <div v-if="showFooter" class="mini-footer text-center text-body-secondary mt-2">
+      {{ t('selectedPrefix') }} <strong>{{ fullDateFormat.format(selectedDate) }}</strong>
     </div>
   </section>
 </template>
 
 <style scoped>
 /* === การ์ดปฏิทิน: ขอบ #e2e8f0 มุม 12px === */
-.mini-card.p-card { border: 1px solid #e2e8f0; border-radius: 0.75rem; }
-.mini-nav.p-button.p-button-text { width: 1.75rem; height: 1.75rem; padding: 0; color: #64748b; }
+.mini-card.p-card {
+  border: 1px solid var(--cz-border, #e2e8f0);
+  border-radius: 0.75rem;
+  background: var(--cz-bg, #fff);
+}
+.mini-year-title,
+.mini-month-title { color: var(--cz-text, #0f172a); }
+.mini-month-title { font-size: 0.75rem; }
+.mini-nav.p-button.p-button-text { width: 1.75rem; height: 1.75rem; padding: 0; color: var(--cz-text-muted, #64748b); }
+.mini-footer { font-size: 0.75rem; }
 
 /* === กริดปฏิทิน 7 คอลัมน์ === */
 .mini-weekdays,
@@ -228,8 +265,9 @@ function selectMonthIndex(monthIndex) {
   grid-template-columns: repeat(7, minmax(0, 1fr));
 }
 
-.mini-weekdays { font-size: 0.6rem; }
+.mini-weekdays { color: var(--cz-text-subtle, #94a3b8); font-size: 0.6rem; }
 .mini-weekdays .is-weekend { color: #dc2626; }
+:global(.customize-dark .mini-weekdays .is-weekend) { color: #f87171; }
 
 .mini-day-btn {
   position: relative;
@@ -239,7 +277,7 @@ function selectMonthIndex(monthIndex) {
   padding: 0;
   border: 0;
   background: transparent;
-  color: #334155;
+  color: var(--cz-text-body, #334155);
   font-size: 0.66rem;
   cursor: pointer;
 }
@@ -254,7 +292,7 @@ function selectMonthIndex(monthIndex) {
   border-radius: 999px;
 }
 
-.mini-day-btn:hover .mini-day-mark { background: #f1f5f9; }
+.mini-day-btn:hover .mini-day-mark { background: var(--cz-bg-muted, #f1f5f9); }
 .mini-day-btn:focus-visible { outline: none; }
 .mini-day-btn:focus-visible .mini-day-mark { outline: 2px solid #4f46e5; outline-offset: 1px; }
 .mini-day-btn.is-weekend { color: #dc2626; }
@@ -272,4 +310,25 @@ function selectMonthIndex(monthIndex) {
   transform: translateX(-50%);
 }
 .mini-day-btn.is-selected .mini-day-mark { border-color: #4f46e5; background: #4f46e5; color: #fff; font-weight: 700; }
+
+:global(.customize-dark .mini-day-btn.is-weekend) { color: #f87171; }
+:global(.customize-dark .mini-day-btn.is-holiday .mini-day-mark) {
+  border-color: #6c2838;
+  background: #351923;
+  color: #fca5a5;
+}
+:global(.customize-dark .mini-day-btn.is-selected .mini-day-mark) {
+  border-color: #6366f1;
+  background: #6366f1;
+  color: #fff;
+}
+:global(.customize-dark .mini-month-btn.p-button-outlined) {
+  border-color: #334155;
+  color: #cbd5e1;
+}
+:global(.customize-dark .mini-month-btn.p-button-outlined:hover) {
+  border-color: #475569;
+  background: #243247;
+  color: #f8fafc;
+}
 </style>

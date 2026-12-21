@@ -6,7 +6,9 @@ import InputIcon from 'primevue/inputicon'
 import InputText from 'primevue/inputtext'
 import SelectButton from 'primevue/selectbutton'
 import Tag from 'primevue/tag'
-import { staffAvatarStyle } from '../shared/scheduleData'
+import { createTranslator } from '../shared/customizeLocale.js'
+import { getLocalizedMeetingService, staffAvatarStyle } from '../shared/scheduleData.js'
+import { localizeSessionShortDate } from './evaluationSeedData.js'
 
 // === Props & Events ===
 const props = defineProps({
@@ -21,9 +23,48 @@ const props = defineProps({
 const emit = defineEmits(['update:activeTab', 'update:searchQuery', 'select'])
 const uid = useId()
 
+const t = createTranslator({
+  title: { th: 'รายการประชุมของฉัน', en: 'My Meetings', ja: '自分の会議一覧' },
+  subtitle: {
+    th: 'เลือกงานที่เสร็จสิ้นแล้วเพื่อส่งแบบประเมินให้ผู้จัดการ',
+    en: 'Select a completed session to submit feedback to the manager',
+    ja: '終了した会議を選択して管理者へ評価を送信します',
+  },
+  tabPending: { th: 'รอประเมิน ({count})', en: 'Pending ({count})', ja: '未評価 ({count})' },
+  tabEvaluated: { th: 'ประเมินแล้ว ({count})', en: 'Evaluated ({count})', ja: '評価済み ({count})' },
+  tabsAria: { th: 'แท็บสถานะการประเมิน', en: 'Evaluation status tabs', ja: '評価ステータスタブ' },
+  searchPlaceholder: {
+    th: 'ค้นหาหัวข้อประชุมหรือชื่อล่าม...',
+    en: 'Search meeting topic or interpreter...',
+    ja: '会議名または通訳者名で検索...',
+  },
+  searchAria: {
+    th: 'ค้นหาหัวข้อประชุมหรือชื่อล่าม',
+    en: 'Search meeting topic or interpreter',
+    ja: '会議名または通訳者名で検索',
+  },
+  pendingBadge: { th: 'รอประเมิน', en: 'Pending', ja: '未評価' },
+  interpreterLabel: { th: 'ล่าม: {name}', en: 'Interpreter: {name}', ja: '通訳: {name}' },
+  emptySearch: {
+    th: 'ไม่พบรายการประชุมที่ตรงกับคำค้นหา',
+    en: 'No meetings match your search',
+    ja: '条件に一致する会議が見つかりません',
+  },
+  hintRemaining: {
+    th: 'เหลือ {count} รายการที่รอการประเมิน',
+    en: '{count} meetings awaiting evaluation',
+    ja: '未評価の会議が残り {count} 件あります',
+  },
+  hintHistory: {
+    th: 'ดูประวัติและคะแนนย้อนหลังได้ในแท็บ "ประเมินแล้ว ({count})"',
+    en: 'View past scores in the "Evaluated ({count})" tab',
+    ja: '過去の履歴とスコアは「評価済み ({count})」タブで確認できます',
+  },
+})
+
 const tabOptions = computed(() => [
-  { id: 'pending', label: `รอประเมิน (${props.pendingCount})` },
-  { id: 'evaluated', label: `ประเมินแล้ว (${props.evaluatedCount})` },
+  { id: 'pending', label: t('tabPending', { count: props.pendingCount }) },
+  { id: 'evaluated', label: t('tabEvaluated', { count: props.evaluatedCount }) },
 ])
 
 function averageScoreFor(session) {
@@ -36,8 +77,8 @@ function averageScoreFor(session) {
 <template>
   <div class="evaluation-queue-panel queue-panel h-100 d-flex flex-column gap-3 p-3 p-xl-4">
     <div>
-      <h2 class="fw-bold mb-1" style="color: #0f172a; font-size: 1rem">รายการประชุมของฉัน</h2>
-      <p class="mb-0" style="color: #64748b; font-size: 0.75rem">เลือกงานที่เสร็จสิ้นแล้วเพื่อส่งแบบประเมินให้ผู้จัดการ</p>
+      <h2 class="queue-heading fw-bold mb-1" style="font-size: 1rem">{{ t('title') }}</h2>
+      <p class="queue-muted mb-0" style="font-size: 0.75rem">{{ t('subtitle') }}</p>
     </div>
 
     <SelectButton
@@ -48,7 +89,7 @@ function averageScoreFor(session) {
       :allow-empty="false"
       fluid
       class="queue-tabs"
-      aria-label="แท็บสถานะการประเมิน"
+      :aria-label="t('tabsAria')"
       @update:model-value="emit('update:activeTab', $event)"
     />
 
@@ -59,8 +100,8 @@ function averageScoreFor(session) {
         :model-value="searchQuery"
         type="search"
         fluid
-        placeholder="ค้นหาหัวข้อประชุมหรือชื่อล่าม..."
-        aria-label="ค้นหาหัวข้อประชุมหรือชื่อล่าม"
+        :placeholder="t('searchPlaceholder')"
+        :aria-label="t('searchAria')"
         @update:model-value="emit('update:searchQuery', $event)"
       />
     </IconField>
@@ -76,9 +117,11 @@ function averageScoreFor(session) {
         @click="emit('select', session.id)"
       >
         <div class="d-flex align-items-center justify-content-between gap-2">
-          <span class="fw-bold text-truncate" style="color: #0f172a; font-size: 0.84rem">{{ session.service }}</span>
+          <span class="queue-heading fw-bold text-truncate" style="font-size: 0.84rem">
+            {{ getLocalizedMeetingService(session.service) }}
+          </span>
           <Tag
-            :value="session.evaluated ? `${averageScoreFor(session)} / 5` : 'รอประเมิน'"
+            :value="session.evaluated ? `${averageScoreFor(session)} / 5` : t('pendingBadge')"
             class="status-pill px-3"
             :data-tone="session.evaluated ? 'available' : 'pending'"
             data-variant="soft"
@@ -93,53 +136,75 @@ function averageScoreFor(session) {
             class="staff-avatar"
             :style="{ ...staffAvatarStyle(session.staff, '1.5rem', '0.63rem'), '--avatar-ring': 'transparent' }"
           />
-          <span class="fw-medium text-truncate" style="color: #334155; font-size: 0.75rem">ล่าม: {{ session.staff.name }}</span>
+          <span class="queue-body fw-medium text-truncate" style="font-size: 0.75rem">
+            {{ t('interpreterLabel', { name: session.staff.name }) }}
+          </span>
         </div>
 
         <div class="d-flex align-items-center justify-content-between gap-2" style="font-size: 0.69rem">
-          <span class="text-truncate" style="color: #64748b">{{ session.shortDate }} · {{ session.timeRange }} · {{ session.room }}</span>
-          <span class="flex-shrink-0 fw-medium" style="color: #94a3b8">{{ session.code }}</span>
+          <span class="queue-muted text-truncate">
+            {{ localizeSessionShortDate(session) }} · {{ session.timeRange }} · {{ session.room }}
+          </span>
+          <span class="queue-subtle flex-shrink-0 fw-medium">{{ session.code }}</span>
         </div>
       </button>
 
-      <div v-if="!sessions.length" class="queue-hint text-center rounded-3 py-4" style="color: #64748b; font-size: 0.75rem">
-        ไม่พบรายการประชุมที่ตรงกับคำค้นหา
+      <div v-if="!sessions.length" class="queue-hint queue-muted text-center rounded-3 py-4" style="font-size: 0.75rem">
+        {{ t('emptySearch') }}
       </div>
     </div>
 
     <div class="queue-hint rounded-3 px-3 py-2">
-      <div class="fw-semibold" style="color: #334155; font-size: 0.72rem">เหลือ {{ pendingCount }} รายการที่รอการประเมิน</div>
-      <div style="color: #64748b; font-size: 0.69rem">
-        ดูประวัติและคะแนนย้อนหลังได้ในแท็บ "ประเมินแล้ว ({{ evaluatedCount }})"
+      <div class="queue-body fw-semibold" style="font-size: 0.72rem">
+        {{ t('hintRemaining', { count: pendingCount }) }}
+      </div>
+      <div class="queue-muted" style="font-size: 0.69rem">
+        {{ t('hintHistory', { count: evaluatedCount }) }}
       </div>
     </div>
   </div>
 </template>
 
 <style scoped>
-.queue-panel { border: 1px solid #e2e8f0; border-radius: 0.75rem; background: #fff; }
+.queue-panel { border: 1px solid var(--cz-border); border-radius: 0.75rem; background: var(--cz-bg); }
+.queue-heading { color: var(--cz-text); }
+.queue-body { color: var(--cz-text-body); }
+.queue-muted { color: var(--cz-text-muted); }
+.queue-subtle { color: var(--cz-text-subtle); }
 
-/* แท็บสลับรอประเมิน/ประเมินแล้ว: พื้น #f1f5f9 แท็บที่เลือกเป็นการ์ดสีขาว */
-.queue-tabs.p-selectbutton { gap: 0; padding: 0.25rem; border-radius: 0.5rem; background: #f1f5f9; }
+/* แท็บสลับรอประเมิน/ประเมินแล้ว */
+.queue-tabs.p-selectbutton { gap: 0; padding: 0.25rem; border-radius: 0.5rem; background: var(--cz-bg-muted); }
 .queue-tabs :deep(.p-togglebutton) {
   min-height: 1.75rem;
   padding: 0.25rem 0.75rem;
   border: 1px solid transparent;
   border-radius: 0.375rem !important;
   background: transparent;
-  color: #64748b;
+  color: var(--cz-text-muted);
   font-size: 0.75rem;
   font-weight: 500;
 }
 .queue-tabs :deep(.p-togglebutton-content) { padding: 0; background: transparent; box-shadow: none; }
-.queue-tabs :deep(.p-togglebutton-checked) { border-color: #e2e8f0; background: #fff; color: #4338ca; font-weight: 600; }
+.queue-tabs :deep(.p-togglebutton-checked) {
+  border-color: var(--cz-border);
+  background: var(--cz-bg);
+  color: var(--cz-accent-text);
+  font-weight: 600;
+}
 
-.queue-search :deep(.p-inputtext) { padding-block: 0.45rem; border-color: #e2e8f0; background: #f8fafc; font-size: 0.72rem; }
+.queue-search :deep(.p-inputtext) {
+  padding-block: 0.45rem;
+  border-color: var(--cz-border);
+  background: var(--cz-bg-subtle);
+  color: var(--cz-text);
+  font-size: 0.72rem;
+}
+.queue-search :deep(.p-inputicon) { color: var(--cz-text-muted); }
 
-.queue-card { border: 1px solid #e2e8f0; background: #fff; transition: border-color 0.15s, background-color 0.15s; }
-.queue-card:hover { border-color: #c7d2fe; }
-.queue-card.is-selected { border-color: #4f46e5; background: #eef2ff; }
-.queue-card:focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; }
+.queue-card { border: 1px solid var(--cz-border); background: var(--cz-bg); transition: border-color 0.15s, background-color 0.15s; }
+.queue-card:hover { border-color: var(--cz-accent-border); }
+.queue-card.is-selected { border-color: var(--p-primary-600, #4f46e5); background: var(--cz-accent-soft); }
+.queue-card:focus-visible { outline: 2px solid var(--p-primary-600, #4f46e5); outline-offset: 2px; }
 
-.queue-hint { border: 1px solid #e2e8f0; background: #f8fafc; }
+.queue-hint { border: 1px solid var(--cz-border); background: var(--cz-bg-subtle); }
 </style>

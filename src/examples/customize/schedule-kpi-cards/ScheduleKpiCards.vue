@@ -3,14 +3,21 @@ import { computed, ref, watch } from 'vue'
 import ProgressBar from 'primevue/progressbar'
 import SelectButton from 'primevue/selectbutton'
 import Tag from 'primevue/tag'
-import { defaultKpiPeriods } from './kpiSeedData'
+import { createTranslator, customizeLocale } from '../shared/customizeLocale'
+import { defaultKpiPeriods, getLocalizedKpiPeriods } from './kpiSeedData'
 import '../shared/tokens.css'
+
+const t = createTranslator({
+  sectionAria: { th: 'สรุปสถิติการจองล่าม', en: 'Interpreter booking KPI summary', ja: '通訳予約KPIサマリー' },
+  heading: { th: 'ภาพรวมตัวเลขสำคัญ', en: 'Key metrics overview', ja: '主要指標サマリー' },
+  periodSwitchAria: { th: 'ช่วงเวลาสถิติ', en: 'Metrics period', ja: '集計期間' },
+})
 
 // === Props & สถานะช่วงเวลา ===
 const props = defineProps({
   /** ข้อมูลตัวชี้วัดแยกตามช่วงเวลา */
   periods: { type: Array, default: () => defaultKpiPeriods },
-  /** ช่วงเวลาเริ่มต้นที่เลือก ('day' | 'week' | 'month' | 'management') */
+  /** ช่วงเวลาเริ่มต้นที่เลือก ('day' | 'week' | 'month' | 'manage') */
   initialPeriod: { type: String, default: 'day' },
   /** ควบคุมช่วงเวลาจากภายนอก (ใช้เมื่อฝังร่วมกับหน้าปฏิทิน) */
   period: { type: String, default: '' },
@@ -25,14 +32,16 @@ watch(() => props.period, value => {
   if (value && value !== selectedPeriod.value) selectedPeriod.value = value
 })
 watch(selectedPeriod, value => emit('change', value))
-const metrics = computed(() => props.periods.find(item => item.id === selectedPeriod.value) ?? props.periods[0])
 
-// โทนสีของ pill และกล่องไอคอนตามแบบ (พื้น soft + ตัวอักษรเข้ม)
+const localizedPeriods = computed(() => getLocalizedKpiPeriods(props.periods, customizeLocale.value))
+const metrics = computed(() => localizedPeriods.value.find(item => item.id === selectedPeriod.value) ?? localizedPeriods.value[0])
+
+// โทนสีของ pill และกล่องไอคอนตามแบบ (รองรับทั้งโหมดสว่างและโหมดมืดผ่าน data-kpi-tone)
 const pillTones = {
-  green: { '--pill-fill': '#f0fdf4', '--pill-text': '#15803d' },
-  neutral: { '--pill-fill': '#f1f5f9', '--pill-text': '#475569' },
-  indigo: { '--pill-fill': '#eef2ff', '--pill-text': '#4338ca' },
-  amber: { '--pill-fill': '#fffbeb', '--pill-text': '#b45309' },
+  green: 'green',
+  neutral: 'neutral',
+  indigo: 'indigo',
+  amber: 'amber',
 }
 
 const cards = computed(() => {
@@ -45,7 +54,7 @@ const cards = computed(() => {
       pill: m.bookingBadge,
       pillTone: pillTones[m.bookingBadgeTone] || pillTones.neutral,
       icon: 'bi-calendar-event',
-      iconTone: { background: '#eef2ff', color: '#4338ca' },
+      iconTone: 'indigo',
       note: m.bookingSub,
     },
     {
@@ -55,7 +64,7 @@ const cards = computed(() => {
       pill: m.utilBadge,
       pillTone: pillTones.indigo,
       icon: 'bi-lightning-charge',
-      iconTone: { background: '#f0fdf4', color: '#16a34a' },
+      iconTone: 'green',
       progress: m.utilization,
     },
     {
@@ -65,7 +74,7 @@ const cards = computed(() => {
       pill: m.hoursBadge,
       pillTone: pillTones.green,
       icon: 'bi-clock',
-      iconTone: { background: '#f1f5f9', color: '#475569' },
+      iconTone: 'neutral',
       note: m.avgText,
     },
     {
@@ -75,7 +84,7 @@ const cards = computed(() => {
       pill: m.pendingBadge,
       pillTone: pillTones.amber,
       icon: 'bi-hourglass-split',
-      iconTone: { background: '#fffbeb', color: '#d97706' },
+      iconTone: 'amber',
       note: m.pendingSub,
     },
   ]
@@ -90,18 +99,18 @@ const progressPt = computed(() => (
 </script>
 
 <template>
-  <section class="schedule-kpi-section indigo-theme w-100" aria-label="สรุปสถิติการจองล่าม">
+  <section class="schedule-kpi-section indigo-theme w-100" :aria-label="t('sectionAria')">
     <div v-if="showPeriodSwitch" class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
-      <span class="fw-semibold" style="color: #64748b; font-size: 0.75rem">ภาพรวมตัวเลขสำคัญ</span>
+      <span class="kpi-heading fw-semibold">{{ t('heading') }}</span>
       <SelectButton
         v-model="selectedPeriod"
-        :options="periods"
+        :options="localizedPeriods"
         option-label="label"
         option-value="id"
         :allow-empty="false"
         size="small"
         class="view-switch"
-        aria-label="ช่วงเวลาสถิติ"
+        :aria-label="t('periodSwitchAria')"
       />
     </div>
 
@@ -110,13 +119,13 @@ const progressPt = computed(() => (
         <div class="kpi-card h-100 bg-white rounded-3 px-3 py-3">
           <div class="d-flex align-items-start justify-content-between gap-2">
             <div class="min-w-0">
-              <div style="color: #64748b; font-size: 0.75rem; font-weight: 500">{{ card.title }}</div>
+              <div class="kpi-title">{{ card.title }}</div>
               <div class="d-flex align-items-center flex-wrap gap-2 mt-2">
-                <span class="fw-bold lh-1" style="color: #0f172a; font-size: 1.375rem">{{ card.value }}</span>
-                <Tag :value="card.pill" class="status-pill kpi-pill" data-dot="false" :style="card.pillTone" />
+                <span class="kpi-value fw-bold lh-1">{{ card.value }}</span>
+                <Tag :value="card.pill" class="status-pill kpi-pill" data-dot="false" :data-kpi-tone="card.pillTone" />
               </div>
             </div>
-            <span class="kpi-icon d-inline-flex align-items-center justify-content-center rounded-2 flex-shrink-0" :style="card.iconTone" aria-hidden="true">
+            <span class="kpi-icon d-inline-flex align-items-center justify-content-center rounded-2 flex-shrink-0" :data-kpi-tone="card.iconTone" aria-hidden="true">
               <i class="bi" :class="card.icon"></i>
             </span>
           </div>
@@ -129,7 +138,7 @@ const progressPt = computed(() => (
             style="height: 0.44rem"
             :aria-label="`${card.title} ${card.progress}%`"
           />
-          <div v-else class="mt-2" style="color: #64748b; font-size: 0.75rem">{{ card.note }}</div>
+          <div v-else class="kpi-note mt-2">{{ card.note }}</div>
         </div>
       </div>
     </div>
@@ -137,7 +146,32 @@ const progressPt = computed(() => (
 </template>
 
 <style scoped>
-.kpi-card { border: 1px solid #e2e8f0; }
+.kpi-card { border: 1px solid var(--cz-border, #e2e8f0); background: var(--cz-bg, #fff); }
+.kpi-heading { color: var(--cz-text-muted, #64748b); font-size: 0.75rem; }
+.kpi-title { color: var(--cz-text-muted, #64748b); font-size: 0.75rem; font-weight: 500; }
+.kpi-value { color: var(--cz-text, #0f172a); font-size: 1.375rem; }
+.kpi-note { color: var(--cz-text-muted, #64748b); font-size: 0.75rem; }
 .kpi-icon { width: 2rem; height: 2rem; }
 .kpi-pill.p-tag { border-color: transparent; border-radius: 0.375rem; }
+
+/* โทนสี pill และกล่องไอคอน (สว่าง) */
+.kpi-pill[data-kpi-tone='green'] { --pill-fill: #f0fdf4; --pill-text: #15803d; }
+.kpi-pill[data-kpi-tone='neutral'] { --pill-fill: #f1f5f9; --pill-text: #475569; }
+.kpi-pill[data-kpi-tone='indigo'] { --pill-fill: #eef2ff; --pill-text: #4338ca; }
+.kpi-pill[data-kpi-tone='amber'] { --pill-fill: #fffbeb; --pill-text: #b45309; }
+.kpi-icon[data-kpi-tone='indigo'] { background: #eef2ff; color: #4338ca; }
+.kpi-icon[data-kpi-tone='green'] { background: #f0fdf4; color: #16a34a; }
+.kpi-icon[data-kpi-tone='neutral'] { background: #f1f5f9; color: #475569; }
+.kpi-icon[data-kpi-tone='amber'] { background: #fffbeb; color: #d97706; }
+
+/* โทนสี pill และกล่องไอคอน (โหมดมืด .customize-dark) */
+:global(.customize-dark .kpi-pill[data-kpi-tone='green']) { --pill-fill: #112d25; --pill-text: #6ee7b7; }
+:global(.customize-dark .kpi-pill[data-kpi-tone='neutral']) { --pill-fill: #1e293b; --pill-text: #cbd5e1; }
+:global(.customize-dark .kpi-pill[data-kpi-tone='indigo']) { --pill-fill: #262b52; --pill-text: #c7d2fe; }
+:global(.customize-dark .kpi-pill[data-kpi-tone='amber']) { --pill-fill: #322714; --pill-text: #fcd34d; }
+:global(.customize-dark .kpi-icon[data-kpi-tone='indigo']) { background: #262b52; color: #a5b4fc; }
+:global(.customize-dark .kpi-icon[data-kpi-tone='green']) { background: #112d25; color: #34d399; }
+:global(.customize-dark .kpi-icon[data-kpi-tone='neutral']) { background: #1e293b; color: #94a3b8; }
+:global(.customize-dark .kpi-icon[data-kpi-tone='amber']) { background: #322714; color: #fbbf24; }
+:global(.customize-dark .kpi-progress) { background: #263348; }
 </style>

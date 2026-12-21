@@ -8,7 +8,8 @@ import ColumnGroup from 'primevue/columngroup'
 import DataTable from 'primevue/datatable'
 import ProgressBar from 'primevue/progressbar'
 import Row from 'primevue/row'
-import { toneMeta } from './reportMetrics'
+import { createTranslator } from '../shared/customizeLocale.js'
+import { toneMeta } from './reportMetrics.js'
 
 // === Props ===
 // table: { title, subtitle, tag, columns, rows, footer } จาก buildReport()
@@ -17,6 +18,10 @@ const props = defineProps({
 })
 
 const emit = defineEmits(['manage-person'])
+
+const t = createTranslator({
+  ratioAria: { th: 'สัดส่วน {value}', en: 'Share {value}', ja: '比率 {value}' },
+})
 
 const footerColumns = computed(() => props.table.columns.slice(props.table.footer.span))
 
@@ -103,7 +108,7 @@ const columnPt = (align) => ({
 
               <div v-else-if="cell.kind === 'ratio'" class="report-ratio">
                 <div class="fw-semibold text-body-secondary mb-1" style="font-size: 0.66rem">{{ cell.text }}</div>
-                <ProgressBar :value="cell.value" :show-value="false" :pt="ratioPt(cell.tone)" style="height: 0.375rem" :aria-label="`สัดส่วน ${cell.text}`" />
+                <ProgressBar :value="cell.value" :show-value="false" :pt="ratioPt(cell.tone)" style="height: 0.375rem" :aria-label="t('ratioAria', { value: cell.text })" />
               </div>
 
               <span

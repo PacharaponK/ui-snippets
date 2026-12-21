@@ -6,7 +6,41 @@ import AppointmentCalendar from '../appointment-calendar/AppointmentCalendar.vue
 import MiniCalendar from '../mini-calendar/MiniCalendar.vue'
 import ScheduleFilterPanel from '../schedule-filter-panel/ScheduleFilterPanel.vue'
 import ScheduleKpiCards from '../schedule-kpi-cards/ScheduleKpiCards.vue'
+import { createTranslator } from '../shared/customizeLocale'
 import { staff, statusItems } from '../shared/scheduleData'
+
+const t = createTranslator({
+  pageAria: {
+    th: 'หน้าตารางนัดหมายล่าม',
+    en: 'Interpreter schedule page',
+    ja: '通訳スケジュールページ',
+  },
+  sidebarLabel: {
+    th: 'ปฏิทิน & ตัวกรอง',
+    en: 'Calendar & Filters',
+    ja: 'カレンダー・フィルター',
+  },
+  sidebarAria: {
+    th: 'ปฏิทินย่อและตัวกรอง',
+    en: 'Mini calendar and filters',
+    ja: 'ミニカレンダーとフィルター',
+  },
+  showSidebar: {
+    th: 'แสดงแถบปฏิทินและตัวกรอง',
+    en: 'Show calendar & filters sidebar',
+    ja: 'カレンダーとフィルターを表示',
+  },
+  hideSidebarAria: {
+    th: 'ซ่อนแถบปฏิทินและตัวกรอง',
+    en: 'Hide calendar & filters sidebar',
+    ja: 'カレンダーとフィルターを非表示',
+  },
+  hideSidebarTitle: {
+    th: 'ซ่อนแถบด้านซ้าย',
+    en: 'Hide left sidebar',
+    ja: '左サイドバーを隠す',
+  },
+})
 
 // === Props ===
 const props = defineProps({
@@ -63,7 +97,7 @@ function toggleSidebar() {
 </script>
 
 <template>
-  <section class="interpreter-schedule-page d-grid gap-3 w-100" aria-label="หน้าตารางนัดหมายล่าม">
+  <section class="interpreter-schedule-page d-grid gap-3 w-100" :aria-label="t('pageAria')">
     <div v-if="showKpiRow" class="schedule-page-kpi">
       <ScheduleKpiCards :period="kpiPeriod" :show-period-switch="false" />
     </div>
@@ -75,24 +109,24 @@ function toggleSidebar() {
           text
           size="small"
           class="schedule-rail-expand-btn"
-          aria-label="แสดงแถบปฏิทินและตัวกรอง"
+          :aria-label="t('showSidebar')"
           :aria-expanded="sidebarOpen"
-          title="แสดงแถบปฏิทินและตัวกรอง"
+          :title="t('showSidebar')"
           @click="toggleSidebar"
         >
           <span class="position-relative d-inline-flex align-items-center justify-content-center">
             <i class="bi bi-layout-sidebar" aria-hidden="true"></i>
             <Badge v-if="activeFilterCount" :value="activeFilterCount" class="schedule-rail-badge" />
           </span>
-          <span class="schedule-rail-label">ปฏิทิน &amp; ตัวกรอง</span>
+          <span class="schedule-rail-label">{{ t('sidebarLabel') }}</span>
         </Button>
       </div>
 
-      <aside v-show="sidebarOpen" class="schedule-page-sidebar" aria-label="ปฏิทินย่อและตัวกรอง">
+      <aside v-show="sidebarOpen" class="schedule-page-sidebar" :aria-label="t('sidebarAria')">
         <div class="schedule-sidebar-header d-flex align-items-center justify-content-between gap-2 px-2 py-1">
           <span class="schedule-sidebar-title d-inline-flex align-items-center gap-1">
             <i class="bi bi-sliders2" aria-hidden="true"></i>
-            <span>ปฏิทิน &amp; ตัวกรอง</span>
+            <span>{{ t('sidebarLabel') }}</span>
             <Badge v-if="activeFilterCount" :value="activeFilterCount" severity="contrast" class="schedule-header-badge" />
           </span>
           <Button
@@ -101,9 +135,9 @@ function toggleSidebar() {
             rounded
             size="small"
             class="schedule-sidebar-toggle"
-            aria-label="ซ่อนแถบปฏิทินและตัวกรอง"
+            :aria-label="t('hideSidebarAria')"
             :aria-expanded="sidebarOpen"
-            title="ซ่อนแถบด้านซ้าย"
+            :title="t('hideSidebarTitle')"
             @click="toggleSidebar"
           >
             <template #icon><i class="bi bi-layout-sidebar-inset" aria-hidden="true"></i></template>
@@ -166,13 +200,13 @@ function toggleSidebar() {
 }
 
 .schedule-sidebar-header {
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--cz-border, #e2e8f0);
   border-radius: 0.65rem;
-  background: #fff;
+  background: var(--cz-bg, #fff);
 }
 
 .schedule-sidebar-title {
-  color: #334155;
+  color: var(--cz-text-body, #334155);
   font-size: 0.72rem;
   font-weight: 650;
 }
@@ -182,16 +216,20 @@ function toggleSidebar() {
   font-size: 0.76rem;
 }
 
+:global(.customize-dark .schedule-sidebar-title .bi) {
+  color: #a5b4fc;
+}
+
 .schedule-sidebar-toggle.p-button {
   width: 1.75rem;
   height: 1.75rem;
   padding: 0;
-  color: #64748b;
+  color: var(--cz-text-muted, #64748b);
 }
 
 .schedule-sidebar-toggle.p-button:hover {
-  background: #eef2ff;
-  color: #4338ca;
+  background: var(--cz-accent-soft, #eef2ff);
+  color: var(--cz-accent-text, #4338ca);
 }
 
 .schedule-header-badge.p-badge {
@@ -215,18 +253,24 @@ function toggleSidebar() {
   width: 100%;
   min-height: 2.25rem;
   padding: 0.4rem 0.7rem;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--cz-border, #e2e8f0);
   border-radius: 0.65rem;
-  background: #fff;
-  color: #334155;
+  background: var(--cz-bg, #fff);
+  color: var(--cz-text-body, #334155);
   font-size: 0.74rem;
   font-weight: 620;
 }
 
 .schedule-rail-expand-btn.p-button:hover {
-  border-color: #c7d2fe;
-  background: #eef2ff;
-  color: #4338ca;
+  border-color: var(--cz-accent-border, #c7d2fe);
+  background: var(--cz-accent-soft, #eef2ff);
+  color: var(--cz-accent-text, #4338ca);
+}
+
+:global(.customize-dark .schedule-rail-expand-btn.p-button:hover) {
+  border-color: var(--cz-accent-border) !important;
+  background: var(--cz-accent-soft) !important;
+  color: var(--cz-accent-text) !important;
 }
 
 .schedule-rail-expand-btn .bi {

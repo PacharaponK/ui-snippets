@@ -1,10 +1,11 @@
 <script setup>
-import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { use, init } from 'echarts/core'
 import { BarChart } from 'echarts/charts'
 import { GridComponent, MarkLineComponent, TooltipComponent } from 'echarts/components'
 import { SVGRenderer } from 'echarts/renderers'
-import { resolveChartPalette } from './reportChartOptions'
+import { customizeLocale, customizeTheme } from '../shared/customizeLocale.js'
+import { resolveChartPalette } from './reportChartOptions.js'
 
 // === ลงทะเบียนเฉพาะส่วนที่ใช้ (tree-shaking) ===
 use([BarChart, GridComponent, MarkLineComponent, TooltipComponent, SVGRenderer])
@@ -22,7 +23,7 @@ let chart = null
 let resizeObserver = null
 
 function render() {
-  if (!chart) return
+  if (!chart || !chartEl.value) return
   chart.setOption(props.buildOption(resolveChartPalette(chartEl.value)), { notMerge: true })
 }
 
@@ -33,7 +34,10 @@ onMounted(() => {
   resizeObserver.observe(chartEl.value)
 })
 
-watch(() => props.buildOption, render)
+watch([() => props.buildOption, customizeTheme, customizeLocale], async () => {
+  await nextTick()
+  render()
+})
 
 onBeforeUnmount(() => {
   resizeObserver?.disconnect()

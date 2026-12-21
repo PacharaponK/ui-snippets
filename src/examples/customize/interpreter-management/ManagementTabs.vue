@@ -3,6 +3,25 @@ import Button from 'primevue/button'
 import Tab from 'primevue/tab'
 import TabList from 'primevue/tablist'
 import Tabs from 'primevue/tabs'
+import { createTranslator } from '../shared/customizeLocale'
+
+const t = createTranslator({
+  tabsAria: {
+    th: 'หมวดหมู่การจัดการล่าม',
+    en: 'Interpreter management categories',
+    ja: '通訳管理カテゴリ',
+  },
+  btnShift: {
+    th: 'ตั้งค่า OT / Flex / ลา',
+    en: 'Manage OT / Flex / Leave',
+    ja: '残業・フレックス・休暇設定',
+  },
+  btnAdd: {
+    th: '+ เพิ่มล่ามใหม่',
+    en: '+ Add Interpreter',
+    ja: '+ 通訳を追加',
+  },
+})
 
 // === Props & Events ===
 defineProps({
@@ -17,21 +36,21 @@ const emit = defineEmits(['update:activeTab', 'open-shift', 'open-add'])
   <!-- หัวการ์ด: แท็บแบบขีดเส้นใต้ + ปุ่มตั้งค่า OT/Flex/ลา และเพิ่มล่าม -->
   <div class="management-toolbar management-tabs d-flex align-items-center justify-content-between flex-wrap gap-2">
     <Tabs :value="activeTab" class="management-tablist-wrap min-w-0" @update:value="emit('update:activeTab', $event)">
-      <TabList aria-label="หมวดหมู่การจัดการล่าม">
+      <TabList :aria-label="t('tabsAria')">
         <Tab v-for="tab in tabs" :key="tab.value" :value="tab.value">{{ tab.label }} {{ tab.count }}</Tab>
       </TabList>
     </Tabs>
 
     <div class="d-flex flex-wrap align-items-center gap-2 px-3 py-2">
-      <Button size="small" class="btn-plain px-3 px-sm-4" label="ตั้งค่า OT / Flex / ลา" @click="emit('open-shift')" />
-      <Button size="small" class="px-3 px-sm-4" label="+ เพิ่มล่ามใหม่" @click="emit('open-add')" />
+      <Button size="small" class="btn-plain px-3 px-sm-4" :label="t('btnShift')" @click="emit('open-shift')" />
+      <Button size="small" class="px-3 px-sm-4" :label="t('btnAdd')" @click="emit('open-add')" />
     </div>
   </div>
 </template>
 
 <style scoped>
 .management-tabs {
-  border-bottom: 1px solid #e2e8f0;
+  border-bottom: 1px solid var(--cz-border, #e2e8f0);
   min-width: 0;
 }
 
@@ -45,13 +64,13 @@ const emit = defineEmits(['update:activeTab', 'open-shift', 'open-add'])
   min-width: 6.5rem;
   padding: 0.9rem 1.25rem;
   border: 0;
-  color: #64748b;
+  color: var(--cz-text-muted, #64748b);
   font-size: 0.8rem;
   font-weight: 500;
   white-space: nowrap;
 }
-.management-tabs :deep(.p-tab-active) { color: #4f46e5; font-weight: 600; }
-.management-tabs :deep(.p-tablist-active-bar) { bottom: 0; height: 2px; background: #4f46e5; }
+.management-tabs :deep(.p-tab-active) { color: var(--bs-primary, #4f46e5); font-weight: 600; }
+.management-tabs :deep(.p-tablist-active-bar) { bottom: 0; height: 2px; background: var(--bs-primary, #4f46e5); }
 .management-tabs :deep(.p-button) { font-size: 0.75rem; font-weight: 600; border-radius: 0.375rem; }
 
 @media (max-width: 575.98px) {

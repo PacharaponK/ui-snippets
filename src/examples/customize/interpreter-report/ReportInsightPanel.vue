@@ -1,15 +1,21 @@
 <script setup>
 import { computed } from 'vue'
 import Card from 'primevue/card'
+import { createTranslator } from '../shared/customizeLocale.js'
 import ReportChart from './ReportChart.vue'
 import ReportMarkLegend from './ReportMarkLegend.vue'
-import { buildColumnOption } from './reportChartOptions'
-import { toneMeta } from './reportMetrics'
+import { buildColumnOption } from './reportChartOptions.js'
+import { toneMeta } from './reportMetrics.js'
 
 // === Props ===
 // insight.kind: 'distribution' (รายวัน) · 'weekdays' (รายสัปดาห์) · 'columns' (รายเดือน / ทั้งหมด)
 const props = defineProps({
   insight: { type: Object, required: true },
+})
+
+const t = createTranslator({
+  segmentLabel: { th: '{percent}% ({count} คน)', en: '{percent}% ({count} staff)', ja: '{percent}% ({count}名)' },
+  groupCount: { th: '{count} คน · {percent}%', en: '{count} staff · {percent}%', ja: '{count}名 · {percent}%' },
 })
 
 const columnOption = computed(() => {
@@ -38,7 +44,7 @@ const segments = computed(() => (props.insight.groups || []).filter((group) => g
             :class="toneMeta[segment.tone].className"
             :style="{ flex: `${segment.count} 1 0`, fontSize: '0.7rem' }"
           >
-            {{ segment.percent }}% ({{ segment.count }} คน)
+            {{ t('segmentLabel', { percent: segment.percent, count: segment.count }) }}
           </div>
         </div>
 
@@ -46,7 +52,7 @@ const segments = computed(() => (props.insight.groups || []).filter((group) => g
           <div v-for="group in insight.groups" :key="group.tone" class="col">
             <div class="h-100 border rounded-3 p-3" :class="toneMeta[group.tone].className">
               <div class="small fw-bold">{{ group.title }}</div>
-              <div class="fs-5 fw-bold text-body-emphasis my-1">{{ group.count }} คน · {{ group.percent }}%</div>
+              <div class="fs-5 fw-bold text-body-emphasis my-1">{{ t('groupCount', { count: group.count, percent: group.percent }) }}</div>
               <div class="fw-semibold" style="font-size: 0.7rem">{{ group.caption }}</div>
               <hr class="my-2 opacity-100" style="border-color: var(--bs-border-color)" />
               <div class="text-body-secondary" style="font-size: 0.7rem">{{ group.names }}</div>
@@ -63,7 +69,7 @@ const segments = computed(() => (props.insight.groups || []).filter((group) => g
         <div class="col-sm-5 d-grid gap-2">
           <div v-for="group in insight.groups" :key="group.tone" class="border rounded-3 p-2" :class="toneMeta[group.tone].className">
             <div class="fw-bold" style="font-size: 0.7rem">{{ group.title }}</div>
-            <div class="fs-5 fw-bold text-body-emphasis">{{ group.count }} คน · {{ group.percent }}%</div>
+            <div class="fs-5 fw-bold text-body-emphasis">{{ t('groupCount', { count: group.count, percent: group.percent }) }}</div>
             <div class="text-body-secondary" style="font-size: 0.66rem">{{ group.names }}</div>
           </div>
         </div>

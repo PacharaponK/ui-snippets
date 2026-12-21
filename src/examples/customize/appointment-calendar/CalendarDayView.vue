@@ -1,8 +1,9 @@
 <script setup>
 import { computed } from 'vue'
 import Avatar from 'primevue/avatar'
+import { createTranslator } from '../shared/customizeLocale'
 import { formatRange, formatTime } from '../shared/dateUtils'
-import { avatarColorFor, initialsFor, staffAvatarStyle } from '../shared/scheduleData'
+import { avatarColorFor, getStatusLabel, initialsFor, staffAvatarStyle } from '../shared/scheduleData'
 import { hourMarks, slotMinutes, slots } from './calendarSeedData'
 import {
   dailyHoursTone,
@@ -12,11 +13,57 @@ import {
   formatHoursShort,
   isElapsedFull,
   isElapsedPartial,
+  localizeCalendarText,
   lunchSegmentsFor,
   offShiftBandsFor,
   openSlotsFor,
   rowAt,
 } from './scheduleLayout'
+
+const t = createTranslator({
+  regionAria: { th: 'ตารางจองล่ามรายวัน', en: 'Daily interpreter schedule', ja: '日別通訳スケジュール' },
+  timeCorner: { th: 'เวลา', en: 'Time', ja: '時間' },
+  leave: { th: 'ลางาน', en: 'On Leave', ja: '休暇' },
+  leaveAllDay: { th: 'ลางานทั้งวัน', en: 'On Leave All Day', ja: '終日休暇' },
+  unavailable: { th: 'ไม่พร้อมให้บริการ', en: 'Unavailable', ja: '対応不可' },
+  lunchBreak: {
+    th: 'ปิดช่วงเวลา · พักเที่ยง 12:00 – 13:00',
+    en: 'Blocked · Lunch Break 12:00 – 13:00',
+    ja: 'ブロック · 昼休憩 12:00 – 13:00',
+  },
+  bookSlotAria: {
+    th: 'จองล่าม {name} เวลา {time}',
+    en: 'Book {name} at {time}',
+    ja: '{name}を{time}に予約',
+  },
+  previousSlot: { th: 'ตำแหน่งเดิม', en: 'Previous slot', ja: '移動前' },
+  busyAria: { th: 'ไม่ว่าง {range}', en: 'Busy {range}', ja: '予定あり {range}' },
+  busyOt: { th: 'ไม่ว่าง (OT)', en: 'Busy (OT)', ja: '予定あり (OT)' },
+  busy: { th: 'ไม่ว่าง', en: 'Busy', ja: '予定あり' },
+  movedFrom: { th: 'จาก {name}', en: 'From {name}', ja: '{name}から' },
+  justMoved: { th: 'ย้ายมาใหม่', en: 'Moved', ja: '移動済み' },
+  hoursSummaryAria: { th: 'รวมชั่วโมงปฏิบัติงานวันนี้', en: 'Total working hours today', ja: '本日の合計稼働時間' },
+  totalHoursLine1: { th: 'รวม ชม.', en: 'Total', ja: '合計' },
+  totalHoursLine2: { th: 'วันนี้', en: 'Today', ja: '本日' },
+  legendAria: { th: 'สถานะการจอง', en: 'Booking status legend', ja: '予約ステータス凡例' },
+  elapsed: { th: 'เวลาที่ผ่านมา', en: 'Elapsed', ja: '経過時間' },
+  ownQueue: { th: 'คิวของคุณ', en: 'Your Bookings', ja: 'あなたの予約' },
+  hintPreview: {
+    th: 'พรีวิวก่อนบันทึก · ตรวจสอบรายการย้ายแล้วกดบันทึกหรือยกเลิกด้านบน',
+    en: 'Preview before saving · Review moved bookings, then save or discard above',
+    ja: '保存前プレビュー · 移動内容を確認し、上部から保存または破棄してください',
+  },
+  hintCustomer: {
+    th: 'คลิกช่วงเวลาว่างเพื่อจองล่าม · คลิกคิวของคุณเพื่อดูหรือแก้ไข',
+    en: 'Click an open slot to book an interpreter · Click your booking to view or edit',
+    ja: '空き枠をクリックして予約 · 自分の予約をクリックして詳細確認・編集',
+  },
+  hintManager: {
+    th: 'คลิกช่องว่างเพื่อจองล่าม · ลากการ์ดเพื่อย้ายล่ามหรือเวลา (คำนวณ ชม. อัตโนมัติ)',
+    en: 'Click an open slot to book · Drag a card to reassign interpreter or time (auto-recalculates hours)',
+    ja: '空き枠をクリックして予約 · カードをドラッグして担当者や時間を変更（稼働時間を自動計算）',
+  },
+})
 
 // === Props & Events ===
 const props = defineProps({
@@ -56,7 +103,7 @@ function displayStatus(entry) {
 
 // หัวคอลัมน์แสดงคำอธิบายเฉพาะกรณีพิเศษ: ลางาน, กะ Flex หรือ OT วันนี้
 function staffSubtitle(person) {
-  if (person.onLeave) return { text: 'ลางาน', color: '#64748b' }
+  if (person.onLeave) return { text: t('leave'), color: 'var(--cz-text-muted)' }
   if (person.shiftType === 'flex') return { text: person.shiftLabel.replace(/\s*–\s*/, '–'), color: '#0284c7' }
   if (person.isToday && person.otInfo) return { text: 'OT 18:00', color: 'var(--ot-solid)' }
   return null
@@ -87,16 +134,16 @@ function percentText(person) {
 }
 
 const footerHint = computed(() => {
-  if (props.previewOverlay.active) return 'พรีวิวก่อนบันทึก · ตรวจสอบรายการย้ายแล้วกดบันทึกหรือยกเลิกด้านบน'
-  if (props.roleMode === 'customer') return 'คลิกช่วงเวลาว่างเพื่อจองล่าม · คลิกคิวของคุณเพื่อดูหรือแก้ไข'
-  return 'คลิกช่องว่างเพื่อจองล่าม · ลากการ์ดเพื่อย้ายล่ามหรือเวลา (คำนวณ ชม. อัตโนมัติ)'
+  if (props.previewOverlay.active) return t('hintPreview')
+  if (props.roleMode === 'customer') return t('hintCustomer')
+  return t('hintManager')
 })
 </script>
 
 <template>
-  <div class="schedule-scroll" role="region" aria-label="ตารางจองล่ามรายวัน" tabindex="0">
+  <div class="schedule-scroll" role="region" :aria-label="t('regionAria')" tabindex="0">
     <div class="schedule-grid" :style="{ '--staff-count': staffSchedule.length, '--slot-count': slots }">
-      <div class="schedule-corner bg-body-tertiary text-body-secondary fw-semibold" aria-hidden="true">เวลา</div>
+      <div class="schedule-corner bg-body-tertiary text-body-secondary fw-semibold" aria-hidden="true">{{ t('timeCorner') }}</div>
       <div v-for="person in staffSchedule" :key="person.id" class="staff-heading bg-body-tertiary">
         <Avatar
           :label="person.initials"
@@ -106,7 +153,7 @@ const footerHint = computed(() => {
           aria-hidden="true"
         />
         <div class="min-w-0">
-          <div class="text-truncate fw-semibold" style="font-size: 0.75rem; color: #0f172a">{{ person.name }}</div>
+          <div class="text-truncate fw-semibold" style="font-size: 0.75rem; color: var(--cz-text)">{{ person.name }}</div>
           <div v-if="staffSubtitle(person)" class="text-nowrap" style="font-size: 0.63rem" :style="{ color: staffSubtitle(person).color }">
             {{ staffSubtitle(person).text }}
           </div>
@@ -139,9 +186,9 @@ const footerHint = computed(() => {
         class="lunch-break-band d-flex align-items-center justify-content-center"
         :style="{ gridColumn: `${segment.start + 2} / span ${segment.span}` }"
       >
-        <span v-if="segment.showLabel" class="d-inline-flex align-items-center gap-2 px-3 py-1 border rounded-pill bg-white shadow-sm fw-semibold" style="font-size: 0.72rem">
+        <span v-if="segment.showLabel" class="d-inline-flex align-items-center gap-2 px-3 py-1 border rounded-pill bg-white shadow-sm fw-semibold" style="font-size: 0.72rem; color: var(--cz-text)">
           <span class="rounded-circle bg-secondary" style="width: 0.4rem; height: 0.4rem"></span>
-          ปิดช่วงเวลา · พักเที่ยง 12:00 – 13:00
+          {{ t('lunchBreak') }}
         </span>
       </div>
 
@@ -171,10 +218,10 @@ const footerHint = computed(() => {
           :style="{ gridRow: `1 / ${slots + 1}` }"
         >
           <span v-if="roleMode === 'customer'" class="leave-badge leave-badge-customer rounded-2 px-2 py-1 text-nowrap">
-            <span class="d-block fw-semibold" style="color: #dc2626; font-size: 0.66rem">ลางานทั้งวัน</span>
-            <span class="d-block" style="color: #991b1b; font-size: 0.6rem">ไม่พร้อมให้บริการ</span>
+            <span class="leave-customer-title d-block fw-semibold">{{ t('leaveAllDay') }}</span>
+            <span class="leave-customer-sub d-block">{{ t('unavailable') }}</span>
           </span>
-          <span v-else class="leave-badge rounded-pill px-3 py-1 text-nowrap" style="color: #475569; font-size: 0.69rem">ลางาน</span>
+          <span v-else class="leave-badge rounded-pill px-3 py-1 text-nowrap" style="color: var(--cz-text-body); font-size: 0.69rem">{{ t('leave') }}</span>
         </div>
 
         <template v-else>
@@ -185,7 +232,7 @@ const footerHint = computed(() => {
             class="open-slot-target"
             :class="{ 'is-drag-over': dragHoverTarget === `${person.id}-${slotStart}` }"
             :style="{ gridRow: `${rowAt(slotStart)} / ${rowAt(slotStart + slotMinutes)}` }"
-            :aria-label="`จองล่าม ${person.name} เวลา ${formatTime(slotStart)}`"
+            :aria-label="t('bookSlotAria', { name: person.name, time: formatTime(slotStart) })"
             @click="emit('select-slot', person.id, slotStart)"
             @dragover.prevent="roleMode === 'manager' && emit('drag-hover', `${person.id}-${slotStart}`)"
             @dragleave="roleMode === 'manager' && emit('drag-hover', null)"
@@ -201,8 +248,8 @@ const footerHint = computed(() => {
           :style="{ gridRow: `${rowAt(ghost.start)} / ${rowAt(ghost.end)}` }"
           aria-hidden="true"
         >
-          <span class="fw-semibold" style="font-size: 0.62rem; color: #4338ca">ตำแหน่งเดิม</span>
-          <span class="text-truncate mw-100" style="font-size: 0.54rem; color: #64748b">{{ ghost.label }}</span>
+          <span class="fw-semibold" style="font-size: 0.62rem; color: var(--cz-accent-text)">{{ t('previousSlot') }}</span>
+          <span class="text-truncate mw-100" style="font-size: 0.54rem; color: var(--cz-text-muted)">{{ ghost.label }}</span>
         </div>
 
         <button
@@ -222,7 +269,7 @@ const footerHint = computed(() => {
           :data-masked="isMaskedForCustomer(entry) || null"
           :data-own="isOwnEntry(entry) || null"
           :style="{ gridRow: `${rowAt(entry.start)} / ${rowAt(entry.end)}` }"
-          :aria-label="isMaskedForCustomer(entry) ? `ไม่ว่าง ${formatRange(entry.start, entry.end)}` : entryLabel(entry, todayKey, now)"
+          :aria-label="isMaskedForCustomer(entry) ? t('busyAria', { range: formatRange(entry.start, entry.end) }) : entryLabel(entry, todayKey, now)"
           @click="!isMaskedForCustomer(entry) && emit('inspect-entry', entry)"
           @dragstart="roleMode === 'manager' && emit('drag-start', $event, entry)"
           @dragend="emit('drag-end')"
@@ -235,23 +282,24 @@ const footerHint = computed(() => {
           ></span>
 
           <template v-if="isMaskedForCustomer(entry)">
-            <span class="appointment-title text-truncate mw-100 fw-bold">{{ entry.isOt ? 'ไม่ว่าง (OT)' : 'ไม่ว่าง' }}</span>
+            <span class="appointment-title text-truncate mw-100 fw-bold">{{ entry.isOt ? t('busyOt') : t('busy') }}</span>
             <span class="appointment-meta text-truncate mw-100 text-body-secondary">{{ formatRange(entry.start, entry.end) }}</span>
           </template>
 
           <template v-else>
             <span class="appointment-title text-truncate mw-100 fw-bold">
-              {{ entry.status === 'blocked' ? entry.name : entry.service }}
+              {{ localizeCalendarText(entry.status === 'blocked' ? entry.name : entry.service) }}
             </span>
 
             <span v-if="entry.status !== 'blocked' && !entry.isOt" class="appointment-customer d-inline-flex align-items-center gap-1 mw-100 mt-1">
               <Avatar
                 :label="initialsFor(entry.name)"
                 shape="circle"
-                :style="{ width: '0.85rem', height: '0.85rem', fontSize: '0.44rem', fontWeight: '700', backgroundColor: avatarColorFor(entry.name), color: '#0f172a', flex: '0 0 auto' }"
+                class="customer-mini-avatar"
+                :style="{ width: '0.85rem', height: '0.85rem', fontSize: '0.44rem', fontWeight: '700', backgroundColor: avatarColorFor(entry.name), flex: '0 0 auto' }"
                 aria-hidden="true"
               />
-              <span class="text-truncate text-body-secondary" style="font-size: 0.62rem">{{ entry.name }}</span>
+              <span class="text-truncate text-body-secondary" style="font-size: 0.62rem">{{ localizeCalendarText(entry.name) }}</span>
             </span>
 
             <span class="appointment-meta text-truncate mw-100 text-body-secondary">
@@ -262,10 +310,10 @@ const footerHint = computed(() => {
             </span>
 
             <span v-if="previewOverlay.active && previewOverlay.movedFrom[entry.id]" class="move-pill">
-              จาก {{ previewOverlay.movedFrom[entry.id] }}
+              {{ t('movedFrom', { name: previewOverlay.movedFrom[entry.id] }) }}
             </span>
             <span v-else-if="!previewOverlay.active && entry.id === lastMovedId" class="move-pill">
-              ย้ายมาใหม่
+              {{ t('justMoved') }}
             </span>
           </template>
         </button>
@@ -285,17 +333,17 @@ const footerHint = computed(() => {
       v-if="roleMode === 'manager'"
       class="hours-summary-grid border-top bg-white"
       :style="{ '--staff-count': staffSchedule.length }"
-      aria-label="รวมชั่วโมงปฏิบัติงานวันนี้"
+      :aria-label="t('hoursSummaryAria')"
     >
       <div class="hours-summary-corner d-flex flex-column align-items-center justify-content-center text-body-secondary fw-semibold">
-        <span>รวม ชม.</span>
-        <span>วันนี้</span>
+        <span>{{ t('totalHoursLine1') }}</span>
+        <span>{{ t('totalHoursLine2') }}</span>
       </div>
       <div v-for="person in staffSchedule" :key="`sum-${person.id}`" class="hours-summary-cell">
         <template v-if="person.onLeave">
           <div class="d-flex align-items-center justify-content-between gap-1">
-            <span class="fw-semibold text-body-secondary" style="font-size: 0.68rem">0 ชม.</span>
-            <span class="hours-pct-pill bg-body-secondary text-body-secondary text-nowrap">ลางาน</span>
+            <span class="fw-semibold text-body-secondary" style="font-size: 0.68rem">{{ formatHoursShort(0) }}</span>
+            <span class="hours-pct-pill bg-body-secondary text-body-secondary text-nowrap">{{ t('leave') }}</span>
           </div>
           <div class="hours-bar-track"><span class="hours-bar-fill" style="width: 0%"></span></div>
         </template>
@@ -321,13 +369,13 @@ const footerHint = computed(() => {
   </div>
 
   <footer class="schedule-footer d-flex align-items-center justify-content-between flex-wrap gap-2 px-3 py-2 border-top bg-white text-body-secondary" style="font-size: 0.72rem">
-    <ul class="schedule-legend d-flex flex-wrap list-unstyled gap-3 mb-0" aria-label="สถานะการจอง">
-      <li data-status="confirmed">ยืนยันแล้ว</li>
-      <li data-status="pending">รอยืนยัน</li>
-      <li data-status="completed">เสร็จสิ้น</li>
-      <li data-status="elapsed">เวลาที่ผ่านมา</li>
-      <li data-status="blocked">{{ roleMode === 'customer' ? 'ปิดช่วงเวลา' : 'ไม่ว่าง' }}</li>
-      <li v-if="roleMode === 'customer'" data-status="own">คิวของคุณ</li>
+    <ul class="schedule-legend d-flex flex-wrap list-unstyled gap-3 mb-0" :aria-label="t('legendAria')">
+      <li data-status="confirmed">{{ getStatusLabel('confirmed') }}</li>
+      <li data-status="pending">{{ getStatusLabel('pending') }}</li>
+      <li data-status="completed">{{ getStatusLabel('completed') }}</li>
+      <li data-status="elapsed">{{ t('elapsed') }}</li>
+      <li data-status="blocked">{{ getStatusLabel('blocked', { roleMode }) }}</li>
+      <li v-if="roleMode === 'customer'" data-status="own">{{ t('ownQueue') }}</li>
     </ul>
     <span>{{ footerHint }}</span>
   </footer>
@@ -426,6 +474,11 @@ const footerHint = computed(() => {
 
 .leave-badge { border: 1px solid #cbd5e1; background: #fff; }
 .leave-badge-customer { border-color: #fca5a5; }
+.leave-customer-title { color: #dc2626; font-size: 0.66rem; }
+.leave-customer-sub { color: #991b1b; font-size: 0.6rem; }
+:global(.customize-dark .leave-customer-title) { color: #fca5a5; }
+:global(.customize-dark .leave-customer-sub) { color: #fecaca; }
+.customer-mini-avatar { color: #0f172a; }
 
 /* === ช่วงพักเที่ยงและเส้นเวลาปัจจุบัน (เริ่ม 07:00 → พัก 12:00 ที่ช่อง 20) === */
 .lunch-break-band {

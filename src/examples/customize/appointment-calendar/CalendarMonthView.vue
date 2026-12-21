@@ -1,6 +1,9 @@
 <script setup>
+import { computed } from 'vue'
 import Tag from 'primevue/tag'
-import { monthDayFormat } from '../shared/dateUtils'
+import { createTranslator, customizeLocale } from '../shared/customizeLocale'
+import { getMonWeekdays, monthDayFormat } from '../shared/dateUtils'
+import { getStatusLabel } from '../shared/scheduleData'
 
 // === Props & Events ===
 defineProps({
@@ -9,13 +12,39 @@ defineProps({
 })
 
 const emit = defineEmits(['open-day'])
+
+const t = createTranslator({
+  gridAria: { th: 'สรุปตารางจองล่ามรายเดือน', en: 'Monthly interpreter schedule summary', ja: '月間通訳スケジュール一覧' },
+  today: { th: 'วันนี้', en: 'Today', ja: '今日' },
+  specialHoliday: { th: 'วันหยุดพิเศษ', en: 'Special Holiday', ja: '特別休日' },
+  weekend: { th: 'วันหยุด', en: 'Weekend', ja: '休日' },
+  statConfirmed: { th: 'ยืนยัน {n}', en: 'Conf. {n}', ja: '確定 {n}' },
+  statPending: { th: 'รอยืนยัน {n}', en: 'Pend. {n}', ja: '待ち {n}' },
+  statCompleted: { th: 'เสร็จสิ้น {n}', en: 'Done {n}', ja: '完了 {n}' },
+  statBlocked: { th: 'ไม่ว่าง {n}', en: 'Block {n}', ja: '不可 {n}' },
+  statOpen: { th: 'ว่าง {n} ช่วง', en: '{n} open', ja: '空き {n}枠' },
+  footerHint: {
+    th: 'คลิกวันที่เพื่อดูตารางรายวัน · กรอบสีม่วงคือวันนี้',
+    en: 'Click any date to open Day view · Indigo border marks today',
+    ja: '日付をクリックして日表示へ · 紫の枠が今日です',
+  },
+})
+
+const weekdayHeaders = computed(() => getMonWeekdays(customizeLocale.value))
+
+function formatQueueCount(count) {
+  const locale = customizeLocale.value
+  if (locale === 'en') return count === 1 ? '1 job' : `${count} jobs`
+  if (locale === 'ja') return `${count}件`
+  return `${count} คิว`
+}
 </script>
 
 <template>
-  <div class="month-grid" role="grid" aria-label="สรุปตารางจองล่ามรายเดือน">
+  <div class="month-grid" role="grid" :aria-label="t('gridAria')">
     <div
-      v-for="dayName in ['จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์', 'อาทิตย์']"
-      :key="dayName"
+      v-for="(dayName, idx) in weekdayHeaders"
+      :key="idx"
       class="month-weekday px-3 py-2 bg-body-tertiary text-body-secondary fw-semibold small"
     >
       {{ dayName }}
@@ -45,17 +74,17 @@ const emit = defineEmits(['open-day'])
           >
             {{ !cell.inMonth ? monthDayFormat.format(cell.date) : cell.date.getDate() }}
           </span>
-          <span v-if="cell.key === todayKey && cell.inMonth" class="text-primary fw-bold" style="font-size: 0.68rem">วันนี้</span>
+          <span v-if="cell.key === todayKey && cell.inMonth" class="text-primary fw-bold" style="font-size: 0.68rem">{{ t('today') }}</span>
         </div>
-        <Tag v-if="cell.inMonth && !cell.isWeekend && !cell.isHoliday" :value="`${cell.queueCount} คิว`" class="status-pill" data-tone="neutral" data-variant="soft" data-dot="false" style="color: #334155" />
+        <Tag v-if="cell.inMonth && !cell.isWeekend && !cell.isHoliday" :value="formatQueueCount(cell.queueCount)" class="status-pill" data-tone="neutral" data-variant="soft" data-dot="false" />
       </div>
 
       <template v-if="cell.inMonth">
         <div v-if="cell.isHoliday" class="d-flex flex-fill align-items-center justify-content-center w-100">
-          <Tag value="วันหยุดพิเศษ" class="status-pill px-3 py-1" data-tone="holiday" />
+          <Tag :value="t('specialHoliday')" class="status-pill px-3 py-1" data-tone="holiday" />
         </div>
         <div v-else-if="cell.isWeekend" class="d-flex flex-fill align-items-center justify-content-center w-100">
-          <Tag value="วันหยุด" class="status-pill px-3 py-1" data-tone="neutral" style="--pill-border: #e2e8f0; --pill-text: #64748b; font-weight: 500" />
+          <Tag :value="t('weekend')" class="status-pill px-3 py-1" data-tone="neutral" style="font-weight: 500" />
         </div>
         <template v-else>
           <div class="month-bar w-100 rounded-pill overflow-hidden" aria-hidden="true">
@@ -63,14 +92,14 @@ const emit = defineEmits(['open-day'])
             <span v-if="cell.confirmed" style="background: #059669" :style="{ flexGrow: cell.confirmed }"></span>
             <span v-if="cell.pending" style="background: #d97706" :style="{ flexGrow: cell.pending }"></span>
             <span v-if="cell.blocked" style="background: #475569" :style="{ flexGrow: cell.blocked }"></span>
-            <span style="background: #e2e8f0" :style="{ flexGrow: Math.max(1, 10 - cell.queueCount - cell.blocked) }"></span>
+            <span style="background: var(--cz-border)" :style="{ flexGrow: Math.max(1, 10 - cell.queueCount - cell.blocked) }"></span>
           </div>
           <div class="month-stats-grid w-100">
-            <span v-if="cell.confirmed" class="month-stat" data-status="confirmed">ยืนยัน {{ cell.confirmed }}</span>
-            <span v-if="cell.pending" class="month-stat" data-status="pending">รอยืนยัน {{ cell.pending }}</span>
-            <span v-if="cell.completed" class="month-stat" data-status="completed">เสร็จสิ้น {{ cell.completed }}</span>
-            <span v-if="cell.blocked" class="month-stat" data-status="blocked">ไม่ว่าง {{ cell.blocked }}</span>
-            <span v-if="cell.openWindows" class="month-stat text-primary fw-semibold">ว่าง {{ cell.openWindows }} ช่วง</span>
+            <span v-if="cell.confirmed" class="month-stat" data-status="confirmed">{{ t('statConfirmed', { n: cell.confirmed }) }}</span>
+            <span v-if="cell.pending" class="month-stat" data-status="pending">{{ t('statPending', { n: cell.pending }) }}</span>
+            <span v-if="cell.completed" class="month-stat" data-status="completed">{{ t('statCompleted', { n: cell.completed }) }}</span>
+            <span v-if="cell.blocked" class="month-stat" data-status="blocked">{{ t('statBlocked', { n: cell.blocked }) }}</span>
+            <span v-if="cell.openWindows" class="month-stat text-primary fw-semibold">{{ t('statOpen', { n: cell.openWindows }) }}</span>
           </div>
         </template>
       </template>
@@ -79,14 +108,14 @@ const emit = defineEmits(['open-day'])
 
   <footer class="schedule-footer d-flex align-items-center justify-content-between flex-wrap gap-2 px-3 py-2 border-top bg-white text-body-secondary" style="font-size: 0.72rem">
     <ul class="schedule-legend d-flex flex-wrap list-unstyled gap-3 mb-0">
-      <li data-status="confirmed">ยืนยันแล้ว</li>
-      <li data-status="pending">รอยืนยัน</li>
-      <li data-status="completed">เสร็จสิ้น</li>
-      <li data-status="blocked">ไม่ว่าง</li>
-      <li data-status="weekend">วันหยุด</li>
-      <li data-status="holiday">วันหยุดพิเศษ</li>
+      <li data-status="confirmed">{{ getStatusLabel('confirmed') }}</li>
+      <li data-status="pending">{{ getStatusLabel('pending') }}</li>
+      <li data-status="completed">{{ getStatusLabel('completed') }}</li>
+      <li data-status="blocked">{{ getStatusLabel('blocked') }}</li>
+      <li data-status="weekend">{{ t('weekend') }}</li>
+      <li data-status="holiday">{{ t('specialHoliday') }}</li>
     </ul>
-    <span>คลิกวันที่เพื่อดูตารางรายวัน · กรอบสีม่วงคือวันนี้</span>
+    <span>{{ t('footerHint') }}</span>
   </footer>
 </template>
 
@@ -96,8 +125,8 @@ const emit = defineEmits(['open-day'])
 
 .month-weekday,
 .month-cell {
-  border-right: 1px solid var(--p-surface-200, #e2e8f0);
-  border-bottom: 1px solid var(--p-surface-200, #e2e8f0);
+  border-right: 1px solid var(--cz-border);
+  border-bottom: 1px solid var(--cz-border);
 }
 
 .month-cell {
@@ -109,18 +138,20 @@ const emit = defineEmits(['open-day'])
   padding: 0.55rem 0.65rem;
   border-top: 0;
   border-left: 0;
-  background: #fff;
+  background: var(--cz-bg);
+  color: var(--cz-text);
   text-align: left;
   cursor: pointer;
 }
 
-.month-cell:hover { background: var(--p-surface-50, #f8fafc); }
-.month-cell.is-today-cell { background: #f5f7ff; box-shadow: inset 0 0 0 2px var(--sched-accent); }
+.month-cell:hover { background: var(--cz-bg-hover); }
+.month-cell.is-today-cell { background: var(--cz-accent-soft); box-shadow: inset 0 0 0 2px var(--sched-accent); }
 .month-cell.is-holiday-cell { border-top: 2px solid #ef4444; background: #fef2f2; }
+:global(.customize-dark .month-cell.is-holiday-cell) { border-top-color: #f87171; background: #26131c; }
 
-.month-cell.is-weekend-cell { background: #f8fafc; color: #64748b; }
+.month-cell.is-weekend-cell { background: var(--cz-bg-subtle); color: var(--cz-text-muted); }
 
-.month-bar { display: flex; height: 0.375rem; background: var(--p-surface-100, #f1f5f9); }
+.month-bar { display: flex; height: 0.375rem; background: var(--cz-bg-muted); }
 
 .month-stats-grid {
   display: grid;
@@ -132,7 +163,7 @@ const emit = defineEmits(['open-day'])
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
-  color: var(--p-surface-500, #64748b);
+  color: var(--cz-text-muted);
   font-size: 0.62rem;
   white-space: nowrap;
 }

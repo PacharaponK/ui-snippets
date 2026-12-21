@@ -1,10 +1,12 @@
 <script setup>
 import { computed, ref } from 'vue'
 import Message from 'primevue/message'
+import { createTranslator } from '../shared/customizeLocale.js'
+import { getLocalizedMeetingService } from '../shared/scheduleData.js'
+import '../shared/tokens.css'
 import EvaluationFormCard from './EvaluationFormCard.vue'
 import MeetingQueuePanel from './MeetingQueuePanel.vue'
-import { initialEvaluationSessions } from './evaluationSeedData'
-import '../shared/tokens.css'
+import { initialEvaluationSessions } from './evaluationSeedData.js'
 
 const props = defineProps({
   /** รายการประชุมเริ่มต้นสำหรับแสดงในคิวประเมิน */
@@ -13,12 +15,34 @@ const props = defineProps({
 
 const emit = defineEmits(['submit'])
 
+const t = createTranslator({
+  sectionAria: {
+    th: 'ระบบประเมินผลงานล่าม',
+    en: 'Interpreter evaluation system',
+    ja: '通訳評価システム',
+  },
+  submittedBanner: {
+    th: 'ส่งแบบประเมิน "{service}" ({staff}) เรียบร้อยแล้ว',
+    en: 'Submitted evaluation for "{service}" ({staff})',
+    ja: '「{service}」（{staff}）の評価を送信しました',
+  },
+})
+
 // === สถานะรายการประชุมและการส่งผลประเมิน ===
 const sessions = ref(props.initialSessions.map(item => ({ ...item, scores: { ...item.scores } })))
 const activeTab = ref('pending')
 const searchQuery = ref('')
 const selectedId = ref(sessions.value[0].id)
-const feedbackBanner = ref('')
+const lastSubmitted = ref(null)
+
+const feedbackBanner = computed(() => (
+  lastSubmitted.value
+    ? t('submittedBanner', {
+        service: getLocalizedMeetingService(lastSubmitted.value.service),
+        staff: lastSubmitted.value.staffName,
+      })
+    : ''
+))
 
 const pendingCount = computed(() => sessions.value.filter(item => !item.evaluated).length)
 const evaluatedCount = computed(() => sessions.value.filter(item => item.evaluated).length)
@@ -29,8 +53,10 @@ const visibleSessions = computed(() => {
     const matchesTab = activeTab.value === 'pending' ? !item.evaluated : item.evaluated
     if (!matchesTab) return false
     if (!query) return true
+    const localizedService = getLocalizedMeetingService(item.service).toLowerCase()
     return (
       item.service.toLowerCase().includes(query)
+      || localizedService.includes(query)
       || item.staff.name.toLowerCase().includes(query)
       || item.code.toLowerCase().includes(query)
     )
@@ -52,18 +78,21 @@ function switchTab(nextTab) {
 function submitEvaluation(payload) {
   const index = sessions.value.findIndex(item => item.id === payload.id)
   if (index === -1) return
+  const current = sessions.value[index]
+  const keepSeedComment = !payload.commentCustom && current.commentI18n
   sessions.value[index] = {
-    ...sessions.value[index],
+    ...current,
     scores: payload.scores,
     strengths: payload.strengths,
     improvements: payload.improvements,
     comment: payload.comment,
+    commentI18n: keepSeedComment ? current.commentI18n : null,
     anonymous: payload.anonymous,
     evaluated: true,
   }
   const target = sessions.value[index]
   emit('submit', payload)
-  feedbackBanner.value = `ส่งแบบประเมิน "${target.service}" (${target.staff.name}) เรียบร้อยแล้ว`
+  lastSubmitted.value = { service: target.service, staffName: target.staff.name }
 
   const nextPending = sessions.value.find(item => !item.evaluated)
   if (nextPending) {
@@ -84,8 +113,8 @@ function skipToNext() {
 </script>
 
 <template>
-  <section class="interpreter-evaluation indigo-theme w-100" aria-label="ระบบประเมินผลงานล่าม">
-    <Message v-if="feedbackBanner" severity="success" class="mb-3" closable @close="feedbackBanner = ''">
+  <section class="interpreter-evaluation indigo-theme w-100" :aria-label="t('sectionAria')">
+    <Message v-if="feedbackBanner" severity="success" class="mb-3" closable @close="lastSubmitted = null">
       {{ feedbackBanner }}
     </Message>
 

@@ -1,3 +1,5 @@
+import { customizeLocale, pickLocale } from './customizeLocale.js'
+
 // === รายชื่อล่ามและข้อมูลตัวเลือก ===
 export const staff = [
   {
@@ -279,4 +281,92 @@ export function staffAvatarStyle(person, size = '1.75rem', fontSize = '0.62rem')
     height: size,
     fontSize,
   }
+}
+
+// === คำแปล 3 ภาษา (TH / EN / JA) สำหรับสถานะ, ตำแหน่งล่าม, ประเภทลา และหัวข้อประชุม ===
+const STATUS_LABELS_I18N = {
+  confirmed: { th: 'ยืนยันแล้ว', en: 'Confirmed', ja: '確定済み' },
+  pending: { th: 'รอยืนยัน', en: 'Pending', ja: '承認待ち' },
+  completed: { th: 'เสร็จสิ้น', en: 'Completed', ja: '完了' },
+  blocked: { th: 'ไม่ว่าง', en: 'Unavailable', ja: '対応不可' },
+  blockedCustomer: { th: 'ปิดช่วงเวลา', en: 'Blocked', ja: '受付停止' },
+  ot: { th: 'OT ล่วงเวลา', en: 'Overtime (OT)', ja: '残業 (OT)' },
+  leave: { th: 'ลางาน', en: 'On Leave', ja: '休暇中' },
+  available: { th: 'พร้อมปฏิบัติงาน', en: 'Available', ja: '対応可能' },
+}
+
+const ROLE_LABEL_I18N = {
+  'ล่ามภาษาอังกฤษ–ไทย': { th: 'ล่ามภาษาอังกฤษ–ไทย', en: 'EN–TH Interpreter', ja: '英・タイ通訳' },
+  'ล่ามภาษาญี่ปุ่น–ไทย': { th: 'ล่ามภาษาญี่ปุ่น–ไทย', en: 'JA–TH Interpreter', ja: '日・タイ通訳' },
+  'ล่ามภาษาญี่ปุ่น/จีน–ไทย': { th: 'ล่ามภาษาญี่ปุ่น/จีน–ไทย', en: 'JA/ZH–TH Interpreter', ja: '日・中・タイ通訳' },
+  'ล่ามภาษาจีน–ไทย': { th: 'ล่ามภาษาจีน–ไทย', en: 'ZH–TH Interpreter', ja: '中・タイ通訳' },
+  'ล่ามภาษาเกาหลี–ไทย': { th: 'ล่ามภาษาเกาหลี–ไทย', en: 'KO–TH Interpreter', ja: '韓・タイ通訳' },
+  'ล่ามภาษาอังกฤษ/ญี่ปุ่น–ไทย': { th: 'ล่ามภาษาอังกฤษ/ญี่ปุ่น–ไทย', en: 'EN/JA–TH Interpreter', ja: '英・日・タイ通訳' },
+}
+
+const LEAVE_LABEL_I18N = {
+  'ลากิจเต็มวัน': { th: 'ลากิจเต็มวัน', en: 'Full-day Personal Leave', ja: '終日私用休暇' },
+  'ลาพักร้อน': { th: 'ลาพักร้อน', en: 'Annual Leave', ja: '年次有給休暇' },
+  'ลาป่วย': { th: 'ลาป่วย', en: 'Sick Leave', ja: '病気休暇' },
+  'ลากิจ': { th: 'ลากิจ', en: 'Personal Leave', ja: '私用休暇' },
+  'ลางาน': { th: 'ลางาน', en: 'On Leave', ja: '休暇中' },
+}
+
+const MEETING_SERVICE_I18N = {
+  'ประชุมแผนการตลาด': { th: 'ประชุมแผนการตลาด', en: 'Marketing Strategy Meeting', ja: 'マーケティング戦略会議' },
+  'ประชุมทีมวิศวกรรม': { th: 'ประชุมทีมวิศวกรรม', en: 'Engineering Team Sync', ja: 'エンジニアリング定例会議' },
+  'เจรจาสัญญาคู่ค้า': { th: 'เจรจาสัญญาคู่ค้า', en: 'Partner Contract Negotiation', ja: 'パートナー契約交渉' },
+  'ตรวจเยี่ยมโรงงาน': { th: 'ตรวจเยี่ยมโรงงาน', en: 'Factory Site Visit', ja: '工場視察アテンド' },
+  'นำเที่ยวชมเมือง': { th: 'นำเที่ยวชมเมือง', en: 'City Tour Briefing', ja: '市内視察ガイド' },
+  'ประชุมด่วนทีมขาย': { th: 'ประชุมด่วนทีมขาย', en: 'Urgent Sales Huddle', ja: '営業緊急ミーティング' },
+  'ประชุมออนไลน์': { th: 'ประชุมออนไลน์', en: 'Online Conference', ja: 'オンライン会議' },
+  'ประชุมออนไลน์กับลูกค้าญี่ปุ่น': { th: 'ประชุมออนไลน์กับลูกค้าญี่ปุ่น', en: 'Online Call with JP Client', ja: '日本顧客オンライン会議' },
+  'ประชุมวางแผนโครงการใหม่': { th: 'ประชุมวางแผนโครงการใหม่', en: 'New Project Kickoff', ja: '新規プロジェクト企画会議' },
+  'อบรมคำศัพท์เฉพาะทาง': { th: 'อบรมคำศัพท์เฉพาะทาง', en: 'Terminology Workshop', ja: '専門用語研修' },
+  'เตรียมคำศัพท์และเอกสาร': { th: 'เตรียมคำศัพท์และเอกสาร', en: 'Glossary & Doc Prep', ja: '用語集・資料準備' },
+  'แปลเอกสารสัญญา': { th: 'แปลเอกสารสัญญา', en: 'Contract Translation', ja: '契約書翻訳' },
+  'พักกลางวัน': { th: 'พักกลางวัน', en: 'Lunch Break', ja: '昼休憩' },
+  'ปิดช่วงเวลา': { th: 'ปิดช่วงเวลา', en: 'Blocked Time', ja: 'ブロック時間' },
+  'ประชุมสรุปผลไตรมาส': { th: 'ประชุมสรุปผลไตรมาส', en: 'Quarterly Review Meeting', ja: '四半期レビュー会議' },
+  'ประชุมทีมออกแบบผลิตภัณฑ์': { th: 'ประชุมทีมออกแบบผลิตภัณฑ์', en: 'Product Design Review', ja: '製品デザイン会議' },
+}
+
+export function getStatusLabel(key, { roleMode = 'manager', locale = customizeLocale.value } = {}) {
+  if (key === 'blocked' && roleMode === 'customer') {
+    return pickLocale(STATUS_LABELS_I18N.blockedCustomer, locale)
+  }
+  const entry = STATUS_LABELS_I18N[key]
+  return entry ? pickLocale(entry, locale) : (statuses[key] ?? key)
+}
+
+export function getLocalizedRoleLabel(roleLabel, locale = customizeLocale.value) {
+  const entry = ROLE_LABEL_I18N[roleLabel]
+  return entry ? pickLocale(entry, locale) : roleLabel
+}
+
+export function getLocalizedLeaveLabel(leaveLabel, locale = customizeLocale.value) {
+  const entry = LEAVE_LABEL_I18N[leaveLabel]
+  return entry ? pickLocale(entry, locale) : leaveLabel
+}
+
+export function getLocalizedMeetingService(service, locale = customizeLocale.value) {
+  if (!service) return ''
+  const entry = MEETING_SERVICE_I18N[service]
+  if (entry) return pickLocale(entry, locale)
+  if (service.startsWith('OT · ')) {
+    return `OT · ${getLocalizedMeetingService(service.slice(5), locale)}`
+  }
+  return service
+}
+
+export function getLocalizedMeetingTopics(locale = customizeLocale.value) {
+  const unit = locale === 'en' ? 'min' : locale === 'ja' ? '分' : 'นาที'
+  return meetingTopics.map(item => {
+    const localized = getLocalizedMeetingService(item.service, locale)
+    return {
+      ...item,
+      service: localized,
+      label: `${localized} · ${item.duration} ${unit}`,
+    }
+  })
 }

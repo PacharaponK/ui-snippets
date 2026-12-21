@@ -7,6 +7,7 @@ import Tabs from 'primevue/tabs'
 import { useRoute, useRouter } from 'vue-router'
 import ComponentCard from '../components/gallery/ComponentCard.vue'
 import CustomizePagesShowcase from '../components/gallery/CustomizePagesShowcase.vue'
+import PreviewModeBar from '../components/gallery/PreviewModeBar.vue'
 import { categories, componentRegistry, findFramework, frameworks } from '../data/componentRegistry'
 import { customizeCategoryId } from '../data/libraryAccess'
 import { galleryLocation, readGalleryFilters } from '../router/galleryLocation'
@@ -270,7 +271,8 @@ function clearFilters() {
           </div>
         </div>
 
-        <div class="d-flex align-items-center gap-2">
+        <div class="d-flex flex-wrap align-items-center gap-2">
+          <PreviewModeBar compact />
           <Select
             v-if="sharedFileOptions.length"
             v-model="activeSharedFile"

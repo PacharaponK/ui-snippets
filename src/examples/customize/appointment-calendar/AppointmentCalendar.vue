@@ -2,6 +2,7 @@
 import { computed, ref, watch } from 'vue'
 import Button from 'primevue/button'
 import SelectButton from 'primevue/selectbutton'
+import { createTranslator } from '../shared/customizeLocale'
 import '../shared/tokens.css'
 import AppointmentDetailsDialog from './AppointmentDetailsDialog.vue'
 import AppointmentEditorDialog from './AppointmentEditorDialog.vue'
@@ -13,16 +14,50 @@ import CalendarWeekView from './CalendarWeekView.vue'
 import { effectiveStatus } from './scheduleLayout'
 import { useCalendarSchedule } from './useCalendarSchedule'
 
-// === สถานะและข้อมูลจาก Composable ===
-const roleOptions = [
-  { id: 'manager', label: 'ผู้จัดการ' },
-  { id: 'customer', label: 'ลูกค้า' },
-]
+// === คำแปล 3 ภาษา (TH / EN / JA) ===
+const t = createTranslator({
+  calendarRegion: { th: 'ตารางจองล่าม, {date}', en: 'Interpreter Schedule, {date}', ja: '通訳スケジュール、{date}' },
+  roleManager: { th: 'ผู้จัดการ', en: 'Manager', ja: '管理者' },
+  roleCustomer: { th: 'ลูกค้า', en: 'Customer', ja: '依頼者' },
+  stageBefore: { th: 'ก่อนปรับ', en: 'Before', ja: '調整前' },
+  stageAfter: { th: 'หลังปรับ', en: 'After', ja: '調整後' },
+  viewDay: { th: 'วัน', en: 'Day', ja: '日' },
+  viewWeek: { th: 'สัปดาห์', en: 'Week', ja: '週' },
+  viewMonth: { th: 'เดือน', en: 'Month', ja: '月' },
+  viewOverview: { th: 'ภาพรวม', en: 'Overview', ja: '一覧' },
+  previewTitle: { th: 'พรีวิวปรับสมดุลตาราง', en: 'Auto-Balance Preview', ja: 'スケジュール自動調整プレビュー' },
+  unsavedBadge: { th: 'ยังไม่ได้บันทึก', en: 'Unsaved', ja: '未保存' },
+  previewMeta: { th: '{date} · ย้าย {count} รายการ', en: '{date} · {count} moved', ja: '{date} · {count}件を移動' },
+  previewSwitchAria: {
+    th: 'สลับมุมมองก่อนและหลังปรับสมดุล',
+    en: 'Switch between before and after auto-balance',
+    ja: '調整前・調整後の表示切替',
+  },
+  discard: { th: 'ไม่บันทึก', en: 'Discard', ja: '破棄' },
+  saveSchedule: { th: 'บันทึกตาราง', en: 'Save Schedule', ja: 'スケジュールを保存' },
+  dateNavAria: { th: 'นำทางวันที่', en: 'Date navigation', ja: '日付ナビゲーション' },
+  prev: { th: 'ก่อนหน้า', en: 'Previous', ja: '前へ' },
+  today: { th: 'วันนี้', en: 'Today', ja: '今日' },
+  next: { th: 'ถัดไป', en: 'Next', ja: '次へ' },
+  roleAria: { th: 'มุมมองบทบาทผู้ใช้', en: 'User role view', ja: 'ユーザー役割切替' },
+  viewAria: { th: 'มุมมองปฏิทิน', en: 'Calendar view', ja: 'カレンダー表示切替' },
+  autoBalance: { th: 'ปรับสมดุลอัตโนมัติ', en: 'Auto-Balance', ja: '自動バランス' },
+  blockTime: { th: 'ปิดช่วงเวลา', en: 'Block Time', ja: '時間ブロック' },
+  newBooking: { th: '+ จองล่ามใหม่', en: '+ New Booking', ja: '+ 新規予約' },
+  undo: { th: 'เลิกทำ', en: 'Undo', ja: '元に戻す' },
+  closeToast: { th: 'ปิดการแจ้งเตือน', en: 'Dismiss notification', ja: '通知を閉じる' },
+})
 
-const previewStageOptions = [
-  { id: 'before', label: 'ก่อนปรับ' },
-  { id: 'after', label: 'หลังปรับ' },
-]
+// === สถานะและข้อมูลจาก Composable ===
+const roleOptions = computed(() => [
+  { id: 'manager', label: t('roleManager') },
+  { id: 'customer', label: t('roleCustomer') },
+])
+
+const previewStageOptions = computed(() => [
+  { id: 'before', label: t('stageBefore') },
+  { id: 'after', label: t('stageAfter') },
+])
 
 const props = defineProps({
   /** บทบาทเริ่มต้น ('manager' | 'customer') */
@@ -77,12 +112,12 @@ watch(viewMode, value => emit('update:view', value))
 
 const viewModes = computed(() => {
   const base = [
-    { id: 'day', label: 'วัน' },
-    { id: 'week', label: 'สัปดาห์' },
-    { id: 'month', label: 'เดือน' },
+    { id: 'day', label: t('viewDay') },
+    { id: 'week', label: t('viewWeek') },
+    { id: 'month', label: t('viewMonth') },
   ]
   if (roleMode.value === 'manager') {
-    base.push({ id: 'overview', label: 'ภาพรวม' })
+    base.push({ id: 'overview', label: t('viewOverview') })
   }
   return base
 })
@@ -141,20 +176,20 @@ function deleteFromDetails(id) {
 <template>
   <section
     class="appointment-calendar schedule-theme indigo-theme position-relative border rounded-3 bg-white overflow-hidden w-100"
-    :aria-label="`ตารางจองล่าม, ${dateLabel}`"
+    :aria-label="t('calendarRegion', { date: dateLabel })"
   >
     <!-- Toolbar พรีวิวปรับสมดุลตาราง -->
     <div v-if="balancePreview" class="schedule-toolbar d-flex align-items-center justify-content-between flex-wrap gap-2 px-3 py-2 border-bottom">
       <div class="min-w-0">
         <div class="d-flex align-items-center flex-wrap gap-2">
-          <h2 class="fw-bold mb-0" style="font-size: 1rem; color: #0f172a">พรีวิวปรับสมดุลตาราง</h2>
-          <span class="d-inline-flex align-items-center gap-1 fw-semibold" style="font-size: 0.72rem; color: #64748b">
+          <h2 class="fw-bold mb-0" style="font-size: 1rem; color: var(--cz-text)">{{ t('previewTitle') }}</h2>
+          <span class="d-inline-flex align-items-center gap-1 fw-semibold" style="font-size: 0.72rem; color: var(--cz-text-muted)">
             <i class="bi bi-circle-fill" style="font-size: 0.38rem; color: #d97706" aria-hidden="true"></i>
-            ยังไม่ได้บันทึก
+            {{ t('unsavedBadge') }}
           </span>
         </div>
         <div class="text-body-secondary" style="font-size: 0.72rem">
-          {{ dateLabel }} · ย้าย {{ balancePreview.moves.length }} รายการ
+          {{ t('previewMeta', { date: dateLabel, count: balancePreview.moves.length }) }}
         </div>
       </div>
 
@@ -167,22 +202,22 @@ function deleteFromDetails(id) {
           :allow-empty="false"
           size="small"
           class="view-switch"
-          aria-label="สลับมุมมองก่อนและหลังปรับสมดุล"
+          :aria-label="t('previewSwitchAria')"
         />
-        <Button class="btn-plain" size="small" label="ไม่บันทึก" @click="cancelAutoBalance" />
-        <Button size="small" class="fw-bold px-4" label="บันทึกตาราง" @click="applyAutoBalance" />
+        <Button class="btn-plain" size="small" :label="t('discard')" @click="cancelAutoBalance" />
+        <Button size="small" class="fw-bold px-4" :label="t('saveSchedule')" @click="applyAutoBalance" />
       </div>
     </div>
 
-    <div v-else class="schedule-toolbar d-flex align-items-center justify-content-between flex-wrap flex-xxl-nowrap gap-2 px-3 py-2 border-bottom">
-      <div class="d-flex align-items-center flex-wrap flex-xxl-nowrap gap-2 min-w-0">
-        <h2 class="fw-bold mb-0 me-1 text-nowrap" style="font-size: 0.94rem; color: #0f172a">{{ dateLabel }}</h2>
-        <div class="d-flex align-items-center gap-1 flex-shrink-0" role="group" aria-label="นำทางวันที่">
-          <Button class="btn-plain nav-icon-button" size="small" aria-label="ก่อนหน้า" @click="movePeriod(-1)">
+    <div v-else class="schedule-toolbar d-flex align-items-center justify-content-between flex-wrap gap-2 px-3 py-2 border-bottom">
+      <div class="d-flex align-items-center flex-wrap gap-2 min-w-0">
+        <h2 class="fw-bold mb-0 me-1 text-nowrap" style="font-size: 0.94rem; color: var(--cz-text)">{{ dateLabel }}</h2>
+        <div class="d-flex align-items-center gap-1 flex-shrink-0" role="group" :aria-label="t('dateNavAria')">
+          <Button class="btn-plain nav-icon-button" size="small" :aria-label="t('prev')" @click="movePeriod(-1)">
             <template #icon><i class="bi bi-chevron-left" aria-hidden="true"></i></template>
           </Button>
-          <Button class="btn-plain" size="small" label="วันนี้" @click="jumpToToday" />
-          <Button class="btn-plain nav-icon-button" size="small" aria-label="ถัดไป" @click="movePeriod(1)">
+          <Button class="btn-plain" size="small" :label="t('today')" @click="jumpToToday" />
+          <Button class="btn-plain nav-icon-button" size="small" :aria-label="t('next')" @click="movePeriod(1)">
             <template #icon><i class="bi bi-chevron-right" aria-hidden="true"></i></template>
           </Button>
         </div>
@@ -194,11 +229,11 @@ function deleteFromDetails(id) {
           :allow-empty="false"
           size="small"
           class="flex-shrink-0"
-          aria-label="มุมมองบทบาทผู้ใช้"
+          :aria-label="t('roleAria')"
         />
       </div>
 
-      <div class="d-flex align-items-center flex-wrap flex-xxl-nowrap gap-2 flex-shrink-0">
+      <div class="d-flex align-items-center flex-wrap gap-2 min-w-0">
         <SelectButton
           v-model="viewMode"
           :options="viewModes"
@@ -207,23 +242,23 @@ function deleteFromDetails(id) {
           :allow-empty="false"
           size="small"
           class="view-switch"
-          aria-label="มุมมองปฏิทิน"
+          :aria-label="t('viewAria')"
         />
         <Button
           v-if="roleMode === 'manager' && viewMode === 'day'"
           class="btn-plain"
           size="small"
-          label="ปรับสมดุลอัตโนมัติ"
+          :label="t('autoBalance')"
           @click="startAutoBalance"
         />
         <Button
           v-if="roleMode === 'manager'"
           class="btn-plain"
           size="small"
-          label="ปิดช่วงเวลา"
+          :label="t('blockTime')"
           @click="openCreateDialog('blocked')"
         />
-        <Button size="small" class="fw-bold px-4" label="+ จองล่ามใหม่" @click="openCreateDialog('confirmed')" />
+        <Button size="small" class="fw-bold px-4" :label="t('newBooking')" @click="openCreateDialog('confirmed')" />
       </div>
     </div>
 
@@ -319,10 +354,10 @@ function deleteFromDetails(id) {
         size="small"
         severity="secondary"
         class="fw-semibold px-2 py-1 text-nowrap"
-        label="เลิกทำ"
+        :label="t('undo')"
         @click="undoLastMove"
       />
-      <Button text rounded size="small" class="text-white-50 p-1" aria-label="ปิดการแจ้งเตือน" @click="dismissToast">
+      <Button text rounded size="small" class="text-white-50 p-1" :aria-label="t('closeToast')" @click="dismissToast">
         <template #icon><i class="bi bi-x-lg" aria-hidden="true"></i></template>
       </Button>
     </div>

@@ -1,5 +1,6 @@
+import { createTranslator, customizeLocale } from '../shared/customizeLocale'
 import { formatDurationCompact, formatRange } from '../shared/dateUtils'
-import { staff, statuses } from '../shared/scheduleData'
+import { getLocalizedMeetingService, getStatusLabel, staff } from '../shared/scheduleData'
 import {
   firstMinute,
   lastMinute,
@@ -125,11 +126,63 @@ export function hasScheduleConflict(entries, candidate) {
   )
 }
 
+const t = createTranslator({
+  leave: { th: 'ลางาน', en: 'On Leave', ja: '休暇' },
+  available: { th: 'ว่าง', en: 'Open', ja: '空き' },
+  pendingBadge: { th: 'รอ {n}', en: 'Pending {n}', ja: '承認待ち {n}' },
+  blockedBadge: { th: 'ไม่ว่าง {n}', en: 'Blocked {n}', ja: '不可 {n}' },
+  freeWindow: { th: 'ว่าง {duration}', en: 'Free {duration}', ja: '空き {duration}' },
+})
+
+const EXTRA_CALENDAR_TEXT_I18N = {
+  'อบรมคำศัพท์': { th: 'อบรมคำศัพท์', en: 'Terminology Training', ja: '専門用語研修' },
+  'เตรียมคำศัพท์เฉพาะ': { th: 'เตรียมคำศัพท์เฉพาะ', en: 'Terminology Prep', ja: '専門用語準備' },
+  'แปลเอกสารประกอบ': { th: 'แปลเอกสารประกอบ', en: 'Reference Doc Translation', ja: '関連資料翻訳' },
+  'ประชุมคู่ค้า': { th: 'ประชุมคู่ค้า', en: 'Partner Meeting', ja: 'パートナー会議' },
+  'คู่ค้าต่างประเทศ': { th: 'คู่ค้าต่างประเทศ', en: 'Overseas Partner', ja: '海外パートナー' },
+  'ประชุมวางแผนการตลาดไตรมาส 4 มีสไลด์นำเสนอประกอบ': {
+    th: 'ประชุมวางแผนการตลาดไตรมาส 4 มีสไลด์นำเสนอประกอบ',
+    en: 'Q4 marketing planning meeting with presentation slides',
+    ja: '第4四半期マーケティング計画会議（プレゼン資料あり）',
+  },
+  'พาแขกต่างชาติเที่ยวชมสถานที่สำคัญรอบเมือง': {
+    th: 'พาแขกต่างชาติเที่ยวชมสถานที่สำคัญรอบเมือง',
+    en: 'Accompany international guests on a city highlights tour',
+    ja: '海外ゲストの市内名所視察アテンド',
+  },
+  'คำขอจองด่วนเริ่มภายใน 2 ชั่วโมง': {
+    th: 'คำขอจองด่วนเริ่มภายใน 2 ชั่วโมง',
+    en: 'Urgent booking request starting within 2 hours',
+    ja: '2時間以内に開始する緊急予約リクエスト',
+  },
+  'อนุมัติ OT ล่วงเวลา 17:00 – 18:00 น.': {
+    th: 'อนุมัติ OT ล่วงเวลา 17:00 – 18:00 น.',
+    en: 'Approved overtime 17:00 – 18:00',
+    ja: '残業承認済み 17:00 – 18:00',
+  },
+}
+
+export function localizeCalendarText(text, locale = customizeLocale.value) {
+  if (!text) return ''
+  if (text.startsWith('OT · ')) {
+    return `OT · ${localizeCalendarText(text.slice(5), locale)}`
+  }
+  const extra = EXTRA_CALENDAR_TEXT_I18N[text]
+  if (extra) return extra[locale] ?? extra.en ?? extra.th
+  return getLocalizedMeetingService(text, locale)
+}
+
 // === ป้ายคำอธิบายและข้อมูลสรุปรายสัปดาห์ ===
 export function entryLabel(entry, todayKey, nowDate) {
+  const locale = customizeLocale.value
   const parts = entry.status === 'blocked'
-    ? [entry.name, formatRange(entry.start, entry.end), statuses[entry.status]]
-    : [entry.service, entry.name, formatRange(entry.start, entry.end), statuses[effectiveStatus(entry, todayKey, nowDate)]]
+    ? [localizeCalendarText(entry.name, locale), formatRange(entry.start, entry.end), getStatusLabel(entry.status, { locale })]
+    : [
+        localizeCalendarText(entry.service, locale),
+        localizeCalendarText(entry.name, locale),
+        formatRange(entry.start, entry.end),
+        getStatusLabel(effectiveStatus(entry, todayKey, nowDate), { locale }),
+      ]
   if (entry.department || entry.location) {
     parts.push([entry.department, entry.location].filter(Boolean).join(' · '))
   }
@@ -137,12 +190,13 @@ export function entryLabel(entry, todayKey, nowDate) {
 }
 
 export function buildWeekCellData(entries, dayKey, staffId, todayKey, nowDate) {
+  const locale = customizeLocale.value
   const bounds = shiftBoundsFor(staffId, dayKey, todayKey)
   if (bounds.onLeave) {
     return {
       segments: [{ kind: 'leave', start: regularStartMinute, end: regularEndMinute }],
       queueCount: 0,
-      badge: { kind: 'leave', text: 'ลางาน' },
+      badge: { kind: 'leave', text: t('leave', null, locale) },
       freeLabel: '',
     }
   }
@@ -176,11 +230,11 @@ export function buildWeekCellData(entries, dayKey, staffId, todayKey, nowDate) {
   const completedCount = bookings.filter(item => effectiveStatus(item, todayKey, nowDate) === 'completed').length
   const blockedCount = dayItems.filter(item => item.status === 'blocked').length
 
-  let badge = { kind: 'available', text: 'ว่าง' }
-  if (pendingCount > 0) badge = { kind: 'pending', text: `รอ ${pendingCount}` }
-  else if (confirmedCount > 0) badge = { kind: 'confirmed', text: 'ยืนยันแล้ว' }
-  else if (completedCount > 0) badge = { kind: 'completed', text: 'เสร็จสิ้น' }
-  else if (blockedCount > 0) badge = { kind: 'blocked', text: `ไม่ว่าง ${blockedCount}` }
+  let badge = { kind: 'available', text: t('available', null, locale) }
+  if (pendingCount > 0) badge = { kind: 'pending', text: t('pendingBadge', { n: pendingCount }, locale) }
+  else if (confirmedCount > 0) badge = { kind: 'confirmed', text: getStatusLabel('confirmed', { locale }) }
+  else if (completedCount > 0) badge = { kind: 'completed', text: getStatusLabel('completed', { locale }) }
+  else if (blockedCount > 0) badge = { kind: 'blocked', text: t('blockedBadge', { n: blockedCount }, locale) }
 
   const freeMinutes = availableWindowsFor(entries, staffId, dayKey, todayKey).reduce(
     (sum, win) => sum + (win.end - win.start),
@@ -191,7 +245,7 @@ export function buildWeekCellData(entries, dayKey, staffId, todayKey, nowDate) {
     segments,
     queueCount: bookings.length,
     badge,
-    freeLabel: dayKey < todayKey ? '' : `ว่าง ${formatDurationCompact(freeMinutes)}`,
+    freeLabel: dayKey < todayKey ? '' : t('freeWindow', { duration: formatDurationCompact(freeMinutes, locale) }, locale),
   }
 }
 
@@ -229,9 +283,12 @@ export function weeklyHoursTone(hours, baseHours) {
   return (hours / baseHours) * 100 >= 80 ? 'high' : 'low'
 }
 
-export function formatHoursShort(value) {
+export function formatHoursShort(value, locale = customizeLocale.value) {
   const rounded = Math.round(value * 10) / 10
-  return `${Number.isInteger(rounded) ? rounded : rounded.toFixed(1)} ชม.`
+  const formatted = Number.isInteger(rounded) ? rounded : rounded.toFixed(1)
+  if (locale === 'en') return `${formatted}h`
+  if (locale === 'ja') return `${formatted}時間`
+  return `${formatted} ชม.`
 }
 
 /**

@@ -2,9 +2,11 @@
 import { computed } from 'vue'
 import Avatar from 'primevue/avatar'
 import Tag from 'primevue/tag'
+import { createTranslator, customizeLocale } from '../shared/customizeLocale'
 import { dayTitleFormat, formatTime, monthShortFormat, monthTitleFormat } from '../shared/dateUtils'
+import { getStatusLabel } from '../shared/scheduleData'
 import { regularEndMinute, regularStartMinute } from './calendarSeedData'
-import { lunchSegmentsFor } from './scheduleLayout'
+import { localizeCalendarText, lunchSegmentsFor } from './scheduleLayout'
 
 // === Props & Events ===
 const props = defineProps({
@@ -15,6 +17,51 @@ const props = defineProps({
 })
 
 const emit = defineEmits(['open-day', 'inspect-entry'])
+
+const t = createTranslator({
+  bannerTitle: {
+    th: 'ภาพรวมตารางรายวันทั้งเดือน · {month}',
+    en: 'Full-Month Daily Overview · {month}',
+    ja: '月間日別スケジュール一覧 · {month}',
+  },
+  bannerSubtitle: {
+    th: 'แสดงตารางรายวันแบบละเอียด 5 วันทำการ/แถว (จ.–ศ.) ครบทั้ง {weeks} สัปดาห์ · คลิกหัววันเพื่อเจาะดูหน้ารายวัน',
+    en: 'Detailed daily grids across 5 weekdays/row (Mon–Fri) for all {weeks} weeks · Click any day header to open Day view',
+    ja: '全{weeks}週間の平日5日（月〜金）を詳細タイムラインで表示 · 日付ヘッダーをクリックして日表示へ',
+  },
+  regionAria: {
+    th: 'ภาพรวมตารางรายวันทั้งเดือน',
+    en: 'Full-month daily schedule overview',
+    ja: '月間日別スケジュール一覧',
+  },
+  specialHoliday: { th: 'วันหยุดพิเศษ', en: 'Special Holiday', ja: '特別休日' },
+  holidayNote: {
+    th: 'ไม่เปิดให้บริการจองล่ามตลอดทั้งวัน',
+    en: 'Interpreter booking is closed all day',
+    ja: '終日、通訳予約の受付を休止しています',
+  },
+  today: { th: 'วันนี้', en: 'Today', ja: '今日' },
+  timeCorner: { th: 'เวลา', en: 'Time', ja: '時間' },
+  lunchLabel: { th: 'พักเที่ยง · 12:00–13:00', en: 'Lunch · 12:00–13:00', ja: '昼休憩 · 12:00–13:00' },
+  leave: { th: 'ลางาน', en: 'On Leave', ja: '休暇' },
+  nextMonth: { th: 'เดือนถัดไป', en: 'Next month', ja: '翌月' },
+  prevMonth: { th: 'เดือนก่อนหน้า', en: 'Prev month', ja: '前月' },
+  completedCount: { th: 'เสร็จสิ้น {n}', en: '{n} done', ja: '完了 {n}' },
+  confirmedCount: { th: 'ยืนยัน {n}', en: '{n} conf.', ja: '確定 {n}' },
+  pendingCount: { th: 'รอ {n}', en: '{n} pend.', ja: '待ち {n}' },
+  footerHint: {
+    th: 'เลื่อนแนวนอนดูครบ 5 วันต่อแถว (จ.–ศ.) · คลิกหัววันเพื่อเปิดมุมมองรายวันเต็ม',
+    en: 'Scroll horizontally to view all 5 weekdays (Mon–Fri) · Click any day header for full Day view',
+    ja: '横スクロールで平日5日（月〜金）を表示 · 日付ヘッダーをクリックして詳細な日表示へ',
+  },
+})
+
+function formatQueueCount(count) {
+  const locale = customizeLocale.value
+  if (locale === 'en') return count === 1 ? '1 job' : `${count} jobs`
+  if (locale === 'ja') return `${count}件`
+  return `${count} คิว`
+}
 
 // === ค่าคงที่ตารางรายวันในมุมมองภาพรวม (08:00 – 17:00) ===
 const gridStart = regularStartMinute
@@ -50,15 +97,16 @@ function compactRange(start, end) {
 }
 
 function daySummaryText(day) {
+  const queueText = formatQueueCount(day.queueCount)
   if (!day.inMonth) {
-    return `${day.queueCount} คิว · ${day.isNextMonth ? 'เดือนถัดไป' : 'เดือนก่อนหน้า'}`
+    return `${queueText} · ${day.isNextMonth ? t('nextMonth') : t('prevMonth')}`
   }
   if (day.key < props.todayKey) {
-    return `${day.queueCount} คิว · เสร็จสิ้น ${day.completedCount}`
+    return `${queueText} · ${t('completedCount', { n: day.completedCount })}`
   }
-  const parts = [`${day.queueCount} คิว`]
-  if (day.confirmedCount) parts.push(`ยืนยัน ${day.confirmedCount}`)
-  if (day.pendingCount) parts.push(`รอ ${day.pendingCount}`)
+  const parts = [queueText]
+  if (day.confirmedCount) parts.push(t('confirmedCount', { n: day.confirmedCount }))
+  if (day.pendingCount) parts.push(t('pendingCount', { n: day.pendingCount }))
   return parts.join(' · ')
 }
 </script>
@@ -67,16 +115,16 @@ function daySummaryText(day) {
   <div class="overview-view p-3 bg-body-tertiary">
     <!-- แถบอธิบายมุมมองภาพรวมทั้งเดือน -->
     <div class="overview-banner rounded-3 px-4 py-3 mb-3">
-      <div class="fw-bold" style="font-size: 0.94rem; color: #1e1b4b">
-        ภาพรวมตารางรายวันทั้งเดือน · {{ monthTitleFormat.format(selectedDate) }}
+      <div class="overview-banner-title fw-bold" style="font-size: 0.94rem">
+        {{ t('bannerTitle', { month: monthTitleFormat.format(selectedDate) }) }}
       </div>
-      <div class="mt-1" style="font-size: 0.75rem; color: #4338ca">
-        แสดงตารางรายวันแบบละเอียด 5 วันทำการ/แถว (จ.–ศ.) ครบทั้ง {{ overviewWeeks.length }} สัปดาห์ · คลิกหัววันเพื่อเจาะดูหน้ารายวัน
+      <div class="overview-banner-sub mt-1" style="font-size: 0.75rem">
+        {{ t('bannerSubtitle', { weeks: overviewWeeks.length }) }}
       </div>
     </div>
 
     <!-- พื้นที่เลื่อนแนวนอนร่วมกันเพื่อให้คอลัมน์ จ.–ศ. ตรงกันทุกสัปดาห์ -->
-    <div class="overview-canvas pb-2" role="region" aria-label="ภาพรวมตารางรายวันทั้งเดือน" tabindex="0">
+    <div class="overview-canvas pb-2" role="region" :aria-label="t('regionAria')" tabindex="0">
       <div class="overview-weeks d-grid gap-4">
         <section v-for="week in overviewWeeks" :key="week.weekNumber" class="overview-week">
           <h3 class="small fw-bold text-body-secondary mb-2">{{ week.label }}</h3>
@@ -102,12 +150,12 @@ function daySummaryText(day) {
                   <span class="fw-bold text-truncate" style="font-size: 0.82rem">
                     {{ dayTitleFormat.format(day.date) }}
                   </span>
-                  <Tag value="วันหยุดพิเศษ" severity="danger" rounded />
+                  <Tag :value="t('specialHoliday')" severity="danger" rounded />
                 </button>
 
                 <div class="overview-holiday-body flex-fill d-flex flex-column align-items-center justify-content-center text-center p-4">
-                  <div class="fw-bold text-danger-emphasis fs-5">วันหยุดพิเศษ</div>
-                  <div class="small text-danger-emphasis opacity-75 mt-1">ไม่เปิดให้บริการจองล่ามตลอดทั้งวัน</div>
+                  <div class="overview-holiday-title fw-bold fs-5">{{ t('specialHoliday') }}</div>
+                  <div class="overview-holiday-sub small mt-1">{{ t('holidayNote') }}</div>
                 </div>
               </template>
 
@@ -127,7 +175,7 @@ function daySummaryText(day) {
                     >
                       {{ dayTitleFormat.format(day.date) }}
                     </span>
-                    <Tag v-if="day.isToday" value="วันนี้" class="status-pill" data-dot="false" style="--pill-fill: #4f46e5; --pill-text: #fff" />
+                    <Tag v-if="day.isToday" :value="t('today')" class="status-pill" data-dot="false" style="--pill-fill: #4f46e5; --pill-text: #fff" />
                     <Tag v-else-if="!day.inMonth" :value="monthShortFormat.format(day.date)" class="status-pill" data-tone="neutral" data-variant="soft" data-dot="false" />
                   </span>
                   <span
@@ -145,7 +193,7 @@ function daySummaryText(day) {
                   :style="{ '--staff-count': day.staffEntries.length }"
                 >
                   <div class="overview-corner d-flex align-items-center justify-content-center text-body-secondary fw-semibold">
-                    เวลา
+                    {{ t('timeCorner') }}
                   </div>
                   <div
                     v-for="person in day.staffEntries"
@@ -161,7 +209,7 @@ function daySummaryText(day) {
                         fontSize: '0.48rem',
                         fontWeight: '700',
                         backgroundColor: person.color,
-                        color: person.textColor || '#0f172a',
+                        color: person.textColor || '#1e293b',
                         flex: '0 0 auto',
                       }"
                       aria-hidden="true"
@@ -199,7 +247,7 @@ function daySummaryText(day) {
                     :style="{ gridColumn: `${segment.start + 2} / span ${segment.span}` }"
                     aria-hidden="true"
                   >
-                    <span v-if="segment.showLabel" class="text-body-secondary fw-medium" style="font-size: 0.68rem">พักเที่ยง · 12:00–13:00</span>
+                    <span v-if="segment.showLabel" class="text-body-secondary fw-medium" style="font-size: 0.68rem">{{ t('lunchLabel') }}</span>
                   </div>
 
                   <!-- เส้นเวลาปัจจุบันเฉพาะการ์ดวันนี้ -->
@@ -221,7 +269,7 @@ function daySummaryText(day) {
                       v-if="person.onLeave"
                       class="overview-leave-band d-flex align-items-center justify-content-center"
                     >
-                      <span class="badge text-bg-danger bg-danger-subtle text-danger-emphasis rounded-pill">ลางาน</span>
+                      <Tag :value="t('leave')" class="status-pill status-pill-xs" data-tone="leave" data-dot="false" />
                     </div>
 
                     <button
@@ -237,13 +285,13 @@ function daySummaryText(day) {
                       }"
                       :title="
                         item.status === 'blocked'
-                          ? `${item.name} (${compactRange(item.start, item.end)})`
-                          : `${item.service} · ${item.name} (${compactRange(item.start, item.end)})`
+                          ? `${localizeCalendarText(item.name)} (${compactRange(item.start, item.end)})`
+                          : `${localizeCalendarText(item.service)} · ${localizeCalendarText(item.name)} (${compactRange(item.start, item.end)})`
                       "
                       @click="emit('inspect-entry', item)"
                     >
                       <span class="overview-entry-title text-truncate mw-100 fw-bold">
-                        {{ item.status === 'blocked' ? item.name : item.service }}
+                        {{ localizeCalendarText(item.status === 'blocked' ? item.name : item.service) }}
                       </span>
                       <span class="overview-entry-time text-truncate mw-100">
                         {{ compactRange(item.start, item.end) }}
@@ -261,13 +309,13 @@ function daySummaryText(day) {
 
   <footer class="schedule-footer d-flex align-items-center justify-content-between flex-wrap gap-2 px-3 py-2 border-top bg-white text-body-secondary" style="font-size: 0.72rem">
     <ul class="schedule-legend d-flex flex-wrap list-unstyled gap-3 mb-0">
-      <li data-status="confirmed">ยืนยันแล้ว</li>
-      <li data-status="pending">รอยืนยัน</li>
-      <li data-status="completed">เสร็จสิ้น</li>
-      <li data-status="blocked">ไม่ว่าง</li>
-      <li data-status="holiday">วันหยุดพิเศษ</li>
+      <li data-status="confirmed">{{ getStatusLabel('confirmed') }}</li>
+      <li data-status="pending">{{ getStatusLabel('pending') }}</li>
+      <li data-status="completed">{{ getStatusLabel('completed') }}</li>
+      <li data-status="blocked">{{ getStatusLabel('blocked') }}</li>
+      <li data-status="holiday">{{ t('specialHoliday') }}</li>
     </ul>
-    <span>เลื่อนแนวนอนดูครบ 5 วันต่อแถว (จ.–ศ.) · คลิกหัววันเพื่อเปิดมุมมองรายวันเต็ม</span>
+    <span>{{ t('footerHint') }}</span>
   </footer>
 </template>
 
@@ -275,7 +323,11 @@ function daySummaryText(day) {
 /* === แถบอธิบายและพื้นที่เลื่อนแนวนอนร่วมกัน === */
 .overview-banner {
   border-left: 4px solid var(--sched-accent, #4f46e5) !important;
+  background: var(--cz-accent-soft);
 }
+
+.overview-banner-title { color: var(--cz-text); }
+.overview-banner-sub { color: var(--cz-accent-text); }
 
 .overview-canvas {
   overflow-x: auto;
@@ -295,9 +347,9 @@ function daySummaryText(day) {
 
 /* === การ์ดตารางรายวันแต่ละวัน === */
 .overview-day-card {
-  border: 1px solid var(--p-surface-200, #e2e8f0);
+  border: 1px solid var(--cz-border);
   border-radius: 0.625rem;
-  background: #fff;
+  background: var(--cz-bg);
 }
 
 .overview-day-card.is-today {
@@ -308,6 +360,12 @@ function daySummaryText(day) {
   border: 1px solid #fecdd3;
   border-top: 3px solid #e11d48;
   background: #fff1f2;
+}
+
+:global(.customize-dark .overview-day-card.is-holiday) {
+  border-color: #6c2838;
+  border-top-color: #f87171;
+  background: #26131c;
 }
 
 .overview-day-card.is-outside-month .overview-staff-row,
@@ -325,13 +383,19 @@ function daySummaryText(day) {
 }
 
 .overview-day-header.is-today-header {
-  background: #eef2ff;
+  background: var(--cz-accent-soft);
 }
 
 .overview-holiday-header {
   background: transparent;
   color: #9f1239;
 }
+
+.overview-holiday-title { color: #9f1239; }
+.overview-holiday-sub { color: #be123c; opacity: 0.85; }
+:global(.customize-dark .overview-holiday-header),
+:global(.customize-dark .overview-holiday-title) { color: #fecaca; }
+:global(.customize-dark .overview-holiday-sub) { color: #fca5a5; }
 
 .overview-holiday-body {
   min-height: 29.1rem;
@@ -365,7 +429,7 @@ function daySummaryText(day) {
   grid-row: 1;
   display: grid;
   grid-template-rows: repeat(9, var(--overview-hour-height));
-  border-right: 1px solid var(--p-surface-200, #e2e8f0);
+  border-right: 1px solid var(--cz-border);
 }
 
 .overview-time-label {
@@ -377,11 +441,11 @@ function daySummaryText(day) {
 
 .overview-staff-lane {
   grid-row: 1;
-  border-right: 1px solid var(--p-surface-200, #e2e8f0);
+  border-right: 1px solid var(--cz-border);
   background: repeating-linear-gradient(
     to bottom,
     transparent 0 calc(var(--overview-hour-height) - 1px),
-    var(--p-surface-100, #f1f5f9) calc(var(--overview-hour-height) - 1px) var(--overview-hour-height)
+    var(--cz-border) calc(var(--overview-hour-height) - 1px) var(--overview-hour-height)
   );
 }
 
@@ -398,8 +462,8 @@ function daySummaryText(day) {
   top: calc(4 * var(--overview-hour-height));
   height: var(--overview-hour-height);
   z-index: 2;
-  border-block: 1px solid var(--p-surface-200, #e2e8f0);
-  background: #f1f5f9;
+  border-block: 1px solid var(--cz-border);
+  background: var(--cz-bg-muted);
   pointer-events: none;
 }
 
@@ -435,6 +499,11 @@ function daySummaryText(day) {
   border: 1px dashed #fca5a5;
   border-radius: 0.375rem;
   background: rgba(254, 242, 242, 0.85);
+}
+
+:global(.customize-dark .overview-leave-band) {
+  border-color: #6c2838;
+  background: rgba(53, 25, 35, 0.88);
 }
 
 .overview-entry {

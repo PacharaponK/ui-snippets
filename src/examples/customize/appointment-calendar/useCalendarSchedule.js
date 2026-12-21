@@ -1,11 +1,14 @@
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+import { createTranslator, customizeLocale } from '../shared/customizeLocale'
 import {
   addDays,
   dateKey,
   dayTitleFormat,
   formatRange,
+  getLongMonths,
   getSpecialHolidayKeys,
   isWeekend,
+  monthDayFormat,
   monthTitleFormat,
   parseDateKey,
   startOfWeek,
@@ -24,11 +27,150 @@ import {
   buildWeekCellData,
   effectiveStatus,
   hasScheduleConflict,
+  localizeCalendarText,
   planAutoBalance,
   shiftBoundsFor,
   sumBookingHours,
 } from './scheduleLayout'
 import { useScheduleDrag } from './useScheduleDrag'
+
+const t = createTranslator({
+  weekNumberLabel: {
+    th: 'สัปดาห์ที่ {index} · {range}',
+    en: 'Week {index} · {range}',
+    ja: '第{index}週 · {range}',
+  },
+  overviewDateTitle: {
+    th: '{month} · ภาพรวมรายวัน',
+    en: '{month} · Daily Overview',
+    ja: '{month} · 日別一覧',
+  },
+  errReasonRequired: {
+    th: 'กรุณาระบุเหตุผล',
+    en: 'Please enter a reason.',
+    ja: '理由を入力してください。',
+  },
+  errTopicNameRequired: {
+    th: 'กรุณาระบุหัวข้อการประชุมและชื่อผู้จอง',
+    en: 'Please enter both the meeting topic and requester name.',
+    ja: '会議トピックと予約者名を入力してください。',
+  },
+  errEndAfterStart: {
+    th: 'เวลาสิ้นสุดต้องมากกว่าเวลาเริ่มต้น',
+    en: 'End time must be later than start time.',
+    ja: '終了時刻は開始時刻より後に設定してください。',
+  },
+  errOnLeave: {
+    th: 'ล่ามท่านนี้ลางานในวันที่เลือก ไม่สามารถลงคิวได้',
+    en: 'This interpreter is on leave on the selected date.',
+    ja: 'この通訳者は選択日に休暇中のため予約できません。',
+  },
+  errOutOfShift: {
+    th: 'อยู่นอกเวลาปฏิบัติงานของล่าม ({range})',
+    en: 'Outside the interpreter’s working hours ({range}).',
+    ja: '通訳者の勤務時間外です（{range}）。',
+  },
+  errLunchOverlap: {
+    th: 'ไม่สามารถจองทับช่วงพักเที่ยง (12:00 – 13:00) ได้',
+    en: 'Cannot overlap the lunch break (12:00 – 13:00).',
+    ja: '昼休憩（12:00 – 13:00）と重複する予約はできません。',
+  },
+  errConflict: {
+    th: 'ล่ามท่านนี้มีตารางงานในช่วงเวลาดังกล่าวแล้ว',
+    en: 'This interpreter already has a booking during that time.',
+    ja: 'この通訳者はその時間帯に既に予定が入っています。',
+  },
+  toastEditSaved: {
+    th: 'บันทึกการแก้ไขเรียบร้อยแล้ว',
+    en: 'Changes saved',
+    ja: '変更を保存しました',
+  },
+  toastBlockCreated: {
+    th: 'บันทึกช่วงเวลาปิดรับจองแล้ว',
+    en: 'Blocked time saved',
+    ja: 'ブロック時間を保存しました',
+  },
+  toastBookingCreated: {
+    th: 'บันทึกการจองล่ามเรียบร้อยแล้ว',
+    en: 'Booking created',
+    ja: '通訳予約を登録しました',
+  },
+  toastApproved: {
+    th: 'อนุมัติคำขอจองล่ามแล้ว',
+    en: 'Booking request approved',
+    ja: '予約リクエストを承認しました',
+  },
+  toastRejected: {
+    th: 'ปฏิเสธคำขอจองแล้ว',
+    en: 'Booking request rejected',
+    ja: '予約リクエストを却下しました',
+  },
+  toastBlockDeleted: {
+    th: 'ลบช่วงไม่ว่างแล้ว',
+    en: 'Blocked time removed',
+    ja: 'ブロック時間を削除しました',
+  },
+  toastBookingDeleted: {
+    th: 'ยกเลิกการจองเรียบร้อยแล้ว',
+    en: 'Booking cancelled',
+    ja: '予約をキャンセルしました',
+  },
+  toastBalanceSaved: {
+    th: 'บันทึกตารางปรับสมดุลแล้ว',
+    en: 'Balanced schedule saved',
+    ja: '最適化スケジュールを保存しました',
+  },
+  toastBalanceMoved: {
+    th: 'ย้ายงานทั้งหมด {count} รายการ · คำนวณชั่วโมงใหม่อัตโนมัติ',
+    en: 'Moved {count} bookings · Hours recalculated automatically',
+    ja: '{count}件の予約を移動 · 稼働時間を自動再計算しました',
+  },
+  toastBalanceNone: {
+    th: 'ไม่พบรายการที่ต้องย้าย',
+    en: 'No bookings needed to be moved',
+    ja: '移動が必要な予約はありませんでした',
+  },
+  toastMovedToStaff: {
+    th: 'ย้ายงานไปยัง {name} แล้ว',
+    en: 'Moved booking to {name}',
+    ja: '{name}へ予約を移動しました',
+  },
+  toastTimeUpdated: {
+    th: 'อัปเดตเวลาการจองแล้ว',
+    en: 'Booking time updated',
+    ja: '予約時間を更新しました',
+  },
+  toastMoveSubtitle: {
+    th: '{label} ({range}) · คำนวณชั่วโมงใหม่อัตโนมัติ',
+    en: '{label} ({range}) · Hours recalculated automatically',
+    ja: '{label}（{range}）· 稼働時間を自動再計算しました',
+  },
+})
+
+function formatDateRangeLabel(firstDay, lastDay, locale) {
+  if (locale === 'ja') {
+    if (firstDay.getFullYear() !== lastDay.getFullYear()) {
+      return `${firstDay.getFullYear()}年${firstDay.getMonth() + 1}月${firstDay.getDate()}日 – ${lastDay.getFullYear()}年${lastDay.getMonth() + 1}月${lastDay.getDate()}日`
+    }
+    if (firstDay.getMonth() !== lastDay.getMonth()) {
+      return `${firstDay.getFullYear()}年${firstDay.getMonth() + 1}月${firstDay.getDate()}日 – ${lastDay.getMonth() + 1}月${lastDay.getDate()}日`
+    }
+    return `${lastDay.getFullYear()}年${lastDay.getMonth() + 1}月${firstDay.getDate()}日 – ${lastDay.getDate()}日`
+  }
+  if (locale === 'en') {
+    if (firstDay.getFullYear() !== lastDay.getFullYear()) {
+      return `${monthDayFormat.format(firstDay, 'en')}, ${firstDay.getFullYear()} – ${monthDayFormat.format(lastDay, 'en')}, ${lastDay.getFullYear()}`
+    }
+    return `${monthDayFormat.format(firstDay, 'en')} – ${monthDayFormat.format(lastDay, 'en')}, ${lastDay.getFullYear()}`
+  }
+  if (firstDay.getFullYear() !== lastDay.getFullYear()) {
+    return `${firstDay.getDate()} ${monthTitleFormat.format(firstDay, 'th')} – ${lastDay.getDate()} ${monthTitleFormat.format(lastDay, 'th')}`
+  }
+  if (firstDay.getMonth() !== lastDay.getMonth()) {
+    return `${firstDay.getDate()} ${getLongMonths('th')[firstDay.getMonth()]} – ${lastDay.getDate()} ${monthTitleFormat.format(lastDay, 'th')}`
+  }
+  return `${firstDay.getDate()} – ${lastDay.getDate()} ${monthTitleFormat.format(lastDay, 'th')}`
+}
 
 export function useCalendarSchedule({ initialRole = 'manager', initialView = 'day', filters = null } = {}) {
   // === สถานะหลักของปฏิทินและบทบาทผู้ใช้ ===
@@ -149,8 +291,8 @@ export function useCalendarSchedule({ initialRole = 'manager', initialView = 'da
       if (query) {
         const staffName = (staffMap[entry.staffId]?.name || '').toLowerCase()
         const hideDetails = roleMode.value === 'customer' && entry.isPrivate && entry.name !== currentCustomerName
-        const entryName = hideDetails ? '' : (entry.name || '').toLowerCase()
-        const serviceName = hideDetails ? '' : (entry.service || '').toLowerCase()
+        const entryName = hideDetails ? '' : `${entry.name || ''} ${localizeCalendarText(entry.name)}`.toLowerCase()
+        const serviceName = hideDetails ? '' : `${entry.service || ''} ${localizeCalendarText(entry.service)}`.toLowerCase()
         if (!staffName.includes(query) && !entryName.includes(query) && !serviceName.includes(query)) {
           return false
         }
@@ -271,9 +413,8 @@ export function useCalendarSchedule({ initialRole = 'manager', initialView = 'da
   })
 
   // === ข้อมูลมุมมองภาพรวมรายวันทั้งเดือน (จ.–ศ. แยกเป็นสัปดาห์) ===
-  const monthOnlyFormat = new Intl.DateTimeFormat('th-TH', { month: 'long' })
-
   const overviewWeeks = computed(() => {
+    const locale = customizeLocale.value
     const year = selectedDate.value.getFullYear()
     const month = selectedDate.value.getMonth()
     const firstOfMonth = new Date(year, month, 1)
@@ -328,17 +469,10 @@ export function useCalendarSchedule({ initialRole = 'manager', initialView = 'da
       if (days.some(day => day.inMonth)) {
         const firstDay = days[0].date
         const lastDay = days[4].date
-        let rangeLabel
-        if (firstDay.getFullYear() !== lastDay.getFullYear()) {
-          rangeLabel = `${firstDay.getDate()} ${monthTitleFormat.format(firstDay)} – ${lastDay.getDate()} ${monthTitleFormat.format(lastDay)}`
-        } else if (firstDay.getMonth() !== lastDay.getMonth()) {
-          rangeLabel = `${firstDay.getDate()} ${monthOnlyFormat.format(firstDay)} – ${lastDay.getDate()} ${monthTitleFormat.format(lastDay)}`
-        } else {
-          rangeLabel = `${firstDay.getDate()} – ${lastDay.getDate()} ${monthTitleFormat.format(lastDay)}`
-        }
+        const rangeLabel = formatDateRangeLabel(firstDay, lastDay, locale)
         weeks.push({
           weekNumber: index,
-          label: `สัปดาห์ที่ ${index} · ${rangeLabel}`,
+          label: t('weekNumberLabel', { index, range: rangeLabel }, locale),
           days,
         })
         index += 1
@@ -350,14 +484,17 @@ export function useCalendarSchedule({ initialRole = 'manager', initialView = 'da
   })
 
   const dateLabel = computed(() => {
-    if (viewMode.value === 'day') return dayTitleFormat.format(selectedDate.value)
+    const locale = customizeLocale.value
+    if (viewMode.value === 'day') return dayTitleFormat.format(selectedDate.value, locale)
     if (viewMode.value === 'week') {
       const start = weekDays.value[0].date
       const end = weekDays.value[weekDays.value.length - 1].date
-      return `${start.getDate()} – ${end.getDate()} ${monthTitleFormat.format(end)}`
+      return formatDateRangeLabel(start, end, locale)
     }
-    if (viewMode.value === 'overview') return `${monthTitleFormat.format(selectedDate.value)} · ภาพรวมรายวัน`
-    return monthTitleFormat.format(selectedDate.value)
+    if (viewMode.value === 'overview') {
+      return t('overviewDateTitle', { month: monthTitleFormat.format(selectedDate.value, locale) }, locale)
+    }
+    return monthTitleFormat.format(selectedDate.value, locale)
   })
 
   function weekCellData(dayKey, staffId) {
@@ -427,30 +564,31 @@ export function useCalendarSchedule({ initialRole = 'manager', initialView = 'da
   function saveEntry(entry) {
     const isBlock = entry.status === 'blocked'
     if (!entry.name || (!isBlock && !entry.service)) {
-      return { ok: false, error: isBlock ? 'กรุณาระบุเหตุผล' : 'กรุณาระบุหัวข้อการประชุมและชื่อผู้จอง' }
+      return { ok: false, error: isBlock ? t('errReasonRequired') : t('errTopicNameRequired') }
     }
     if (entry.end <= entry.start) {
-      return { ok: false, error: 'เวลาสิ้นสุดต้องมากกว่าเวลาเริ่มต้น' }
+      return { ok: false, error: t('errEndAfterStart') }
     }
     const bounds = shiftBoundsFor(entry.staffId, entry.date, todayKey.value)
     if (bounds.onLeave) {
-      return { ok: false, error: 'ล่ามท่านนี้ลางานในวันที่เลือก ไม่สามารถลงคิวได้' }
+      return { ok: false, error: t('errOnLeave') }
     }
     if (entry.start < bounds.start || entry.end > bounds.end) {
-      return { ok: false, error: `อยู่นอกเวลาปฏิบัติงานของล่าม (${formatRange(bounds.start, bounds.end)})` }
+      return { ok: false, error: t('errOutOfShift', { range: formatRange(bounds.start, bounds.end) }) }
     }
     if (entry.start < lunchEnd && entry.end > lunchStart) {
-      return { ok: false, error: 'ไม่สามารถจองทับช่วงพักเที่ยง (12:00 – 13:00) ได้' }
+      return { ok: false, error: t('errLunchOverlap') }
     }
     if (hasScheduleConflict(entries.value, entry)) {
-      return { ok: false, error: 'ล่ามท่านนี้มีตารางงานในช่วงเวลาดังกล่าวแล้ว' }
+      return { ok: false, error: t('errConflict') }
     }
 
     const person = staffMap[entry.staffId]
+    const entryTitle = localizeCalendarText(isBlock ? entry.name : entry.service)
     if (entry.id) {
       const index = entries.value.findIndex(existing => existing.id === entry.id)
       entries.value[index] = entry
-      showToast('บันทึกการแก้ไขเรียบร้อยแล้ว', `${isBlock ? entry.name : entry.service} · ${person?.name} (${formatRange(entry.start, entry.end)})`)
+      showToast(t('toastEditSaved'), `${entryTitle} · ${person?.name} (${formatRange(entry.start, entry.end)})`)
     } else {
       const year = parseDateKey(entry.date).getFullYear()
       entries.value.push({
@@ -460,8 +598,8 @@ export function useCalendarSchedule({ initialRole = 'manager', initialView = 'da
       })
       nextId += 1
       showToast(
-        isBlock ? 'บันทึกช่วงเวลาปิดรับจองแล้ว' : 'บันทึกการจองล่ามเรียบร้อยแล้ว',
-        `${isBlock ? entry.name : entry.service} · ${person?.name} (${formatRange(entry.start, entry.end)})`,
+        isBlock ? t('toastBlockCreated') : t('toastBookingCreated'),
+        `${entryTitle} · ${person?.name} (${formatRange(entry.start, entry.end)})`,
       )
     }
     return { ok: true, error: '' }
@@ -473,14 +611,14 @@ export function useCalendarSchedule({ initialRole = 'manager', initialView = 'da
     const updated = { ...entries.value[index], status: 'confirmed' }
     entries.value[index] = updated
     const person = staffMap[updated.staffId]
-    showToast('อนุมัติคำขอจองล่ามแล้ว', `${updated.service} · ${person?.name} (${formatRange(updated.start, updated.end)})`)
+    showToast(t('toastApproved'), `${localizeCalendarText(updated.service)} · ${person?.name} (${formatRange(updated.start, updated.end)})`)
   }
 
   function rejectEntry(id) {
     const target = entries.value.find(entry => entry.id === id)
     entries.value = entries.value.filter(entry => entry.id !== id)
     if (target) {
-      showToast('ปฏิเสธคำขอจองแล้ว', `${target.service || target.name} (${target.code})`)
+      showToast(t('toastRejected'), `${localizeCalendarText(target.service || target.name)} (${target.code})`)
     }
   }
 
@@ -488,7 +626,10 @@ export function useCalendarSchedule({ initialRole = 'manager', initialView = 'da
     const target = entries.value.find(entry => entry.id === id)
     entries.value = entries.value.filter(entry => entry.id !== id)
     if (target) {
-      showToast(target.status === 'blocked' ? 'ลบช่วงไม่ว่างแล้ว' : 'ยกเลิกการจองเรียบร้อยแล้ว', `${target.service || target.name} (${target.code})`)
+      showToast(
+        target.status === 'blocked' ? t('toastBlockDeleted') : t('toastBookingDeleted'),
+        `${localizeCalendarText(target.service || target.name)} (${target.code})`,
+      )
     }
   }
 
@@ -510,7 +651,10 @@ export function useCalendarSchedule({ initialRole = 'manager', initialView = 'da
     entries.value = balancePreview.value.previewEntries.map(entry => ({ ...entry }))
     balancePreview.value = null
     previewStage.value = 'after'
-    showToast('บันทึกตารางปรับสมดุลแล้ว', count ? `ย้ายงานทั้งหมด ${count} รายการ · คำนวณชั่วโมงใหม่อัตโนมัติ` : 'ไม่พบรายการที่ต้องย้าย')
+    showToast(
+      t('toastBalanceSaved'),
+      count ? t('toastBalanceMoved', { count }) : t('toastBalanceNone'),
+    )
   }
 
   function undoLastMove() {
@@ -532,9 +676,10 @@ export function useCalendarSchedule({ initialRole = 'manager', initialView = 'da
       deltas[moved.staffId] = durationHrs
     }
     lastMove.value = { entryId: moved.id, previous, deltas }
+    const label = localizeCalendarText(moved.name || moved.service)
     showToast(
-      staffChanged ? `ย้ายงานไปยัง ${person?.name} แล้ว` : 'อัปเดตเวลาการจองแล้ว',
-      `${moved.name || moved.service} (${formatRange(moved.start, moved.end)}) · คำนวณชั่วโมงใหม่อัตโนมัติ`,
+      staffChanged ? t('toastMovedToStaff', { name: person?.name }) : t('toastTimeUpdated'),
+      t('toastMoveSubtitle', { label, range: formatRange(moved.start, moved.end) }),
       { canUndo: true },
     )
   })

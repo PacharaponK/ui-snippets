@@ -6,8 +6,33 @@ import IconField from 'primevue/iconfield'
 import InputIcon from 'primevue/inputicon'
 import InputText from 'primevue/inputtext'
 import SelectButton from 'primevue/selectbutton'
-import { staff, statusItems } from '../shared/scheduleData'
+import { createTranslator } from '../shared/customizeLocale'
+import { getStatusLabel, staff, statusItems } from '../shared/scheduleData'
 import '../shared/tokens.css'
+
+const t = createTranslator({
+  sectionAria: { th: 'ตัวกรองตารางจองล่าม', en: 'Interpreter schedule filters', ja: '通訳スケジュールフィルター' },
+  roleSwitchAria: { th: 'บทบาทมุมมองตัวกรอง', en: 'Filter view role', ja: 'フィルター表示ロール' },
+  roleManager: { th: 'ผู้จัดการ', en: 'Manager', ja: '管理者' },
+  roleCustomer: { th: 'ลูกค้า', en: 'Customer', ja: '顧客' },
+  searchLabel: { th: 'ค้นหา', en: 'Search', ja: '検索' },
+  searchCustomer: { th: 'ค้นหาล่าม...', en: 'Search interpreters...', ja: '通訳者を検索...' },
+  searchManager: { th: 'ค้นหาผู้จองหรือล่าม...', en: 'Search requester or interpreter...', ja: '予約者・通訳者を検索...' },
+  statusHeading: { th: 'สถานะ', en: 'Status', ja: 'ステータス' },
+  reset: { th: 'รีเซ็ต', en: 'Reset', ja: 'リセット' },
+  staffHeading: { th: 'กรองล่าม', en: 'Interpreters', ja: '通訳者フィルター' },
+  staffAll: { th: 'ทั้งหมด ({total})', en: 'All ({total})', ja: 'すべて ({total})' },
+  staffPartial: {
+    th: '{selected} / {total} คน · ล้าง',
+    en: '{selected} / {total} · Reset',
+    ja: '{selected} / {total}名 · リセット',
+  },
+  emptyStaff: {
+    th: 'ไม่พบชื่อล่ามที่ค้นหา',
+    en: 'No matching interpreters found',
+    ja: '一致する通訳者が見つかりません',
+  },
+})
 
 const props = defineProps({
   /** บทบาทเริ่มต้น ('manager' | 'customer') */
@@ -30,10 +55,10 @@ const roleMode = ref(props.role || props.initialRole)
 watch(() => props.role, value => {
   if (value && value !== roleMode.value) roleMode.value = value
 })
-const roleOptions = [
-  { id: 'manager', label: 'ผู้จัดการ' },
-  { id: 'customer', label: 'ลูกค้า' },
-]
+const roleOptions = computed(() => [
+  { id: 'manager', label: t('roleManager') },
+  { id: 'customer', label: t('roleCustomer') },
+])
 
 const searchQuery = ref('')
 const selectedStatuses = ref(props.statuses.map(item => item.key))
@@ -42,11 +67,13 @@ const selectedStaffIds = ref(props.staffList.map(person => person.id))
 const allStaffSelected = computed(() => selectedStaffIds.value.length === props.staffList.length)
 
 const displayedStatusItems = computed(() =>
-  props.statuses.map(item =>
-    item.key === 'blocked' && roleMode.value === 'customer'
-      ? { ...item, label: 'ปิดช่วงเวลา' }
-      : item,
-  ),
+  props.statuses.map(item => {
+    const localized = getStatusLabel(item.key, { roleMode: roleMode.value })
+    return {
+      ...item,
+      label: localized !== item.key ? localized : item.label,
+    }
+  }),
 )
 
 const visibleStaffList = computed(() => {
@@ -77,7 +104,7 @@ function resetFilters() {
 </script>
 
 <template>
-  <section class="filter-panel-wrap indigo-theme w-100 mx-auto" style="max-width: 17.5rem" aria-label="ตัวกรองตารางจองล่าม">
+  <section class="filter-panel-wrap indigo-theme w-100 mx-auto" style="max-width: 17.5rem" :aria-label="t('sectionAria')">
     <div v-if="showRoleSwitch" class="d-flex justify-content-center mb-3">
       <SelectButton
         v-model="roleMode"
@@ -87,13 +114,13 @@ function resetFilters() {
         :allow-empty="false"
         size="small"
         class="view-switch"
-        aria-label="บทบาทมุมมองตัวกรอง"
+        :aria-label="t('roleSwitchAria')"
       />
     </div>
 
     <div class="filter-card d-grid gap-2 p-3">
       <div>
-        <label class="filter-heading d-block mb-2" :for="`${uid}-search`">ค้นหา</label>
+        <label class="filter-heading d-block mb-2" :for="`${uid}-search`">{{ t('searchLabel') }}</label>
         <IconField class="sidebar-search">
           <InputIcon class="bi bi-search" />
           <InputText
@@ -102,7 +129,7 @@ function resetFilters() {
             type="search"
             size="small"
             fluid
-            :placeholder="roleMode === 'customer' ? 'ค้นหาล่าม...' : 'ค้นหาผู้จองหรือล่าม...'"
+            :placeholder="roleMode === 'customer' ? t('searchCustomer') : t('searchManager')"
           />
         </IconField>
       </div>
@@ -111,8 +138,8 @@ function resetFilters() {
 
       <div>
         <div class="d-flex align-items-center justify-content-between mb-2">
-          <span class="filter-heading">สถานะ</span>
-          <Button text size="small" label="รีเซ็ต" class="filter-link" @click="resetFilters" />
+          <span class="filter-heading">{{ t('statusHeading') }}</span>
+          <Button text size="small" :label="t('reset')" class="filter-link" @click="resetFilters" />
         </div>
         <div class="d-grid gap-2">
           <div
@@ -134,11 +161,13 @@ function resetFilters() {
 
       <div>
         <div class="d-flex align-items-center justify-content-between mb-2">
-          <span class="filter-heading">กรองล่าม</span>
+          <span class="filter-heading">{{ t('staffHeading') }}</span>
           <Button
             text
             size="small"
-            :label="allStaffSelected ? `ทั้งหมด (${staffList.length})` : `${selectedStaffIds.length} / ${staffList.length} คน · ล้าง`"
+            :label="allStaffSelected
+              ? t('staffAll', { total: staffList.length })
+              : t('staffPartial', { selected: selectedStaffIds.length, total: staffList.length })"
             class="filter-link"
             @click="toggleAllStaff"
           />
@@ -156,7 +185,7 @@ function resetFilters() {
             </label>
             <span class="filter-count">{{ person.count }}</span>
           </div>
-          <p v-if="!visibleStaffList.length" class="mb-0" style="color: #64748b; font-size: 0.72rem">ไม่พบชื่อล่ามที่ค้นหา</p>
+          <p v-if="!visibleStaffList.length" class="filter-empty mb-0">{{ t('emptyStaff') }}</p>
         </div>
       </div>
     </div>
@@ -164,13 +193,24 @@ function resetFilters() {
 </template>
 
 <style scoped>
-.filter-card { border: 1px solid #e2e8f0; border-radius: 0.75rem; background: #fff; }
-.filter-heading { color: #64748b; font-size: 0.66rem; font-weight: 600; }
-.filter-divider { margin: 0.25rem 0; border-color: #e2e8f0; opacity: 1; }
-.filter-link.p-button { padding: 0; color: #4338ca; font-size: 0.66rem; font-weight: 600; }
-.filter-row-label { color: #334155; font-size: 0.72rem; cursor: pointer; }
-.filter-row-label.is-strong { color: #0f172a; }
+.filter-card {
+  border: 1px solid var(--cz-border, #e2e8f0);
+  border-radius: 0.75rem;
+  background: var(--cz-bg, #fff);
+}
+.filter-heading { color: var(--cz-text-muted, #64748b); font-size: 0.66rem; font-weight: 600; }
+.filter-divider { margin: 0.25rem 0; border-color: var(--cz-border, #e2e8f0); opacity: 1; }
+.filter-link.p-button { padding: 0; color: var(--cz-accent-text, #4338ca); font-size: 0.66rem; font-weight: 600; }
+.filter-row-label { color: var(--cz-text-body, #334155); font-size: 0.72rem; cursor: pointer; }
+.filter-row-label.is-strong { color: var(--cz-text, #0f172a); }
 .filter-dot { width: 0.375rem; height: 0.375rem; flex: 0 0 auto; border-radius: 50%; }
-.filter-count { color: #64748b; font-size: 0.66rem; }
-.sidebar-search :deep(.p-inputtext) { border-color: #cbd5e1; background: #f8fafc; font-size: 0.72rem; }
+.filter-count { color: var(--cz-text-muted, #64748b); font-size: 0.66rem; }
+.filter-empty { color: var(--cz-text-muted, #64748b); font-size: 0.72rem; }
+.sidebar-search :deep(.p-inputtext) {
+  border-color: var(--cz-border-strong, #cbd5e1);
+  background: var(--cz-bg-subtle, #f8fafc);
+  color: var(--cz-text, #0f172a);
+  font-size: 0.72rem;
+}
+.sidebar-search :deep(.p-inputicon) { color: var(--cz-text-muted, #64748b); }
 </style>

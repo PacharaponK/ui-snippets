@@ -2,20 +2,29 @@
 import { computed } from 'vue'
 import Card from 'primevue/card'
 import Message from 'primevue/message'
+import { createTranslator } from '../shared/customizeLocale.js'
 import InterpreterActionsDrawer from './InterpreterActionsDrawer.vue'
 import ReportChart from './ReportChart.vue'
 import ReportHoursTable from './ReportHoursTable.vue'
 import ReportInsightPanel from './ReportInsightPanel.vue'
 import ReportKpiCards from './ReportKpiCards.vue'
 import ReportToolbar from './ReportToolbar.vue'
-import { buildPersonBarOption } from './reportChartOptions'
-import { useInterpreterReport } from './useInterpreterReport'
+import { buildPersonBarOption } from './reportChartOptions.js'
+import { useInterpreterReport } from './useInterpreterReport.js'
 import '../shared/tokens.css'
 
 // === Props ===
 const props = defineProps({
   /** ช่วงเวลาเริ่มต้นของรายงาน ('daily' | 'weekly' | 'monthly' | 'all') */
   initialPeriod: { type: String, default: 'daily' },
+})
+
+const t = createTranslator({
+  sectionAria: {
+    th: 'รายงานชั่วโมงปฏิบัติงานล่าม ({suffix})',
+    en: 'Interpreter Hours Report ({suffix})',
+    ja: '通訳者稼働時間レポート ({suffix})',
+  },
 })
 
 // === สถานะและตัวควบคุมจาก Composable ===
@@ -32,7 +41,7 @@ const barOption = computed(() => {
 </script>
 
 <template>
-  <section class="interpreter-report indigo-theme w-100 d-grid gap-3" :aria-label="`รายงานชั่วโมงปฏิบัติงานล่าม (${report.titleSuffix})`">
+  <section class="interpreter-report indigo-theme w-100 d-grid gap-3" :aria-label="t('sectionAria', { suffix: report.titleSuffix })">
     <ReportKpiCards :kpis="report.kpis" />
 
     <ReportToolbar

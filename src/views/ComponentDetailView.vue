@@ -10,6 +10,7 @@ import ComponentPreview from '../components/gallery/ComponentPreview.vue'
 import CopyCodeButton from '../components/gallery/CopyCodeButton.vue'
 import CustomizeArchitecturePanel from '../components/gallery/CustomizeArchitecturePanel.vue'
 import CustomizeSourceViewer from '../components/gallery/CustomizeSourceViewer.vue'
+import PreviewModeBar from '../components/gallery/PreviewModeBar.vue'
 import { categories, componentRegistry, findFramework } from '../data/componentRegistry'
 import { customizeCategoryId } from '../data/libraryAccess'
 import { galleryLocation } from '../router/galleryLocation'
@@ -64,7 +65,7 @@ const viewportOptions = [
 
 const isSplitActive = computed(() => activeTab.value === 'code' && splitMode.value)
 const showPreviewControls = computed(() =>
-  Boolean(example.value?.inspectRegions?.length || (example.value?.widePreview && !isSplitActive.value)),
+  Boolean(isCustomize.value || example.value?.inspectRegions?.length || (example.value?.widePreview && !isSplitActive.value)),
 )
 
 const copySource = computed(() => activeCustomizeFile.value?.sourceCode ?? example.value?.sourceCode ?? '')
@@ -289,23 +290,26 @@ watch(() => route.params.id, () => {
               </button>
             </div>
 
-            <div
-              v-if="example.widePreview && !isSplitActive"
-              class="preview-viewport-switch"
-              role="group"
-              aria-label="Preview width"
-            >
-              <button
-                v-for="mode in viewportOptions"
-                :key="mode.id"
-                type="button"
-                class="viewport-btn"
-                :aria-pressed="previewViewport === mode.id"
-                @click="previewViewport = mode.id"
+            <div class="d-flex flex-wrap align-items-center gap-2">
+              <PreviewModeBar compact />
+              <div
+                v-if="example.widePreview && !isSplitActive"
+                class="preview-viewport-switch"
+                role="group"
+                aria-label="Preview width"
               >
-                <i class="bi" :class="mode.icon" aria-hidden="true"></i>
-                <span>{{ mode.label }}</span>
-              </button>
+                <button
+                  v-for="mode in viewportOptions"
+                  :key="mode.id"
+                  type="button"
+                  class="viewport-btn"
+                  :aria-pressed="previewViewport === mode.id"
+                  @click="previewViewport = mode.id"
+                >
+                  <i class="bi" :class="mode.icon" aria-hidden="true"></i>
+                  <span>{{ mode.label }}</span>
+                </button>
+              </div>
             </div>
           </div>
 

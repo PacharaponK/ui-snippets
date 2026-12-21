@@ -1,5 +1,6 @@
 // === Seed data หน้ารายงานชั่วโมงปฏิบัติงานล่าม (อ้างอิง Penpot: Manager · Report) ===
 // ตัวเลขทุกชุดเป็นชั่วโมงดิบ ค่าที่เหลือ (รวม, เฉลี่ย, WL%, สี) คำนวณใน reportMetrics.js
+import { customizeLocale, pickLocale } from '../shared/customizeLocale.js'
 
 // ลำดับล่ามในตาราง (เรียงตามชั่วโมงสะสมมาก → น้อย)
 export const reportStaffOrder = ['kai', 'maya', 'leah', 'rosa', 'iris', 'theo', 'leo', 'nia', 'owen', 'zara']
@@ -126,6 +127,127 @@ export const periodOptions = [
   { label: 'รายเดือน', value: 'monthly' },
   { label: 'ทั้งหมด', value: 'all' },
 ]
+
+// === คำแปล 3 ภาษา (TH / EN / JA) สำหรับป้ายวันที่ เดือน และช่วงรายงาน ===
+const WEEKLY_META_I18N = {
+  rangeLabel: { th: '23–27 พ.ย. 2026', en: 'Nov 23–27, 2026', ja: '2026年11月23日〜27日' },
+  longRangeLabel: { th: 'จ. 23 – ศ. 27 พ.ย. 2026', en: 'Mon 23 – Fri 27 Nov 2026', ja: '2026年11月23日(月)〜27日(金)' },
+  leaveLabel: { th: 'ลากิจเต็มวัน', en: 'Full-day Leave', ja: '終日休暇' },
+  days: [
+    {
+      key: '2026-11-23',
+      label: { th: 'จ. 23', en: 'Mon 23', ja: '23日(月)' },
+      longLabel: { th: 'จ. 23 พ.ย. 2026', en: 'Mon, Nov 23, 2026', ja: '2026年11月23日(月)' },
+    },
+    {
+      key: '2026-11-24',
+      label: { th: 'อ. 24', en: 'Tue 24', ja: '24日(火)' },
+      longLabel: { th: 'อ. 24 พ.ย. 2026', en: 'Tue, Nov 24, 2026', ja: '2026年11月24日(火)' },
+    },
+    {
+      key: '2026-11-25',
+      label: { th: 'พ. 25', en: 'Wed 25', ja: '25日(水)' },
+      longLabel: { th: 'พ. 25 พ.ย. 2026', en: 'Wed, Nov 25, 2026', ja: '2026年11月25日(水)' },
+    },
+    {
+      key: '2026-11-26',
+      label: { th: 'พฤ. 26', en: 'Thu 26', ja: '26日(木)' },
+      longLabel: { th: 'พฤ. 26 พ.ย. 2026', en: 'Thu, Nov 26, 2026', ja: '2026年11月26日(木)' },
+    },
+    {
+      key: '2026-11-27',
+      label: { th: 'ศ. 27', en: 'Fri 27', ja: '27日(金)' },
+      longLabel: { th: 'ศ. 27 พ.ย. 2026', en: 'Fri, Nov 27, 2026', ja: '2026年11月27日(金)' },
+    },
+  ],
+}
+
+const MONTHLY_META_I18N = {
+  monthLabel: { th: 'พฤศจิกายน 2026', en: 'November 2026', ja: '2026年11月' },
+  shortLabel: { th: 'พ.ย. 2026', en: 'Nov 2026', ja: '2026年11月' },
+  weeks: [
+    {
+      label: { th: 'สัปดาห์ 1', en: 'Week 1', ja: '第1週' },
+      short: { th: 'ส. 1', en: 'W1', ja: 'W1' },
+      rangeLabel: { th: '2–6 พ.ย.', en: 'Nov 2–6', ja: '11/2〜6' },
+    },
+    {
+      label: { th: 'สัปดาห์ 2', en: 'Week 2', ja: '第2週' },
+      short: { th: 'ส. 2', en: 'W2', ja: 'W2' },
+      rangeLabel: { th: '9–13 พ.ย.', en: 'Nov 9–13', ja: '11/9〜13' },
+    },
+    {
+      label: { th: 'สัปดาห์ 3', en: 'Week 3', ja: '第3週' },
+      short: { th: 'ส. 3', en: 'W3', ja: 'W3' },
+      rangeLabel: { th: '16–20 พ.ย.', en: 'Nov 16–20', ja: '11/16〜20' },
+    },
+    {
+      label: { th: 'สัปดาห์ 4', en: 'Week 4', ja: '第4週' },
+      short: { th: 'ส. 4', en: 'W4', ja: 'W4' },
+      rangeLabel: { th: '23–27 พ.ย.', en: 'Nov 23–27', ja: '11/23〜27' },
+    },
+  ],
+}
+
+const ALL_TIME_META_I18N = {
+  rangeLabel: { th: 'ม.ค. – พ.ย. 2026', en: 'Jan – Nov 2026', ja: '2026年1月〜11月' },
+  monthLabels: {
+    th: ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.'],
+    en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov'],
+    ja: ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月'],
+  },
+}
+
+const PERIOD_LABELS_I18N = {
+  daily: { th: 'รายวัน', en: 'Daily', ja: '日次' },
+  weekly: { th: 'รายสัปดาห์', en: 'Weekly', ja: '週次' },
+  monthly: { th: 'รายเดือน', en: 'Monthly', ja: '月次' },
+  all: { th: 'ทั้งหมด', en: 'All Time', ja: '全期間' },
+}
+
+export function getPeriodOptions(locale = customizeLocale.value) {
+  return periodOptions.map((option) => ({
+    value: option.value,
+    label: pickLocale(PERIOD_LABELS_I18N[option.value], locale),
+  }))
+}
+
+export function getLocalizedWeeklyMeta(locale = customizeLocale.value) {
+  return {
+    rangeLabel: pickLocale(WEEKLY_META_I18N.rangeLabel, locale),
+    longRangeLabel: pickLocale(WEEKLY_META_I18N.longRangeLabel, locale),
+    leaveLabel: pickLocale(WEEKLY_META_I18N.leaveLabel, locale),
+    days: WEEKLY_META_I18N.days.map((day) => ({
+      key: day.key,
+      label: pickLocale(day.label, locale),
+      longLabel: pickLocale(day.longLabel, locale),
+    })),
+  }
+}
+
+export function getLocalizedMonthlyMeta(locale = customizeLocale.value) {
+  return {
+    monthLabel: pickLocale(MONTHLY_META_I18N.monthLabel, locale),
+    shortLabel: pickLocale(MONTHLY_META_I18N.shortLabel, locale),
+    weeks: MONTHLY_META_I18N.weeks.map((week) => ({
+      label: pickLocale(week.label, locale),
+      short: pickLocale(week.short, locale),
+      rangeLabel: pickLocale(week.rangeLabel, locale),
+    })),
+  }
+}
+
+export function getLocalizedAllTimeMeta(locale = customizeLocale.value) {
+  const labels = ALL_TIME_META_I18N.monthLabels[locale] || ALL_TIME_META_I18N.monthLabels.th
+  return {
+    rangeLabel: pickLocale(ALL_TIME_META_I18N.rangeLabel, locale),
+    yearLabel: allTimeReport.yearLabel,
+    monthlyTotals: allTimeReport.monthlyTotals.map((month, index) => ({
+      label: labels[index] ?? month.label,
+      hours: month.hours,
+    })),
+  }
+}
 
 // === คิวที่สามารถย้ายได้ในหน้ารายวัน (อ้างอิง Penpot: Drawer · Interpreter Actions) ===
 export const initialDailyMovableQueues = [
