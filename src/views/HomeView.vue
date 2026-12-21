@@ -1,8 +1,12 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
 import Select from 'primevue/select'
+import Tab from 'primevue/tab'
+import TabList from 'primevue/tablist'
+import Tabs from 'primevue/tabs'
 import { useRoute, useRouter } from 'vue-router'
 import ComponentCard from '../components/gallery/ComponentCard.vue'
+import CustomizePagesShowcase from '../components/gallery/CustomizePagesShowcase.vue'
 import { categories, componentRegistry, findFramework, frameworks } from '../data/componentRegistry'
 import { customizeCategoryId } from '../data/libraryAccess'
 import { galleryLocation, readGalleryFilters } from '../router/galleryLocation'
@@ -14,14 +18,26 @@ const filters = computed(() => readGalleryFilters(route.query))
 const frameworkOptions = [{ id: 'all', name: 'All' }, ...frameworks]
 
 const isCustomizeGallery = computed(() => filters.value.category === customizeCategoryId)
+const activeCustomizeView = computed(() => filters.value.view)
+
 const customizeEntries = computed(() =>
   componentRegistry.value.filter(entry => entry.category === customizeCategoryId),
 )
+const customizePageEntries = computed(() =>
+  customizeEntries.value
+    .filter(entry => entry.kind === 'page')
+    .sort((a, b) => (a.pageOrder ?? 99) - (b.pageOrder ?? 99)),
+)
+const customizeComponentEntries = computed(() =>
+  customizeEntries.value.filter(entry => entry.kind !== 'page'),
+)
+
 const customizeKit = computed(() => summarizeCustomizeKit(customizeEntries.value))
+const customizeComponentsKit = computed(() => summarizeCustomizeKit(customizeComponentEntries.value))
 const activeTag = ref('all')
 const activeSharedFile = ref(null)
 
-watch(isCustomizeGallery, () => {
+watch([isCustomizeGallery, activeCustomizeView], () => {
   activeTag.value = 'all'
   activeSharedFile.value = null
 })
@@ -59,14 +75,14 @@ const THAI_TOPIC_LABELS = {
 
 const topicOptions = computed(() => [
   { id: 'all', name: 'ทั้งหมด' },
-  ...customizeKit.value.filterTags.map(tag => ({
+  ...customizeComponentsKit.value.filterTags.map(tag => ({
     id: tag,
     name: THAI_TOPIC_LABELS[tag] || (tag === 'kpi' ? 'KPI' : tag[0].toUpperCase() + tag.slice(1)),
   })),
 ])
 
 const sharedFileOptions = computed(() =>
-  customizeKit.value.sharedFiles.map(shared => ({
+  customizeComponentsKit.value.sharedFiles.map(shared => ({
     value: shared.path,
     label: `${shared.name} (${shared.usedByComponents.length})`,
     path: shared.path,
@@ -80,33 +96,58 @@ const heading = computed(() => {
   return 'All components'
 })
 
+const searchTerms = computed(() =>
+  filters.value.search.toLowerCase().trim().split(/\s+/).filter(Boolean),
+)
+
+function matchesSearch(entry) {
+  if (!searchTerms.value.length) return true
+  const searchable = [
+    entry.name,
+    entry.pageLabel,
+    entry.description,
+    entry.moduleGroup,
+    ...(entry.roles || []),
+    ...(entry.tags || []),
+  ]
+    .filter(Boolean)
+    .join(' ')
+    .toLowerCase()
+  return searchTerms.value.every(term => searchable.includes(term))
+}
+
+const customizePageResults = computed(() =>
+  customizePageEntries.value.filter(matchesSearch),
+)
+
+const customizeComponentResults = computed(() =>
+  customizeComponentEntries.value.filter(entry => {
+    const matchesTopic = activeTag.value === 'all' || entry.tags?.includes(activeTag.value)
+    const matchesShared = !activeSharedFile.value
+      || entry.workspaceFiles?.some(file => file.path === activeSharedFile.value)
+    return matchesTopic && matchesShared && matchesSearch(entry)
+  }),
+)
+
+const hasActiveComponentFilters = computed(() =>
+  Boolean(filters.value.search.trim()) || activeTag.value !== 'all' || Boolean(activeSharedFile.value),
+)
+
 const hasActiveFilters = computed(() => {
   if (filters.value.search.trim()) return true
   if (isCustomizeGallery.value) {
-    return activeTag.value !== 'all' || Boolean(activeSharedFile.value)
+    return activeCustomizeView.value === 'components' && hasActiveComponentFilters.value
   }
   return filters.value.framework !== 'all'
 })
 
 const results = computed(() => {
-  const { search, category, framework } = filters.value
-  const terms = search.toLowerCase().trim().split(/\s+/).filter(Boolean)
+  const { category, framework } = filters.value
 
   return componentRegistry.value.filter(entry => {
     const matchesFramework = framework === 'all' || entry.framework === framework
     const matchesCategory = !category || entry.category === category
-    const matchesTopic = !isCustomizeGallery.value
-      || activeTag.value === 'all'
-      || entry.tags?.includes(activeTag.value)
-    const matchesShared = !isCustomizeGallery.value
-      || !activeSharedFile.value
-      || entry.workspaceFiles?.some(file => file.path === activeSharedFile.value)
-    const searchable = [entry.name, entry.description, entry.moduleGroup, ...(entry.tags || [])]
-      .filter(Boolean)
-      .join(' ')
-      .toLowerCase()
-
-    return matchesFramework && matchesCategory && matchesTopic && matchesShared && terms.every(term => searchable.includes(term))
+    return matchesFramework && matchesCategory && matchesSearch(entry)
   })
 })
 
@@ -114,10 +155,35 @@ function selectFramework(framework) {
   router.push(galleryLocation({ ...filters.value, framework }))
 }
 
+function setCustomizeView(view) {
+  const nextView = view === 'components' ? 'components' : 'pages'
+  if (activeCustomizeView.value === nextView) return
+  router.replace(galleryLocation({
+    category: customizeCategoryId,
+    search: filters.value.search,
+    view: nextView,
+    page: nextView === 'pages' ? filters.value.page : '',
+  }))
+}
+
+function selectCustomizePage(pageId) {
+  if (filters.value.page === pageId) return
+  router.replace(galleryLocation({
+    category: customizeCategoryId,
+    search: filters.value.search,
+    view: 'pages',
+    page: pageId,
+  }))
+}
+
 function clearFilters() {
   activeTag.value = 'all'
   activeSharedFile.value = null
-  router.push(isCustomizeGallery.value ? galleryLocation({ category: customizeCategoryId }) : galleryLocation())
+  router.push(
+    isCustomizeGallery.value
+      ? galleryLocation({ category: customizeCategoryId, view: activeCustomizeView.value })
+      : galleryLocation(),
+  )
 }
 </script>
 
@@ -127,13 +193,42 @@ function clearFilters() {
       <div class="d-flex flex-wrap align-items-baseline gap-2">
         <h1 id="customize-title">Customize</h1>
         <span class="customize-header-count" aria-live="polite">
-          {{ hasActiveFilters ? `${results.length} / ${customizeKit.componentCount}` : `${customizeKit.componentCount} รายการ` }}
+          {{ customizePageEntries.length }} หน้า · {{ customizeComponentEntries.length }} Components · {{ customizeKit.uniqueFileCount }} ไฟล์
         </span>
       </div>
-      <p>ชุด Vue component แบบ multi-file พร้อมดาวน์โหลด ZIP และคู่มือติดตั้ง</p>
+      <p>รวมหน้าใช้งานเต็มรูปแบบและ Vue component ย่อยแบบ multi-file พร้อมดูโค้ด, คู่มือติดตั้ง และดาวน์โหลด ZIP</p>
     </section>
 
-    <section class="gallery-section customize-gallery-section" aria-label="Customize components">
+    <div class="customize-gallery-tabs-wrap">
+      <Tabs :value="activeCustomizeView" class="customize-primary-tabs" @update:value="setCustomizeView">
+        <TabList>
+          <Tab value="pages">
+            <i class="bi bi-window-stack" aria-hidden="true"></i>
+            <span>หน้า (Pages)</span>
+            <span class="customize-tab-count">{{ customizePageResults.length }}</span>
+          </Tab>
+          <Tab value="components">
+            <i class="bi bi-grid" aria-hidden="true"></i>
+            <span>Components</span>
+            <span class="customize-tab-count">{{ customizeComponentResults.length }}</span>
+          </Tab>
+        </TabList>
+      </Tabs>
+    </div>
+
+    <CustomizePagesShowcase
+      v-if="activeCustomizeView === 'pages'"
+      :pages="customizePageResults"
+      :all-customize-entries="customizeEntries"
+      :selected-page-id="filters.page"
+      :search-active="Boolean(filters.search.trim())"
+      :other-tab-match-count="customizeComponentResults.length"
+      @select-page="selectCustomizePage"
+      @clear-filters="clearFilters"
+      @switch-to-components="setCustomizeView('components')"
+    />
+
+    <section v-else class="gallery-section customize-gallery-section" aria-label="Customize components">
       <div class="gallery-toolbar customize-gallery-toolbar">
         <div class="framework-filter" role="group" aria-label="กรองตามหมวดหมู่">
           <button
@@ -161,7 +256,7 @@ function clearFilters() {
             aria-label="กรองตาม shared file"
           />
           <button
-            v-if="hasActiveFilters"
+            v-if="hasActiveComponentFilters"
             type="button"
             class="gallery-clear-pill"
             @click="clearFilters"
@@ -172,16 +267,26 @@ function clearFilters() {
         </div>
       </div>
 
-      <div v-if="results.length" class="gallery-grid gallery-grid-customize">
-        <ComponentCard v-for="example in results" :key="example.id" :example="example" />
+      <div v-if="customizeComponentResults.length" class="gallery-grid gallery-grid-customize">
+        <ComponentCard v-for="example in customizeComponentResults" :key="example.id" :example="example" />
       </div>
       <div v-else class="empty-state">
         <span class="empty-icon"><i class="bi bi-search" aria-hidden="true"></i></span>
         <h3>ไม่พบ Component ที่ตรงกัน</h3>
-        <p>ลองเปลี่ยนคำค้นหาหรือล้างตัวกรองปัจจุบัน</p>
-        <button class="primary-action" type="button" @click="clearFilters">
-          ล้างตัวกรอง
-        </button>
+        <p>ลองเปลี่ยนคำค้นหา ล้างตัวกรอง หรือดูในแท็บหน้า (Pages)</p>
+        <div class="d-flex flex-wrap justify-content-center gap-2">
+          <button
+            v-if="customizePageResults.length > 0"
+            class="primary-action"
+            type="button"
+            @click="setCustomizeView('pages')"
+          >
+            ดู {{ customizePageResults.length }} หน้าในแท็บ หน้า (Pages)
+          </button>
+          <button class="text-button customize-canvas-action" type="button" @click="clearFilters">
+            ล้างตัวกรอง
+          </button>
+        </div>
       </div>
     </section>
   </template>

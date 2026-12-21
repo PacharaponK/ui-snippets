@@ -1,6 +1,8 @@
 <script setup>
 import { computed, ref } from 'vue'
-import { categories, findFramework } from '../../data/componentRegistry'
+import { categories, componentRegistry, findFramework } from '../../data/componentRegistry'
+import { customizeCategoryId } from '../../data/libraryAccess'
+import { galleryLocation } from '../../router/galleryLocation'
 import { downloadWorkspaceZip } from '../../utils/workspaceDownload'
 import ComponentPreview from './ComponentPreview.vue'
 import CodeViewer from './CodeViewer.vue'
@@ -15,6 +17,13 @@ const framework = computed(() => findFramework(props.example.framework))
 const category = computed(() => categories.find(item => item.id === props.example.category))
 const workspaceCount = computed(() => props.example.workspaceFiles?.length ?? 0)
 const isWorkspace = computed(() => workspaceCount.value > 1)
+const usedInPages = computed(() => {
+  const ids = props.example.usedInPages || []
+  if (!ids.length) return []
+  return ids
+    .map(id => componentRegistry.value.find(entry => entry.id === id))
+    .filter(Boolean)
+})
 </script>
 
 <template>
@@ -29,6 +38,21 @@ const isWorkspace = computed(() => workspaceCount.value > 1)
         <span v-if="isWorkspace" class="card-file-count">{{ workspaceCount }} ไฟล์</span>
       </div>
       <p>{{ example.description }}</p>
+      <div v-if="usedInPages.length || example.componentRoleLabel" class="card-context-row d-flex flex-wrap align-items-center gap-1 mt-2">
+        <RouterLink
+          v-for="page in usedInPages"
+          :key="page.id"
+          class="card-page-link-pill"
+          :to="galleryLocation({ category: customizeCategoryId, view: 'pages', page: page.id })"
+        >
+          <i class="bi bi-window-stack" aria-hidden="true"></i>
+          <span>ใช้ในหน้า {{ page.pageLabel || page.name }}</span>
+        </RouterLink>
+        <span v-if="!usedInPages.length && example.componentRoleLabel" class="card-role-note-pill">
+          <i class="bi bi-layout-sidebar" aria-hidden="true"></i>
+          <span>{{ example.componentRoleLabel }}</span>
+        </span>
+      </div>
     </header>
 
     <div class="card-demo" :class="{ 'is-source': !isWorkspace && showSource }">
@@ -39,6 +63,13 @@ const isWorkspace = computed(() => workspaceCount.value > 1)
     <footer class="gallery-card-footer">
       <template v-if="isWorkspace">
         <div class="card-tabs">
+          <RouterLink
+            class="text-button"
+            :to="{ name: 'component', params: { id: example.id } }"
+          >
+            <i class="bi bi-arrows-fullscreen" aria-hidden="true"></i>
+            <span>Preview</span>
+          </RouterLink>
           <RouterLink
             class="text-button"
             :to="{ name: 'component', params: { id: example.id }, query: { tab: 'code' } }"

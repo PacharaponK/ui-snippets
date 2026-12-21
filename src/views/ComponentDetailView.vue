@@ -24,6 +24,19 @@ const example = computed(() => componentRegistry.value.find(entry => entry.id ==
 const framework = computed(() => findFramework(example.value?.framework))
 const category = computed(() => categories.find(item => item.id === example.value?.category))
 const isCustomize = computed(() => example.value?.category === customizeCategoryId)
+const customizeBackLocation = computed(() => {
+  if (!isCustomize.value) return galleryLocation()
+  const isComponent = example.value?.kind === 'component'
+  return galleryLocation({
+    category: customizeCategoryId,
+    view: isComponent ? 'components' : 'pages',
+    page: isComponent ? '' : example.value?.id,
+  })
+})
+const customizeBackLabel = computed(() => {
+  if (!isCustomize.value) return 'All components'
+  return example.value?.kind === 'component' ? 'Customize · Components' : 'Customize · หน้า (Pages)'
+})
 const hasWorkspace = computed(() => (example.value?.workspaceFiles?.length ?? 0) > 1)
 const anatomy = computed(() => (isCustomize.value ? summarizeWorkspaceAnatomy(example.value) : null))
 const usesBootstrap = computed(() => example.value?.tags?.includes('bootstrap'))
@@ -193,9 +206,9 @@ watch(() => route.params.id, () => {
 </script>
 
 <template>
-  <RouterLink class="back-link" :to="isCustomize ? galleryLocation({ category: customizeCategoryId }) : galleryLocation()">
+  <RouterLink class="back-link" :to="customizeBackLocation">
     <i class="bi bi-arrow-left" aria-hidden="true"></i>
-    <span>{{ isCustomize ? 'Customize' : 'All components' }}</span>
+    <span>{{ customizeBackLabel }}</span>
   </RouterLink>
 
   <template v-if="example">

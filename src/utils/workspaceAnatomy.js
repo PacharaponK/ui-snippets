@@ -306,8 +306,13 @@ export function summarizeCustomizeKit(entries = []) {
     .slice(0, 7)
     .map(([tag]) => tag)
 
+  const pageCount = entries.filter(entry => entry.kind === 'page').length
+  const componentOnlyCount = entries.filter(entry => entry.kind === 'component').length
+
   return {
     componentCount: entries.length,
+    pageCount,
+    componentOnlyCount,
     uniqueFileCount: uniquePaths.size,
     sharedFiles,
     filterTags,

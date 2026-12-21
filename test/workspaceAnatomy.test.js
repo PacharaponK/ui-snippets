@@ -82,17 +82,20 @@ test('summarizeCustomizeKit counts unique files across components without double
   ])
 
   const entries = [
-    { name: 'Appointment Calendar', tags: ['calendar', 'schedule', 'bootstrap'], ...calWs },
-    { name: 'Mini Calendar', tags: ['calendar', 'mini', 'bootstrap'], ...miniWs },
+    { name: 'Appointment Calendar', kind: 'component', tags: ['calendar', 'schedule', 'bootstrap'], ...calWs },
+    { name: 'Mini Calendar', kind: 'component', tags: ['calendar', 'mini', 'bootstrap'], ...miniWs },
+    { name: 'Interpreter Schedule', kind: 'page', tags: ['calendar', 'schedule', 'bootstrap'], ...calWs },
   ]
 
   const kit = summarizeCustomizeKit(entries)
-  assert.equal(kit.componentCount, 2)
+  assert.equal(kit.componentCount, 3)
+  assert.equal(kit.pageCount, 1)
+  assert.equal(kit.componentOnlyCount, 2)
   // calWs has 15 files (including AutoBalanceSidebar.vue), miniWs adds mini-calendar/MiniCalendar.vue (shared/dateUtils.js overlaps)
   assert.equal(kit.uniqueFileCount, 16)
 
   const dateUtils = kit.sharedFiles.find(file => file.path === 'shared/dateUtils.js')
-  assert.deepEqual(dateUtils.usedByComponents, ['Appointment Calendar', 'Mini Calendar'])
+  assert.deepEqual(dateUtils.usedByComponents, ['Appointment Calendar', 'Mini Calendar', 'Interpreter Schedule'])
   assert.equal(kit.filterTags.includes('bootstrap'), false)
   assert.equal(kit.filterTags[0], 'calendar')
 
