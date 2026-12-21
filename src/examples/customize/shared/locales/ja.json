@@ -53,6 +53,7 @@
     "roleAria": "ユーザー役割切替",
     "viewAria": "カレンダー表示切替",
     "autoBalance": "自動バランス",
+    "autoBalanceDayOnly": "自動バランスは日表示のみ利用できます",
     "blockTime": "時間ブロック",
     "newBooking": "+ 新規予約",
     "undo": "元に戻す",

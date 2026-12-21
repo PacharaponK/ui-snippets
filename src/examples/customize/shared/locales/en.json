@@ -53,6 +53,7 @@
     "roleAria": "User role view",
     "viewAria": "Calendar view",
     "autoBalance": "Auto-Balance",
+    "autoBalanceDayOnly": "Auto-Balance is available in Day view",
     "blockTime": "Block Time",
     "newBooking": "+ New Booking",
     "undo": "Undo",
