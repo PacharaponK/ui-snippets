@@ -528,7 +528,71 @@
   font: 0.8rem/1.65 var(--font-code);
   font-variant-ligatures: none;
   tab-size: 2;
-  scrollbar-color: #6d688c #1c1d34;
+}
+
+/*
+ * Code scrollbars (VS Code style): no arrow buttons, transparent track,
+ * faint thumb at rest → clearer while hovering the code → thicker accent thumb
+ * when hovering / dragging the bar itself. The thumb "grows" via its transparent
+ * border, so the scrollbar size (and layout) never changes.
+ */
+.source-code::-webkit-scrollbar,
+.ide-peek-code::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+
+.source-code::-webkit-scrollbar-track,
+.source-code::-webkit-scrollbar-corner,
+.ide-peek-code::-webkit-scrollbar-track,
+.ide-peek-code::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+.source-code::-webkit-scrollbar-button,
+.ide-peek-code::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+.source-code::-webkit-scrollbar-thumb,
+.ide-peek-code::-webkit-scrollbar-thumb {
+  border: 4px solid transparent;
+  border-radius: 999px;
+  background-clip: padding-box;
+  background-color: rgb(139 132 196 / 0.22);
+}
+
+.source-code:hover::-webkit-scrollbar-thumb,
+.ide-peek-code:hover::-webkit-scrollbar-thumb {
+  background-color: rgb(158 149 245 / 0.45);
+}
+
+.source-code::-webkit-scrollbar-thumb:hover,
+.ide-peek-code::-webkit-scrollbar-thumb:hover {
+  border-width: 2px;
+  background-color: rgb(158 149 245 / 0.75);
+}
+
+.source-code::-webkit-scrollbar-thumb:active,
+.ide-peek-code::-webkit-scrollbar-thumb:active {
+  border-width: 2px;
+  background-color: #b3abff;
+}
+
+/* Firefox has no ::-webkit-scrollbar: thin bar that brightens on hover */
+@supports not selector(::-webkit-scrollbar) {
+  .source-code,
+  .ide-peek-code {
+    scrollbar-width: thin;
+    scrollbar-color: rgb(139 132 196 / 0.35) transparent;
+  }
+
+  .source-code:hover,
+  .ide-peek-code:hover {
+    scrollbar-color: rgb(158 149 245 / 0.75) transparent;
+  }
 }
 
 .code-viewer > .source-code {
@@ -917,7 +981,6 @@
   padding: 0.85rem 1rem;
   font: 0.84rem/1.7 var(--font-code);
   font-variant-ligatures: none;
-  scrollbar-width: thin;
 }
 
 .detail-source-customize.detail-source-expanded .code-viewer > .source-code,
