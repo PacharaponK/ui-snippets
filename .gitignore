@@ -5,3 +5,6 @@ dist/
 !.env.example
 *.local
 .DS_Store
+
+# Private notes (not committed)
+/private/
