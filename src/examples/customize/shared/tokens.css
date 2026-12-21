@@ -949,6 +949,64 @@
   border-color: #475569;
 }
 
+/* PrimeVue DatePicker & Message in dark mode */
+.customize-dark .p-datepicker-input-icon-container {
+  color: #a5b4fc !important;
+}
+.customize-dark.p-datepicker-panel,
+.customize-dark .p-datepicker-panel {
+  background: #161d2f !important;
+  border-color: #334155 !important;
+  color: #f1f5f9 !important;
+}
+.customize-dark.p-datepicker-panel .p-datepicker-header,
+.customize-dark .p-datepicker-panel .p-datepicker-header {
+  background: #111726 !important;
+  border-bottom-color: #2a374d !important;
+  color: #f1f5f9 !important;
+}
+.customize-dark.p-datepicker-panel .p-datepicker-title button,
+.customize-dark.p-datepicker-panel .p-datepicker-prev-button,
+.customize-dark.p-datepicker-panel .p-datepicker-next-button,
+.customize-dark .p-datepicker-panel .p-datepicker-title button,
+.customize-dark .p-datepicker-panel .p-datepicker-prev-button,
+.customize-dark .p-datepicker-panel .p-datepicker-next-button {
+  color: #e2e8f0 !important;
+}
+.customize-dark.p-datepicker-panel .p-datepicker-weekday,
+.customize-dark .p-datepicker-panel .p-datepicker-weekday {
+  color: #94a3b8 !important;
+}
+.customize-dark.p-datepicker-panel .p-datepicker-day,
+.customize-dark .p-datepicker-panel .p-datepicker-day {
+  color: #e2e8f0 !important;
+}
+.customize-dark.p-datepicker-panel .p-datepicker-day:hover,
+.customize-dark .p-datepicker-panel .p-datepicker-day:hover {
+  background: #243247 !important;
+  color: #ffffff !important;
+}
+.customize-dark.p-datepicker-panel .p-datepicker-day-selected,
+.customize-dark .p-datepicker-panel .p-datepicker-day-selected {
+  background: #4f46e5 !important;
+  color: #ffffff !important;
+}
+.customize-dark .p-message-success {
+  background: #112d25 !important;
+  border-color: #1e5746 !important;
+  color: #a7f3d0 !important;
+}
+.customize-dark .p-message-warn {
+  background: #322714 !important;
+  border-color: #684f1d !important;
+  color: #fde68a !important;
+}
+.customize-dark .p-message-info {
+  background: #102a3d !important;
+  border-color: #1c4e6b !important;
+  color: #bae6fd !important;
+}
+
 /* KPI icon badges & pills in dark mode */
 .customize-dark .kpi-pill[data-kpi-tone='green'] { --pill-fill: #112d25; --pill-text: #6ee7b7; }
 .customize-dark .kpi-pill[data-kpi-tone='neutral'] { --pill-fill: #1e293b; --pill-text: #cbd5e1; }

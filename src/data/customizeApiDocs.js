@@ -478,4 +478,76 @@ import InterpreterFeedback from './interpreter-feedback/InterpreterFeedback.vue'
       },
     ],
   },
+
+  'interpreter-settings': {
+    mode: 'props',
+    modeNote: 'ส่งค่าตั้งต้นทั้ง 4 ส่วนผ่าน props ได้ทันที และรับค่าที่บันทึกผ่าน events รายส่วน (@save-lunch-slot, @change-holidays, @save-delegation, @save-profile)',
+    props: {
+      initialLunchSlotId: { type: "'slot-1' | 'slot-2' | 'slot-3'", defaultLabel: "'slot-2'" },
+      initialHolidays: { type: 'SpecialHoliday[]', defaultLabel: 'defaultSpecialHolidays' },
+      initialDelegation: { type: 'ActingDelegation | null', defaultLabel: 'defaultActiveDelegation' },
+      initialProfile: { type: 'ManagerProfile', defaultLabel: 'defaultManagerProfile' },
+      staffList: { type: 'StaffMember[]', defaultLabel: 'staff' },
+    },
+    emits: {
+      'save-lunch-slot': {
+        payload: '{ slotId, start, end, minutes }',
+        description: 'ส่งช่วงเวลาพักกลางวันที่บันทึกใหม่',
+      },
+      'change-holidays': {
+        payload: 'SpecialHoliday[]',
+        description: 'ส่งรายการวันหยุดพิเศษล่าสุดทุกครั้งที่เพิ่มหรือลบ',
+      },
+      'save-delegation': {
+        payload: 'ActingDelegation | null',
+        description: 'ส่งข้อมูลการมอบหมายผู้จัดการชั่วคราว (หรือ null เมื่อยกเลิก)',
+      },
+      'save-profile': {
+        payload: 'ManagerProfile',
+        description: 'ส่งข้อมูลโปรไฟล์ที่บันทึก (ชื่อแสดงผล, สีอวาตาร์, รูปโปรไฟล์)',
+      },
+    },
+    usageWithProps: `<script setup>
+import InterpreterSettings from './interpreter-settings/InterpreterSettings.vue'
+
+function onSaveLunch(slot) {
+  console.log('lunch slot:', slot)
+}
+</script>
+
+<template>
+  <InterpreterSettings
+    initial-lunch-slot-id="slot-2"
+    @save-lunch-slot="onSaveLunch"
+  />
+</template>`,
+    notes: [
+      'รองรับช่วงเวลาพักกลางวัน 3 รอบ (40 นาที): 11.50–12.30, 12.00–12.40 และ 12.10–12.50',
+      'รองรับอัปโหลดรูปโปรไฟล์จริงในเบราว์เซอร์ (FileReader Data URL) และสลับสีอวาตาร์เริ่มต้น',
+      'รองรับ Dark Theme (.customize-dark) และ 3 ภาษา (TH / EN / JA) เต็มรูปแบบ',
+    ],
+    dataShapes: [
+      {
+        name: 'SpecialHoliday',
+        file: 'interpreter-settings/settingsSeedData.js',
+        summary: 'ข้อมูลวันหยุดพิเศษ 1 รายการ',
+        example: `{
+  id: 'hol-2026-12-05',
+  dateKey: '2026-12-05',
+  name: 'วันพ่อแห่งชาติ',
+}`,
+      },
+      {
+        name: 'ActingDelegation',
+        file: 'interpreter-settings/settingsSeedData.js',
+        summary: 'ข้อมูลการมอบหมายผู้จัดการชั่วคราว',
+        example: `{
+  staffId: 'kai',
+  startDateKey: '2026-11-25',
+  endDateKey: '2026-11-28',
+  note: 'ผู้จัดการหลักลาพักร้อน',
+}`,
+      },
+    ],
+  },
 }

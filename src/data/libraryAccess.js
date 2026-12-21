@@ -9,6 +9,7 @@ export const interpreterEvaluationId = 'interpreter-evaluation'
 export const interpreterFeedbackId = 'interpreter-feedback'
 export const interpreterManagementId = 'interpreter-management'
 export const interpreterReportId = 'interpreter-report'
+export const interpreterSettingsId = 'interpreter-settings'
 
 const customizeComponentIds = [
   interpreterScheduleId,
@@ -21,6 +22,7 @@ const customizeComponentIds = [
   interpreterFeedbackId,
   interpreterManagementId,
   interpreterReportId,
+  interpreterSettingsId,
 ]
 
 export function isCustomizeRoute(route) {
