@@ -1,5 +1,7 @@
 import { parseSfcBlocks } from './vueHighlight.js'
 
+import { extractTranslationTables, findTranslationCalls, splitTokensForTranslationCalls } from './i18nInspector.js'
+
 function toKebabCase(name) {
   return name
     .replace(/([a-z0-9])([A-Z])/g, '$1-$2')
@@ -319,7 +321,9 @@ export function createFileNavigator(file, workspaceIndex) {
     return getSnippetLines((targetFile.sourceCode || '').split(/\r?\n/), lineNumber, 0, 4)
   }
 
-  return function resolveToken(token, line) {
+  const translationTables = extractTranslationTables(file.sourceCode)
+
+  function resolveToken(token, line) {
     if (!token?.text) return null
 
     // 1. Quoted relative import string (`'./useCalendarSchedule'`, `'../shared/tokens.css'`)
@@ -410,6 +414,22 @@ export function createFileNavigator(file, workspaceIndex) {
 
     return null
   }
+
+  /** Builds an `i18n-key` nav target for a `t('key')` call found in the active file. */
+  resolveToken.resolveTranslationCall = function resolveTranslationCall(call) {
+    const { entry } = call
+    return {
+      kind: 'i18n-key',
+      symbol: call.key,
+      translator: call.translator,
+      targetPath: file.path,
+      lineNumber: entry.lineNumber,
+      translations: { th: entry.th ?? '', en: entry.en ?? '', ja: entry.ja ?? '' },
+    }
+  }
+  resolveToken.translationTables = translationTables
+
+  return resolveToken
 }
 
 const IDENT_SPLIT_PATTERN = /([A-Za-z_$][A-Za-z0-9_$]*)/
@@ -420,7 +440,23 @@ const IDENT_SPLIT_PATTERN = /([A-Za-z_$][A-Za-z0-9_$]*)/
 export function annotateLineForIde(tokens = [], line, resolveToken) {
   const result = []
 
+  // `t('key')` calls → hoverable token(s) that show every translation (TH / EN / JA)
+  const tables = resolveToken?.translationTables
+  if (tables?.size && line?.text && line.kind !== 'style' && line.kind !== 'css') {
+    const calls = findTranslationCalls(line.text, tables)
+    if (calls.length) {
+      const joined = tokens.map(token => token.text).join('')
+      if (joined === line.text) tokens = splitTokensForTranslationCalls(tokens, calls)
+    }
+  }
+
   for (const token of tokens) {
+    if (token.i18nCall) {
+      const { i18nCall, ...rest } = token
+      result.push({ ...rest, navTarget: resolveToken.resolveTranslationCall(i18nCall) })
+      continue
+    }
+
     if (token.type === 'plain' && IDENT_SPLIT_PATTERN.test(token.text)) {
       const parts = token.text.split(IDENT_SPLIT_PATTERN)
       for (const part of parts) {

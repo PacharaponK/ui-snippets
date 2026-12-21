@@ -5,6 +5,7 @@ import { extractFileApi, extractFileOutline, findFocusRange } from '../../utils/
 import { buildFileGraph, ROLE_META } from '../../utils/workspaceAnatomy'
 import { parseSfcBlocks, splitTokensForMatches, tokenizeFileLines } from '../../utils/vueHighlight'
 import WorkspaceFileTree from './WorkspaceFileTree.vue'
+import { customizeLocale, SUPPORTED_LOCALES } from '../../examples/customize/shared/customizeLocale'
 
 const props = defineProps({
   source: { type: String, required: true },
@@ -177,6 +178,15 @@ const navKindLabels = {
   'import-symbol': 'Import',
   'local-symbol': 'Local',
   'css-var': 'CSS Token',
+  'i18n-key': 'i18n · 3 ภาษา',
+}
+
+/** Splits a translation string so `{param}` placeholders can be highlighted. */
+function splitPlaceholders(text = '') {
+  return String(text).split(/(\{\w+\})/).filter(Boolean).map(part => ({
+    text: part,
+    isParam: /^\{\w+\}$/.test(part),
+  }))
 }
 
 function fileBasename(filePath) {
@@ -488,13 +498,15 @@ function showPeekAtElement(el, target, fromLine, { pinned = false } = {}) {
   if (!el || !root) return
   const rootRect = root.getBoundingClientRect()
   const elRect = el.getBoundingClientRect()
-  const cardWidth = 340
+  const isI18n = target?.kind === 'i18n-key'
+  const cardWidth = isI18n ? 384 : 340
+  const cardHeight = isI18n ? 200 : 172
   const maxLeft = Math.max(8, rootRect.width - cardWidth - 12)
   const left = Math.min(Math.max(8, elRect.left - rootRect.left), maxLeft)
   const spaceBelow = rootRect.bottom - elRect.bottom
-  const top = spaceBelow > 190
+  const top = spaceBelow > cardHeight + 18
     ? elRect.bottom - rootRect.top + 6
-    : Math.max(44, elRect.top - rootRect.top - 172)
+    : Math.max(44, elRect.top - rootRect.top - cardHeight)
 
   peekState.value = { target, fromLine, left, top, pinned }
 }
@@ -1441,7 +1453,8 @@ function onViewerKeydown(event) {
       class="ide-peek-card"
       :style="{ left: `${peekState.left}px`, top: `${peekState.top}px` }"
       role="dialog"
-      aria-label="Definition preview"
+      :aria-label="peekState.target.kind === 'i18n-key' ? 'Translation preview' : 'Definition preview'"
+      :class="{ 'is-i18n': peekState.target.kind === 'i18n-key' }"
       @mouseenter="keepPeekOpen"
       @mouseleave="onTokenLeave"
       @click.stop
@@ -1463,7 +1476,35 @@ function onViewerKeydown(event) {
         </button>
       </div>
 
-      <div v-if="peekState.target.detail || noteForPath(peekState.target.targetPath)" class="ide-peek-note">
+      <template v-if="peekState.target.kind === 'i18n-key'">
+        <div class="ide-peek-note">
+          <code class="ide-peek-i18n-call">{{ peekState.target.translator }}('{{ peekState.target.symbol }}')</code>
+          <span class="ms-1">ข้อความทั้ง 3 ภาษาของคีย์นี้</span>
+        </div>
+        <dl class="ide-peek-i18n-list">
+          <div
+            v-for="lang in SUPPORTED_LOCALES"
+            :key="lang.id"
+            class="ide-peek-i18n-row"
+            :class="{ 'is-current': customizeLocale === lang.id }"
+            :lang="lang.id"
+          >
+            <dt class="ide-peek-i18n-lang" :title="lang.label">{{ lang.shortLabel }}</dt>
+            <dd class="ide-peek-i18n-text">
+              <template v-if="peekState.target.translations[lang.id]">
+                <template v-for="(part, pIdx) in splitPlaceholders(peekState.target.translations[lang.id])" :key="pIdx"><span
+                  v-if="part.isParam"
+                  class="ide-peek-i18n-param"
+                >{{ part.text }}</span><template v-else>{{ part.text }}</template></template>
+              </template>
+              <span v-else class="ide-peek-i18n-missing">— ยังไม่มีคำแปล —</span>
+            </dd>
+            <span v-if="customizeLocale === lang.id" class="ide-peek-i18n-badge">ใช้อยู่</span>
+          </div>
+        </dl>
+      </template>
+
+      <div v-else-if="peekState.target.detail || noteForPath(peekState.target.targetPath)" class="ide-peek-note">
         {{ peekState.target.kind === 'css-var' ? `${peekState.target.symbol}: ${peekState.target.detail}` : noteForPath(peekState.target.targetPath) }}
       </div>
 
@@ -1475,7 +1516,8 @@ function onViewerKeydown(event) {
       ><span class="ide-peek-ln">{{ row.lineNumber }}</span><span>{{ row.text || ' ' }}</span></div></code></pre>
 
       <div class="ide-peek-footer">
-        <span>กด <kbd>Ctrl</kbd> + คลิกซ้าย เพื่อกระโดดทันที</span>
+        <span v-if="peekState.target.kind === 'i18n-key'">กด <kbd>Ctrl</kbd> + คลิกซ้าย เพื่อไปยังตารางคำแปล</span>
+        <span v-else>กด <kbd>Ctrl</kbd> + คลิกซ้าย เพื่อกระโดดทันที</span>
       </div>
     </div>
 
@@ -2058,6 +2100,92 @@ function onViewerKeydown(event) {
   background: #1d1e38;
   color: #8f95bc;
   font-size: 0.64rem;
+}
+
+/* i18n translation peek (t('key') → TH / EN / JA) */
+.ide-nav-token.is-nav-i18n-key {
+  text-decoration-style: dotted;
+  text-decoration-color: #f5c27a90;
+}
+
+.ide-nav-token.is-nav-i18n-key:hover {
+  background: #f5c27a1c;
+  text-decoration-color: #f5c27a;
+}
+
+.ide-peek-card.is-i18n {
+  width: min(24rem, calc(100% - 1rem));
+}
+
+.ide-peek-i18n-call {
+  color: #f5c27a;
+  font-family: var(--font-code);
+  font-size: 0.68rem;
+}
+
+.ide-peek-i18n-list {
+  margin: 0;
+  padding: 0.3rem 0;
+  background: #141528;
+}
+
+.ide-peek-i18n-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  padding: 0.3rem 0.58rem;
+  border-left: 2px solid transparent;
+}
+
+.ide-peek-i18n-row.is-current {
+  border-left-color: #8a80f3;
+  background: #6c61e820;
+}
+
+.ide-peek-i18n-lang {
+  flex: 0 0 1.75rem;
+  margin: 0.05rem 0 0;
+  padding: 0.04rem 0;
+  border-radius: 0.25rem;
+  background: #2a2b52;
+  color: #c7bfff;
+  font: 700 0.6rem/1.4 var(--font-code);
+  text-align: center;
+}
+
+.ide-peek-i18n-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  color: #f1edff;
+  font-size: 0.76rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.ide-peek-i18n-param {
+  padding: 0 0.15rem;
+  border-radius: 0.2rem;
+  background: #f5c27a22;
+  color: #f5c27a;
+  font-family: var(--font-code);
+  font-size: 0.7rem;
+}
+
+.ide-peek-i18n-missing {
+  color: #8f95bc;
+  font-style: italic;
+}
+
+.ide-peek-i18n-badge {
+  flex: 0 0 auto;
+  margin-top: 0.1rem;
+  padding: 0.02rem 0.32rem;
+  border-radius: 999px;
+  background: #4f46e5;
+  color: #ffffff;
+  font-size: 0.56rem;
+  font-weight: 700;
 }
 
 /* IDE Quick Open (Ctrl+P) */
