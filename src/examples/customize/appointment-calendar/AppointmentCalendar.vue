@@ -181,7 +181,7 @@ function deleteFromDetails(id) {
         </div>
       </div>
 
-      <div class="d-flex align-items-center flex-wrap gap-2">
+      <div class="d-flex align-items-center flex-wrap gap-2 ms-auto">
         <SelectButton
           v-model="previewStage"
           :options="previewStageOptions"
@@ -197,8 +197,8 @@ function deleteFromDetails(id) {
       </div>
     </div>
 
-    <div v-else class="schedule-toolbar d-flex align-items-center justify-content-between flex-wrap gap-2 px-3 py-2 border-bottom">
-      <div class="d-flex align-items-center flex-wrap gap-2 min-w-0">
+    <div v-else class="schedule-toolbar schedule-toolbar-main px-3 py-2 border-bottom">
+      <div class="toolbar-date d-flex align-items-center flex-wrap gap-2 min-w-0">
         <h2 class="fw-bold mb-0 me-1 text-nowrap" style="font-size: 0.94rem; color: var(--cz-text)">{{ dateLabel }}</h2>
         <div class="d-flex align-items-center gap-1 flex-shrink-0" role="group" :aria-label="t('dateNavAria')">
           <Button class="btn-plain nav-icon-button" size="small" :aria-label="t('prev')" @click="movePeriod(-1)">
@@ -209,6 +209,9 @@ function deleteFromDetails(id) {
             <template #icon><i class="bi bi-chevron-right" aria-hidden="true"></i></template>
           </Button>
         </div>
+      </div>
+
+      <div class="toolbar-role d-flex align-items-center flex-shrink-0">
         <SelectButton
           v-model="roleMode"
           :options="roleOptions"
@@ -216,12 +219,12 @@ function deleteFromDetails(id) {
           option-value="id"
           :allow-empty="false"
           size="small"
-          class="flex-shrink-0"
+          class="view-switch"
           :aria-label="t('roleAria')"
         />
       </div>
 
-      <div class="d-flex align-items-center flex-wrap gap-2 min-w-0">
+      <div class="toolbar-view d-flex align-items-center flex-shrink-0">
         <SelectButton
           v-model="viewMode"
           :options="viewModes"
@@ -232,6 +235,9 @@ function deleteFromDetails(id) {
           class="view-switch"
           :aria-label="t('viewAria')"
         />
+      </div>
+
+      <div class="toolbar-actions d-flex align-items-center flex-wrap gap-2">
         <Button
           v-if="roleMode === 'manager' && viewMode === 'day'"
           class="btn-plain"
@@ -246,7 +252,7 @@ function deleteFromDetails(id) {
           :label="t('blockTime')"
           @click="openCreateDialog('blocked')"
         />
-        <Button size="small" class="fw-bold px-4" :label="t('newBooking')" @click="openCreateDialog('confirmed')" />
+        <Button size="small" class="fw-bold px-3" :label="t('newBooking')" @click="openCreateDialog('confirmed')" />
       </div>
     </div>
 
@@ -349,6 +355,121 @@ function deleteFromDetails(id) {
 </template>
 
 <style scoped>
+.appointment-calendar {
+  container-type: inline-size;
+  container-name: calendar;
+}
+
+/* === แถบเครื่องมือปฏิทิน: จอกว้างเรียงแถวเดียว ซ้าย(วันที่/บทบาท) ↔ ขวา(มุมมอง/ปุ่มหลัก) === */
+.schedule-toolbar-main {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem 0.65rem;
+}
+
+.toolbar-date {
+  flex-shrink: 0;
+}
+
+.toolbar-view {
+  margin-left: auto;
+}
+
+.toolbar-actions {
+  flex-shrink: 0;
+}
+
+.schedule-toolbar :deep(.view-switch.p-selectbutton) {
+  padding: 0.16rem;
+  gap: 0.12rem;
+}
+
+.schedule-toolbar :deep(.view-switch .p-togglebutton) {
+  min-width: auto;
+  padding: 0;
+  white-space: nowrap;
+}
+
+.schedule-toolbar :deep(.view-switch .p-togglebutton-content) {
+  padding: 0.28rem 0.68rem;
+  white-space: nowrap;
+}
+
+/* จอกลาง (เช่น มี Left Panel เปิดอยู่): แยกเป็น 2 แถวสมดุล ซ้าย ↔ ขวา ไม่กองชิดซ้าย */
+@container calendar (max-width: 1020px) {
+  .schedule-toolbar-main {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+  }
+
+  .toolbar-date {
+    grid-column: 1;
+    grid-row: 1;
+    flex-shrink: 1;
+  }
+
+  .toolbar-role {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
+  }
+
+  .toolbar-view {
+    grid-column: 1;
+    grid-row: 2;
+    margin-left: 0;
+  }
+
+  .toolbar-actions {
+    grid-column: 2;
+    grid-row: 2;
+    justify-self: end;
+  }
+}
+
+/* จอแคบ / มือถือ: ซ้อนเป็น 1 คอลัมน์จัดชิดเรียบร้อย */
+@container calendar (max-width: 640px) {
+  .schedule-toolbar-main {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.5rem;
+  }
+
+  .toolbar-date,
+  .toolbar-role,
+  .toolbar-view,
+  .toolbar-actions {
+    grid-column: 1;
+    grid-row: auto;
+    justify-self: stretch;
+  }
+
+  .toolbar-date {
+    justify-content: space-between;
+  }
+
+  .toolbar-role :deep(.p-selectbutton),
+  .toolbar-view :deep(.p-selectbutton) {
+    display: flex;
+    width: 100%;
+  }
+
+  .toolbar-role :deep(.p-togglebutton),
+  .toolbar-view :deep(.p-togglebutton) {
+    flex: 1 1 0;
+  }
+
+  .toolbar-view :deep(.p-togglebutton-content) {
+    padding: 0.28rem 0.35rem;
+    font-size: 0.72rem;
+  }
+
+  .toolbar-actions {
+    justify-content: flex-start;
+  }
+}
+
 .preview-stat-pill {
   display: inline-flex;
   align-items: center;
