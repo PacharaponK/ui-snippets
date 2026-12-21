@@ -32,7 +32,7 @@ const scoreClass = (score) => scoreToneMeta[scoreTone(score)].className
         </span>
       </div>
 
-      <div class="d-grid gap-2">
+      <div class="feedback-comments-list d-grid gap-2">
         <article
           v-for="item in comments"
           :key="item.id"
@@ -93,7 +93,15 @@ const scoreClass = (score) => scoreToneMeta[scoreTone(score)].className
 </template>
 
 <style scoped>
+.feedback-comments-card {
+  min-width: 0;
+  overflow: hidden;
+}
+.feedback-comments-list {
+  grid-template-columns: minmax(0, 1fr);
+}
 .feedback-comment-item {
+  min-width: 0;
   border-color: var(--cz-border) !important;
   background: var(--cz-bg-subtle);
 }

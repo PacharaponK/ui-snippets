@@ -41,14 +41,14 @@ const columnPt = (align) => ({
 </script>
 
 <template>
-  <Card class="report-table-card h-100 border shadow-none rounded-3" :pt="{ body: { class: 'p-0 h-100' }, content: { class: 'h-100 d-flex flex-column' } }">
+  <Card class="report-table-card h-100 border shadow-none rounded-3 overflow-hidden" :pt="{ body: { class: 'p-0 h-100' }, content: { class: 'h-100 d-flex flex-column' } }">
     <template #content>
-      <div class="d-flex align-items-start justify-content-between gap-2 px-3 pt-3 pb-2">
-        <div>
-          <h3 class="fs-6 fw-semibold text-body-emphasis mb-1">{{ table.title }}</h3>
-          <p class="text-body-secondary mb-0" style="font-size: 0.72rem">{{ table.subtitle }}</p>
+      <div class="report-card-header d-flex align-items-start justify-content-between gap-2 px-3 px-sm-4 pt-3 pb-3">
+        <div class="min-w-0">
+          <h3 class="report-card-title fw-bold mb-1">{{ table.title }}</h3>
+          <p class="report-card-sub mb-0">{{ table.subtitle }}</p>
         </div>
-        <span class="border rounded-2 bg-body-tertiary text-body-secondary fw-semibold text-nowrap px-2 py-1" style="font-size: 0.7rem">
+        <span class="report-count-tag border rounded-2 fw-semibold text-nowrap px-2 py-1 flex-shrink-0">
           {{ table.tag }}
         </span>
       </div>
@@ -57,18 +57,14 @@ const columnPt = (align) => ({
         :value="table.rows"
         data-key="id"
         size="small"
-        striped-rows
         scrollable
-        scroll-height="flex"
         class="report-table flex-fill"
-        :pt="{ tableContainer: { class: 'border-top' } }"
       >
         <Column
           v-for="column in table.columns"
           :key="column.field"
           :field="column.field"
           :header="column.header"
-          :frozen="column.field === 'person'"
           :pt="columnPt(column.align)"
         >
           <template #body="{ data }">
@@ -77,20 +73,20 @@ const columnPt = (align) => ({
                 <Avatar
                   :label="cell.person.initials"
                   shape="circle"
-                  :style="{ width: '1.85rem', height: '1.85rem', fontSize: '0.66rem', fontWeight: 700, backgroundColor: cell.person.color, color: cell.person.textColor }"
+                  class="flex-shrink-0"
+                  :style="{ width: '1.78rem', height: '1.78rem', fontSize: '0.62rem', fontWeight: 700, backgroundColor: cell.person.color, color: cell.person.textColor }"
                   aria-hidden="true"
                 />
                 <div class="lh-sm">
-                  <div class="small fw-semibold text-body-emphasis">{{ cell.person.name }}</div>
-                  <div class="text-body-secondary" style="font-size: 0.66rem">{{ cell.person.shiftLabel }}</div>
+                  <div class="report-person-name fw-semibold">{{ cell.person.name }}</div>
+                  <div class="report-person-shift">{{ cell.person.shiftLabel }}</div>
                 </div>
               </div>
 
               <span
                 v-else-if="cell.kind === 'tag'"
-                class="d-inline-block border rounded-2 fw-semibold text-nowrap px-2 py-1"
+                class="report-shift-pill d-inline-block border rounded-pill fw-semibold text-nowrap px-2 py-1"
                 :class="cell.className"
-                style="font-size: 0.66rem"
               >
                 {{ cell.text }}
               </span>
@@ -105,15 +101,14 @@ const columnPt = (align) => ({
               </span>
 
               <div v-else-if="cell.kind === 'ratio'" class="report-ratio">
-                <div class="fw-semibold text-body-secondary mb-1" style="font-size: 0.66rem">{{ cell.text }}</div>
-                <ProgressBar :value="cell.value" :show-value="false" :pt="ratioPt(cell.tone)" style="height: 0.375rem" :aria-label="t('ratioAria', { value: cell.text })" />
+                <div class="report-ratio-label fw-semibold mb-1">{{ cell.text }}</div>
+                <ProgressBar :value="cell.value" :show-value="false" :pt="ratioPt(cell.tone)" style="height: 0.34rem" :aria-label="t('ratioAria', { value: cell.text })" />
               </div>
 
               <span
                 v-else-if="cell.kind === 'status'"
-                class="d-inline-block border rounded-pill fw-semibold text-center text-nowrap px-3 py-1"
+                class="report-status-pill d-inline-block border rounded-pill fw-semibold text-center text-nowrap px-2 py-1"
                 :class="toneMeta[cell.tone].className"
-                style="font-size: 0.66rem"
               >
                 {{ cell.text }}
               </span>
@@ -123,20 +118,19 @@ const columnPt = (align) => ({
                 type="button"
                 size="small"
                 :label="cell.label"
-                class="report-action-btn fw-semibold"
-                :class="cell.highlight ? 'btn-soft-primary' : 'btn-plain'"
+                class="report-action-btn btn-soft-primary fw-semibold"
                 @click="emit('manage-person', data.id)"
               />
 
-              <span v-else-if="cell.kind === 'strong'" class="small fw-bold text-body-emphasis text-nowrap">{{ cell.text }}</span>
-              <span v-else class="small fw-medium text-body text-nowrap">{{ cell.text }}</span>
+              <span v-else-if="cell.kind === 'strong'" class="report-cell-strong fw-bold text-nowrap">{{ cell.text }}</span>
+              <span v-else class="report-cell-text fw-medium text-nowrap">{{ cell.text }}</span>
             </template>
           </template>
         </Column>
 
         <ColumnGroup type="footer">
           <Row>
-            <Column :footer="table.footer.label" :colspan="table.footer.span" footer-class="small fw-semibold text-body-emphasis text-nowrap" />
+            <Column :footer="table.footer.label" :colspan="table.footer.span" footer-class="report-footer-label fw-semibold text-nowrap" />
             <Column v-for="column in footerColumns" :key="column.field" :footer-class="alignClass(column.align)">
               <template #footer>
                 <template v-for="cell in [table.footer.cells[column.field]]" :key="column.field">
@@ -148,8 +142,8 @@ const columnPt = (align) => ({
                   >
                     {{ cell.text }}
                   </span>
-                  <span v-else-if="cell?.kind === 'strong'" class="small fw-bold text-body-emphasis text-nowrap">{{ cell.text }}</span>
-                  <span v-else-if="cell" class="fw-bold text-body-secondary text-nowrap" style="font-size: 0.72rem">{{ cell.text }}</span>
+                  <span v-else-if="cell?.kind === 'strong'" class="report-cell-strong fw-bold text-nowrap">{{ cell.text }}</span>
+                  <span v-else-if="cell" class="report-footer-muted fw-bold text-nowrap">{{ cell.text }}</span>
                 </template>
               </template>
             </Column>
@@ -161,12 +155,123 @@ const columnPt = (align) => ({
 </template>
 
 <style scoped>
-.report-chip { min-width: 5.5rem; padding-inline: 0.5rem; }
-.report-chip-compact { min-width: 3.5rem; padding-inline: 0.35rem; }
-.report-chip-wide { min-width: 5.75rem; padding-inline: 0.5rem; }
-.report-ratio { min-width: 6rem; }
-.report-action-btn.p-button { min-width: 4.5rem; padding: 0.28rem 0.75rem; font-size: 0.72rem; }
-.report-table :deep(.p-datatable-thead > tr > th) { font-size: 0.7rem; color: var(--bs-secondary-color); white-space: nowrap; }
-.report-table :deep(.p-datatable-tbody > tr > td) { padding-block: 0.72rem; }
-.report-table :deep(.p-datatable-tfoot > tr > td) { background: var(--bs-tertiary-bg); padding-block: 0.72rem; }
+.report-table-card {
+  border-color: var(--cz-border, #e2e8f0) !important;
+  background: var(--cz-bg, #ffffff);
+}
+
+.report-card-title {
+  color: var(--cz-text, #0f172a);
+  font-size: 0.94rem;
+}
+
+.report-card-sub {
+  color: var(--cz-text-muted, #64748b);
+  font-size: 0.72rem;
+}
+
+.report-count-tag {
+  border-color: var(--cz-border, #e2e8f0) !important;
+  background: var(--cz-bg-muted, #f1f5f9);
+  color: var(--cz-text-body, #475569);
+  font-size: 0.69rem;
+}
+
+.report-person-name {
+  color: var(--cz-text, #0f172a);
+  font-size: 0.78rem;
+}
+
+.report-person-shift {
+  color: var(--cz-text-muted, #64748b);
+  font-size: 0.65rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.report-shift-pill {
+  font-size: 0.64rem;
+  line-height: 1.25;
+}
+
+.report-chip { min-width: 3.7rem; padding-inline: 0.4rem; font-variant-numeric: tabular-nums; }
+.report-chip-compact { min-width: 2.9rem; padding-inline: 0.28rem; font-variant-numeric: tabular-nums; }
+.report-chip-wide { min-width: 4.35rem; padding-inline: 0.4rem; font-variant-numeric: tabular-nums; }
+
+.report-ratio { min-width: 3.85rem; }
+.report-ratio-label { color: var(--cz-text-body, #334155); font-size: 0.64rem; font-variant-numeric: tabular-nums; }
+
+.report-status-pill { min-width: 4.1rem; font-size: 0.64rem; }
+.report-action-btn.p-button { min-width: 3.25rem; padding: 0.22rem 0.52rem; border-radius: 0.45rem; font-size: 0.68rem; }
+
+.report-cell-strong { color: var(--cz-text, #0f172a); font-size: 0.76rem; font-variant-numeric: tabular-nums; }
+.report-cell-text { color: var(--cz-text-body, #334155); font-size: 0.74rem; font-variant-numeric: tabular-nums; }
+.report-footer-label { color: var(--cz-text, #0f172a); font-size: 0.72rem; }
+.report-footer-muted { color: var(--cz-text-muted, #64748b); font-size: 0.7rem; }
+
+.report-table {
+  display: flex;
+  flex-direction: column;
+}
+
+.report-table :deep(.p-datatable-table-container) {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+}
+
+.report-table :deep(.p-datatable-table) {
+  width: 100%;
+  height: 100%;
+  border-collapse: collapse;
+}
+
+.report-table :deep(.p-datatable-thead > tr > th) {
+  padding: 0.58rem 0.34rem;
+  border-top: 1px solid var(--cz-border, #e2e8f0);
+  border-bottom: 1px solid var(--cz-border, #e2e8f0);
+  background: var(--cz-bg-subtle, #f8fafc);
+  color: var(--cz-text-muted, #64748b);
+  font-size: 0.67rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.report-table :deep(.p-datatable-thead > tr > th:first-child),
+.report-table :deep(.p-datatable-tbody > tr > td:first-child),
+.report-table :deep(.p-datatable-tfoot > tr > td:first-child) {
+  padding-left: 0.85rem;
+}
+
+.report-table :deep(.p-datatable-thead > tr > th:last-child),
+.report-table :deep(.p-datatable-tbody > tr > td:last-child),
+.report-table :deep(.p-datatable-tfoot > tr > td:last-child) {
+  padding-right: 0.85rem;
+}
+
+.report-table :deep(.p-datatable-tbody > tr) {
+  background: var(--cz-bg, #ffffff);
+  transition: background-color 0.12s ease;
+}
+
+.report-table :deep(.p-datatable-tbody > tr:hover) {
+  background: var(--cz-bg-hover, #f8fafc);
+}
+
+.report-table :deep(.p-datatable-tbody > tr > td) {
+  padding: 0.6rem 0.34rem;
+  border-bottom: 1px solid var(--cz-bg-muted, #f1f5f9);
+  vertical-align: middle;
+}
+
+.report-table :deep(.p-datatable-tbody > tr:last-child > td) {
+  border-bottom: 0;
+}
+
+.report-table :deep(.p-datatable-tfoot > tr > td) {
+  padding: 0.74rem 0.34rem;
+  border-top: 1px solid var(--cz-border, #e2e8f0);
+  border-bottom: 0;
+  background: var(--cz-bg-subtle, #f8fafc);
+  vertical-align: middle;
+}
 </style>

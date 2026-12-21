@@ -119,11 +119,11 @@ function exportCsv() {
     </Message>
 
     <!-- ตารางสรุปรายบุคคล + แผงคะแนนรายด้านและความคิดเห็นล่าสุด -->
-    <div class="row g-3 align-items-start">
-      <div class="col-xl-7">
+    <div class="feedback-main-grid">
+      <div class="min-w-0">
         <FeedbackTable :month="currentMonth" :rows="enrichedRows" />
       </div>
-      <div class="col-xl-5 d-grid gap-3 align-content-start">
+      <div class="feedback-side-col d-grid gap-3 align-content-start min-w-0">
         <FeedbackCriteriaPanel :month="currentMonth" />
         <FeedbackCommentsPanel :comments="enrichedComments" :total-reviews="currentMonth.totalReviews" />
       </div>
@@ -132,14 +132,33 @@ function exportCsv() {
 </template>
 
 <style scoped>
-.interpreter-feedback,
-.interpreter-feedback .col-xl-5 {
+.interpreter-feedback {
+  container-type: inline-size;
   grid-template-columns: minmax(0, 1fr);
   min-width: 0;
 }
 
-.interpreter-feedback .col-xl-7 {
-  min-width: 0;
+.feedback-main-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  align-items: stretch;
+}
+
+.feedback-side-col {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@container (min-width: 1020px) {
+  .feedback-main-grid {
+    grid-template-columns: minmax(0, 1fr) 23rem;
+  }
+}
+
+@container (min-width: 1360px) {
+  .feedback-main-grid {
+    grid-template-columns: minmax(0, 1.56fr) minmax(0, 1fr);
+  }
 }
 
 .feedback-month-label {

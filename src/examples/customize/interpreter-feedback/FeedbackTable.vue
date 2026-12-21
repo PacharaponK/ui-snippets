@@ -32,16 +32,16 @@ const subScoreClass = (score) => (score < 4.0 ? 'fw-semibold sub-score-low' : 'f
 </script>
 
 <template>
-  <Card class="feedback-table-card h-100 border shadow-none rounded-3" :pt="{ body: { class: 'p-0 h-100' }, content: { class: 'h-100 d-flex flex-column' } }">
+  <Card class="feedback-table-card h-100 border shadow-none rounded-3 overflow-hidden" :pt="{ body: { class: 'p-0 h-100' }, content: { class: 'h-100 d-flex flex-column' } }">
     <template #content>
-      <div class="d-flex align-items-start justify-content-between gap-2 px-3 pt-3 pb-2">
-        <div>
-          <h3 class="fs-6 fw-semibold text-body-emphasis mb-1">{{ t('title', { month: monthLabel }) }}</h3>
-          <p class="text-body-secondary mb-0" style="font-size: 0.72rem">
+      <div class="d-flex align-items-start justify-content-between gap-2 px-3 px-sm-4 pt-3 pb-3">
+        <div class="min-w-0">
+          <h3 class="feedback-card-title fw-bold mb-1">{{ t('title', { month: monthLabel }) }}</h3>
+          <p class="feedback-card-sub mb-0">
             {{ t('subtitle') }}
           </p>
         </div>
-        <span class="border rounded-2 bg-body-tertiary text-body-secondary fw-semibold text-nowrap px-2 py-1" style="font-size: 0.7rem">
+        <span class="feedback-count-tag border rounded-2 fw-semibold text-nowrap px-2 py-1 flex-shrink-0">
           {{ t('totalEvaluations', { count: month.totalReviews }) }}
         </span>
       </div>
@@ -50,25 +50,22 @@ const subScoreClass = (score) => (score < 4.0 ? 'fw-semibold sub-score-low' : 'f
         :value="rows"
         data-key="staffId"
         size="small"
-        striped-rows
         scrollable
-        scroll-height="flex"
         class="feedback-table flex-fill"
-        :pt="{ tableContainer: { class: 'border-top' } }"
       >
-        <Column field="staffId" :header="t('interpreter')" frozen>
+        <Column field="staffId" :header="t('interpreter')">
           <template #body="{ data }">
             <div class="d-flex align-items-center gap-2 text-nowrap">
               <Avatar
                 :label="data.person.initials"
                 shape="circle"
-                class="staff-avatar"
-                :style="{ ...staffAvatarStyle(data.person, '1.9rem', '0.66rem'), '--avatar-ring': 'transparent' }"
+                class="staff-avatar flex-shrink-0"
+                :style="{ ...staffAvatarStyle(data.person, '1.78rem', '0.62rem'), '--avatar-ring': 'transparent' }"
                 aria-hidden="true"
               />
               <div class="lh-sm">
-                <div class="small fw-semibold text-body-emphasis">{{ data.person.name }}</div>
-                <div class="text-body-secondary" style="font-size: 0.66rem">{{ t('reviewsCount', { count: data.reviews }) }}</div>
+                <div class="feedback-person-name fw-semibold">{{ data.person.name }}</div>
+                <div class="feedback-person-reviews">{{ t('reviewsCount', { count: data.reviews }) }}</div>
               </div>
             </div>
           </template>
@@ -79,9 +76,8 @@ const subScoreClass = (score) => (score < 4.0 ? 'fw-semibold sub-score-low' : 'f
             <span
               class="feedback-score-chip d-inline-flex align-items-center justify-content-center gap-1 border rounded-2 fw-bold text-nowrap py-1"
               :class="scoreChipClass(data.avg)"
-              style="font-size: 0.72rem"
             >
-              <i class="bi bi-star-fill" style="font-size: 0.6rem" aria-hidden="true"></i>
+              <i class="bi bi-star-fill" style="font-size: 0.58rem" aria-hidden="true"></i>
               {{ data.avg.toFixed(2) }}
             </span>
           </template>
@@ -89,31 +85,31 @@ const subScoreClass = (score) => (score < 4.0 ? 'fw-semibold sub-score-low' : 'f
 
         <Column field="accuracy" :header="t('accuracy')" :pt="centerPt">
           <template #body="{ data }">
-            <span class="small" :class="subScoreClass(data.accuracy)">{{ data.accuracy.toFixed(1) }}</span>
+            <span class="feedback-sub-score" :class="subScoreClass(data.accuracy)">{{ data.accuracy.toFixed(1) }}</span>
           </template>
         </Column>
 
         <Column field="fluency" :header="t('fluency')" :pt="centerPt">
           <template #body="{ data }">
-            <span class="small" :class="subScoreClass(data.fluency)">{{ data.fluency.toFixed(1) }}</span>
+            <span class="feedback-sub-score" :class="subScoreClass(data.fluency)">{{ data.fluency.toFixed(1) }}</span>
           </template>
         </Column>
 
         <Column field="terminology" :header="t('colTerminology')" :pt="centerPt">
           <template #body="{ data }">
-            <span class="small" :class="subScoreClass(data.terminology)">{{ data.terminology.toFixed(1) }}</span>
+            <span class="feedback-sub-score" :class="subScoreClass(data.terminology)">{{ data.terminology.toFixed(1) }}</span>
           </template>
         </Column>
 
         <Column field="punctuality" :header="t('colPunctuality')" :pt="centerPt">
           <template #body="{ data }">
-            <span class="small" :class="subScoreClass(data.punctuality)">{{ data.punctuality.toFixed(1) }}</span>
+            <span class="feedback-sub-score" :class="subScoreClass(data.punctuality)">{{ data.punctuality.toFixed(1) }}</span>
           </template>
         </Column>
 
         <Column field="topStrength" :header="t('topStrength')">
           <template #body="{ data }">
-            <span class="d-inline-block border rounded-2 tone-load-normal fw-semibold text-nowrap px-2 py-1" style="font-size: 0.68rem">
+            <span class="feedback-tag-chip d-inline-block border rounded-2 tone-load-normal fw-semibold text-nowrap px-2 py-1">
               {{ localizeFeedbackTag(data.topStrength) }}
             </span>
           </template>
@@ -123,39 +119,38 @@ const subScoreClass = (score) => (score < 4.0 ? 'fw-semibold sub-score-low' : 'f
           <template #body="{ data }">
             <span
               v-if="data.topImprovement"
-              class="d-inline-block border rounded-2 fw-semibold text-nowrap px-2 py-1"
+              class="feedback-tag-chip d-inline-block border rounded-2 fw-semibold text-nowrap px-2 py-1"
               :class="data.avg < 4.0 ? 'tone-load-high' : 'tone-load-low'"
-              style="font-size: 0.68rem"
             >
               {{ localizeFeedbackTag(data.topImprovement) }}
             </span>
-            <span v-else class="text-body-secondary text-nowrap" style="font-size: 0.68rem">{{ t('noIssues') }}</span>
+            <span v-else class="feedback-no-issue text-nowrap">{{ t('noIssues') }}</span>
           </template>
         </Column>
 
         <ColumnGroup type="footer">
           <Row>
-            <Column :footer="t('teamFooter', { staffCount: rows.length, reviews: month.totalReviews })" footer-class="small fw-semibold text-body-emphasis text-nowrap" />
+            <Column :footer="t('teamFooter', { staffCount: rows.length, reviews: month.totalReviews })" footer-class="feedback-footer-label fw-semibold text-nowrap" />
             <Column footer-class="text-center">
               <template #footer>
-                <span class="feedback-score-chip d-inline-flex align-items-center justify-content-center gap-1 border rounded-2 tone-primary fw-bold text-nowrap py-1" style="font-size: 0.72rem">
-                  <i class="bi bi-star-fill" style="font-size: 0.6rem" aria-hidden="true"></i>
+                <span class="feedback-score-chip d-inline-flex align-items-center justify-content-center gap-1 border rounded-2 tone-primary fw-bold text-nowrap py-1">
+                  <i class="bi bi-star-fill" style="font-size: 0.58rem" aria-hidden="true"></i>
                   {{ month.summary.avg.toFixed(2) }}
                 </span>
               </template>
             </Column>
-            <Column :footer="month.summary.accuracy.toFixed(2)" footer-class="text-center fw-bold text-body-secondary" />
-            <Column :footer="month.summary.fluency.toFixed(2)" footer-class="text-center fw-bold text-body-secondary" />
-            <Column :footer="month.summary.terminology.toFixed(2)" footer-class="text-center fw-bold text-body-secondary" />
-            <Column :footer="month.summary.punctuality.toFixed(2)" footer-class="text-center fw-bold text-body-secondary" />
+            <Column :footer="month.summary.accuracy.toFixed(2)" footer-class="text-center feedback-footer-num fw-bold" />
+            <Column :footer="month.summary.fluency.toFixed(2)" footer-class="text-center feedback-footer-num fw-bold" />
+            <Column :footer="month.summary.terminology.toFixed(2)" footer-class="text-center feedback-footer-num fw-bold" />
+            <Column :footer="month.summary.punctuality.toFixed(2)" footer-class="text-center feedback-footer-num fw-bold" />
             <Column>
               <template #footer>
-                <span class="fw-bold text-nowrap" style="font-size: 0.7rem; color: var(--load-normal-text)">{{ localizeFeedbackTag(month.summary.topStrength) }}</span>
+                <span class="fw-bold text-nowrap" style="font-size: 0.68rem; color: var(--load-normal-text)">{{ localizeFeedbackTag(month.summary.topStrength) }}</span>
               </template>
             </Column>
             <Column>
               <template #footer>
-                <span class="fw-bold text-nowrap" style="font-size: 0.7rem; color: var(--load-high-text)">{{ localizeFeedbackTag(month.summary.topImprovement) }}</span>
+                <span class="fw-bold text-nowrap" style="font-size: 0.68rem; color: var(--load-high-text)">{{ localizeFeedbackTag(month.summary.topImprovement) }}</span>
               </template>
             </Column>
           </Row>
@@ -166,33 +161,121 @@ const subScoreClass = (score) => (score < 4.0 ? 'fw-semibold sub-score-low' : 'f
 </template>
 
 <style scoped>
-.feedback-score-chip { min-width: 4.4rem; padding-inline: 0.5rem; }
+.feedback-table-card {
+  border-color: var(--cz-border, #e2e8f0) !important;
+  background: var(--cz-bg, #ffffff);
+}
+
+.feedback-card-title {
+  color: var(--cz-text, #0f172a);
+  font-size: 0.94rem;
+}
+
+.feedback-card-sub {
+  color: var(--cz-text-muted, #64748b);
+  font-size: 0.72rem;
+}
+
+.feedback-count-tag {
+  border-color: var(--cz-border, #e2e8f0) !important;
+  background: var(--cz-bg-muted, #f1f5f9);
+  color: var(--cz-text-body, #475569);
+  font-size: 0.69rem;
+}
+
+.feedback-person-name {
+  color: var(--cz-text, #0f172a);
+  font-size: 0.78rem;
+}
+
+.feedback-person-reviews {
+  color: var(--cz-text-muted, #64748b);
+  font-size: 0.65rem;
+}
+
+.feedback-score-chip {
+  min-width: 3.45rem;
+  padding-inline: 0.35rem;
+  font-size: 0.68rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.feedback-sub-score {
+  font-size: 0.74rem;
+  font-variant-numeric: tabular-nums;
+}
+
 .sub-score-low { color: var(--load-high-text); }
+.feedback-tag-chip { font-size: 0.63rem; line-height: 1.25; padding: 0.22rem 0.42rem !important; }
+.feedback-no-issue { color: var(--cz-text-subtle, #94a3b8); font-size: 0.65rem; }
+.feedback-footer-label { color: var(--cz-text, #0f172a); font-size: 0.7rem; }
+.feedback-footer-num { color: var(--cz-text-body, #334155); font-size: 0.7rem; font-variant-numeric: tabular-nums; }
+
+.feedback-table {
+  display: flex;
+  flex-direction: column;
+}
+
+.feedback-table :deep(.p-datatable-table-container) {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+}
+
+.feedback-table :deep(.p-datatable-table) {
+  width: 100%;
+  height: 100%;
+  border-collapse: collapse;
+}
+
 .feedback-table :deep(.p-datatable-thead > tr > th) {
-  background: var(--cz-bg-subtle);
-  border-color: var(--cz-border);
-  font-size: 0.7rem;
-  color: var(--cz-text-muted);
+  padding: 0.58rem 0.26rem;
+  border-top: 1px solid var(--cz-border, #e2e8f0);
+  border-bottom: 1px solid var(--cz-border, #e2e8f0);
+  background: var(--cz-bg-subtle, #f8fafc);
+  color: var(--cz-text-muted, #64748b);
+  font-size: 0.67rem;
+  font-weight: 600;
   white-space: nowrap;
 }
+
+.feedback-table :deep(.p-datatable-thead > tr > th:first-child),
+.feedback-table :deep(.p-datatable-tbody > tr > td:first-child),
+.feedback-table :deep(.p-datatable-tfoot > tr > td:first-child) {
+  padding-left: 0.85rem;
+}
+
+.feedback-table :deep(.p-datatable-thead > tr > th:last-child),
+.feedback-table :deep(.p-datatable-tbody > tr > td:last-child),
+.feedback-table :deep(.p-datatable-tfoot > tr > td:last-child) {
+  padding-right: 0.85rem;
+}
+
 .feedback-table :deep(.p-datatable-tbody > tr) {
-  background: var(--cz-bg);
-  color: var(--cz-text);
+  background: var(--cz-bg, #ffffff);
+  color: var(--cz-text, #0f172a);
+  transition: background-color 0.12s ease;
 }
-.feedback-table :deep(.p-datatable-tbody > tr.p-row-odd) {
-  background: var(--cz-bg-subtle);
+
+.feedback-table :deep(.p-datatable-tbody > tr:hover) {
+  background: var(--cz-bg-hover, #f8fafc);
 }
+
 .feedback-table :deep(.p-datatable-tbody > tr > td) {
-  border-color: var(--cz-border);
-  padding-block: 0.85rem;
+  padding: 0.68rem 0.26rem;
+  border-bottom: 1px solid var(--cz-bg-muted, #f1f5f9);
+  vertical-align: middle;
 }
-.feedback-table :deep(.p-datatable-tbody > tr > td.p-datatable-frozen-column) {
-  background: inherit;
+
+.feedback-table :deep(.p-datatable-tbody > tr:last-child > td) {
+  border-bottom: 0;
 }
+
 .feedback-table :deep(.p-datatable-tfoot > tr > td) {
-  background: var(--cz-bg-subtle);
-  border-color: var(--cz-border);
-  font-size: 0.72rem;
-  padding-block: 0.8rem;
+  padding: 0.76rem 0.26rem;
+  border-top: 1px solid var(--cz-border, #e2e8f0);
+  border-bottom: 0;
+  background: var(--cz-bg-subtle, #f8fafc);
+  vertical-align: middle;
 }
 </style>

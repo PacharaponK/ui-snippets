@@ -56,12 +56,12 @@ const barOption = computed(() => {
       {{ feedbackMessage }}
     </Message>
 
-    <div class="row g-3 align-items-start">
-      <div class="col-xl-7">
+    <div class="report-main-grid">
+      <div class="min-w-0">
         <ReportHoursTable :table="report.table" @manage-person="openDrawer" />
       </div>
 
-      <div class="col-xl-5 d-grid gap-3 align-content-start">
+      <div class="report-side-col d-grid gap-3 align-content-start min-w-0">
         <Card class="border shadow-none rounded-3" :pt="{ body: { class: 'p-3' } }">
           <template #content>
             <h3 class="fs-6 fw-semibold text-body-emphasis mb-1">{{ report.barChart.title }}</h3>
@@ -86,13 +86,32 @@ const barOption = computed(() => {
 </template>
 
 <style scoped>
-.interpreter-report,
-.interpreter-report .col-xl-5 {
+.interpreter-report {
+  container-type: inline-size;
   grid-template-columns: minmax(0, 1fr);
   min-width: 0;
 }
 
-.interpreter-report .col-xl-7 {
-  min-width: 0;
+.report-main-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  align-items: stretch;
+}
+
+.report-side-col {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@container (min-width: 1020px) {
+  .report-main-grid {
+    grid-template-columns: minmax(0, 1fr) 23rem;
+  }
+}
+
+@container (min-width: 1360px) {
+  .report-main-grid {
+    grid-template-columns: minmax(0, 1.56fr) minmax(0, 1fr);
+  }
 }
 </style>

@@ -846,8 +846,8 @@
   background: var(--cz-bg) !important;
   color: var(--cz-text) !important;
 }
-.customize-dark .p-datatable-tbody > tr.p-row-odd {
-  background: #131b2c !important;
+.customize-dark .p-datatable-tbody > tr:hover {
+  background: var(--cz-bg-hover) !important;
 }
 .customize-dark .p-datatable-tbody > tr > td {
   border-color: #1f2a3e !important;
