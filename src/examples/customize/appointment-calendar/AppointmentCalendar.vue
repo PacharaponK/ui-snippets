@@ -32,6 +32,8 @@ const props = defineProps({
   initialRole: { type: String, default: 'manager' },
   /** มุมมองปฏิทินเริ่มต้น ('day' | 'week' | 'month' | 'overview') */
   initialView: { type: String, default: 'day' },
+  /** แสดงตัวสลับบทบาท ผู้จัดการ/ลูกค้า บนแถบเครื่องมือ (ปิดในเว็บจริงที่อิงบทบาทจากผู้ใช้ที่ล็อกอิน) */
+  showRoleSwitch: { type: Boolean, default: true },
   /** วันที่ที่เลือกจากภายนอก (ใช้ร่วมกับ v-model:date) */
   date: { type: Date, default: null },
   /** ตัวกรองจากภายนอก ({ searchQuery, selectedStatuses, selectedStaffIds }) */
@@ -70,6 +72,10 @@ const {
   cancelAutoBalance,
   applyAutoBalance,
 } = actions
+
+watch(() => props.initialRole, next => {
+  if (next && next !== roleMode.value) roleMode.value = next
+})
 
 watch(() => props.date, next => {
   if (next instanceof Date && next.getTime() !== selectedDate.value.getTime()) {
@@ -224,9 +230,9 @@ function deleteFromDetails(id) {
       </div>
     </div>
 
-    <div v-else class="schedule-toolbar schedule-toolbar-main border-bottom">
-      <!-- แถวบน: นำทางวันที่ชิดซ้ายคงที่ + ปุ่ม Action หลักชิดขวาคงที่ -->
-      <div class="toolbar-row-primary">
+    <div v-else class="schedule-toolbar schedule-toolbar-main border-bottom" :class="{ 'is-single-row': !showRoleSwitch }">
+      <!-- โหมดไม่มีปุ่มสลับบทบาท (สำหรับเว็บจริง): ยุบเหลือ 1 แถวสมดุลบนจอใหญ่ และแบ่งแถวอัตโนมัติบนจอแคบ -->
+      <div v-if="!showRoleSwitch" class="toolbar-row-single">
         <div class="toolbar-date d-flex align-items-center gap-2 min-w-0">
           <div class="d-flex align-items-center gap-1 flex-shrink-0" role="group" :aria-label="t('dateNavAria')">
             <Button class="btn-plain nav-icon-button" size="small" :aria-label="t('prev')" @click="movePeriod(-1)">
@@ -239,6 +245,21 @@ function deleteFromDetails(id) {
           </div>
           <h2 class="toolbar-date-title fw-bold mb-0 text-truncate">{{ dateLabel }}</h2>
         </div>
+
+        <div class="toolbar-view d-flex align-items-center flex-shrink-0">
+          <SelectButton
+            v-model="viewMode"
+            :options="viewModes"
+            option-label="label"
+            option-value="id"
+            :allow-empty="false"
+            size="small"
+            class="view-switch"
+            :aria-label="t('viewAria')"
+          />
+        </div>
+
+        <span class="toolbar-divider" aria-hidden="true"></span>
 
         <div class="toolbar-actions d-flex align-items-center flex-wrap gap-2 flex-shrink-0">
           <Button
@@ -261,34 +282,72 @@ function deleteFromDetails(id) {
         </div>
       </div>
 
-      <!-- แถวล่าง: มุมมองปฏิทินชิดซ้ายคงที่ + สลับบทบาทชิดขวาคงที่ -->
-      <div class="toolbar-row-secondary">
-        <div class="toolbar-view d-flex align-items-center flex-shrink-0">
-          <SelectButton
-            v-model="viewMode"
-            :options="viewModes"
-            option-label="label"
-            option-value="id"
-            :allow-empty="false"
-            size="small"
-            class="view-switch"
-            :aria-label="t('viewAria')"
-          />
+      <template v-else>
+        <!-- แถวบน: นำทางวันที่ชิดซ้ายคงที่ + ปุ่ม Action หลักชิดขวาคงที่ -->
+        <div class="toolbar-row-primary">
+          <div class="toolbar-date d-flex align-items-center gap-2 min-w-0">
+            <div class="d-flex align-items-center gap-1 flex-shrink-0" role="group" :aria-label="t('dateNavAria')">
+              <Button class="btn-plain nav-icon-button" size="small" :aria-label="t('prev')" @click="movePeriod(-1)">
+                <template #icon><i class="bi bi-chevron-left" aria-hidden="true"></i></template>
+              </Button>
+              <Button class="btn-plain" size="small" :label="t('today')" @click="jumpToToday" />
+              <Button class="btn-plain nav-icon-button" size="small" :aria-label="t('next')" @click="movePeriod(1)">
+                <template #icon><i class="bi bi-chevron-right" aria-hidden="true"></i></template>
+              </Button>
+            </div>
+            <h2 class="toolbar-date-title fw-bold mb-0 text-truncate">{{ dateLabel }}</h2>
+          </div>
+
+          <div class="toolbar-actions d-flex align-items-center flex-wrap gap-2 flex-shrink-0">
+            <Button
+              v-if="roleMode === 'manager'"
+              class="btn-plain"
+              size="small"
+              :label="t('autoBalance')"
+              :disabled="viewMode !== 'day'"
+              :title="viewMode !== 'day' ? t('autoBalanceDayOnly') : undefined"
+              @click="startAutoBalance"
+            />
+            <Button
+              v-if="roleMode === 'manager'"
+              class="btn-plain"
+              size="small"
+              :label="t('blockTime')"
+              @click="openCreateDialog('blocked')"
+            />
+            <Button size="small" class="fw-bold px-3" :label="t('newBooking')" @click="openCreateDialog('confirmed')" />
+          </div>
         </div>
 
-        <div class="toolbar-role d-flex align-items-center flex-shrink-0">
-          <SelectButton
-            v-model="roleMode"
-            :options="roleOptions"
-            option-label="label"
-            option-value="id"
-            :allow-empty="false"
-            size="small"
-            class="view-switch"
-            :aria-label="t('roleAria')"
-          />
+        <!-- แถวล่าง: มุมมองปฏิทินชิดซ้ายคงที่ + สลับบทบาทชิดขวาคงที่ -->
+        <div class="toolbar-row-secondary">
+          <div class="toolbar-view d-flex align-items-center flex-shrink-0">
+            <SelectButton
+              v-model="viewMode"
+              :options="viewModes"
+              option-label="label"
+              option-value="id"
+              :allow-empty="false"
+              size="small"
+              class="view-switch"
+              :aria-label="t('viewAria')"
+            />
+          </div>
+
+          <div class="toolbar-role d-flex align-items-center flex-shrink-0">
+            <SelectButton
+              v-model="roleMode"
+              :options="roleOptions"
+              option-label="label"
+              option-value="id"
+              :allow-empty="false"
+              size="small"
+              class="view-switch"
+              :aria-label="t('roleAria')"
+            />
+          </div>
         </div>
-      </div>
+      </template>
     </div>
 
     <CalendarDayView
@@ -410,6 +469,24 @@ function deleteFromDetails(id) {
   padding: 0.55rem 0.9rem;
 }
 
+.toolbar-row-single {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  padding: 0.55rem 0.9rem;
+}
+
+.toolbar-row-single .toolbar-date {
+  flex: 1 1 auto;
+}
+
+.toolbar-divider {
+  width: 1px;
+  height: 1.5rem;
+  flex-shrink: 0;
+  background: var(--cz-border);
+}
+
 .toolbar-date-title {
   font-size: 0.94rem;
   color: var(--cz-text);
@@ -442,9 +519,29 @@ function deleteFromDetails(id) {
   white-space: nowrap;
 }
 
+/* โหมดแถวเดียวเมื่อพื้นที่แคบกว่า 1020px: แยกแถวบน (วันที่ + มุมมอง) และแถวล่าง (ปุ่ม Action) */
+@container calendar (max-width: 1020px) {
+  .toolbar-row-single {
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+
+  .toolbar-row-single .toolbar-divider {
+    display: none;
+  }
+
+  .toolbar-row-single .toolbar-actions {
+    flex: 1 1 100%;
+    justify-content: flex-end;
+    padding-top: 0.45rem;
+    border-top: 1px solid var(--cz-border);
+  }
+}
+
 /* จอแคบ (Tablet แคบ / มือถือ): แยกแถวอย่างเป็นระเบียบโดยไม่ตัดคำ */
 @container calendar (max-width: 680px) {
-  .toolbar-row-primary {
+  .toolbar-row-primary,
+  .toolbar-row-single {
     flex-wrap: wrap;
     padding: 0.5rem 0.75rem;
   }
@@ -453,7 +550,8 @@ function deleteFromDetails(id) {
     flex: 1 1 100%;
   }
 
-  .toolbar-actions {
+  .toolbar-actions,
+  .toolbar-row-single .toolbar-actions {
     flex: 1 1 100%;
     justify-content: flex-start;
   }

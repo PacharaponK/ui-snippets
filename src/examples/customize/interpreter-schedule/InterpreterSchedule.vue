@@ -19,6 +19,8 @@ const props = defineProps({
   initialView: { type: String, default: 'day' },
   /** แสดงแถบ KPI Cards ด้านบน (ซ่อนได้ในโหมดลูกค้าหากต้องการ) */
   showKpi: { type: Boolean, default: true },
+  /** แสดงตัวสลับบทบาท ผู้จัดการ/ลูกค้า บนแถบเครื่องมือปฏิทิน (ปิดในเว็บจริงที่อิงบทบาทจากผู้ใช้ที่ล็อกอิน) */
+  showRoleSwitch: { type: Boolean, default: true },
   /** เปิดแถบปฏิทินและตัวกรองด้านซ้ายตั้งแต่เริ่มต้น */
   initialSidebarOpen: { type: Boolean, default: true },
 })
@@ -142,6 +144,7 @@ function toggleSidebar() {
           v-model:date="selectedDate"
           :initial-role="initialRole"
           :initial-view="initialView"
+          :show-role-switch="showRoleSwitch"
           :filters="activeFilters"
           @update:role="roleMode = $event"
           @update:view="viewMode = $event"

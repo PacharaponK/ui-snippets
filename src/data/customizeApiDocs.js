@@ -39,6 +39,7 @@ export const customizeApiDocs = {
       initialRole: { type: "'manager' | 'customer'" },
       initialView: { type: "'day' | 'week' | 'month' | 'overview'" },
       showKpi: { type: 'boolean' },
+      showRoleSwitch: { type: 'boolean' },
       initialSidebarOpen: { type: 'boolean' },
     },
     usageWithProps: `<script setup>
@@ -50,10 +51,12 @@ import InterpreterSchedule from './interpreter-schedule/InterpreterSchedule.vue'
     initial-role="manager"
     initial-view="day"
     :show-kpi="true"
+    :show-role-switch="false"
   />
 </template>`,
     notes: [
       'แถบ KPI Cards จะแสดงเฉพาะในโหมดผู้จัดการ (ซ่อนอัตโนมัติเมื่อสลับเป็นลูกค้าหรือส่ง :show-kpi="false") และซิงก์ช่วง วัน/สัปดาห์/เดือน ตามปฏิทิน',
+      'ส่ง :show-role-switch="false" ในเว็บจริงที่บทบาทมาจากผู้ใช้ที่ล็อกอิน ระบบจะซ่อนแท็บ ผู้จัดการ/ลูกค้า และยุบแถบเครื่องมือปฏิทินเป็น 1 แถวสมดุลบนจอใหญ่ให้อัตโนมัติ',
       'คลิกเลือกวันที่ใน MiniCalendar หรือกรองคำค้นหา/สถานะ/รายชื่อล่ามใน Filter Panel จะอัปเดตตารางหลักทันทีทุกมุมมอง',
       'ตัวสลับบทบาทใน Filter Panel และตัวสลับช่วงเวลาใน KPI Cards ถูกซ่อนไว้เพื่อไม่ให้ซ้ำกับ Toolbar ของปฏิทิน',
       'ปุ่ม Download ZIP จะรวมทุกโฟลเดอร์ย่อยที่เรียกใช้ (interpreter-schedule, appointment-calendar, mini-calendar, schedule-filter-panel, schedule-kpi-cards, shared) ให้อัตโนมัติ',
@@ -67,6 +70,7 @@ import InterpreterSchedule from './interpreter-schedule/InterpreterSchedule.vue'
     props: {
       initialRole: { type: "'manager' | 'customer'" },
       initialView: { type: "'day' | 'week' | 'month' | 'overview'" },
+      showRoleSwitch: { type: 'boolean' },
       date: { type: 'Date | null' },
       filters: { type: '{ searchQuery?, selectedStatuses?, selectedStaffIds? } | null' },
     },
@@ -80,9 +84,10 @@ import AppointmentCalendar from './appointment-calendar/AppointmentCalendar.vue'
 </script>
 
 <template>
-  <AppointmentCalendar initial-role="customer" initial-view="week" />
+  <AppointmentCalendar initial-role="customer" initial-view="week" :show-role-switch="false" />
 </template>`,
     notes: [
+      'ส่ง :show-role-switch="false" ในเว็บจริงเพื่อซ่อนปุ่มสลับ ผู้จัดการ/ลูกค้า และยุบแถบเครื่องมือเป็น 1 แถวสมดุลบนจอใหญ่โดยอัตโนมัติ',
       'เวลา start, end, shiftStart และ shiftEnd เก็บเป็นตัวเลขนาทีตั้งแต่ 00:00 (เช่น 480 = 08:00, 720 = 12:00)',
       'ช่วงเวลาทำงาน (07:00–18:00), slot 15 นาที และพักเที่ยง กำหนดไว้ใน calendarSeedData.js',
       'โหมดผู้จัดการสามารถลากวางย้ายคิวและกดปรับสมดุลอัตโนมัติ (ก่อน/หลัง) ได้ในมุมมอง Day',
