@@ -1,6 +1,7 @@
 import { Readable } from 'node:stream'
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
+import { changelogDiffs } from './server/changelogDiffs.js'
 import { snippetSource } from './server/snippetSource.js'
 import { authorizeMemberAsset, fixedCredentials, handleSession, memberAssetsPath, privateHeaders, sessionPath } from './server/libraryAccess.js'
 
@@ -50,7 +51,7 @@ const customizeRegistry = '/src/data/customizeRegistry.js'
 
 export default defineConfig(({ mode }) => {
   return {
-    plugins: [snippetSource(), vue(), localLibraryAccess(fixedCredentials, mode !== 'development')],
+    plugins: [snippetSource(), changelogDiffs(), vue(), localLibraryAccess(fixedCredentials, mode !== 'development')],
     build: {
       rollupOptions: {
         output: {

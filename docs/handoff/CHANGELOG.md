@@ -1,148 +1,5606 @@
-# Changelog: ไฟล์ที่ต้องก็อปใหม่
+# Changelog: ไฟล์ที่ต้องก็อปใหม่ (พร้อม Git Diff รายไฟล์)
 
-รายการใหม่อยู่บนสุด ก็อปทุกไฟล์ในรายการที่ใหม่กว่าวันที่คุณก็อปครั้งล่าสุด (วางทับทั้งไฟล์)
+รายการใหม่อยู่บนสุด ก็อปทุกไฟล์ในรายการที่ใหม่กว่าวันที่คุณก็อปครั้งล่าสุด (วางทับทั้งไฟล์) หรือกดเปิดดู **Git Diff รายไฟล์** ด้านล่างเพื่อเทียบจุดที่เปลี่ยน
 path ในรายการเทียบจาก `src/components/` ของเว็บ
+
+> สร้างอัตโนมัติจาก `src/data/handoffChangelogSpecs.js` + `git diff` ด้วยคำสั่ง `node scripts/sync-changelog-diffs.mjs`
 
 ## 2026-12-22: แปลงวันเวลา UTC (no offset) ↔ เวลาไทย (+07:00)
 
+Commit: `256208b..5c2710a` · รวม `+353 / -31` (5 ไฟล์)
+
 **ไฟล์ที่เปลี่ยน (5 ไฟล์)**
 
-- `shared/dateUtils.js`
-- `interpreter-settings/useInterpreterSettings.js`
-- `appointment-calendar/useCalendarSchedule.js`
-- `interpreter-schedule/InterpreterSchedule.vue`
-- `mini-calendar/MiniCalendar.vue`
+- `shared/dateUtils.js` (`+253 / -1`)
+- `interpreter-settings/useInterpreterSettings.js` (`+90 / -23`)
+- `appointment-calendar/useCalendarSchedule.js` (`+5 / -4`)
+- `interpreter-schedule/InterpreterSchedule.vue` (`+2 / -1`)
+- `mini-calendar/MiniCalendar.vue` (`+3 / -2`)
 
 **มีอะไรใหม่**
 
-- เพิ่มชุด helper ใน `shared/dateUtils.js` สำหรับแปลงข้อมูลจากหลังบ้านที่เป็น UTC แบบไม่มี offset (`'2026-12-22T05:30:00'`) → เวลาไทยแบบมี offset (`'2026-12-22T12:30:00+07:00'`) และแปลงกลับก่อนส่งเข้า server เป็น UTC แบบไม่มี offset (`toServerUtcNoOffset`, `thaiWallTimeToServerUtcNoOffset`)
-- `useInterpreterSettings.js` แปลงวันหยุด, ช่วงผู้จัดการชั่วคราว และ `profile.updatedAt` จาก UTC no-offset เป็นเวลาไทยอัตโนมัติ พร้อมแนบ `dateUtc` / `startAtUtc` / `endAtUtc` / `updatedAtUtc` (UTC no-offset) และ `*ThaiIso` (`+07:00`) ใน payload ของ `actions`
-- นาฬิกาเวลาปัจจุบันในหน้าตารางและ MiniCalendar อ้างอิงเวลาไทย (`Asia/Bangkok`, `+07:00`) เสมอ
+- เพิ่มชุด helper ใน shared/dateUtils.js: รับ UTC แบบไม่มี offset (เช่น 2026-12-22T05:30:00) → แปลงเป็นเวลาไทยมี offset (+07:00) และตอนส่งเข้า server แปลงกลับเป็น UTC แบบไม่มี offset (toServerUtcNoOffset / thaiWallTimeToServerUtcNoOffset)
+- useInterpreterSettings.js แปลงวันหยุด, ช่วงผู้จัดการชั่วคราว และ profile.updatedAt จาก UTC no-offset เป็นเวลาไทยอัตโนมัติ พร้อมส่ง dateUtc / startAtUtc / endAtUtc / updatedAtUtc ใน payload ของ actions
+- นาฬิกาเวลาปัจจุบันในตารางนัดหมายและ MiniCalendar อ้างอิงเขตเวลาไทย (Asia/Bangkok, +07:00) เสมอ
 
-**ต้องแก้ฝั่งเว็บ:** ใช้ helper จาก `shared/dateUtils.js` ใน `settingsMapper.js` และส่ง `dateUtc` / `startAtUtc` / `endAtUtc` ใน `settingsService.js` ตามตัวอย่างใน [pages/settings.md](pages/settings.md)
+**ต้องแก้ฝั่งเว็บ:** ใช้ helper จาก shared/dateUtils.js ใน settingsMapper.js และส่ง dateUtc / startAtUtc / endAtUtc ใน settingsService.js ตามตัวอย่างด้านล่าง
 
-## 2026-12-22: แจ้งเตือนด้วย PrimeVue `useToast()`, เพิ่มไอคอนหัวข้อ, ตาราง Sort ได้ทุกตาราง, ป้องกัน CSS ชน และปรับ Dark Theme
+<details>
+<summary>ดู Git Diff รายไฟล์ (+353 / -31 · 5 ไฟล์)</summary>
 
-**ไฟล์ที่เปลี่ยน (สำหรับหน้า Settings: 9 ไฟล์)**
+<details>
+<summary><code>shared/dateUtils.js</code> [MOD] (+253 / -1)</summary>
 
-- `shared/tokens.css`
-- `shared/locales/th.json`
-- `shared/locales/en.json`
-- `shared/locales/ja.json`
-- `interpreter-settings/InterpreterSettings.vue`
-- `interpreter-settings/LunchSlotCard.vue`
-- `interpreter-settings/SpecialHolidaysCard.vue`
-- `interpreter-settings/ActingManagerCard.vue`
-- `interpreter-settings/ProfileSettingsCard.vue`
+```diff
+diff --git a/src/examples/customize/shared/dateUtils.js b/src/examples/customize/shared/dateUtils.js
+index 1af543f..5f5a929 100644
+--- a/src/examples/customize/shared/dateUtils.js
++++ b/src/examples/customize/shared/dateUtils.js
+@@ -119,7 +119,16 @@ export function dateKey(date) {
+ }
+ 
+ export function parseDateKey(key) {
+-  const [year, month, day] = key.split('-').map(Number)
++  if (key instanceof Date && !Number.isNaN(key.getTime())) {
++    return new Date(key.getFullYear(), key.getMonth(), key.getDate())
++  }
++  const raw = String(key ?? '').trim()
++  if (!raw) return new Date(Number.NaN)
++  if (raw.includes('T') || raw.includes(' ')) {
++    const parts = fromServerUtcToThaiParts(raw)
++    if (parts) return new Date(parts.year, parts.month - 1, parts.day)
++  }
++  const [year, month, day] = raw.split('-').map(Number)
+   return new Date(year, month - 1, day)
+ }
+ 
+@@ -184,3 +193,246 @@ export function weekdayDayLabel(date, locale = customizeLocale.value) {
+   if (locale === 'ja') return `${date.getDate()}日(${wd})`
+   return `${wd} ${date.getDate()}`
+ }
++
++// =====================================================================
++// แปลงวันเวลาระหว่าง Server (UTC with no offset) ↔ เวลาไทย (Asia/Bangkok, +07:00)
++// - รับจากหลังบ้าน: '2026-12-22T05:30:00' (UTC no offset) → '2026-12-22T12:30:00+07:00'
++// - ส่งเข้าหลังบ้าน: '2026-12-22T12:30:00+07:00' (เวลาไทย) → '2026-12-22T05:30:00' (UTC no offset)
++// =====================================================================
++export const THAILAND_TIMEZONE = 'Asia/Bangkok'
++export const THAILAND_UTC_OFFSET = '+07:00'
++export const THAILAND_OFFSET_MINUTES = 7 * 60
++const THAILAND_OFFSET_MS = THAILAND_OFFSET_MINUTES * 60 * 1000
++
++const DATE_ONLY_RE = /^\d{4}-\d{2}-\d{2}$/
++const HAS_TZ_SUFFIX_RE = /(?:Z|[+-]\d{2}:?\d{2})$/i
++const DATETIME_SPACE_RE = /^(\d{4}-\d{2}-\d{2})\s+(\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?)(.*)$/
++
++const pad2 = n => String(n).padStart(2, '0')
++const pad3 = n => String(n).padStart(3, '0')
++
++function normalizeIsoText(raw) {
++  let str = String(raw ?? '').trim()
++  if (!str) return ''
++  const spaceMatch = str.match(DATETIME_SPACE_RE)
++  if (spaceMatch) {
++    str = `${spaceMatch[1]}T${spaceMatch[2]}${spaceMatch[3]}`
++  }
++  // ตัดทศนิยมวินาทีเกิน 3 หลัก (เช่น .123456 จาก Python/Postgres) ให้ JS Date.parse อ่านได้ตรงทุกเบราว์เซอร์
++  str = str.replace(/\.(\d{3})\d+/, '.$1')
++  return str
++}
++
++function formatUtcComponents(date, { includeSeconds = true, includeMs = false, suffix = '' } = {}) {
++  const y = date.getUTCFullYear()
++  const mo = pad2(date.getUTCMonth() + 1)
++  const d = pad2(date.getUTCDate())
++  const h = pad2(date.getUTCHours())
++  const mi = pad2(date.getUTCMinutes())
++  const s = pad2(date.getUTCSeconds())
++  const ms = pad3(date.getUTCMilliseconds())
++  let out = `${y}-${mo}-${d}T${h}:${mi}`
++  if (includeSeconds) out += `:${s}`
++  if (includeMs) out += `.${ms}`
++  return `${out}${suffix}`
++}
++
++function normalizeWallTime(time = '00:00:00') {
++  if (typeof time === 'number' && Number.isFinite(time)) {
++    const clamped = Math.max(0, Math.min(1439, Math.floor(time)))
++    return { hour: Math.floor(clamped / 60), minute: clamped % 60, second: 0 }
++  }
++  const clean = String(time ?? '00:00:00').trim().replace(/\./g, ':')
++  const [h = 0, m = 0, s = 0] = clean.split(':').map(Number)
++  return {
++    hour: Number.isFinite(h) ? h : 0,
++    minute: Number.isFinite(m) ? m : 0,
++    second: Number.isFinite(s) ? s : 0,
++  }
++}
++
++/**
++ * แปลงค่าวันเวลาจากหลังบ้าน (UTC with no offset เช่น '2026-12-22T05:30:00' หรือ '2026-12-22 05:30:00')
++ * ให้เป็น JS Date โดยตีความค่าที่ไม่มี offset ว่าเป็น UTC เสมอ (ไม่ปล่อยให้ JS ตีความเป็นเวลาเครื่อง)
++ */
++export function parseServerUtc(value) {
++  if (value == null || value === '') return null
++  if (value instanceof Date) {
++    return Number.isNaN(value.getTime()) ? null : new Date(value.getTime())
++  }
++  if (typeof value === 'number') {
++    const d = new Date(value)
++    return Number.isNaN(d.getTime()) ? null : d
++  }
++  const str = normalizeIsoText(value)
++  if (!str) return null
++  let iso = str
++  if (DATE_ONLY_RE.test(str)) {
++    iso = `${str}T00:00:00Z`
++  } else if (!HAS_TZ_SUFFIX_RE.test(str)) {
++    iso = `${str}Z`
++  }
++  const parsed = new Date(iso)
++  return Number.isNaN(parsed.getTime()) ? null : parsed
++}
++
++/**
++ * แปลงวันเวลา UTC จากหลังบ้าน เป็นองค์ประกอบเวลาไทย (+07:00)
++ * คืนค่า { year, month, day, hour, minute, second, ms, dateKey, time, timeWithSeconds, minutesOfDay, iso, date, utcDate }
++ */
++export function fromServerUtcToThaiParts(value) {
++  const utcDate = parseServerUtc(value)
++  if (!utcDate) return null
++  const shifted = new Date(utcDate.getTime() + THAILAND_OFFSET_MS)
++  const year = shifted.getUTCFullYear()
++  const month = shifted.getUTCMonth() + 1
++  const day = shifted.getUTCDate()
++  const hour = shifted.getUTCHours()
++  const minute = shifted.getUTCMinutes()
++  const second = shifted.getUTCSeconds()
++  const ms = shifted.getUTCMilliseconds()
++  const dKey = `${year}-${pad2(month)}-${pad2(day)}`
++  const time = `${pad2(hour)}:${pad2(minute)}`
++  const timeWithSeconds = `${time}:${pad2(second)}`
++  return {
++    year,
++    month,
++    day,
++    hour,
++    minute,
++    second,
++    ms,
++    dateKey: dKey,
++    time,
++    timeWithSeconds,
++    minutesOfDay: hour * 60 + minute,
++    iso: `${dKey}T${timeWithSeconds}${THAILAND_UTC_OFFSET}`,
++    date: new Date(year, month - 1, day, hour, minute, second, ms),
++    utcDate,
++  }
++}
++
++/**
++ * รับจากหลังบ้าน (UTC no offset) → แปลงเป็น ISO เวลาไทยแบบมี offset (+07:00)
++ * ตัวอย่าง: '2026-12-22T05:30:00' → '2026-12-22T12:30:00+07:00'
++ */
++export function fromServerUtcToThaiIso(value, { includeSeconds = true, includeMs = false } = {}) {
++  const utcDate = parseServerUtc(value)
++  if (!utcDate) return ''
++  const shifted = new Date(utcDate.getTime() + THAILAND_OFFSET_MS)
++  return formatUtcComponents(shifted, { includeSeconds, includeMs, suffix: THAILAND_UTC_OFFSET })
++}
++
++/**
++ * รับจากหลังบ้าน (UTC no offset) → แปลงเป็น Date ที่วันและเวลาตรงตามเวลาไทย (เหมาะสำหรับ bind PrimeVue DatePicker)
++ */
++export function fromServerUtcToThaiDate(value) {
++  return fromServerUtcToThaiParts(value)?.date ?? null
++}
++
++/**
++ * รับจากหลังบ้าน (UTC no offset หรือ 'YYYY-MM-DD') → แปลงเป็นคีย์วันที่เวลาไทย 'YYYY-MM-DD'
++ * ตัวอย่าง: '2026-12-21T17:00:00' (UTC) → '2026-12-22' (เวลาไทย)
++ */
++export function fromServerUtcToThaiDateKey(value) {
++  if (value == null || value === '') return ''
++  if (typeof value === 'string' && DATE_ONLY_RE.test(value.trim())) {
++    return value.trim()
++  }
++  return fromServerUtcToThaiParts(value)?.dateKey ?? ''
++}
++
++/**
++ * แปลงวันที่ (Date หรือ 'YYYY-MM-DD') + เวลาไทย ('09:30' / '09.30' / 570 นาที) → ISO เวลาไทยมี offset (+07:00)
++ */
++export function thaiWallTimeToThaiIso(dateOrKey, time = '00:00:00', { includeSeconds = true, includeMs = false } = {}) {
++  const key = dateOrKey instanceof Date
++    ? dateKey(dateOrKey)
++    : fromServerUtcToThaiDateKey(dateOrKey)
++  if (!key || !DATE_ONLY_RE.test(key)) return ''
++  const { hour, minute, second } = normalizeWallTime(time)
++  let out = `${key}T${pad2(hour)}:${pad2(minute)}`
++  if (includeSeconds) out += `:${pad2(second)}`
++  if (includeMs) out += '.000'
++  return `${out}${THAILAND_UTC_OFFSET}`
++}
++
++/**
++ * ส่งเข้า Server → แปลงเวลาไทย (ISO มี +07:00, สตริงเวลาไทย, หรือ Date) เป็น UTC with NO offset
++ * ตัวอย่าง: '2026-12-22T12:30:00+07:00' → '2026-12-22T05:30:00' (ไม่มี Z / ไม่มี +00:00)
++ */
++export function toServerUtcNoOffset(value, { includeSeconds = true, includeMs = false, treatDateAsThaiWallTime = false } = {}) {
++  if (value == null || value === '') return ''
++  let instant = null
++
++  if (value instanceof Date) {
++    if (Number.isNaN(value.getTime())) return ''
++    instant = treatDateAsThaiWallTime
++      ? new Date(Date.UTC(
++          value.getFullYear(),
++          value.getMonth(),
++          value.getDate(),
++          value.getHours(),
++          value.getMinutes(),
++          value.getSeconds(),
++          value.getMilliseconds(),
++        ) - THAILAND_OFFSET_MS)
++      : value
++  } else if (typeof value === 'number') {
++    const d = new Date(value)
++    if (!Number.isNaN(d.getTime())) instant = d
++  } else {
++    const str = normalizeIsoText(value)
++    if (!str) return ''
++    let iso = str
++    if (DATE_ONLY_RE.test(str)) {
++      iso = `${str}T00:00:00${THAILAND_UTC_OFFSET}`
++    } else if (!HAS_TZ_SUFFIX_RE.test(str)) {
++      // ค่าที่ผู้ใช้กรอกฝั่งหน้าบ้านโดยไม่มี offset ให้ถือว่าเป็นเวลาไทย (+07:00)
++      iso = `${str}${THAILAND_UTC_OFFSET}`
++    }
++    const parsed = new Date(iso)
++    if (!Number.isNaN(parsed.getTime())) instant = parsed
++  }
++
++  if (!instant) return ''
++  return formatUtcComponents(instant, { includeSeconds, includeMs, suffix: '' })
++}
++
++/**
++ * ส่งเข้า Server → แปลงวันที่จากหน้าจอ (DatePicker / 'YYYY-MM-DD') + เวลาไทย เป็น UTC with NO offset
++ * ตัวอย่าง: ('2026-12-22', '00:00:00') → '2026-12-21T17:00:00'
++ * ตัวอย่าง: ('2026-12-22', '09:30') → '2026-12-22T02:30:00'
++ */
++export function thaiWallTimeToServerUtcNoOffset(dateOrKey, time = '00:00:00', options = {}) {
++  const thaiIso = thaiWallTimeToThaiIso(dateOrKey, time, options)
++  return thaiIso ? toServerUtcNoOffset(thaiIso, options) : ''
++}
++
++/**
++ * แปลงวันเวลา UTC จากหลังบ้าน เป็นเวลา HH:mm ตามเวลาไทย (เช่น '12:30')
++ */
++export function formatServerUtcThaiTime(value) {
++  return fromServerUtcToThaiParts(value)?.time ?? ''
++}
++
++/**
++ * แปลงวันเวลา UTC จากหลังบ้าน เป็นข้อความวันเวลาตามภาษา UI (TH / EN / JA) ในเขตเวลาไทย (Asia/Bangkok)
++ */
++export function formatServerUtcThaiDateTime(value, locale = customizeLocale.value) {
++  const utcDate = parseServerUtc(value)
++  if (!utcDate) return ''
++  return new Intl.DateTimeFormat(getIntl(locale), {
++    timeZone: THAILAND_TIMEZONE,
++    dateStyle: 'medium',
++    timeStyle: 'short',
++    hour12: false,
++  }).format(utcDate)
++}
++
++/**
++ * เวลาปัจจุบันในเขตเวลาไทย (Asia/Bangkok, +07:00) ไม่ขึ้นกับ timezone ของเครื่องผู้ใช้
++ */
++export function getThaiNow() {
++  return fromServerUtcToThaiParts(new Date())
++}
+```
 
-**ไฟล์ที่เปลี่ยนเพิ่มเติม (หน้าอื่นใน Customize: 22 ไฟล์)**
+</details>
 
-- `appointment-calendar/AppointmentCalendar.vue`, `appointment-calendar/CalendarOverviewView.vue`
-- `interpreter-schedule/InterpreterSchedule.vue`, `mini-calendar/MiniCalendar.vue`, `schedule-filter-panel/ScheduleFilterPanel.vue`, `schedule-kpi-cards/ScheduleKpiCards.vue`
-- `interpreter-management/InterpreterManagement.vue`, `ManagementTabs.vue`, `DirectoryTabPanel.vue`, `OtFlexTabPanel.vue`, `LeaveTabPanel.vue`
-- `interpreter-evaluation/InterpreterEvaluation.vue`, `MeetingQueuePanel.vue`, `EvaluationFormCard.vue`
-- `interpreter-report/InterpreterReport.vue`, `ReportHoursTable.vue`, `ReportInsightPanel.vue`, `reportMetrics.js`
-- `interpreter-feedback/InterpreterFeedback.vue`, `FeedbackTable.vue`, `FeedbackCriteriaPanel.vue`, `FeedbackCommentsPanel.vue`
-- `workspace-app-shell/WorkspaceAppShell.vue`
+<details>
+<summary><code>interpreter-settings/useInterpreterSettings.js</code> [MOD] (+90 / -23)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-settings/useInterpreterSettings.js b/src/examples/customize/interpreter-settings/useInterpreterSettings.js
+index dd0be24..f05b7c5 100644
+--- a/src/examples/customize/interpreter-settings/useInterpreterSettings.js
++++ b/src/examples/customize/interpreter-settings/useInterpreterSettings.js
+@@ -1,6 +1,16 @@
+ import { computed, reactive, ref, unref } from 'vue'
+ import { createTranslator, customizeLocale } from '../shared/customizeLocale.js'
+-import { parseDateKey } from '../shared/dateUtils.js'
++import {
++  formatServerUtcThaiDateTime,
++  formatServerUtcThaiTime,
++  fromServerUtcToThaiDateKey,
++  fromServerUtcToThaiIso,
++  getThaiNow,
++  parseDateKey,
++  thaiWallTimeToServerUtcNoOffset,
++  thaiWallTimeToThaiIso,
++  toServerUtcNoOffset,
++} from '../shared/dateUtils.js'
+ import {
+   calculateInclusiveDays,
+   formatLunchRange,
+@@ -11,14 +21,48 @@ import {
+ } from './settingsHelpers.js'
+ 
+ function normalizeProfile(profile) {
+-  return {
++  const merged = {
+     displayName: '',
+     email: '',
+     role: '',
+     photoUrl: '',
++    updatedAt: '',
+     updatedTimeLabel: '',
+     ...(profile && typeof profile === 'object' ? profile : {}),
+   }
++  return {
++    ...merged,
++    updatedAtThaiIso: merged.updatedAt ? fromServerUtcToThaiIso(merged.updatedAt) : '',
++  }
++}
++
++function normalizeHolidayRecord(item) {
++  if (!item || typeof item !== 'object') return item
++  const rawDate = item.dateKey ?? item.dateUtc ?? item.date ?? ''
++  const dateKey = fromServerUtcToThaiDateKey(rawDate)
++  const hasTime = typeof rawDate === 'string' && (rawDate.includes('T') || rawDate.includes(' '))
++  const dateThaiIso = item.dateThaiIso
++    || (hasTime ? fromServerUtcToThaiIso(rawDate) : thaiWallTimeToThaiIso(dateKey, '00:00:00'))
++  return { ...item, dateKey, dateThaiIso }
++}
++
++function normalizeDelegationRecord(item) {
++  if (!item || typeof item !== 'object') return null
++  const rawStart = item.startDateKey ?? item.startAtUtc ?? item.startAt ?? ''
++  const rawEnd = item.endDateKey ?? item.endAtUtc ?? item.endAt ?? ''
++  const startDateKey = fromServerUtcToThaiDateKey(rawStart)
++  const endDateKey = fromServerUtcToThaiDateKey(rawEnd)
++  const startHasTime = typeof rawStart === 'string' && (rawStart.includes('T') || rawStart.includes(' '))
++  const endHasTime = typeof rawEnd === 'string' && (rawEnd.includes('T') || rawEnd.includes(' '))
++  return {
++    ...item,
++    startDateKey,
++    endDateKey,
++    startAtThaiIso: item.startAtThaiIso
++      || (startHasTime ? fromServerUtcToThaiIso(rawStart) : thaiWallTimeToThaiIso(startDateKey, '00:00:00')),
++    endAtThaiIso: item.endAtThaiIso
++      || (endHasTime ? fromServerUtcToThaiIso(rawEnd) : thaiWallTimeToThaiIso(endDateKey, '23:59:59')),
++  }
+ }
+ 
+ /**
+@@ -105,10 +149,13 @@ export function useInterpreterSettings(options = {}) {
+ 
+   // === 2. จัดการวันหยุดพิเศษ (Special Holidays) ===
+   const holidays = ref(
+-    (Array.isArray(options.initialHolidays) ? options.initialHolidays : []).map(item => ({ ...item })),
++    (Array.isArray(options.initialHolidays) ? options.initialHolidays : []).map(normalizeHolidayRecord),
+   )
++  const thaiToday = getThaiNow().date
+   const newHolidayDate = ref(
+-    formDefaults.holidayDateKey ? parseDateKey(formDefaults.holidayDateKey) : new Date(),
++    formDefaults.holidayDateKey
++      ? parseDateKey(formDefaults.holidayDateKey)
++      : new Date(thaiToday.getFullYear(), thaiToday.getMonth(), thaiToday.getDate()),
+   )
+   const newHolidayName = ref('')
+ 
+@@ -129,18 +176,24 @@ export function useInterpreterSettings(options = {}) {
+       return false
+     }
+ 
++    const payload = {
++      dateKey: key,
++      dateThaiIso: thaiWallTimeToThaiIso(key, '00:00:00'),
++      dateUtc: thaiWallTimeToServerUtcNoOffset(key, '00:00:00'),
++      name: trimmedName,
++    }
++
+     pending.holidayAdd = true
+-    const { ok, result } = await runAction('addHoliday', { dateKey: key, name: trimmedName })
++    const { ok, result } = await runAction('addHoliday', payload)
+     pending.holidayAdd = false
+     if (!ok) return false
+ 
+-    // ถ้า action คืนข้อมูลที่บันทึกแล้ว (เช่นมี id จริงจาก DB) ให้ใช้ค่านั้น
+-    const created = {
++    // ถ้า action คืนข้อมูลที่บันทึกแล้ว (เช่นมี id จริงจาก DB หรือวันเวลา UTC จากหลังบ้าน) ให้แปลงเป็นเวลาไทย
++    const created = normalizeHolidayRecord({
+       id: `hol-${key}-${Date.now()}`,
+-      dateKey: key,
+-      name: trimmedName,
++      ...payload,
+       ...(result && typeof result === 'object' ? result : {}),
+-    }
++    })
+     holidays.value = [...holidays.value, created]
+     newHolidayName.value = ''
+     showNotice('success', 'holidayAddedNotice', { name: trimmedName })
+@@ -167,7 +220,7 @@ export function useInterpreterSettings(options = {}) {
+ 
+   // === 3. มอบหมายผู้จัดการชั่วคราว (Acting Manager Delegation) ===
+   const activeDelegation = ref(
+-    options.initialDelegation ? { ...options.initialDelegation } : null,
++    normalizeDelegationRecord(options.initialDelegation),
+   )
+ 
+   const delegationDraft = formDefaults.delegation ?? {}
+@@ -211,10 +264,16 @@ export function useInterpreterSettings(options = {}) {
+       return false
+     }
+     const person = staffById.value[delegationStaffId.value]
++    const startKey = normalizeDateKey(delegationStartDate.value)
++    const endKey = normalizeDateKey(delegationEndDate.value)
+     const draft = {
+       staffId: delegationStaffId.value,
+-      startDateKey: normalizeDateKey(delegationStartDate.value),
+-      endDateKey: normalizeDateKey(delegationEndDate.value),
++      startDateKey: startKey,
++      endDateKey: endKey,
++      startAtThaiIso: thaiWallTimeToThaiIso(startKey, '00:00:00'),
++      endAtThaiIso: thaiWallTimeToThaiIso(endKey, '23:59:59'),
++      startAtUtc: thaiWallTimeToServerUtcNoOffset(startKey, '00:00:00'),
++      endAtUtc: thaiWallTimeToServerUtcNoOffset(endKey, '23:59:59'),
+       note: delegationNote.value.trim(),
+     }
+ 
+@@ -223,7 +282,7 @@ export function useInterpreterSettings(options = {}) {
+     pending.delegation = false
+     if (!ok) return false
+ 
+-    const next = { ...draft, ...(result && typeof result === 'object' ? result : {}) }
++    const next = normalizeDelegationRecord({ ...draft, ...(result && typeof result === 'object' ? result : {}) })
+     activeDelegation.value = next
+     showNotice('success', 'delegationSavedNotice', {
+       name: person?.name ?? next.staffId,
+@@ -265,10 +324,14 @@ export function useInterpreterSettings(options = {}) {
+ 
+   const updatedLabel = computed(() => {
+     if (!lastUpdatedAt.value) {
+-      return resolveLocalizedText(savedProfile.value.updatedTimeLabel, customizeLocale.value)
++      const explicitLabel = resolveLocalizedText(savedProfile.value.updatedTimeLabel, customizeLocale.value)
++      if (explicitLabel) return explicitLabel
++      if (savedProfile.value.updatedAt) {
++        return formatServerUtcThaiDateTime(savedProfile.value.updatedAt, customizeLocale.value)
++      }
++      return ''
+     }
+-    const tag = customizeLocale.value === 'ja' ? 'ja-JP' : customizeLocale.value === 'en' ? 'en-US' : 'th-TH'
+-    const hhmm = new Intl.DateTimeFormat(tag, { hour: '2-digit', minute: '2-digit', hour12: false }).format(lastUpdatedAt.value)
++    const hhmm = formatServerUtcThaiTime(lastUpdatedAt.value)
+     return t('updatedJustNow', { time: hhmm })
+   })
+ 
+@@ -296,10 +359,13 @@ export function useInterpreterSettings(options = {}) {
+       showNotice('warn', 'profileNameRequired')
+       return false
+     }
++    const nowInstant = new Date()
+     const payload = {
+       displayName: cleanName,
+       photoUrl: draftPhotoUrl.value,
+       photoFile: draftPhotoFile.value,
++      updatedAtUtc: toServerUtcNoOffset(nowInstant),
++      updatedAtThaiIso: fromServerUtcToThaiIso(nowInstant),
+     }
+ 
+     pending.profile = true
+@@ -307,18 +373,19 @@ export function useInterpreterSettings(options = {}) {
+     pending.profile = false
+     if (!ok) return false
+ 
+-    // action คืน { photoUrl } (URL จริงหลังอัปโหลด) หรือข้อมูลโปรไฟล์ที่บันทึกแล้วได้
++    // action คืน { photoUrl, updatedAt } (URL จริงและเวลา UTC จาก server) ได้
+     const serverProfile = result && typeof result === 'object' ? result : {}
+-    savedProfile.value = {
++    savedProfile.value = normalizeProfile({
+       ...savedProfile.value,
+       displayName: cleanName,
+       photoUrl: draftPhotoUrl.value,
++      updatedAt: serverProfile.updatedAt ?? payload.updatedAtUtc,
+       ...serverProfile,
+-    }
++    })
+     draftDisplayName.value = savedProfile.value.displayName
+     draftPhotoUrl.value = savedProfile.value.photoUrl || ''
+     draftPhotoFile.value = null
+-    lastUpdatedAt.value = new Date()
++    lastUpdatedAt.value = serverProfile.updatedAt ?? nowInstant
+     showNotice('success', 'profileSavedNotice', { name: savedProfile.value.displayName })
+     options.onSaveProfile?.({ ...savedProfile.value })
+     return true
+@@ -333,10 +400,10 @@ export function useInterpreterSettings(options = {}) {
+     selectedLunchSlotId.value = lunchId
+ 
+     const nextHolidays = Array.isArray(next.initialHolidays) ? next.initialHolidays : []
+-    holidays.value = nextHolidays.map(item => ({ ...item }))
++    holidays.value = nextHolidays.map(normalizeHolidayRecord)
+ 
+     const nextDelegation = next.initialDelegation ?? null
+-    activeDelegation.value = nextDelegation ? { ...nextDelegation } : null
++    activeDelegation.value = normalizeDelegationRecord(nextDelegation)
+ 
+     const nextProfile = normalizeProfile(next.initialProfile)
+     savedProfile.value = nextProfile
+```
+
+</details>
+
+<details>
+<summary><code>appointment-calendar/useCalendarSchedule.js</code> [MOD] (+5 / -4)</summary>
+
+```diff
+diff --git a/src/examples/customize/appointment-calendar/useCalendarSchedule.js b/src/examples/customize/appointment-calendar/useCalendarSchedule.js
+index 152b7fb..bb770cc 100644
+--- a/src/examples/customize/appointment-calendar/useCalendarSchedule.js
++++ b/src/examples/customize/appointment-calendar/useCalendarSchedule.js
+@@ -7,6 +7,7 @@ import {
+   formatRange,
+   getLongMonths,
+   getSpecialHolidayKeys,
++  getThaiNow,
+   isWeekend,
+   monthDayFormat,
+   monthTitleFormat,
+@@ -62,8 +63,8 @@ function formatDateRangeLabel(firstDay, lastDay, locale) {
+ }
+ 
+ export function useCalendarSchedule({ initialRole = 'manager', initialView = 'day', filters = null } = {}) {
+-  // === สถานะหลักของปฏิทินและบทบาทผู้ใช้ ===
+-  const now = ref(new Date())
++  // === สถานะหลักของปฏิทินและบทบาทผู้ใช้ (อ้างอิงเวลาไทย Asia/Bangkok +07:00 เสมอ) ===
++  const now = ref(getThaiNow().date)
+   const initialToday = new Date(now.value.getFullYear(), now.value.getMonth(), now.value.getDate())
+   const selectedDate = ref(new Date(initialToday))
+   const viewMode = ref(initialView)
+@@ -130,7 +131,7 @@ export function useCalendarSchedule({ initialRole = 'manager', initialView = 'da
+   if (getCurrentInstance()) {
+     onMounted(() => {
+       clock = setInterval(() => {
+-        now.value = new Date()
++        now.value = getThaiNow().date
+       }, 60_000)
+     })
+     onUnmounted(() => {
+@@ -502,7 +503,7 @@ export function useCalendarSchedule({ initialRole = 'manager', initialView = 'da
+   }
+ 
+   function jumpToToday() {
+-    now.value = new Date()
++    now.value = getThaiNow().date
+     selectDate(new Date(now.value.getFullYear(), now.value.getMonth(), now.value.getDate()))
+   }
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-schedule/InterpreterSchedule.vue</code> [MOD] (+2 / -1)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-schedule/InterpreterSchedule.vue b/src/examples/customize/interpreter-schedule/InterpreterSchedule.vue
+index 332235a..d390ba4 100644
+--- a/src/examples/customize/interpreter-schedule/InterpreterSchedule.vue
++++ b/src/examples/customize/interpreter-schedule/InterpreterSchedule.vue
+@@ -8,6 +8,7 @@ import MiniCalendar from '../mini-calendar/MiniCalendar.vue'
+ import ScheduleFilterPanel from '../schedule-filter-panel/ScheduleFilterPanel.vue'
+ import ScheduleKpiCards from '../schedule-kpi-cards/ScheduleKpiCards.vue'
+ import { createTranslator } from '../shared/customizeLocale'
++import { getThaiNow } from '../shared/dateUtils'
+ import { staff, statusItems } from '../shared/scheduleData'
+ 
+ const t = createTranslator('InterpreterSchedule')
+@@ -28,7 +29,7 @@ const props = defineProps({
+   loading: { type: Boolean, default: false },
+ })
+ 
+-const now = new Date()
++const now = getThaiNow().date
+ const selectedDate = ref(new Date(now.getFullYear(), now.getMonth(), now.getDate()))
+ const roleMode = ref(props.initialRole)
+ const viewMode = ref(props.initialView)
+```
+
+</details>
+
+<details>
+<summary><code>mini-calendar/MiniCalendar.vue</code> [MOD] (+3 / -2)</summary>
+
+```diff
+diff --git a/src/examples/customize/mini-calendar/MiniCalendar.vue b/src/examples/customize/mini-calendar/MiniCalendar.vue
+index 25e47d5..00caf15 100644
+--- a/src/examples/customize/mini-calendar/MiniCalendar.vue
++++ b/src/examples/customize/mini-calendar/MiniCalendar.vue
+@@ -14,6 +14,7 @@ import {
+   getMonWeekdays,
+   getShortMonths,
+   getSpecialHolidayKeys,
++  getThaiNow,
+   isWeekend,
+   monthTitleFormat,
+   parseDateKey,
+@@ -31,7 +32,7 @@ const pickerModes = computed(() => [
+ const shortMonths = computed(() => getShortMonths(customizeLocale.value))
+ const monWeekdays = computed(() => getMonWeekdays(customizeLocale.value))
+ 
+-const now = new Date()
++const now = getThaiNow().date
+ const initialToday = new Date(now.getFullYear(), now.getMonth(), now.getDate())
+ 
+ const props = defineProps({
+@@ -51,7 +52,7 @@ const props = defineProps({
+ const selectedDate = defineModel({
+   type: Date,
+   default: () => {
+-    const today = new Date()
++    const today = getThaiNow().date
+     return new Date(today.getFullYear(), today.getMonth(), today.getDate())
+   },
+ })
+```
+
+</details>
+
+</details>
+
+## 2026-12-22: แจ้งเตือนด้วย useToast(), เพิ่มไอคอนหัวข้อ, ตาราง Sort ได้ทุกตาราง, ป้องกัน CSS ชน และปรับ Dark Theme
+
+Commit: `e7e650c..256208b` · รวม `+555 / -271` (9 ไฟล์)
+
+**ไฟล์ที่เปลี่ยน (9 ไฟล์)**
+
+- `shared/tokens.css` (`+436 / -226`)
+- `shared/locales/th.json` (`+4 / -0`)
+- `shared/locales/en.json` (`+4 / -0`)
+- `shared/locales/ja.json` (`+4 / -0`)
+- `interpreter-settings/InterpreterSettings.vue` (`+23 / -14`)
+- `interpreter-settings/LunchSlotCard.vue` (`+22 / -8`)
+- `interpreter-settings/SpecialHolidaysCard.vue` (`+19 / -7`)
+- `interpreter-settings/ActingManagerCard.vue` (`+22 / -8`)
+- `interpreter-settings/ProfileSettingsCard.vue` (`+21 / -8`)
 
 **มีอะไรใหม่**
 
-- เปลี่ยนการแจ้งเตือนของทั้ง 6 หน้ามาใช้ `useToast()` จาก `primevue/usetoast` พร้อมหัวข้อ 3 ภาษา (`toastSuccess` / `toastWarn` / `toastError` / `toastInfo`)
-- เพิ่มไอคอน Bootstrap Icons (`.cz-section-icon`) ในหัวข้อและส่วนสำคัญของหน้า Settings และทุกหน้าอื่น (รวมถึง Skeleton)
-- อัปเกรดตารางทั้งหมด 5 ตาราง (`ReportHoursTable`, `FeedbackTable`, `DirectoryTabPanel`, `OtFlexTabPanel`, `LeaveTabPanel`) ให้ใช้ PrimeVue `DataTable` รองรับการ Sort ครบทุกคอลัมน์ข้อมูลพร้อม `removable-sort`
-- ล็อก `display` / `flex-direction` บน `<section>` และ `<article>` ใน `<style scoped>` ป้องกัน global CSS ของเว็บปลายทาง (เช่น `section { display: flex; }`) ทำให้การ์ดวางซ้อนแนวนอนผิดรูปแบบ
-- ปรับโทน Dark Theme (`.customize-dark`) เป็น Neutral Graphite ที่อ่านสบายตาและคอนทราสต์คมชัดขึ้น
+- เปลี่ยนการแจ้งเตือนของทั้ง 6 หน้ามาใช้ useToast() ของ PrimeVue พร้อมหัวข้อ 3 ภาษา (toastSuccess / toastWarn / toastError / toastInfo)
+- เพิ่มไอคอนหัวข้อ (.cz-section-icon) ในการ์ดตั้งค่าและส่วนสำคัญทุกหน้า (รวมถึง Skeleton)
+- อัปเกรดตารางทั้งหมด 5 ตาราง (ReportHoursTable, FeedbackTable, DirectoryTabPanel, OtFlexTabPanel, LeaveTabPanel) เป็น PrimeVue DataTable รองรับ Sort ครบทุกคอลัมน์พร้อม removable-sort
+- ล็อก display / flex-direction บน <section> และ <article> ใน <style scoped> ป้องกัน global CSS จากเว็บปลายทางชนเลย์เอาต์ และปรับ Dark Theme เป็น Neutral Graphite
 
-**ต้องแก้ฝั่งเว็บ:** ตรวจสอบว่าได้ลงทะเบียน `ToastService` ใน `src/plugin/primevue.js` และวาง `<Toast position="top-right" />` ใน `src/App.vue` แล้วตาม [README.md](README.md)
+**ต้องแก้ฝั่งเว็บ:** ลงทะเบียน ToastService ใน src/plugin/primevue.js และวาง <Toast position="top-right" /> ใน src/App.vue (ถ้ายังไม่มี)
+
+<details>
+<summary>ดู Git Diff รายไฟล์ (+555 / -271 · 9 ไฟล์)</summary>
+
+<details>
+<summary><code>shared/tokens.css</code> [MOD] (+436 / -226)</summary>
+
+```diff
+diff --git a/src/examples/customize/shared/tokens.css b/src/examples/customize/shared/tokens.css
+index 4e1d94d..e7c7860 100644
+--- a/src/examples/customize/shared/tokens.css
++++ b/src/examples/customize/shared/tokens.css
+@@ -465,82 +465,95 @@
+ 
+ .customize-dark {
+   color-scheme: dark;
+-  --cz-bg: #161d2f;
+-  --cz-bg-subtle: #111726;
+-  --cz-bg-muted: #1e293b;
+-  --cz-bg-hover: #243247;
+-  --cz-border: #2a374d;
+-  --cz-border-strong: #3b4c68;
+-  --cz-text: #f1f5f9;
+-  --cz-text-body: #cbd5e1;
+-  --cz-text-muted: #94a3b8;
+-  --cz-text-subtle: #64748b;
+-  --cz-accent-soft: #262b52;
+-  --cz-accent-border: #434c8c;
++  /* Neutral Graphite surface ladder (Canvas #141519 → Card #1b1d23 → Subtle #22252d → Muted #2a2d37) */
++  --cz-bg: #1b1d23;
++  --cz-bg-subtle: #22252d;
++  --cz-bg-muted: #2a2d37;
++  --cz-bg-hover: #313542;
++  --cz-border: rgba(255, 255, 255, 0.09);
++  --cz-border-strong: rgba(255, 255, 255, 0.16);
++  --cz-text: #f4f4f5;
++  --cz-text-body: #d4d4d8;
++  --cz-text-muted: #a1a1aa;
++  --cz-text-subtle: #7e8290;
++  --cz-accent-soft: rgba(99, 102, 241, 0.16);
++  --cz-accent-border: rgba(129, 140, 248, 0.36);
+   --cz-accent-text: #a5b4fc;
+-  --cz-chart-grid: #2a374d;
+-  --cz-chart-axis: #94a3b8;
+-  --cz-chart-label: #e2e8f0;
+-  --cz-chart-backing: rgba(22, 29, 47, 0.92);
+-  --cz-chart-neutral-fill: #1e293b;
+-  --cz-chart-neutral-bar: #475569;
+-  --cz-chart-neutral-solid: #64748b;
+-  --cz-chart-neutral-text: #94a3b8;
++  --cz-chart-grid: rgba(255, 255, 255, 0.09);
++  --cz-chart-axis: #a1a1aa;
++  --cz-chart-label: #e4e4e7;
++  --cz-chart-backing: rgba(27, 29, 35, 0.94);
++  --cz-chart-neutral-fill: #2a2d37;
++  --cz-chart-neutral-bar: #4b5060;
++  --cz-chart-neutral-solid: #828796;
++  --cz-chart-neutral-text: #a1a1aa;
+ 
+   /* Bootstrap dark variables scoped to component preview */
+-  --bs-body-bg: #0f1624;
+-  --bs-body-color: #e2e8f0;
+-  --bs-emphasis-color: #f8fafc;
+-  --bs-secondary-color: #94a3b8;
+-  --bs-tertiary-bg: #111726;
+-  --bs-secondary-bg: #1e293b;
+-  --bs-border-color: #2a374d;
+-  --bs-card-bg: #161d2f;
+-  --bs-card-border-color: #2a374d;
+-
+-  /* OT & Workload tones for dark contrast */
++  --bs-body-bg: #141519;
++  --bs-body-color: #e4e4e7;
++  --bs-emphasis-color: #fafafa;
++  --bs-secondary-color: #a1a1aa;
++  --bs-tertiary-bg: #22252d;
++  --bs-secondary-bg: #2a2d37;
++  --bs-border-color: rgba(255, 255, 255, 0.09);
++  --bs-card-bg: #1b1d23;
++  --bs-card-border-color: rgba(255, 255, 255, 0.09);
++
++  /* OT & Workload tones — balanced translucent tints on neutral graphite */
+   --ot-solid: #2dd4bf;
+-  --ot-fill: #0f2c2c;
+-  --ot-border: #1d5755;
+-  --ot-border-strong: #237470;
++  --ot-fill: rgba(20, 184, 166, 0.14);
++  --ot-border: rgba(45, 212, 191, 0.3);
++  --ot-border-strong: rgba(45, 212, 191, 0.44);
+   --ot-text: #5eead4;
+   --ot-title: #99f6e4;
+ 
+-  --load-high-fill: #351923;
+-  --load-high-border: #6c2838;
++  --load-high-fill: rgba(239, 68, 68, 0.14);
++  --load-high-border: rgba(248, 113, 113, 0.3);
+   --load-high-bar: #ef4444;
+   --load-high-solid: #f87171;
+   --load-high-text: #fca5a5;
+-  --load-normal-fill: #112d25;
+-  --load-normal-border: #1e5746;
++  --load-normal-fill: rgba(16, 185, 129, 0.14);
++  --load-normal-border: rgba(52, 211, 153, 0.3);
+   --load-normal-bar: #34d399;
+   --load-normal-solid: #34d399;
+   --load-normal-text: #6ee7b7;
+-  --load-low-fill: #322714;
+-  --load-low-border: #684f1d;
++  --load-low-fill: rgba(245, 158, 11, 0.14);
++  --load-low-border: rgba(251, 191, 36, 0.3);
+   --load-low-bar: #f59e0b;
+   --load-low-solid: #fbbf24;
+   --load-low-text: #fcd34d;
+ 
+-  /* PrimeVue dark tokens overrides for crisp slate harmony */
+-  --p-surface-0: #161d2f;
+-  --p-surface-50: #111726;
+-  --p-surface-100: #1e293b;
+-  --p-surface-200: #2a374d;
+-  --p-surface-300: #3b4c68;
+-  --p-content-background: #161d2f;
+-  --p-content-border-color: #2a374d;
+-  --p-text-color: #e2e8f0;
+-  --p-text-muted-color: #94a3b8;
+-  --p-form-field-background: #111726;
+-  --p-form-field-border-color: #334155;
+-  --p-form-field-color: #f1f5f9;
+-  --p-form-field-placeholder-color: #64748b;
+-  --p-primary-50: #262b52;
+-  --p-primary-100: #2e3566;
+-  --p-primary-200: #434c8c;
+-  --p-primary-600: #6366f1;
+-  --p-primary-700: #a5b4fc;
++  /* PrimeVue dark tokens — Neutral Graphite + vivid Indigo primary button with white text */
++  --p-surface-0: #1b1d23;
++  --p-surface-50: #22252d;
++  --p-surface-100: #2a2d37;
++  --p-surface-200: #333744;
++  --p-surface-300: #434858;
++  --p-content-background: #1b1d23;
++  --p-content-border-color: rgba(255, 255, 255, 0.09);
++  --p-text-color: #f4f4f5;
++  --p-text-muted-color: #a1a1aa;
++  --p-form-field-background: #15171d;
++  --p-form-field-border-color: rgba(255, 255, 255, 0.14);
++  --p-form-field-hover-border-color: rgba(255, 255, 255, 0.24);
++  --p-form-field-focus-border-color: #6366f1;
++  --p-form-field-color: #f4f4f5;
++  --p-form-field-placeholder-color: #7e8290;
++  --p-primary-50: rgba(99, 102, 241, 0.14);
++  --p-primary-100: rgba(99, 102, 241, 0.22);
++  --p-primary-200: rgba(129, 140, 248, 0.34);
++  --p-primary-500: #6366f1;
++  --p-primary-600: #4f46e5;
++  --p-primary-700: #4338ca;
++  --p-button-primary-background: #6366f1;
++  --p-button-primary-hover-background: #4f46e5;
++  --p-button-primary-active-background: #4338ca;
++  --p-button-primary-border-color: #6366f1;
++  --p-button-primary-hover-border-color: #4f46e5;
++  --p-button-primary-active-border-color: #4338ca;
++  --p-button-primary-color: #ffffff;
++  --p-button-primary-hover-color: #ffffff;
++  --p-button-primary-active-color: #ffffff;
+ }
+ 
+ .customize-dark .indigo-theme,
+@@ -548,111 +561,129 @@
+ .customize-dark .sched-dialog {
+   --bs-primary: #818cf8;
+   --bs-primary-text-emphasis: #c7d2fe;
+-  --bs-primary-bg-subtle: #262b52;
+-  --bs-primary-border-subtle: #434c8c;
++  --bs-primary-bg-subtle: rgba(99, 102, 241, 0.14);
++  --bs-primary-border-subtle: rgba(129, 140, 248, 0.34);
+   --bs-link-color: #a5b4fc;
+   --bs-link-hover-color: #c7d2fe;
+ }
+ 
++/* Primary button crisp Indigo + white text in dark mode */
++.customize-dark .p-button:not(.p-button-secondary):not(.p-button-danger):not(.p-button-success):not(.p-button-warn):not(.p-button-info):not(.p-button-contrast):not(.p-button-text):not(.p-button-outlined):not(.p-button-link):not(.btn-plain):not(.btn-soft-primary):not(.btn-soft-danger):not(.btn-outline-danger-soft):not(.eval-chip):not(.topbar-icon-button):not(.schedule-rail-expand-btn) {
++  background: #6366f1;
++  border-color: #6366f1;
++  color: #ffffff;
++}
++.customize-dark .p-button:not(.p-button-secondary):not(.p-button-danger):not(.p-button-success):not(.p-button-warn):not(.p-button-info):not(.p-button-contrast):not(.p-button-text):not(.p-button-outlined):not(.p-button-link):not(.btn-plain):not(.btn-soft-primary):not(.btn-soft-danger):not(.btn-outline-danger-soft):not(.eval-chip):not(.topbar-icon-button):not(.schedule-rail-expand-btn):not(:disabled):hover {
++  background: #4f46e5;
++  border-color: #4f46e5;
++  color: #ffffff;
++}
++
++/* Soften bright light-mode pastel staff avatars so they harmonize on dark surfaces */
++.customize-dark .staff-avatar.p-avatar {
++  filter: saturate(0.72) brightness(0.84);
++  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
++}
++
+ /* Schedule theme tokens in dark mode */
+ .customize-dark .schedule-theme {
+   --sched-accent: #818cf8;
+-  --sched-hour-line: rgb(148 163 184 / 0.16);
+-  --sched-elapsed-fill: #1b2436;
+-  --sched-elapsed-border: #334155;
+-  --sched-elapsed-accent: #64748b;
++  --sched-hour-line: rgba(255, 255, 255, 0.08);
++  --sched-elapsed-fill: rgba(255, 255, 255, 0.04);
++  --sched-elapsed-border: rgba(255, 255, 255, 0.1);
++  --sched-elapsed-accent: #71717a;
+ }
+ 
+ .customize-dark .schedule-theme [data-status='confirmed'] {
+   --status-dot: #34d399;
+-  --status-fill: #112d25;
+-  --status-border: #1e5746;
++  --status-fill: rgba(16, 185, 129, 0.14);
++  --status-border: rgba(52, 211, 153, 0.3);
+   --status-title: #a7f3d0;
+ }
+ 
+ .customize-dark .schedule-theme [data-status='pending'] {
+   --status-dot: #fbbf24;
+-  --status-fill: #322714;
+-  --status-border: #684f1d;
++  --status-fill: rgba(245, 158, 11, 0.14);
++  --status-border: rgba(251, 191, 36, 0.3);
+   --status-title: #fde68a;
+ }
+ 
+ .customize-dark .schedule-theme [data-status='completed'],
+ .customize-dark .schedule-theme .appointment-entry.is-elapsed-full {
+-  --status-dot: #64748b;
+-  --status-fill: #1c2537;
+-  --status-border: #334155;
+-  --status-title: #cbd5e1;
++  --status-dot: #828796;
++  --status-fill: rgba(255, 255, 255, 0.05);
++  --status-border: rgba(255, 255, 255, 0.12);
++  --status-title: #d4d4d8;
+ }
+ 
+ .customize-dark .schedule-theme [data-status='blocked'] {
+-  --status-dot: #94a3b8;
+-  --status-fill: repeating-linear-gradient(135deg, #1e293b 0 6px, rgb(148 163 184 / 0.14) 6px 7px);
+-  --status-border: #475569;
+-  --status-title: #e2e8f0;
++  --status-dot: #a1a1aa;
++  --status-fill: repeating-linear-gradient(135deg, #242730 0 6px, rgba(255, 255, 255, 0.07) 6px 7px);
++  --status-border: rgba(255, 255, 255, 0.18);
++  --status-title: #e4e4e7;
+ }
+ 
+ .customize-dark .schedule-theme [data-status='leave'] {
+   --status-dot: #f87171;
+-  --status-fill: #351923;
+-  --status-border: #6c2838;
++  --status-fill: rgba(239, 68, 68, 0.14);
++  --status-border: rgba(248, 113, 113, 0.3);
+   --status-title: #fecaca;
+ }
+ 
+ .customize-dark .schedule-theme [data-status='masked'] {
+-  --status-dot: #64748b;
+-  --status-fill: #172033;
+-  --status-border: #334155;
+-  --status-title: #94a3b8;
++  --status-dot: #828796;
++  --status-fill: #20232b;
++  --status-border: rgba(255, 255, 255, 0.12);
++  --status-title: #a1a1aa;
+ }
+ 
+ .customize-dark .schedule-theme .appointment-entry[data-own]:not(.is-elapsed-full):not([data-status='completed']) {
+   --status-dot: #818cf8;
+-  --status-fill: #232852;
+-  --status-border: #6366f1;
++  --status-fill: rgba(99, 102, 241, 0.16);
++  --status-border: rgba(129, 140, 248, 0.45);
+   --status-title: #e0e7ff;
+ }
+ 
+ /* Status pills & tones in dark mode */
+ .customize-dark .tone-primary {
+-  --bs-border-color: #434c8c;
+-  background-color: #262b52 !important;
++  --bs-border-color: rgba(129, 140, 248, 0.32);
++  background-color: rgba(99, 102, 241, 0.14) !important;
+   color: #c7d2fe !important;
+ }
+ 
+ .customize-dark .tone-info {
+-  --bs-border-color: #1c4e6b;
+-  background-color: #102a3d !important;
++  --bs-border-color: rgba(56, 189, 248, 0.3);
++  background-color: rgba(14, 165, 233, 0.12) !important;
+   color: #7dd3fc !important;
+ }
+ 
+ .customize-dark .status-pill[data-tone='confirmed'],
+-.customize-dark .status-pill[data-tone='available'] { --pill-fill: #112d25; --pill-border: #1e5746; --pill-dot: #34d399; --pill-text: #6ee7b7; }
+-.customize-dark .status-pill[data-tone='pending'] { --pill-fill: #322714; --pill-border: #684f1d; --pill-dot: #fbbf24; --pill-text: #fcd34d; }
++.customize-dark .status-pill[data-tone='available'] { --pill-fill: rgba(16, 185, 129, 0.12); --pill-border: rgba(52, 211, 153, 0.28); --pill-dot: #34d399; --pill-text: #6ee7b7; }
++.customize-dark .status-pill[data-tone='pending'] { --pill-fill: rgba(245, 158, 11, 0.12); --pill-border: rgba(251, 191, 36, 0.28); --pill-dot: #fbbf24; --pill-text: #fcd34d; }
+ .customize-dark .status-pill[data-tone='completed'],
+-.customize-dark .status-pill[data-tone='neutral'] { --pill-fill: #1e293b; --pill-border: #334155; --pill-dot: #94a3b8; --pill-text: #cbd5e1; }
+-.customize-dark .status-pill[data-tone='blocked'] { --pill-fill: #273449; --pill-border: #475569; --pill-dot: #94a3b8; --pill-text: #f1f5f9; }
++.customize-dark .status-pill[data-tone='neutral'] { --pill-fill: rgba(255, 255, 255, 0.06); --pill-border: rgba(255, 255, 255, 0.12); --pill-dot: #a1a1aa; --pill-text: #d4d4d8; }
++.customize-dark .status-pill[data-tone='blocked'] { --pill-fill: rgba(255, 255, 255, 0.08); --pill-border: rgba(255, 255, 255, 0.16); --pill-dot: #a1a1aa; --pill-text: #f4f4f5; }
+ .customize-dark .status-pill[data-tone='leave'],
+-.customize-dark .status-pill[data-tone='holiday'] { --pill-fill: #351923; --pill-border: #6c2838; --pill-dot: #f87171; --pill-text: #fca5a5; }
+-.customize-dark .status-pill[data-tone='flex'] { --pill-fill: #102d38; --pill-border: #1e5c70; --pill-dot: #22d3ee; --pill-text: #67e8f9; }
+-.customize-dark .status-pill[data-tone='primary'] { --pill-fill: #262b52; --pill-border: #434c8c; --pill-dot: #818cf8; --pill-text: #c7d2fe; }
++.customize-dark .status-pill[data-tone='holiday'] { --pill-fill: rgba(239, 68, 68, 0.12); --pill-border: rgba(248, 113, 113, 0.28); --pill-dot: #f87171; --pill-text: #fca5a5; }
++.customize-dark .status-pill[data-tone='flex'] { --pill-fill: rgba(14, 165, 233, 0.12); --pill-border: rgba(56, 189, 248, 0.28); --pill-dot: #38bdf8; --pill-text: #7dd3fc; }
++.customize-dark .status-pill[data-tone='primary'] { --pill-fill: rgba(99, 102, 241, 0.14); --pill-border: rgba(129, 140, 248, 0.32); --pill-dot: #818cf8; --pill-text: #c7d2fe; }
+ 
+ /* Buttons & switches in dark mode */
+-.customize-dark .btn-plain.p-button { border-color: #334155; background: #1e293b; color: #e2e8f0; }
+-.customize-dark .btn-plain.p-button:not(:disabled):hover { border-color: #475569; background: #29364d; color: #ffffff; }
+-.customize-dark .btn-soft-primary.p-button { border-color: #434c8c; background: #262b52; color: #c7d2fe; }
+-.customize-dark .btn-soft-primary.p-button:not(:disabled):hover { background: #31386b; color: #ffffff; }
+-.customize-dark .btn-soft-danger.p-button { border-color: #5b2231; background: #351923; color: #fca5a5; }
+-.customize-dark .btn-soft-danger.p-button:not(:disabled):hover { border-color: #7f2e42; background: #47202d; }
+-.customize-dark .btn-outline-danger-soft.p-button { border-color: #6c2838; background: #161d2f; color: #fca5a5; }
+-.customize-dark .btn-outline-danger-soft.p-button:not(:disabled):hover { background: #351923; }
+-
+-.customize-dark .schedule-theme .schedule-toolbar { background: #111726; border-color: #2a374d !important; }
++.customize-dark .btn-plain.p-button { border-color: rgba(255, 255, 255, 0.14); background: #262933; color: #e4e4e7; }
++.customize-dark .btn-plain.p-button:not(:disabled):hover { border-color: rgba(255, 255, 255, 0.24); background: #313542; color: #ffffff; }
++.customize-dark .btn-soft-primary.p-button { border-color: rgba(129, 140, 248, 0.36); background: rgba(99, 102, 241, 0.18); color: #c7d2fe; }
++.customize-dark .btn-soft-primary.p-button:not(:disabled):hover { background: rgba(99, 102, 241, 0.28); color: #ffffff; }
++.customize-dark .btn-soft-danger.p-button { border-color: rgba(248, 113, 113, 0.32); background: rgba(239, 68, 68, 0.14); color: #fca5a5; }
++.customize-dark .btn-soft-danger.p-button:not(:disabled):hover { border-color: rgba(248, 113, 113, 0.48); background: rgba(239, 68, 68, 0.22); }
++.customize-dark .btn-outline-danger-soft.p-button { border-color: rgba(248, 113, 113, 0.34); background: transparent; color: #fca5a5; }
++.customize-dark .btn-outline-danger-soft.p-button:not(:disabled):hover { background: rgba(239, 68, 68, 0.16); }
++
++.customize-dark .schedule-theme .schedule-toolbar { background: #1f222a; border-color: var(--cz-border) !important; }
+ .customize-dark .schedule-theme .nav-icon-button .bi { color: #a5b4fc; }
+-.customize-dark .view-switch.p-selectbutton { border-color: #2a374d; background: #111726; }
+-.customize-dark .view-switch .p-togglebutton { color: #94a3b8; }
+-.customize-dark .view-switch .p-togglebutton-checked { color: #c7d2fe; }
+-.customize-dark .choice-pills .p-togglebutton { border-color: #334155 !important; background: #161d2f; color: #cbd5e1; }
++.customize-dark .view-switch.p-selectbutton { border-color: rgba(255, 255, 255, 0.11); background: #15171d; }
++.customize-dark .view-switch .p-togglebutton { color: #a1a1aa; }
++.customize-dark .view-switch .p-togglebutton-checked { color: #e0e7ff; }
++.customize-dark .choice-pills .p-togglebutton { border-color: rgba(255, 255, 255, 0.14) !important; background: #22252d; color: #d4d4d8; }
+ 
+ /* Scoped Bootstrap utility & card surfaces in dark mode */
+ .customize-dark .bg-white { background-color: var(--cz-bg) !important; color: var(--cz-text); }
+@@ -699,8 +730,27 @@
+ }
+ 
+ .customize-dark .queue-card.is-selected {
+-  background: #232852 !important;
++  background: rgba(99, 102, 241, 0.14) !important;
++  border-color: rgba(129, 140, 248, 0.5) !important;
++}
++
++/* Harmonize Settings holiday/delegation/lunch translucent cards on neutral graphite */
++.customize-dark .holiday-item {
++  border-color: rgba(248, 113, 113, 0.26) !important;
++  background: rgba(239, 68, 68, 0.11) !important;
++}
++.customize-dark .holiday-date-box,
++.customize-dark .holiday-del-btn.p-button {
++  border-color: rgba(248, 113, 113, 0.28) !important;
++  background: #1b1d23 !important;
++}
++.customize-dark .active-delegation-banner {
++  border-color: rgba(129, 140, 248, 0.3) !important;
++  background: rgba(99, 102, 241, 0.12) !important;
++}
++.customize-dark .lunch-option-card.is-selected {
+   border-color: #6366f1 !important;
++  background: rgba(99, 102, 241, 0.15) !important;
+ }
+ 
+ .customize-dark .schedule-sidebar-title,
+@@ -720,23 +770,23 @@
+ 
+ .customize-dark .filter-divider { border-color: var(--cz-border) !important; }
+ .customize-dark .filter-link.p-button { color: #a5b4fc; }
+-.customize-dark .mini-day-btn { color: #cbd5e1; }
+-.customize-dark .mini-day-btn:hover .mini-day-mark { background: #243247; }
++.customize-dark .mini-day-btn { color: #d4d4d8; }
++.customize-dark .mini-day-btn:hover .mini-day-mark { background: #262933; }
+ .customize-dark .mini-day-btn.is-weekend { color: #f87171; }
+-.customize-dark .mini-day-btn.is-holiday .mini-day-mark { border-color: #6c2838; background: #351923; color: #fca5a5; }
++.customize-dark .mini-day-btn.is-holiday .mini-day-mark { border-color: rgba(248, 113, 113, 0.3); background: rgba(239, 68, 68, 0.14); color: #fca5a5; }
+ .customize-dark .mini-day-btn.is-selected .mini-day-mark { border-color: #6366f1; background: #6366f1; color: #ffffff; }
+-.customize-dark .mini-nav.p-button.p-button-text { color: #94a3b8; }
++.customize-dark .mini-nav.p-button.p-button-text { color: #a1a1aa; }
+ 
+-/* Calendar grid dark mode */
++/* Calendar grid dark mode — comfortable neutral graphite lines */
+ .customize-dark .staff-lane {
+   background:
+-    repeating-linear-gradient(to bottom, #263348 0 1px, transparent 1px calc(4 * var(--sched-slot-height))),
+-    repeating-linear-gradient(to bottom, #1c2638 0 1px, transparent 1px var(--sched-slot-height)),
+-    #141b2b !important;
++    repeating-linear-gradient(to bottom, rgba(255, 255, 255, 0.08) 0 1px, transparent 1px calc(4 * var(--sched-slot-height))),
++    repeating-linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 0 1px, transparent 1px var(--sched-slot-height)),
++    #181a20 !important;
+   border-right-color: var(--cz-border) !important;
+ }
+ .customize-dark .staff-lane::after,
+-.customize-dark .off-shift-band { background: rgba(11, 16, 28, 0.72) !important; }
++.customize-dark .off-shift-band { background: rgba(10, 11, 14, 0.42) !important; }
+ .customize-dark .schedule-corner,
+ .customize-dark .staff-heading,
+ .customize-dark .time-rail,
+@@ -745,101 +795,103 @@
+   border-color: var(--cz-border) !important;
+ }
+ .customize-dark .hours-summary-corner { background: var(--cz-bg-subtle) !important; color: var(--cz-text-muted) !important; }
+-.customize-dark .hours-bar-track { background: #263348 !important; }
++.customize-dark .hours-bar-track { background: rgba(255, 255, 255, 0.1) !important; }
+ .customize-dark .time-label { border-top-color: var(--cz-border) !important; color: var(--cz-text-muted) !important; }
+ .customize-dark .open-slot-target:hover,
+-.customize-dark .open-slot-target.is-drag-over { background: rgb(99 102 241 / 0.2) !important; }
+-.customize-dark .leave-full-band { border-color: #3b4c68 !important; background: rgb(17 23 38 / 0.94) !important; }
+-.customize-dark .leave-full-band.is-customer { border-color: #6c2838 !important; background: rgb(53 25 35 / 0.92) !important; }
+-.customize-dark .leave-badge { border-color: #3b4c68 !important; background: #1e293b !important; color: #cbd5e1 !important; }
+-.customize-dark .leave-badge-customer { border-color: #7f2e42 !important; background: #2c1520 !important; }
++.customize-dark .open-slot-target.is-drag-over { background: rgba(99, 102, 241, 0.18) !important; }
++.customize-dark .leave-full-band { border-color: rgba(255, 255, 255, 0.14) !important; background: rgba(22, 24, 30, 0.92) !important; }
++.customize-dark .leave-full-band.is-customer { border-color: rgba(248, 113, 113, 0.3) !important; background: rgba(239, 68, 68, 0.12) !important; }
++.customize-dark .leave-badge { border-color: rgba(255, 255, 255, 0.16) !important; background: #2a2d37 !important; color: #e4e4e7 !important; }
++.customize-dark .leave-badge-customer { border-color: rgba(248, 113, 113, 0.36) !important; background: rgba(239, 68, 68, 0.18) !important; }
+ .customize-dark .lunch-break-band {
+-  border-block-color: #475569 !important;
+-  border-left-color: #64748b !important;
+-  background: repeating-linear-gradient(135deg, #1b2436 0 6px, rgb(148 163 184 / 0.14) 6px 7px) !important;
++  border-block-color: rgba(255, 255, 255, 0.15) !important;
++  border-left-color: rgba(255, 255, 255, 0.26) !important;
++  background: repeating-linear-gradient(135deg, #20232b 0 6px, rgba(255, 255, 255, 0.06) 6px 7px) !important;
+ }
+-.customize-dark .balance-ghost { border-color: #818cf8 !important; background: rgb(99 102 241 / 0.18) !important; }
+-.customize-dark .move-pill { border-color: #3b4c68 !important; background: #1e293b !important; color: #e2e8f0 !important; }
++.customize-dark .balance-ghost { border-color: #818cf8 !important; background: rgba(99, 102, 241, 0.16) !important; }
++.customize-dark .move-pill { border-color: rgba(255, 255, 255, 0.16) !important; background: #2a2d37 !important; color: #e4e4e7 !important; }
+ 
+ /* Tables in Management / Report / Feedback */
+ .customize-dark .directory-table th,
+ .customize-dark .panel-table th {
+   border-block-color: var(--cz-border) !important;
+-  background: #111726 !important;
+-  color: #94a3b8 !important;
++  background: #22252d !important;
++  color: #a1a1aa !important;
+ }
+ .customize-dark .directory-table td,
+ .customize-dark .panel-table td {
+-  border-bottom-color: #1f2a3e !important;
+-  color: #e2e8f0;
++  border-bottom-color: rgba(255, 255, 255, 0.07) !important;
++  color: #e4e4e7;
+ }
+ .customize-dark .directory-table tbody tr:hover,
+-.customize-dark .directory-table tbody tr.is-leave { background: #1b2436 !important; }
+-.customize-dark .directory-table tbody tr.is-selected { background: #232852 !important; box-shadow: inset 3px 0 0 #818cf8; }
+-.customize-dark .workload-track { background: #263348 !important; }
+-.customize-dark .leave-card { border-color: #6c2838 !important; background: #351923 !important; }
+-.customize-dark .leave-date { border-color: #6c2838 !important; background: #161d2f !important; }
++.customize-dark .directory-table tbody tr.is-leave { background: #252832 !important; }
++.customize-dark .directory-table tbody tr.is-selected { background: rgba(99, 102, 241, 0.16) !important; box-shadow: inset 3px 0 0 #818cf8; }
++.customize-dark .workload-track { background: rgba(255, 255, 255, 0.1) !important; }
++.customize-dark .leave-card { border-color: rgba(248, 113, 113, 0.28) !important; background: rgba(239, 68, 68, 0.12) !important; }
++.customize-dark .leave-date { border-color: rgba(248, 113, 113, 0.28) !important; background: #1b1d23 !important; }
+ .customize-dark .management-tabs { border-bottom-color: var(--cz-border) !important; }
+-.customize-dark .management-tabs .p-tab { color: #94a3b8; }
++.customize-dark .management-tabs .p-tab { color: #a1a1aa; }
+ .customize-dark .management-tabs .p-tab-active { color: #a5b4fc; }
+ .customize-dark .management-tabs .p-tablist-active-bar { background: #818cf8; }
+ 
+ /* Evaluation chips & stars */
+-.customize-dark .eval-chip.p-button { border-color: #334155; background: #161d2f; color: #cbd5e1; }
+-.customize-dark .eval-chip.p-button:not(:disabled):hover { border-color: #475569; background: #1e293b; color: #f8fafc; }
+-.customize-dark .eval-chip[data-tone='primary'][data-selected='true'].p-button { border-color: #4f46e5; background: #262b52; color: #c7d2fe; }
+-.customize-dark .eval-chip[data-tone='warn'][data-selected='true'].p-button { border-color: #b45309; background: #322714; color: #fcd34d; }
+-.customize-dark .star-off { color: #334155; }
+-
+-/* WorkspaceAppShell sidebar */
+-.customize-dark .shell-sidebar { background: #111726 !important; border-right-color: var(--cz-border) !important; }
+-.customize-dark .rail-item { color: #94a3b8; }
+-.customize-dark .rail-item:hover { background: #1e293b; color: #f1f5f9; }
+-.customize-dark .rail-item.is-active { background: #262b52; color: #a5b4fc; }
++.customize-dark .eval-chip.p-button { border-color: rgba(255, 255, 255, 0.14); background: #22252d; color: #d4d4d8; }
++.customize-dark .eval-chip.p-button:not(:disabled):hover { border-color: rgba(255, 255, 255, 0.24); background: #2c303b; color: #fafafa; }
++.customize-dark .eval-chip[data-tone='primary'][data-selected='true'].p-button { border-color: rgba(129, 140, 248, 0.5); background: rgba(99, 102, 241, 0.2); color: #c7d2fe; }
++.customize-dark .eval-chip[data-tone='warn'][data-selected='true'].p-button { border-color: rgba(251, 191, 36, 0.45); background: rgba(245, 158, 11, 0.18); color: #fcd34d; }
++.customize-dark .star-off { color: #4b5060; }
++
++/* WorkspaceAppShell sidebar & obsidian bar */
++.customize-dark .shell-topbar,
++.customize-dark .shell-footer { background: #141519 !important; }
++.customize-dark .shell-sidebar { background: #1b1d23 !important; border-right-color: var(--cz-border) !important; }
++.customize-dark .rail-item { color: #a1a1aa; }
++.customize-dark .rail-item:hover { background: #2a2d37; color: #f4f4f5; }
++.customize-dark .rail-item.is-active { background: rgba(99, 102, 241, 0.18); color: #a5b4fc; }
+ 
+ /* Dialogs in dark mode (when teleported with .customize-dark class) */
+ .customize-dark.sched-dialog.p-dialog,
+ .customize-dark .sched-dialog.p-dialog {
+-  border-color: #334155;
+-  background: #161d2f;
+-  color: #e2e8f0;
+-  box-shadow: 0 18px 42px rgb(2 6 23 / 0.65);
++  border-color: rgba(255, 255, 255, 0.14);
++  background: #1d1f26;
++  color: #e4e4e7;
++  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.65);
+ }
+ .customize-dark.sched-dialog .p-dialog-header,
+ .customize-dark.sched-dialog .p-dialog-footer,
+ .customize-dark .sched-dialog .p-dialog-header,
+ .customize-dark .sched-dialog .p-dialog-footer {
+-  border-color: #2a374d;
+-  background: #111726;
++  border-color: rgba(255, 255, 255, 0.09);
++  background: #22252d;
+ }
+ .customize-dark.sched-dialog .p-dialog-close-button.p-button,
+ .customize-dark .sched-dialog .p-dialog-close-button.p-button {
+-  border-color: #334155;
+-  background: #1e293b;
+-  color: #94a3b8;
++  border-color: rgba(255, 255, 255, 0.14);
++  background: #2a2d37;
++  color: #a1a1aa;
+ }
+ .customize-dark.sched-dialog .dialog-title,
+-.customize-dark .sched-dialog .dialog-title { color: #f1f5f9; }
++.customize-dark .sched-dialog .dialog-title { color: #f4f4f5; }
+ .customize-dark.sched-dialog .dialog-subtitle,
+-.customize-dark .sched-dialog .dialog-subtitle { color: #94a3b8; }
++.customize-dark .sched-dialog .dialog-subtitle { color: #a1a1aa; }
+ .customize-dark.sched-dialog .form-label,
+-.customize-dark .sched-dialog .form-label { color: #cbd5e1; }
++.customize-dark .sched-dialog .form-label { color: #d4d4d8; }
+ .customize-dark.sched-dialog .p-inputtext,
+ .customize-dark.sched-dialog .p-select,
+ .customize-dark.sched-dialog .p-textarea,
+ .customize-dark .sched-dialog .p-inputtext,
+ .customize-dark .sched-dialog .p-select,
+ .customize-dark .sched-dialog .p-textarea {
+-  border-color: #334155;
+-  background: #0f172a;
+-  color: #f1f5f9;
++  border-color: rgba(255, 255, 255, 0.14);
++  background: #15171d;
++  color: #f4f4f5;
+ }
+ 
+-/* PrimeVue controls & overlays inside .customize-dark (Aura darkModeSelector targets :root, so we map component tokens directly) */
++/* PrimeVue controls & overlays inside .customize-dark */
+ .customize-dark .p-datatable-header-cell,
+ .customize-dark .p-datatable-footer-cell {
+-  background: #111726 !important;
+-  color: #94a3b8 !important;
++  background: #22252d !important;
++  color: #a1a1aa !important;
+   border-color: var(--cz-border) !important;
+ }
+ .customize-dark .p-datatable-tbody > tr {
+@@ -847,68 +899,68 @@
+   color: var(--cz-text) !important;
+ }
+ .customize-dark .p-datatable-tbody > tr:hover {
+-  background: var(--cz-bg-hover) !important;
++  background: #252832 !important;
+ }
+ .customize-dark .p-datatable-tbody > tr > td {
+-  border-color: #1f2a3e !important;
++  border-color: rgba(255, 255, 255, 0.07) !important;
+   color: var(--cz-text) !important;
+ }
+ .customize-dark .p-datatable-thead > tr > th.p-datatable-frozen-column,
+ .customize-dark .p-datatable-tfoot > tr > td.p-datatable-frozen-column {
+-  background: #111726 !important;
++  background: #22252d !important;
+ }
+ .customize-dark .p-datatable-tbody > tr > td.p-datatable-frozen-column {
+   background: var(--cz-bg) !important;
+ }
+ .customize-dark .p-datatable-tbody > tr.p-row-odd > td.p-datatable-frozen-column {
+-  background: #131b2c !important;
++  background: #1f222a !important;
+ }
+ 
+ .customize-dark .p-inputtext,
+ .customize-dark .p-select,
+ .customize-dark .p-multiselect,
+ .customize-dark .p-textarea {
+-  background: #0f172a !important;
+-  border-color: #334155 !important;
+-  color: #f1f5f9 !important;
++  background: #15171d !important;
++  border-color: rgba(255, 255, 255, 0.14) !important;
++  color: #f4f4f5 !important;
+ }
+ .customize-dark .p-inputtext::placeholder,
+ .customize-dark .p-textarea::placeholder {
+-  color: #64748b !important;
++  color: #7e8290 !important;
+ }
+ .customize-dark .p-select-label,
+ .customize-dark .p-multiselect-label {
+-  color: #f1f5f9 !important;
++  color: #f4f4f5 !important;
+ }
+ .customize-dark .p-select-dropdown,
+ .customize-dark .p-multiselect-dropdown {
+-  color: #94a3b8 !important;
++  color: #a1a1aa !important;
+ }
+ .customize-dark.p-select-overlay,
+ .customize-dark.p-multiselect-overlay,
+ .customize-dark .p-select-overlay,
+ .customize-dark .p-multiselect-overlay {
+-  background: #161d2f !important;
+-  border-color: #334155 !important;
+-  color: #f1f5f9 !important;
++  background: #22252d !important;
++  border-color: rgba(255, 255, 255, 0.14) !important;
++  color: #f4f4f5 !important;
+ }
+ .customize-dark.p-select-overlay .p-select-option,
+ .customize-dark.p-multiselect-overlay .p-multiselect-option,
+ .customize-dark .p-select-overlay .p-select-option,
+ .customize-dark .p-multiselect-overlay .p-multiselect-option {
+-  color: #e2e8f0 !important;
++  color: #e4e4e7 !important;
+ }
+ .customize-dark.p-select-overlay .p-select-option:hover,
+ .customize-dark.p-select-overlay .p-select-option.p-select-option-selected,
+ .customize-dark.p-multiselect-overlay .p-multiselect-option:hover,
+ .customize-dark.p-multiselect-overlay .p-multiselect-option.p-multiselect-option-selected {
+-  background: #262b52 !important;
++  background: rgba(99, 102, 241, 0.22) !important;
+   color: #ffffff !important;
+ }
+ .customize-dark.p-multiselect-overlay .p-multiselect-header {
+-  background: #111726 !important;
+-  border-bottom-color: #2a374d !important;
+-  color: #e2e8f0 !important;
++  background: #1b1d23 !important;
++  border-bottom-color: rgba(255, 255, 255, 0.09) !important;
++  color: #e4e4e7 !important;
+ }
+ 
+ .customize-dark .p-tablist,
+@@ -916,17 +968,17 @@
+ .customize-dark .p-tab {
+   background: transparent !important;
+ }
+-.customize-dark .p-tab { color: #94a3b8 !important; }
++.customize-dark .p-tab { color: #a1a1aa !important; }
+ .customize-dark .p-tab-active { color: #a5b4fc !important; }
+ 
+ .customize-dark .p-selectbutton:not(.choice-pills) {
+-  background: #0f172a !important;
+-  border-color: #2a374d !important;
++  background: #15171d !important;
++  border-color: rgba(255, 255, 255, 0.11) !important;
+ }
+ .customize-dark .p-selectbutton:not(.choice-pills) .p-togglebutton {
+   background: transparent !important;
+   border-color: transparent !important;
+-  color: #94a3b8 !important;
++  color: #a1a1aa !important;
+ }
+ .customize-dark .p-selectbutton:not(.choice-pills) .p-togglebutton-content {
+   background: transparent !important;
+@@ -936,34 +988,34 @@
+   color: #ffffff !important;
+ }
+ .customize-dark .p-selectbutton:not(.choice-pills) .p-togglebutton-checked .p-togglebutton-content {
+-  background: #262b52 !important;
+-  color: #e0e7ff !important;
+-  box-shadow: 0 1px 2px rgb(0 0 0 / 0.35) !important;
++  background: #2f3340 !important;
++  color: #f4f4f5 !important;
++  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35) !important;
+ }
+ 
+ .customize-dark .p-progressbar {
+-  background: #1e293b !important;
++  background: rgba(255, 255, 255, 0.1) !important;
+ }
+ .customize-dark .p-checkbox-box {
+-  background: #0f172a;
+-  border-color: #475569;
++  background: #15171d;
++  border-color: rgba(255, 255, 255, 0.22);
+ }
+ 
+ /* PrimeVue DatePicker & Message in dark mode */
+ .customize-dark .p-datepicker-input-icon-container {
+-  color: #a5b4fc !important;
++  color: #a1a1aa !important;
+ }
+ .customize-dark.p-datepicker-panel,
+ .customize-dark .p-datepicker-panel {
+-  background: #161d2f !important;
+-  border-color: #334155 !important;
+-  color: #f1f5f9 !important;
++  background: #22252d !important;
++  border-color: rgba(255, 255, 255, 0.14) !important;
++  color: #f4f4f5 !important;
+ }
+ .customize-dark.p-datepicker-panel .p-datepicker-header,
+ .customize-dark .p-datepicker-panel .p-datepicker-header {
+-  background: #111726 !important;
+-  border-bottom-color: #2a374d !important;
+-  color: #f1f5f9 !important;
++  background: #1b1d23 !important;
++  border-bottom-color: rgba(255, 255, 255, 0.09) !important;
++  color: #f4f4f5 !important;
+ }
+ .customize-dark.p-datepicker-panel .p-datepicker-title button,
+ .customize-dark.p-datepicker-panel .p-datepicker-prev-button,
+@@ -971,69 +1023,227 @@
+ .customize-dark .p-datepicker-panel .p-datepicker-title button,
+ .customize-dark .p-datepicker-panel .p-datepicker-prev-button,
+ .customize-dark .p-datepicker-panel .p-datepicker-next-button {
+-  color: #e2e8f0 !important;
++  color: #e4e4e7 !important;
+ }
+ .customize-dark.p-datepicker-panel .p-datepicker-weekday,
+ .customize-dark .p-datepicker-panel .p-datepicker-weekday {
+-  color: #94a3b8 !important;
++  color: #a1a1aa !important;
+ }
+ .customize-dark.p-datepicker-panel .p-datepicker-day,
+ .customize-dark .p-datepicker-panel .p-datepicker-day {
+-  color: #e2e8f0 !important;
++  color: #e4e4e7 !important;
+ }
+ .customize-dark.p-datepicker-panel .p-datepicker-day:hover,
+ .customize-dark .p-datepicker-panel .p-datepicker-day:hover {
+-  background: #243247 !important;
++  background: #313542 !important;
+   color: #ffffff !important;
+ }
+ .customize-dark.p-datepicker-panel .p-datepicker-day-selected,
+ .customize-dark .p-datepicker-panel .p-datepicker-day-selected {
+-  background: #4f46e5 !important;
++  background: #6366f1 !important;
+   color: #ffffff !important;
+ }
+ .customize-dark .p-message-success {
+-  background: #112d25 !important;
+-  border-color: #1e5746 !important;
++  background: rgba(16, 185, 129, 0.14) !important;
++  border-color: rgba(52, 211, 153, 0.3) !important;
+   color: #a7f3d0 !important;
+ }
+ .customize-dark .p-message-warn {
+-  background: #322714 !important;
+-  border-color: #684f1d !important;
++  background: rgba(245, 158, 11, 0.14) !important;
++  border-color: rgba(251, 191, 36, 0.3) !important;
+   color: #fde68a !important;
+ }
+ .customize-dark .p-message-info {
+-  background: #102a3d !important;
+-  border-color: #1c4e6b !important;
++  background: rgba(14, 165, 233, 0.14) !important;
++  border-color: rgba(56, 189, 248, 0.3) !important;
+   color: #bae6fd !important;
+ }
++.customize-dark .p-message-error {
++  background: rgba(239, 68, 68, 0.14) !important;
++  border-color: rgba(248, 113, 113, 0.3) !important;
++  color: #fecaca !important;
++}
+ 
+ /* PrimeVue Skeleton in light & dark mode */
+ .p-skeleton {
+   background: #e2e8f0;
+ }
+ .customize-dark .p-skeleton {
+-  background: #1e293b !important;
++  background: #2a2d37 !important;
+ }
+ .customize-dark .p-skeleton::after {
+-  background: linear-gradient(90deg, transparent, rgba(148, 163, 184, 0.16), transparent) !important;
++  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.08), transparent) !important;
+ }
+ 
+ /* KPI icon badges & pills in dark mode */
+-.customize-dark .kpi-pill[data-kpi-tone='green'] { --pill-fill: #112d25; --pill-text: #6ee7b7; }
+-.customize-dark .kpi-pill[data-kpi-tone='neutral'] { --pill-fill: #1e293b; --pill-text: #cbd5e1; }
+-.customize-dark .kpi-pill[data-kpi-tone='indigo'] { --pill-fill: #262b52; --pill-text: #c7d2fe; }
+-.customize-dark .kpi-pill[data-kpi-tone='amber'] { --pill-fill: #322714; --pill-text: #fcd34d; }
++.customize-dark .kpi-pill[data-kpi-tone='green'] { --pill-fill: rgba(16, 185, 129, 0.12); --pill-text: #6ee7b7; }
++.customize-dark .kpi-pill[data-kpi-tone='neutral'] { --pill-fill: rgba(255, 255, 255, 0.06); --pill-text: #d4d4d8; }
++.customize-dark .kpi-pill[data-kpi-tone='indigo'] { --pill-fill: rgba(99, 102, 241, 0.14); --pill-text: #c7d2fe; }
++.customize-dark .kpi-pill[data-kpi-tone='amber'] { --pill-fill: rgba(245, 158, 11, 0.12); --pill-text: #fcd34d; }
+ .customize-dark .kpi-icon[data-kpi-tone='primary'],
+ .customize-dark .kpi-icon[data-kpi-tone='indigo'],
+-.customize-dark .kpi-icon[data-tone='primary'] { background: #262b52 !important; color: #a5b4fc !important; }
++.customize-dark .kpi-icon[data-tone='primary'] { background: rgba(99, 102, 241, 0.14) !important; color: #a5b4fc !important; }
+ .customize-dark .kpi-icon[data-kpi-tone='success'],
+ .customize-dark .kpi-icon[data-kpi-tone='green'],
+-.customize-dark .kpi-icon[data-tone='success'] { background: #112d25 !important; color: #34d399 !important; }
++.customize-dark .kpi-icon[data-tone='success'] { background: rgba(16, 185, 129, 0.12) !important; color: #34d399 !important; }
+ .customize-dark .kpi-icon[data-kpi-tone='neutral'],
+-.customize-dark .kpi-icon[data-tone='neutral'] { background: #1e293b !important; color: #cbd5e1 !important; }
++.customize-dark .kpi-icon[data-tone='neutral'] { background: rgba(255, 255, 255, 0.06) !important; color: #d4d4d8 !important; }
+ .customize-dark .kpi-icon[data-kpi-tone='warn'],
+ .customize-dark .kpi-icon[data-kpi-tone='amber'],
+-.customize-dark .kpi-icon[data-tone='warn'] { background: #322714 !important; color: #fbbf24 !important; }
++.customize-dark .kpi-icon[data-tone='warn'] { background: rgba(245, 158, 11, 0.12) !important; color: #fbbf24 !important; }
++
++/* === ไอคอนประจำหัวข้อส่วนสำคัญ (.cz-section-icon) === */
++.cz-section-icon {
++  display: inline-flex;
++  align-items: center;
++  justify-content: center;
++  flex-shrink: 0;
++  width: 2rem;
++  height: 2rem;
++  border: 1px solid var(--cz-icon-border, var(--cz-accent-border, #c7d2fe));
++  border-radius: 0.5rem;
++  background: var(--cz-icon-bg, var(--cz-accent-soft, #eef2ff));
++  color: var(--cz-icon-fg, var(--cz-accent-text, #4338ca));
++  font-size: 0.92rem;
++  line-height: 1;
++}
++
++.cz-section-icon-sm {
++  width: 1.6rem;
++  height: 1.6rem;
++  border-radius: 0.42rem;
++  font-size: 0.78rem;
++}
++
++.cz-section-icon[data-tone='primary'] {
++  --cz-icon-bg: #eef2ff;
++  --cz-icon-border: #c7d2fe;
++  --cz-icon-fg: #4338ca;
++}
++
++.cz-section-icon[data-tone='info'] {
++  --cz-icon-bg: #f0f9ff;
++  --cz-icon-border: #bae6fd;
++  --cz-icon-fg: #0369a1;
++}
++
++.cz-section-icon[data-tone='ot'] {
++  --cz-icon-bg: var(--ot-fill, #f0fdfa);
++  --cz-icon-border: var(--ot-border, #99f6e4);
++  --cz-icon-fg: var(--ot-text, #0f766e);
++}
++
++.cz-section-icon[data-tone='holiday'] {
++  --cz-icon-bg: #fef2f2;
++  --cz-icon-border: #fecaca;
++  --cz-icon-fg: #dc2626;
++}
++
++.cz-section-icon[data-tone='pending'] {
++  --cz-icon-bg: #fffbeb;
++  --cz-icon-border: #fde68a;
++  --cz-icon-fg: #d97706;
++}
++
++.cz-section-icon[data-tone='available'] {
++  --cz-icon-bg: #ecfdf5;
++  --cz-icon-border: #a7f3d0;
++  --cz-icon-fg: #059669;
++}
++
++.cz-section-icon[data-tone='neutral'] {
++  --cz-icon-bg: var(--cz-bg-muted, #f1f5f9);
++  --cz-icon-border: var(--cz-border, #e2e8f0);
++  --cz-icon-fg: var(--cz-text-body, #475569);
++}
++
++.customize-dark .cz-section-icon[data-tone='primary'] {
++  --cz-icon-bg: rgba(99, 102, 241, 0.16);
++  --cz-icon-border: rgba(129, 140, 248, 0.34);
++  --cz-icon-fg: #a5b4fc;
++}
++
++.customize-dark .cz-section-icon[data-tone='info'] {
++  --cz-icon-bg: rgba(14, 165, 233, 0.14);
++  --cz-icon-border: rgba(56, 189, 248, 0.3);
++  --cz-icon-fg: #7dd3fc;
++}
++
++.customize-dark .cz-section-icon[data-tone='ot'] {
++  --cz-icon-bg: rgba(20, 184, 166, 0.14);
++  --cz-icon-border: rgba(45, 212, 191, 0.32);
++  --cz-icon-fg: #5eead4;
++}
++
++.customize-dark .cz-section-icon[data-tone='holiday'] {
++  --cz-icon-bg: rgba(239, 68, 68, 0.14);
++  --cz-icon-border: rgba(248, 113, 113, 0.3);
++  --cz-icon-fg: #fca5a5;
++}
++
++.customize-dark .cz-section-icon[data-tone='pending'] {
++  --cz-icon-bg: rgba(245, 158, 11, 0.14);
++  --cz-icon-border: rgba(251, 191, 36, 0.3);
++  --cz-icon-fg: #fcd34d;
++}
++
++.customize-dark .cz-section-icon[data-tone='available'] {
++  --cz-icon-bg: rgba(16, 185, 129, 0.14);
++  --cz-icon-border: rgba(52, 211, 153, 0.3);
++  --cz-icon-fg: #6ee7b7;
++}
++
++.customize-dark .cz-section-icon[data-tone='neutral'] {
++  --cz-icon-bg: rgba(255, 255, 255, 0.06);
++  --cz-icon-border: rgba(255, 255, 255, 0.12);
++  --cz-icon-fg: #d4d4d8;
++}
++
++/* === สไตล์หัวคอลัมน์ DataTable ที่รองรับการ Sort === */
++.p-datatable .p-datatable-thead > tr > th.p-datatable-sortable-column {
++  cursor: pointer;
++  user-select: none;
++  transition: background-color 0.12s ease, color 0.12s ease;
++}
++
++.p-datatable .p-datatable-thead > tr > th.p-datatable-sortable-column:hover {
++  background: var(--cz-bg-muted, #f1f5f9);
++  color: var(--cz-text, #0f172a);
++}
++
++.p-datatable .p-datatable-thead > tr > th.p-datatable-column-sorted {
++  background: var(--cz-accent-soft, #eef2ff);
++  color: var(--cz-accent-text, #4338ca);
++}
++
++.p-datatable .p-datatable-column-header-content {
++  gap: 0.3rem;
++}
++
++.p-datatable .p-datatable-sort-icon {
++  width: 0.72rem;
++  height: 0.72rem;
++  opacity: 0.6;
++}
++
++.p-datatable .p-datatable-column-sorted .p-datatable-sort-icon {
++  color: var(--cz-accent-text, #4338ca);
++  opacity: 1;
++}
++
++.customize-dark .p-datatable .p-datatable-thead > tr > th.p-datatable-sortable-column:hover {
++  background: #2a2d37 !important;
++  color: #f4f4f5 !important;
++}
++
++.customize-dark .p-datatable .p-datatable-thead > tr > th.p-datatable-column-sorted {
++  background: rgba(99, 102, 241, 0.16) !important;
++  color: #c7d2fe !important;
++}
++
++.customize-dark .p-datatable .p-datatable-column-sorted .p-datatable-sort-icon {
++  color: #a5b4fc !important;
++}
+ 
+ /* Inline hardcoded slate text fallback inside dark previews */
+ .customize-dark [style*='color: #0f172a'] { color: var(--cz-text) !important; }
+```
+
+</details>
+
+<details>
+<summary><code>shared/locales/th.json</code> [MOD] (+4 / -0)</summary>
+
+```diff
+diff --git a/src/examples/customize/shared/locales/th.json b/src/examples/customize/shared/locales/th.json
+index fea54f0..7967c56 100644
+--- a/src/examples/customize/shared/locales/th.json
++++ b/src/examples/customize/shared/locales/th.json
+@@ -23,6 +23,10 @@
+     "specialHoliday": "วันหยุดพิเศษ",
+     "time": "เวลา",
+     "timeSlot": "ช่วงเวลา",
++    "toastError": "เกิดข้อผิดพลาด",
++    "toastInfo": "ข้อมูล",
++    "toastSuccess": "สำเร็จ",
++    "toastWarn": "แจ้งเตือน",
+     "today": "วันนี้",
+     "topStrength": "จุดเด่นหลัก",
+     "underFiveHoursPerDay": "< 5 ชม./วัน",
+```
+
+</details>
+
+<details>
+<summary><code>shared/locales/en.json</code> [MOD] (+4 / -0)</summary>
+
+```diff
+diff --git a/src/examples/customize/shared/locales/en.json b/src/examples/customize/shared/locales/en.json
+index 14bb021..1873024 100644
+--- a/src/examples/customize/shared/locales/en.json
++++ b/src/examples/customize/shared/locales/en.json
+@@ -23,6 +23,10 @@
+     "specialHoliday": "Special Holiday",
+     "time": "Time",
+     "timeSlot": "Time Slot",
++    "toastError": "Error",
++    "toastInfo": "Notice",
++    "toastSuccess": "Success",
++    "toastWarn": "Warning",
+     "today": "Today",
+     "topStrength": "Top Strength",
+     "underFiveHoursPerDay": "< 5 hrs/day",
+```
+
+</details>
+
+<details>
+<summary><code>shared/locales/ja.json</code> [MOD] (+4 / -0)</summary>
+
+```diff
+diff --git a/src/examples/customize/shared/locales/ja.json b/src/examples/customize/shared/locales/ja.json
+index 35bbe05..8e025a9 100644
+--- a/src/examples/customize/shared/locales/ja.json
++++ b/src/examples/customize/shared/locales/ja.json
+@@ -23,6 +23,10 @@
+     "specialHoliday": "特別休日",
+     "time": "時間",
+     "timeSlot": "時間帯",
++    "toastError": "エラー",
++    "toastInfo": "お知らせ",
++    "toastSuccess": "完了",
++    "toastWarn": "注意",
+     "today": "今日",
+     "topStrength": "主な強み",
+     "underFiveHoursPerDay": "5時間未満/日",
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-settings/InterpreterSettings.vue</code> [MOD] (+23 / -14)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-settings/InterpreterSettings.vue b/src/examples/customize/interpreter-settings/InterpreterSettings.vue
+index a5baed9..4f7e186 100644
+--- a/src/examples/customize/interpreter-settings/InterpreterSettings.vue
++++ b/src/examples/customize/interpreter-settings/InterpreterSettings.vue
+@@ -1,6 +1,6 @@
+ <script setup>
+ import { toRef, watch } from 'vue'
+-import Message from 'primevue/message'
++import { useToast } from 'primevue/usetoast'
+ import { createTranslator } from '../shared/customizeLocale.js'
+ import '../shared/tokens.css'
+ import ActingManagerCard from './ActingManagerCard.vue'
+@@ -52,6 +52,14 @@ const emit = defineEmits([
+ ])
+ 
+ const t = createTranslator('InterpreterSettings')
++const toast = useToast()
++
++function toastSummaryFor(severity) {
++  if (severity === 'error') return t('toastError')
++  if (severity === 'warn') return t('toastWarn')
++  if (severity === 'info') return t('toastInfo')
++  return t('toastSuccess')
++}
+ 
+ const {
+   staffOptions,
+@@ -109,6 +117,18 @@ const {
+   onActionError: payload => emit('action-error', payload),
+ })
+ 
++// แสดงการแจ้งเตือนผ่าน PrimeVue Toast (useToast) ทุกครั้งที่บันทึกหรือเกิดข้อผิดพลาด
++watch(notice, (next) => {
++  if (!next || !noticeText.value) return
++  toast.add({
++    severity: next.severity || 'info',
++    summary: toastSummaryFor(next.severity),
++    detail: noticeText.value,
++    life: next.severity === 'error' ? 4500 : 3200,
++  })
++  clearNotice()
++})
++
+ // เมื่อโหลดข้อมูลเสร็จ (loading: true → false) ให้ซิงก์ค่า initial-* ที่เพิ่งได้รับจาก API เข้าสู่ state
+ watch(() => props.loading, (isLoading, wasLoading) => {
+   if (wasLoading && !isLoading) {
+@@ -124,10 +144,6 @@ watch(() => props.loading, (isLoading, wasLoading) => {
+ 
+ <template>
+   <section class="interpreter-settings indigo-theme w-100 d-grid gap-3" :aria-label="t('sectionAria')" :aria-busy="loading">
+-    <Message v-if="noticeText && !loading" :severity="notice.severity" closable @close="clearNotice">
+-      {{ noticeText }}
+-    </Message>
+-
+     <!-- กริด 2 คอลัมน์เต็มหน้าตาม Penpot: ซ้าย 3 การ์ดระบบงาน / ขวา การ์ดโปรไฟล์ (รองรับ Container Query ทุกขนาด) -->
+     <div class="settings-layout">
+       <div class="settings-main-col min-w-0 d-flex flex-column gap-3">
+@@ -191,7 +207,8 @@ watch(() => props.loading, (isLoading, wasLoading) => {
+ </template>
+ 
+ <style scoped>
+-.interpreter-settings {
++section.interpreter-settings {
++  display: grid;
+   container-type: inline-size;
+   container-name: settings-page;
+   grid-template-columns: minmax(0, 1fr);
+@@ -227,14 +244,6 @@ watch(() => props.loading, (isLoading, wasLoading) => {
+   }
+ }
+ 
+-.interpreter-settings :deep(.p-message),
+-.interpreter-settings :deep(.p-message-content),
+-.interpreter-settings :deep(.p-message-text) {
+-  min-width: 0;
+-  max-width: 100%;
+-  overflow-wrap: anywhere;
+-}
+-
+ /* ขนาดฟอนต์และความสูงมาตรฐานของ Input / Select / DatePicker ให้สมดุลกับหัวข้อและช่องอ่านอย่างเดียว */
+ .interpreter-settings :deep(.p-inputtext),
+ .interpreter-settings :deep(.p-select),
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-settings/LunchSlotCard.vue</code> [MOD] (+22 / -8)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-settings/LunchSlotCard.vue b/src/examples/customize/interpreter-settings/LunchSlotCard.vue
+index acb7005..4b2ba10 100644
+--- a/src/examples/customize/interpreter-settings/LunchSlotCard.vue
++++ b/src/examples/customize/interpreter-settings/LunchSlotCard.vue
+@@ -35,9 +35,12 @@ function savedRangeText(savedId) {
+     <template v-if="loading">
+       <div class="lunch-card-body">
+         <div class="d-flex align-items-start justify-content-between flex-wrap gap-2 mb-3">
+-          <div class="d-flex flex-column gap-2 flex-grow-1 min-w-0">
+-            <Skeleton width="11rem" height="1.15rem" border-radius="0.4rem" />
+-            <Skeleton width="min(22rem, 90%)" height="0.82rem" border-radius="0.35rem" />
++          <div class="d-flex align-items-start gap-2 flex-grow-1 min-w-0">
++            <Skeleton width="2rem" height="2rem" border-radius="0.5rem" class="flex-shrink-0" />
++            <div class="d-flex flex-column gap-2 flex-grow-1 min-w-0">
++              <Skeleton width="11rem" height="1.15rem" border-radius="0.4rem" />
++              <Skeleton width="min(22rem, 90%)" height="0.82rem" border-radius="0.35rem" />
++            </div>
+           </div>
+           <Skeleton width="8.5rem" height="1.55rem" border-radius="999px" />
+         </div>
+@@ -65,9 +68,14 @@ function savedRangeText(savedId) {
+     <template v-else>
+       <div class="lunch-card-body">
+         <div class="d-flex align-items-start justify-content-between flex-wrap gap-2 mb-3">
+-          <div class="min-w-0">
+-            <h3 class="settings-card-title fw-bold mb-1">{{ t('heading') }}</h3>
+-            <p class="settings-card-sub mb-0">{{ t('subtitle') }}</p>
++          <div class="d-flex align-items-start gap-2 min-w-0">
++            <span class="cz-section-icon" data-tone="primary" aria-hidden="true">
++              <i class="bi bi-clock-history"></i>
++            </span>
++            <div class="min-w-0">
++              <h3 class="settings-card-title fw-bold mb-1">{{ t('heading') }}</h3>
++              <p class="settings-card-sub mb-0">{{ t('subtitle') }}</p>
++            </div>
+           </div>
+           <Tag
+             v-if="savedRangeText(savedId)"
+@@ -109,7 +117,9 @@ function savedRangeText(savedId) {
+       </div>
+ 
+       <div class="settings-card-footer lunch-card-footer border-top d-flex align-items-center justify-content-between flex-wrap gap-2">
+-        <span class="settings-footer-note lunch-footer-note min-w-0">{{ t('footerNote') }}</span>
++        <span class="settings-footer-note lunch-footer-note min-w-0">
++          <i class="bi bi-info-circle me-1" aria-hidden="true"></i>{{ t('footerNote') }}
++        </span>
+         <Button
+           type="button"
+           size="small"
+@@ -127,7 +137,11 @@ function savedRangeText(savedId) {
+ </template>
+ 
+ <style scoped>
+-.settings-card {
++section.settings-card {
++  display: flex;
++  flex-direction: column;
++  width: 100%;
++  min-width: 0;
+   border-color: var(--cz-border, #e2e8f0) !important;
+   background: var(--cz-bg, #ffffff);
+ }
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-settings/SpecialHolidaysCard.vue</code> [MOD] (+19 / -7)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-settings/SpecialHolidaysCard.vue b/src/examples/customize/interpreter-settings/SpecialHolidaysCard.vue
+index ea51f3c..6fa9a17 100644
+--- a/src/examples/customize/interpreter-settings/SpecialHolidaysCard.vue
++++ b/src/examples/customize/interpreter-settings/SpecialHolidaysCard.vue
+@@ -46,9 +46,12 @@ const localizedHolidays = computed(() =>
+   <section class="settings-card holidays-card bg-white border rounded-3" :aria-label="t('heading')" :aria-busy="loading">
+     <template v-if="loading">
+       <div class="d-flex align-items-start justify-content-between flex-wrap gap-2 mb-3">
+-        <div class="d-flex flex-column gap-2 flex-grow-1 min-w-0">
+-          <Skeleton width="9.5rem" height="1.15rem" border-radius="0.4rem" />
+-          <Skeleton width="min(23rem, 90%)" height="0.82rem" border-radius="0.35rem" />
++        <div class="d-flex align-items-start gap-2 flex-grow-1 min-w-0">
++          <Skeleton width="2rem" height="2rem" border-radius="0.5rem" class="flex-shrink-0" />
++          <div class="d-flex flex-column gap-2 flex-grow-1 min-w-0">
++            <Skeleton width="9.5rem" height="1.15rem" border-radius="0.4rem" />
++            <Skeleton width="min(23rem, 90%)" height="0.82rem" border-radius="0.35rem" />
++          </div>
+         </div>
+         <Skeleton width="7.5rem" height="1.55rem" border-radius="999px" />
+       </div>
+@@ -79,9 +82,14 @@ const localizedHolidays = computed(() =>
+ 
+     <template v-else>
+       <div class="d-flex align-items-start justify-content-between flex-wrap gap-2 mb-3">
+-        <div class="min-w-0">
+-          <h3 class="settings-card-title fw-bold mb-1">{{ t('heading') }}</h3>
+-          <p class="settings-card-sub mb-0">{{ t('subtitle') }}</p>
++        <div class="d-flex align-items-start gap-2 min-w-0">
++          <span class="cz-section-icon" data-tone="holiday" aria-hidden="true">
++            <i class="bi bi-calendar-event"></i>
++          </span>
++          <div class="min-w-0">
++            <h3 class="settings-card-title fw-bold mb-1">{{ t('heading') }}</h3>
++            <p class="settings-card-sub mb-0">{{ t('subtitle') }}</p>
++          </div>
+         </div>
+         <Tag
+           :value="t('countBadge', { year: yearLabel, count: holidays.length })"
+@@ -154,7 +162,11 @@ const localizedHolidays = computed(() =>
+ </template>
+ 
+ <style scoped>
+-.settings-card {
++section.settings-card {
++  display: flex;
++  flex-direction: column;
++  width: 100%;
++  min-width: 0;
+   border-color: var(--cz-border, #e2e8f0) !important;
+   background: var(--cz-bg, #ffffff);
+ }
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-settings/ActingManagerCard.vue</code> [MOD] (+22 / -8)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-settings/ActingManagerCard.vue b/src/examples/customize/interpreter-settings/ActingManagerCard.vue
+index 44c8161..e6d11a0 100644
+--- a/src/examples/customize/interpreter-settings/ActingManagerCard.vue
++++ b/src/examples/customize/interpreter-settings/ActingManagerCard.vue
+@@ -60,9 +60,12 @@ const selectedStaffOption = computed(() =>
+     <template v-if="loading">
+       <div class="acting-card-body d-flex flex-column gap-3">
+         <div class="d-flex align-items-start justify-content-between flex-wrap gap-2">
+-          <div class="acting-header-copy d-flex flex-column gap-2 min-w-0">
+-            <Skeleton width="11.5rem" height="1.15rem" border-radius="0.4rem" />
+-            <Skeleton width="min(26rem, 92%)" height="0.82rem" border-radius="0.35rem" />
++          <div class="acting-header-copy d-flex align-items-start gap-2 min-w-0">
++            <Skeleton width="2rem" height="2rem" border-radius="0.5rem" class="flex-shrink-0" />
++            <div class="d-flex flex-column gap-2 flex-grow-1 min-w-0">
++              <Skeleton width="11.5rem" height="1.15rem" border-radius="0.4rem" />
++              <Skeleton width="min(26rem, 92%)" height="0.82rem" border-radius="0.35rem" />
++            </div>
+           </div>
+           <Skeleton width="9rem" height="1.55rem" border-radius="999px" />
+         </div>
+@@ -115,9 +118,14 @@ const selectedStaffOption = computed(() =>
+       <div class="acting-card-body d-flex flex-column gap-3">
+         <!-- หัวข้อการ์ด -->
+         <div class="d-flex align-items-start justify-content-between flex-wrap gap-2">
+-          <div class="acting-header-copy min-w-0">
+-            <h3 class="settings-card-title fw-bold mb-1">{{ t('heading') }}</h3>
+-            <p class="settings-card-sub mb-0">{{ t('subtitle') }}</p>
++          <div class="acting-header-copy d-flex align-items-start gap-2 min-w-0">
++            <span class="cz-section-icon" data-tone="available" aria-hidden="true">
++              <i class="bi bi-person-badge"></i>
++            </span>
++            <div class="min-w-0">
++              <h3 class="settings-card-title fw-bold mb-1">{{ t('heading') }}</h3>
++              <p class="settings-card-sub mb-0">{{ t('subtitle') }}</p>
++            </div>
+           </div>
+           <Tag
+             :value="activeDelegation ? t('activeCountBadge') : t('noneActiveBadge')"
+@@ -282,7 +290,9 @@ const selectedStaffOption = computed(() =>
+       </div>
+ 
+       <div class="settings-card-footer acting-card-footer border-top d-flex align-items-center justify-content-between flex-wrap gap-2">
+-        <span class="settings-footer-note acting-footer-note min-w-0">{{ t('footerNote') }}</span>
++        <span class="settings-footer-note acting-footer-note min-w-0">
++          <i class="bi bi-info-circle me-1" aria-hidden="true"></i>{{ t('footerNote') }}
++        </span>
+         <div class="acting-footer-actions d-flex align-items-center gap-2 flex-shrink-0 ms-auto">
+           <Button type="button" size="small" :label="t('clearBtn')" class="btn-plain" @click="emit('reset')" />
+           <Button type="button" size="small" :label="t('saveBtn')" class="acting-save-btn" :loading="saving" @click="emit('save')">
+@@ -295,7 +305,11 @@ const selectedStaffOption = computed(() =>
+ </template>
+ 
+ <style scoped>
+-.settings-card {
++section.settings-card {
++  display: flex;
++  flex-direction: column;
++  width: 100%;
++  min-width: 0;
+   border-color: var(--cz-border, #e2e8f0) !important;
+   background: var(--cz-bg, #ffffff);
+ }
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-settings/ProfileSettingsCard.vue</code> [MOD] (+21 / -8)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-settings/ProfileSettingsCard.vue b/src/examples/customize/interpreter-settings/ProfileSettingsCard.vue
+index 800206b..282e6a7 100644
+--- a/src/examples/customize/interpreter-settings/ProfileSettingsCard.vue
++++ b/src/examples/customize/interpreter-settings/ProfileSettingsCard.vue
+@@ -55,9 +55,12 @@ function handleFileChange(event) {
+     <template v-if="loading">
+       <div class="profile-card-body d-flex flex-column gap-3">
+         <div class="d-flex align-items-start justify-content-between flex-wrap gap-2 pb-3 border-bottom">
+-          <div class="d-flex flex-column gap-2 flex-grow-1 min-w-0">
+-            <Skeleton width="8.5rem" height="1.15rem" border-radius="0.4rem" />
+-            <Skeleton width="min(14rem, 90%)" height="0.8rem" border-radius="0.35rem" />
++          <div class="d-flex align-items-start gap-2 flex-grow-1 min-w-0">
++            <Skeleton width="2rem" height="2rem" border-radius="0.5rem" class="flex-shrink-0" />
++            <div class="d-flex flex-column gap-2 flex-grow-1 min-w-0">
++              <Skeleton width="8.5rem" height="1.15rem" border-radius="0.4rem" />
++              <Skeleton width="min(14rem, 90%)" height="0.8rem" border-radius="0.35rem" />
++            </div>
+           </div>
+           <Skeleton width="5.5rem" height="1.5rem" border-radius="999px" />
+         </div>
+@@ -97,9 +100,14 @@ function handleFileChange(event) {
+       <div class="profile-card-body d-flex flex-column gap-3">
+         <!-- หัวข้อการ์ด -->
+         <div class="d-flex align-items-start justify-content-between flex-wrap gap-2 pb-3 border-bottom">
+-          <div class="min-w-0">
+-            <h3 class="settings-card-title fw-bold mb-1">{{ t('heading') }}</h3>
+-            <p class="settings-card-sub mb-0">{{ t('subtitle') }}</p>
++          <div class="d-flex align-items-start gap-2 min-w-0">
++            <span class="cz-section-icon" data-tone="primary" aria-hidden="true">
++              <i class="bi bi-person-circle"></i>
++            </span>
++            <div class="min-w-0">
++              <h3 class="settings-card-title fw-bold mb-1">{{ t('heading') }}</h3>
++              <p class="settings-card-sub mb-0">{{ t('subtitle') }}</p>
++            </div>
+           </div>
+           <Tag :value="t('primaryRoleBadge')" class="status-pill flex-shrink-0" data-tone="primary" data-dot="false" />
+         </div>
+@@ -199,7 +207,7 @@ function handleFileChange(event) {
+           />
+         </div>
+         <div v-if="updatedLabel" class="profile-updated-note">
+-          {{ t('updatedPrefix', { time: updatedLabel }) }}
++          <i class="bi bi-clock me-1" aria-hidden="true"></i>{{ t('updatedPrefix', { time: updatedLabel }) }}
+         </div>
+       </div>
+     </template>
+@@ -207,7 +215,12 @@ function handleFileChange(event) {
+ </template>
+ 
+ <style scoped>
+-.settings-card {
++section.settings-card {
++  display: flex;
++  flex-direction: column;
++  justify-content: space-between;
++  width: 100%;
++  min-width: 0;
+   border-color: var(--cz-border, #e2e8f0) !important;
+   background: var(--cz-bg, #ffffff);
+ }
+```
+
+</details>
+
+</details>
 
 ## 2026-12-22: แยก mock data ออกจากหน้า Settings (ลดเหลือ 13 ไฟล์ ไม่มี mock data ติดไปเว็บจริง)
 
-**ไฟล์ที่เปลี่ยน / เพิ่มใหม่ (7 ไฟล์)**
-
-- `interpreter-settings/InterpreterSettings.vue`
-- `interpreter-settings/LunchSlotCard.vue`
-- `interpreter-settings/SpecialHolidaysCard.vue`
-- `interpreter-settings/ActingManagerCard.vue`
-- `interpreter-settings/ProfileSettingsCard.vue`
-- `interpreter-settings/settingsHelpers.js` (ใหม่ — แยก pure helpers ออกจาก `settingsSeedData.js`)
-- `interpreter-settings/useInterpreterSettings.js`
-
-**มีอะไรใหม่**
-
-- แยกฟังก์ชันคำนวณ/จัดรูปแบบที่ใช้งานจริงไปไว้ที่ `settingsHelpers.js` และตัดการ import `settingsSeedData.js` กับ `shared/scheduleData.js` ออกจากหน้า Settings ทั้งหมด
-- ค่า default ของ props ทั้งหมดเป็นค่าว่างเปล่า (`[]` / `null` / `''` / `{}`) ไม่มีข้อมูลจำลองติดไปเว็บจริง และไม่จำเป็นต้องส่ง `:form-defaults="{}"` เองแล้ว
-
-**ต้องแก้ฝั่งเว็บ:** ถ้าเคยก็อปหน้า Settings ไปก่อนหน้านี้ ให้ก็อป 7 ไฟล์ด้านบนวางทับ แล้วลบ `interpreter-settings/settingsSeedData.js` (และลบ `shared/scheduleData.js` ออกได้ถ้ายังไม่ได้ใช้กับหน้าอื่น) — ถ้าเพิ่งเริ่มก็อปครั้งแรก ให้ก็อปครบ 13 ไฟล์ตาม [pages/settings.md](pages/settings.md) ได้เลย
-
-## 2026-12-22: หน้า Settings รองรับ Responsive แบบ Container Queries, ย้ายโปรไฟล์ขึ้นบนสุด และเพิ่ม Skeleton Loading
+Commit: `ef1b3fc..e7e650c` · รวม `+108 / -46` (7 ไฟล์)
 
 **ไฟล์ที่เปลี่ยน (7 ไฟล์)**
 
-- `interpreter-settings/InterpreterSettings.vue`
-- `interpreter-settings/LunchSlotCard.vue`
-- `interpreter-settings/SpecialHolidaysCard.vue`
-- `interpreter-settings/ActingManagerCard.vue`
-- `interpreter-settings/ProfileSettingsCard.vue`
-- `interpreter-settings/useInterpreterSettings.js`
-- `shared/tokens.css`
+- `interpreter-settings/InterpreterSettings.vue` (`+12 / -18`)
+- `interpreter-settings/LunchSlotCard.vue` (`+3 / -2`)
+- `interpreter-settings/SpecialHolidaysCard.vue` (`+1 / -1`)
+- `interpreter-settings/ActingManagerCard.vue` (`+1 / -1`)
+- `interpreter-settings/ProfileSettingsCard.vue` (`+2 / -2`)
+- `interpreter-settings/settingsHelpers.js` _(ใหม่)_ (`+65 / -0`)
+- `interpreter-settings/useInterpreterSettings.js` (`+24 / -22`)
+
+**มีอะไรใหม่**
+
+- แยกฟังก์ชันคำนวณ/จัดรูปแบบที่ใช้งานจริงไปไว้ที่ settingsHelpers.js แทน settingsSeedData.js
+- ตัดการ import shared/scheduleData.js และ settingsSeedData.js ออกจากหน้า Settings ทั้งหมด (ไม่ต้องก็อป 2 ไฟล์นี้ไปเว็บจริงแล้ว)
+- ค่า default ของ props ทั้งหมดเป็นค่าว่างเปล่า ([] / null / "" / {}) เพื่อไม่ให้มีข้อมูลตัวอย่างหลุดไปแสดงในเว็บจริง และไม่จำเป็นต้องส่ง :form-defaults="{}" เองแล้ว
+
+**ต้องแก้ฝั่งเว็บ:** ถ้าเคยก็อปหน้า Settings ไปก่อนหน้านี้ ให้ก็อป 7 ไฟล์ด้านบนวางทับ แล้วลบ interpreter-settings/settingsSeedData.js (และลบ shared/scheduleData.js ออกได้ถ้ายังไม่ได้ใช้กับหน้าอื่น)
+
+<details>
+<summary>ดู Git Diff รายไฟล์ (+108 / -46 · 7 ไฟล์)</summary>
+
+<details>
+<summary><code>interpreter-settings/InterpreterSettings.vue</code> [MOD] (+12 / -18)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-settings/InterpreterSettings.vue b/src/examples/customize/interpreter-settings/InterpreterSettings.vue
+index 6a62ba3..a5baed9 100644
+--- a/src/examples/customize/interpreter-settings/InterpreterSettings.vue
++++ b/src/examples/customize/interpreter-settings/InterpreterSettings.vue
+@@ -2,40 +2,34 @@
+ import { toRef, watch } from 'vue'
+ import Message from 'primevue/message'
+ import { createTranslator } from '../shared/customizeLocale.js'
+-import { staff } from '../shared/scheduleData.js'
+ import '../shared/tokens.css'
+ import ActingManagerCard from './ActingManagerCard.vue'
+ import LunchSlotCard from './LunchSlotCard.vue'
+ import ProfileSettingsCard from './ProfileSettingsCard.vue'
+ import SpecialHolidaysCard from './SpecialHolidaysCard.vue'
+-import {
+-  defaultActiveDelegation,
+-  defaultFormValues,
+-  defaultLunchSlotId,
+-  defaultManagerProfile,
+-  defaultSpecialHolidays,
+-  lunchSlotOptions,
+-} from './settingsSeedData.js'
+ import { useInterpreterSettings } from './useInterpreterSettings.js'
+ 
+ const props = defineProps({
+   /** รหัสช่วงเวลาพักกลางวันที่ใช้งานอยู่ (ต้องตรงกับ id ใน lunchSlots) */
+-  initialLunchSlotId: { type: String, default: defaultLunchSlotId },
++  initialLunchSlotId: { type: String, default: '' },
+   /** ตัวเลือกช่วงเวลาพักกลางวันทั้งหมด ({ id, round, start, end, minutes }[]) */
+-  lunchSlots: { type: Array, default: () => lunchSlotOptions },
++  lunchSlots: { type: Array, default: () => [] },
+   /** รายการวันหยุดพิเศษเริ่มต้น */
+-  initialHolidays: { type: Array, default: () => defaultSpecialHolidays },
++  initialHolidays: { type: Array, default: () => [] },
+   /** ข้อมูลผู้จัดการชั่วคราวที่กำลังมีผล (ส่ง null หากยังไม่มี) */
+-  initialDelegation: { type: Object, default: () => defaultActiveDelegation },
++  initialDelegation: { type: Object, default: null },
+   /** ข้อมูลโปรไฟล์ผู้จัดการเริ่มต้น */
+-  initialProfile: { type: Object, default: () => defaultManagerProfile },
++  initialProfile: {
++    type: Object,
++    default: () => ({ displayName: '', email: '', role: '', photoUrl: '', updatedTimeLabel: '' }),
++  },
+   /** รายชื่อล่ามที่สามารถมอบหมายเป็นผู้จัดการชั่วคราวได้ */
+-  staffList: { type: Array, default: () => staff },
++  staffList: { type: Array, default: () => [] },
+   /**
+-   * ค่าเริ่มต้นของฟอร์ม ({ holidayDateKey, delegation: { staffId, startDateKey, endDateKey } })
+-   * ค่า default เป็นข้อมูล demo — ใช้งานจริงส่ง {} เพื่อเริ่มฟอร์มว่าง
++   * ค่าเริ่มต้นของฟอร์ม (ไม่บังคับ) — ค่าเริ่มต้นคือ {} (ฟอร์มว่าง, วันหยุดใหม่ = วันนี้)
++   * รองรับ { holidayDateKey, delegation: { staffId, startDateKey, endDateKey } }
+    */
+-  formDefaults: { type: Object, default: () => defaultFormValues },
++  formDefaults: { type: Object, default: () => ({}) },
+   /**
+    * ฟังก์ชัน async สำหรับบันทึกจริง (ไม่บังคับ) — ถ้าส่งมา หน้าจอจะรอผลก่อนอัปเดต
+    * และแสดงข้อความ "บันทึกไม่สำเร็จ" ถ้าฟังก์ชัน throw
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-settings/LunchSlotCard.vue</code> [MOD] (+3 / -2)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-settings/LunchSlotCard.vue b/src/examples/customize/interpreter-settings/LunchSlotCard.vue
+index f4d4509..acb7005 100644
+--- a/src/examples/customize/interpreter-settings/LunchSlotCard.vue
++++ b/src/examples/customize/interpreter-settings/LunchSlotCard.vue
+@@ -3,11 +3,11 @@ import Button from 'primevue/button'
+ import Skeleton from 'primevue/skeleton'
+ import Tag from 'primevue/tag'
+ import { createTranslator } from '../shared/customizeLocale.js'
+-import { formatLunchRange, getLunchSlotById, lunchSlotOptions } from './settingsSeedData.js'
++import { formatLunchRange, getLunchSlotById } from './settingsHelpers.js'
+ 
+ const props = defineProps({
+   /** ตัวเลือกช่วงเวลาพักกลางวัน ({ id, round, start, end, minutes }[]) */
+-  slots: { type: Array, default: () => lunchSlotOptions },
++  slots: { type: Array, default: () => [] },
+   /** รหัสช่วงเวลาพักกลางวันที่กำลังเลือก */
+   selectedId: { type: String, required: true },
+   /** รหัสช่วงเวลาพักกลางวันที่บันทึกใช้งานอยู่ */
+@@ -70,6 +70,7 @@ function savedRangeText(savedId) {
+             <p class="settings-card-sub mb-0">{{ t('subtitle') }}</p>
+           </div>
+           <Tag
++            v-if="savedRangeText(savedId)"
+             :value="t('activeBadge', { range: savedRangeText(savedId) })"
+             class="status-pill flex-shrink-0"
+             data-tone="primary"
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-settings/SpecialHolidaysCard.vue</code> [MOD] (+1 / -1)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-settings/SpecialHolidaysCard.vue b/src/examples/customize/interpreter-settings/SpecialHolidaysCard.vue
+index 0af1610..ea51f3c 100644
+--- a/src/examples/customize/interpreter-settings/SpecialHolidaysCard.vue
++++ b/src/examples/customize/interpreter-settings/SpecialHolidaysCard.vue
+@@ -7,7 +7,7 @@ import Skeleton from 'primevue/skeleton'
+ import Tag from 'primevue/tag'
+ import { createTranslator, customizeLocale, overlayThemeClass } from '../shared/customizeLocale.js'
+ import { formatYearLabel } from '../shared/dateUtils.js'
+-import { formatHolidayDateBadge, resolveLocalizedText } from './settingsSeedData.js'
++import { formatHolidayDateBadge, resolveLocalizedText } from './settingsHelpers.js'
+ 
+ const props = defineProps({
+   /** รายการวันหยุดพิเศษที่เรียงตามวันที่แล้ว */
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-settings/ActingManagerCard.vue</code> [MOD] (+1 / -1)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-settings/ActingManagerCard.vue b/src/examples/customize/interpreter-settings/ActingManagerCard.vue
+index 867f4ae..44c8161 100644
+--- a/src/examples/customize/interpreter-settings/ActingManagerCard.vue
++++ b/src/examples/customize/interpreter-settings/ActingManagerCard.vue
+@@ -8,7 +8,7 @@ import Select from 'primevue/select'
+ import Skeleton from 'primevue/skeleton'
+ import Tag from 'primevue/tag'
+ import { createTranslator, customizeLocale, overlayThemeClass } from '../shared/customizeLocale.js'
+-import { formatShortDateRange, resolveLocalizedText } from './settingsSeedData.js'
++import { formatShortDateRange, resolveLocalizedText } from './settingsHelpers.js'
+ 
+ const props = defineProps({
+   /** ข้อมูลการมอบหมายผู้จัดการชั่วคราวที่กำลังมีผล (หรือ null) */
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-settings/ProfileSettingsCard.vue</code> [MOD] (+2 / -2)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-settings/ProfileSettingsCard.vue b/src/examples/customize/interpreter-settings/ProfileSettingsCard.vue
+index 5453724..800206b 100644
+--- a/src/examples/customize/interpreter-settings/ProfileSettingsCard.vue
++++ b/src/examples/customize/interpreter-settings/ProfileSettingsCard.vue
+@@ -5,7 +5,7 @@ import InputText from 'primevue/inputtext'
+ import Skeleton from 'primevue/skeleton'
+ import Tag from 'primevue/tag'
+ import { createTranslator, customizeLocale } from '../shared/customizeLocale.js'
+-import { extractInitials, resolveLocalizedText } from './settingsSeedData.js'
++import { extractInitials, resolveLocalizedText } from './settingsHelpers.js'
+ 
+ const props = defineProps({
+   /** ข้อมูลโปรไฟล์ที่บันทึกไว้ล่าสุด */
+@@ -198,7 +198,7 @@ function handleFileChange(event) {
+             @click="emit('cancel')"
+           />
+         </div>
+-        <div class="profile-updated-note">
++        <div v-if="updatedLabel" class="profile-updated-note">
+           {{ t('updatedPrefix', { time: updatedLabel }) }}
+         </div>
+       </div>
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-settings/settingsHelpers.js</code> [NEW] (+65 / -0)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-settings/settingsHelpers.js b/src/examples/customize/interpreter-settings/settingsHelpers.js
+new file mode 100644
+index 0000000..7c24541
+--- /dev/null
++++ b/src/examples/customize/interpreter-settings/settingsHelpers.js
+@@ -0,0 +1,65 @@
++import { customizeLocale, pickLocale } from '../shared/customizeLocale.js'
++import { dateKey, parseDateKey } from '../shared/dateUtils.js'
++
++// === Pure helpers สำหรับหน้า Settings (ไม่มี mock data) ===
++export function getLunchSlotById(id, slots = []) {
++  if (!Array.isArray(slots) || !slots.length) return null
++  return slots.find(opt => opt.id === id) ?? slots[0] ?? null
++}
++
++export function formatLunchRange(slot) {
++  return `${slot.start} – ${slot.end}`
++}
++
++export function calculateInclusiveDays(startDate, endDate) {
++  if (!(startDate instanceof Date) || !(endDate instanceof Date)) return 0
++  const s = new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate())
++  const e = new Date(endDate.getFullYear(), endDate.getMonth(), endDate.getDate())
++  const diff = Math.round((e.getTime() - s.getTime()) / 86400000)
++  return diff >= 0 ? diff + 1 : 0
++}
++
++export function validateDelegationRange(staffId, startDate, endDate) {
++  if (!staffId) return 'missingStaff'
++  if (!(startDate instanceof Date) || !(endDate instanceof Date)) return 'missingDates'
++  if (calculateInclusiveDays(startDate, endDate) <= 0) return 'invalidRange'
++  return ''
++}
++
++export function extractInitials(name = '') {
++  const parts = String(name).trim().split(/\s+/).filter(Boolean)
++  if (!parts.length) return 'MG'
++  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase()
++  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase()
++}
++
++export function resolveLocalizedText(value, locale = customizeLocale.value) {
++  if (value && typeof value === 'object') return pickLocale(value, locale)
++  return value ?? ''
++}
++
++export function formatHolidayDateBadge(key, locale = customizeLocale.value) {
++  const date = parseDateKey(key)
++  const day = String(date.getDate()).padStart(2, '0')
++  const tag = locale === 'ja' ? 'ja-JP' : locale === 'en' ? 'en-US' : 'th-TH'
++  const month = new Intl.DateTimeFormat(tag, { month: 'short' }).format(date)
++  const fullDate = new Intl.DateTimeFormat(tag, {
++    weekday: 'long',
++    day: 'numeric',
++    month: 'long',
++    year: 'numeric',
++  }).format(date)
++  return { day, month, fullDate }
++}
++
++export function formatShortDateRange(startKey, endKey, locale = customizeLocale.value) {
++  const s = parseDateKey(startKey)
++  const e = parseDateKey(endKey)
++  const tag = locale === 'ja' ? 'ja-JP' : locale === 'en' ? 'en-US' : 'th-TH'
++  const fmt = new Intl.DateTimeFormat(tag, { day: 'numeric', month: 'short', year: 'numeric' })
++  return `${fmt.format(s)} – ${fmt.format(e)}`
++}
++
++export function normalizeDateKey(date) {
++  return date instanceof Date ? dateKey(date) : ''
++}
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-settings/useInterpreterSettings.js</code> [MOD] (+24 / -22)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-settings/useInterpreterSettings.js b/src/examples/customize/interpreter-settings/useInterpreterSettings.js
+index 0637cb1..dd0be24 100644
+--- a/src/examples/customize/interpreter-settings/useInterpreterSettings.js
++++ b/src/examples/customize/interpreter-settings/useInterpreterSettings.js
+@@ -1,21 +1,25 @@
+ import { computed, reactive, ref, unref } from 'vue'
+ import { createTranslator, customizeLocale } from '../shared/customizeLocale.js'
+ import { parseDateKey } from '../shared/dateUtils.js'
+-import { staff } from '../shared/scheduleData.js'
+ import {
+   calculateInclusiveDays,
+-  defaultActiveDelegation,
+-  defaultFormValues,
+-  defaultLunchSlotId,
+-  defaultManagerProfile,
+-  defaultSpecialHolidays,
+   formatLunchRange,
+   getLunchSlotById,
+-  lunchSlotOptions,
+   normalizeDateKey,
+   resolveLocalizedText,
+   validateDelegationRange,
+-} from './settingsSeedData.js'
++} from './settingsHelpers.js'
++
++function normalizeProfile(profile) {
++  return {
++    displayName: '',
++    email: '',
++    role: '',
++    photoUrl: '',
++    updatedTimeLabel: '',
++    ...(profile && typeof profile === 'object' ? profile : {}),
++  }
++}
+ 
+ /**
+  * State และการทำงานของหน้า Settings
+@@ -33,10 +37,10 @@ import {
+ export function useInterpreterSettings(options = {}) {
+   const t = createTranslator('InterpreterSettings')
+ 
+-  const staffOptions = computed(() => unref(options.staffList) ?? staff)
++  const staffOptions = computed(() => unref(options.staffList) ?? [])
+   const staffById = computed(() => Object.fromEntries(staffOptions.value.map(person => [person.id, person])))
+-  const lunchSlots = computed(() => unref(options.lunchSlots) ?? lunchSlotOptions)
+-  const formDefaults = options.formDefaults ?? defaultFormValues
++  const lunchSlots = computed(() => unref(options.lunchSlots) ?? [])
++  const formDefaults = options.formDefaults ?? {}
+ 
+   // === ข้อความแจ้งเตือนกลาง ===
+   const notice = ref(null)
+@@ -76,7 +80,7 @@ export function useInterpreterSettings(options = {}) {
+   }
+ 
+   // === 1. จัดการเวลาพักกลางวัน (Lunch Slot) ===
+-  const savedLunchSlotId = ref(options.initialLunchSlotId ?? defaultLunchSlotId)
++  const savedLunchSlotId = ref(options.initialLunchSlotId ?? '')
+   const selectedLunchSlotId = ref(savedLunchSlotId.value)
+ 
+   const savedLunchSlot = computed(() => getLunchSlotById(savedLunchSlotId.value, lunchSlots.value))
+@@ -101,7 +105,7 @@ export function useInterpreterSettings(options = {}) {
+ 
+   // === 2. จัดการวันหยุดพิเศษ (Special Holidays) ===
+   const holidays = ref(
+-    (options.initialHolidays ?? defaultSpecialHolidays).map(item => ({ ...item })),
++    (Array.isArray(options.initialHolidays) ? options.initialHolidays : []).map(item => ({ ...item })),
+   )
+   const newHolidayDate = ref(
+     formDefaults.holidayDateKey ? parseDateKey(formDefaults.holidayDateKey) : new Date(),
+@@ -163,9 +167,7 @@ export function useInterpreterSettings(options = {}) {
+ 
+   // === 3. มอบหมายผู้จัดการชั่วคราว (Acting Manager Delegation) ===
+   const activeDelegation = ref(
+-    options.initialDelegation === null
+-      ? null
+-      : { ...(options.initialDelegation ?? defaultActiveDelegation) },
++    options.initialDelegation ? { ...options.initialDelegation } : null,
+   )
+ 
+   const delegationDraft = formDefaults.delegation ?? {}
+@@ -249,7 +251,7 @@ export function useInterpreterSettings(options = {}) {
+   }
+ 
+   // === 4. จัดการโปรไฟล์ (Profile Settings) ===
+-  const baseProfile = options.initialProfile ?? defaultManagerProfile
++  const baseProfile = normalizeProfile(options.initialProfile)
+   const savedProfile = ref({ ...baseProfile })
+   const draftDisplayName = ref(baseProfile.displayName)
+   const draftPhotoUrl = ref(baseProfile.photoUrl || '')
+@@ -326,18 +328,18 @@ export function useInterpreterSettings(options = {}) {
+    * ซิงก์ค่าตั้งต้นใหม่หลังโหลดข้อมูลจาก API เสร็จ (ใช้เมื่อสลับ prop loading จาก true → false)
+    */
+   function hydrate(next = {}) {
+-    const lunchId = next.initialLunchSlotId ?? defaultLunchSlotId
++    const lunchId = next.initialLunchSlotId ?? ''
+     savedLunchSlotId.value = lunchId
+     selectedLunchSlotId.value = lunchId
+ 
+-    const nextHolidays = next.initialHolidays ?? defaultSpecialHolidays
++    const nextHolidays = Array.isArray(next.initialHolidays) ? next.initialHolidays : []
+     holidays.value = nextHolidays.map(item => ({ ...item }))
+ 
+-    const nextDelegation = next.initialDelegation === undefined ? defaultActiveDelegation : next.initialDelegation
++    const nextDelegation = next.initialDelegation ?? null
+     activeDelegation.value = nextDelegation ? { ...nextDelegation } : null
+ 
+-    const nextProfile = next.initialProfile ?? defaultManagerProfile
+-    savedProfile.value = { ...nextProfile }
++    const nextProfile = normalizeProfile(next.initialProfile)
++    savedProfile.value = nextProfile
+     draftDisplayName.value = savedProfile.value.displayName
+     draftPhotoUrl.value = savedProfile.value.photoUrl || ''
+     draftPhotoFile.value = null
+```
+
+</details>
+
+</details>
+
+## 2026-12-22: หน้า Settings รองรับ Responsive แบบ Container Queries, ย้ายโปรไฟล์ขึ้นบนสุด และเพิ่ม Skeleton Loading
+
+Commit: `ac350a0..5629ae9` · รวม `+875 / -346` (7 ไฟล์)
+
+**ไฟล์ที่เปลี่ยน (7 ไฟล์)**
+
+- `interpreter-settings/InterpreterSettings.vue` (`+57 / -7`)
+- `interpreter-settings/LunchSlotCard.vue` (`+112 / -31`)
+- `interpreter-settings/SpecialHolidaysCard.vue` (`+134 / -49`)
+- `interpreter-settings/ActingManagerCard.vue` (`+320 / -171`)
+- `interpreter-settings/ProfileSettingsCard.vue` (`+218 / -88`)
+- `interpreter-settings/useInterpreterSettings.js` (`+23 / -0`)
+- `shared/tokens.css` (`+11 / -0`)
 
 **มีอะไรใหม่**
 
 - เปลี่ยนเลย์เอาต์หน้าตั้งค่าทั้ง 5 ไฟล์เป็น CSS Container Queries รองรับทุกขนาดจอและโหมดพรีวิว Tablet / Mobile โดยไม่ล้นขอบ
 - เมื่อหน้าจอยุบเป็น 1 คอลัมน์ (Tablet / Mobile) การ์ดจัดการโปรไฟล์จะแสดงอยู่บนสุดก่อนการ์ดตั้งค่าระบบ
-- เพิ่ม prop `:loading` เพื่อแสดงโครงร่าง PrimeVue Skeleton ครบทั้ง 4 การ์ดทั้ง Light / Dark Mode และซิงก์ค่า `initial-*` จาก API อัตโนมัติทันทีที่โหลดเสร็จ
+- เพิ่ม prop :loading เพื่อแสดงโครงร่าง PrimeVue Skeleton ครบทั้ง 4 การ์ดทั้ง Light / Dark Mode และซิงก์ค่า initial-* จาก API อัตโนมัติทันทีที่โหลดเสร็จ
 
-**ต้องแก้ฝั่งเว็บ:** ส่ง `:loading="isLoading"` เข้า `<InterpreterSettings>` ตามตัวอย่างใน [pages/settings.md](pages/settings.md)
+**ต้องแก้ฝั่งเว็บ:** ส่ง :loading="isLoading" เข้า <InterpreterSettings> ได้เลยตามตัวอย่าง SettingsView.vue ด้านล่าง
+
+<details>
+<summary>ดู Git Diff รายไฟล์ (+875 / -346 · 7 ไฟล์)</summary>
+
+<details>
+<summary><code>interpreter-settings/InterpreterSettings.vue</code> [MOD] (+57 / -7)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-settings/InterpreterSettings.vue b/src/examples/customize/interpreter-settings/InterpreterSettings.vue
+index 41313e6..6a62ba3 100644
+--- a/src/examples/customize/interpreter-settings/InterpreterSettings.vue
++++ b/src/examples/customize/interpreter-settings/InterpreterSettings.vue
+@@ -1,5 +1,5 @@
+ <script setup>
+-import { toRef } from 'vue'
++import { toRef, watch } from 'vue'
+ import Message from 'primevue/message'
+ import { createTranslator } from '../shared/customizeLocale.js'
+ import { staff } from '../shared/scheduleData.js'
+@@ -42,6 +42,8 @@ const props = defineProps({
+    * { saveLunchSlot, addHoliday, removeHoliday, saveDelegation, revokeDelegation, saveProfile }
+    */
+   actions: { type: Object, default: null },
++  /** แสดงโครงร่าง Skeleton ระหว่างรอโหลดข้อมูลตั้งต้นจาก API */
++  loading: { type: Boolean, default: false },
+ })
+ 
+ const emit = defineEmits([
+@@ -64,6 +66,7 @@ const {
+   noticeText,
+   clearNotice,
+   pending,
++  hydrate,
+   savedLunchSlotId,
+   selectedLunchSlotId,
+   isLunchDirty,
+@@ -111,23 +114,36 @@ const {
+   onSaveProfile: payload => emit('save-profile', payload),
+   onActionError: payload => emit('action-error', payload),
+ })
++
++// เมื่อโหลดข้อมูลเสร็จ (loading: true → false) ให้ซิงก์ค่า initial-* ที่เพิ่งได้รับจาก API เข้าสู่ state
++watch(() => props.loading, (isLoading, wasLoading) => {
++  if (wasLoading && !isLoading) {
++    hydrate({
++      initialLunchSlotId: props.initialLunchSlotId,
++      initialHolidays: props.initialHolidays,
++      initialDelegation: props.initialDelegation,
++      initialProfile: props.initialProfile,
++    })
++  }
++})
+ </script>
+ 
+ <template>
+-  <section class="interpreter-settings indigo-theme w-100 d-grid gap-3" :aria-label="t('sectionAria')">
+-    <Message v-if="noticeText" :severity="notice.severity" closable @close="clearNotice">
++  <section class="interpreter-settings indigo-theme w-100 d-grid gap-3" :aria-label="t('sectionAria')" :aria-busy="loading">
++    <Message v-if="noticeText && !loading" :severity="notice.severity" closable @close="clearNotice">
+       {{ noticeText }}
+     </Message>
+ 
+-    <!-- กริด 2 คอลัมน์เต็มหน้าตาม Penpot: ซ้าย 3 การ์ดระบบงาน / ขวา การ์ดโปรไฟล์ -->
+-    <div class="row g-3 align-items-stretch">
+-      <div class="col-12 col-xl-8 min-w-0 d-flex flex-column gap-3">
++    <!-- กริด 2 คอลัมน์เต็มหน้าตาม Penpot: ซ้าย 3 การ์ดระบบงาน / ขวา การ์ดโปรไฟล์ (รองรับ Container Query ทุกขนาด) -->
++    <div class="settings-layout">
++      <div class="settings-main-col min-w-0 d-flex flex-column gap-3">
+         <LunchSlotCard
+           :selected-id="selectedLunchSlotId"
+           :saved-id="savedLunchSlotId"
+           :dirty="isLunchDirty"
+           :slots="lunchSlots"
+           :saving="pending.lunch"
++          :loading="loading"
+           @select="selectedLunchSlotId = $event"
+           @save="saveLunchSlot"
+         />
+@@ -138,6 +154,7 @@ const {
+           :holidays="sortedHolidays"
+           :adding="pending.holidayAdd"
+           :removing-id="pending.holidayRemoveId"
++          :loading="loading"
+           @add="addHoliday"
+           @remove="removeHoliday"
+         />
+@@ -153,13 +170,14 @@ const {
+           :staff-options="staffOptions"
+           :duration-days="delegationDurationDays"
+           :saving="pending.delegation"
++          :loading="loading"
+           @save="saveDelegation"
+           @reset="resetDelegationForm"
+           @revoke="revokeDelegation"
+         />
+       </div>
+ 
+-      <div class="col-12 col-xl-4 min-w-0">
++      <div class="settings-profile-col min-w-0">
+         <ProfileSettingsCard
+           v-model:display-name="draftDisplayName"
+           v-model:photo-url="draftPhotoUrl"
+@@ -167,6 +185,7 @@ const {
+           :dirty="isProfileDirty"
+           :updated-label="updatedLabel"
+           :saving="pending.profile"
++          :loading="loading"
+           @save="saveProfile"
+           @cancel="cancelProfileDraft"
+           @upload-photo="setProfilePhoto"
+@@ -179,10 +198,41 @@ const {
+ 
+ <style scoped>
+ .interpreter-settings {
++  container-type: inline-size;
++  container-name: settings-page;
+   grid-template-columns: minmax(0, 1fr);
+   min-width: 0;
+ }
+ 
++.settings-layout {
++  display: grid;
++  grid-template-columns: minmax(0, 1fr);
++  gap: 1rem;
++  align-items: stretch;
++  min-width: 0;
++}
++
++/* บนหน้าจอ 1 คอลัมน์ (Tablet / Mobile) แสดงการ์ดจัดการโปรไฟล์ไว้บนสุดก่อนการตั้งค่าระบบ */
++.settings-profile-col {
++  order: -1;
++}
++
++@container settings-page (min-width: 980px) {
++  .settings-layout {
++    grid-template-columns: minmax(0, 1.85fr) minmax(18.5rem, 1fr);
++  }
++
++  .settings-profile-col {
++    order: 0;
++  }
++}
++
++@container settings-page (min-width: 1320px) {
++  .settings-layout {
++    grid-template-columns: minmax(0, 2.2fr) minmax(21rem, 1fr);
++  }
++}
++
+ .interpreter-settings :deep(.p-message),
+ .interpreter-settings :deep(.p-message-content),
+ .interpreter-settings :deep(.p-message-text) {
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-settings/LunchSlotCard.vue</code> [MOD] (+112 / -31)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-settings/LunchSlotCard.vue b/src/examples/customize/interpreter-settings/LunchSlotCard.vue
+index d0e28a8..f4d4509 100644
+--- a/src/examples/customize/interpreter-settings/LunchSlotCard.vue
++++ b/src/examples/customize/interpreter-settings/LunchSlotCard.vue
+@@ -1,5 +1,6 @@
+ <script setup>
+ import Button from 'primevue/button'
++import Skeleton from 'primevue/skeleton'
+ import Tag from 'primevue/tag'
+ import { createTranslator } from '../shared/customizeLocale.js'
+ import { formatLunchRange, getLunchSlotById, lunchSlotOptions } from './settingsSeedData.js'
+@@ -15,6 +16,8 @@ const props = defineProps({
+   dirty: { type: Boolean, default: false },
+   /** กำลังบันทึก (แสดง loading บนปุ่ม) */
+   saving: { type: Boolean, default: false },
++  /** แสดง Skeleton ระหว่างรอโหลดข้อมูล */
++  loading: { type: Boolean, default: false },
+ })
+ 
+ const emit = defineEmits(['select', 'save'])
+@@ -28,23 +31,55 @@ function savedRangeText(savedId) {
+ </script>
+ 
+ <template>
+-  <section class="settings-card bg-white border rounded-3 overflow-hidden" :aria-label="t('heading')">
+-    <div class="p-3 p-sm-4">
+-      <div class="d-flex align-items-start align-items-sm-center justify-content-between flex-wrap gap-2 mb-3">
+-        <div class="min-w-0">
+-          <h3 class="settings-card-title fw-bold mb-1">{{ t('heading') }}</h3>
+-          <p class="settings-card-sub mb-0">{{ t('subtitle') }}</p>
++  <section class="settings-card lunch-slot-card bg-white border rounded-3 overflow-hidden" :aria-label="t('heading')" :aria-busy="loading">
++    <template v-if="loading">
++      <div class="lunch-card-body">
++        <div class="d-flex align-items-start justify-content-between flex-wrap gap-2 mb-3">
++          <div class="d-flex flex-column gap-2 flex-grow-1 min-w-0">
++            <Skeleton width="11rem" height="1.15rem" border-radius="0.4rem" />
++            <Skeleton width="min(22rem, 90%)" height="0.82rem" border-radius="0.35rem" />
++          </div>
++          <Skeleton width="8.5rem" height="1.55rem" border-radius="999px" />
++        </div>
++
++        <div class="lunch-options-grid">
++          <div v-for="n in 3" :key="n" class="lunch-option-card rounded-3 p-3 d-flex flex-column justify-content-between gap-3">
++            <div class="d-flex align-items-center justify-content-between gap-2">
++              <Skeleton shape="circle" size="1.125rem" />
++              <Skeleton width="4.25rem" height="1.35rem" border-radius="999px" />
++            </div>
++            <div class="d-flex flex-column gap-2">
++              <Skeleton width="7.5rem" height="1.35rem" border-radius="0.4rem" />
++              <Skeleton width="5.5rem" height="0.8rem" border-radius="0.35rem" />
++            </div>
++          </div>
+         </div>
+-        <Tag
+-          :value="t('activeBadge', { range: savedRangeText(savedId) })"
+-          class="status-pill"
+-          data-tone="primary"
+-        />
+       </div>
+ 
+-      <div class="row row-cols-1 row-cols-md-3 g-3" role="radiogroup" :aria-label="t('heading')">
+-        <div v-for="opt in slots" :key="opt.id" class="col">
++      <div class="settings-card-footer lunch-card-footer border-top d-flex align-items-center justify-content-between flex-wrap gap-2">
++        <Skeleton width="min(18rem, 65%)" height="0.85rem" border-radius="0.35rem" />
++        <Skeleton width="8.5rem" height="2.15rem" border-radius="0.5rem" class="lunch-save-btn ms-auto" />
++      </div>
++    </template>
++
++    <template v-else>
++      <div class="lunch-card-body">
++        <div class="d-flex align-items-start justify-content-between flex-wrap gap-2 mb-3">
++          <div class="min-w-0">
++            <h3 class="settings-card-title fw-bold mb-1">{{ t('heading') }}</h3>
++            <p class="settings-card-sub mb-0">{{ t('subtitle') }}</p>
++          </div>
++          <Tag
++            :value="t('activeBadge', { range: savedRangeText(savedId) })"
++            class="status-pill flex-shrink-0"
++            data-tone="primary"
++          />
++        </div>
++
++        <div class="lunch-options-grid" role="radiogroup" :aria-label="t('heading')">
+           <button
++            v-for="opt in slots"
++            :key="opt.id"
+             type="button"
+             role="radio"
+             :aria-checked="selectedId === opt.id"
+@@ -57,35 +92,36 @@ function savedRangeText(savedId) {
+                 <span v-if="selectedId === opt.id" class="lunch-radio-dot"></span>
+               </span>
+               <span
+-                class="lunch-round-pill rounded-pill fw-semibold px-2 py-1"
++                class="lunch-round-pill rounded-pill fw-semibold px-2 py-1 text-nowrap"
+                 :class="selectedId === opt.id ? 'is-active' : ''"
+               >
+                 {{ savedId === opt.id ? t('roundActive', { n: opt.round }) : t('roundLabel', { n: opt.round }) }}
+               </span>
+             </div>
+ 
+-            <div>
+-              <div class="lunch-time fw-bold">{{ formatLunchRange(opt) }}</div>
++            <div class="min-w-0">
++              <div class="lunch-time fw-bold text-nowrap">{{ formatLunchRange(opt) }}</div>
+               <div class="lunch-duration mt-1">{{ t('durationLabel', { mins: opt.minutes }) }}</div>
+             </div>
+           </button>
+         </div>
+       </div>
+-    </div>
+-
+-    <div class="settings-card-footer border-top px-3 px-sm-4 py-3 d-flex align-items-center justify-content-between flex-wrap gap-2">
+-      <span class="settings-footer-note">{{ t('footerNote') }}</span>
+-      <Button
+-        type="button"
+-        size="small"
+-        :label="t('saveBtn')"
+-        :disabled="!dirty && selectedId === savedId"
+-        :loading="saving"
+-        @click="emit('save')"
+-      >
+-        <template #icon><i class="bi bi-check2 me-1" aria-hidden="true"></i></template>
+-      </Button>
+-    </div>
++
++      <div class="settings-card-footer lunch-card-footer border-top d-flex align-items-center justify-content-between flex-wrap gap-2">
++        <span class="settings-footer-note lunch-footer-note min-w-0">{{ t('footerNote') }}</span>
++        <Button
++          type="button"
++          size="small"
++          class="lunch-save-btn flex-shrink-0 ms-auto"
++          :label="t('saveBtn')"
++          :disabled="!dirty && selectedId === savedId"
++          :loading="saving"
++          @click="emit('save')"
++        >
++          <template #icon><i class="bi bi-check2 me-1" aria-hidden="true"></i></template>
++        </Button>
++      </div>
++    </template>
+   </section>
+ </template>
+ 
+@@ -95,6 +131,51 @@ function savedRangeText(savedId) {
+   background: var(--cz-bg, #ffffff);
+ }
+ 
++.lunch-slot-card {
++  container-type: inline-size;
++  container-name: lunch-card;
++}
++
++.lunch-card-body {
++  padding: 1rem;
++}
++
++.lunch-card-footer {
++  padding: 0.85rem 1rem;
++}
++
++.lunch-footer-note {
++  flex: 1 1 14rem;
++}
++
++.lunch-options-grid {
++  display: grid;
++  grid-template-columns: minmax(0, 1fr);
++  gap: 0.75rem;
++}
++
++@container lunch-card (min-width: 480px) {
++  .lunch-card-body {
++    padding: 1.25rem 1.5rem;
++  }
++
++  .lunch-card-footer {
++    padding: 0.9rem 1.5rem;
++  }
++}
++
++@container lunch-card (min-width: 540px) {
++  .lunch-options-grid {
++    grid-template-columns: repeat(3, minmax(0, 1fr));
++  }
++}
++
++@container lunch-card (max-width: 440px) {
++  .lunch-save-btn {
++    width: 100%;
++  }
++}
++
+ .settings-card-title {
+   color: var(--cz-text, #0f172a);
+   font-size: 0.95rem;
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-settings/SpecialHolidaysCard.vue</code> [MOD] (+134 / -49)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-settings/SpecialHolidaysCard.vue b/src/examples/customize/interpreter-settings/SpecialHolidaysCard.vue
+index 00244dd..0af1610 100644
+--- a/src/examples/customize/interpreter-settings/SpecialHolidaysCard.vue
++++ b/src/examples/customize/interpreter-settings/SpecialHolidaysCard.vue
+@@ -3,6 +3,7 @@ import { computed } from 'vue'
+ import Button from 'primevue/button'
+ import DatePicker from 'primevue/datepicker'
+ import InputText from 'primevue/inputtext'
++import Skeleton from 'primevue/skeleton'
+ import Tag from 'primevue/tag'
+ import { createTranslator, customizeLocale, overlayThemeClass } from '../shared/customizeLocale.js'
+ import { formatYearLabel } from '../shared/dateUtils.js'
+@@ -15,6 +16,8 @@ const props = defineProps({
+   adding: { type: Boolean, default: false },
+   /** id ของวันหยุดที่กำลังลบ (แสดง loading บนปุ่มลบ) */
+   removingId: { type: String, default: '' },
++  /** แสดง Skeleton ระหว่างรอโหลดข้อมูล */
++  loading: { type: Boolean, default: false },
+ })
+ 
+ const newDate = defineModel('newDate', { type: [Date, null], default: null })
+@@ -40,46 +43,83 @@ const localizedHolidays = computed(() =>
+ </script>
+ 
+ <template>
+-  <section class="settings-card bg-white border rounded-3 p-3 p-sm-4" :aria-label="t('heading')">
+-    <div class="d-flex align-items-start align-items-sm-center justify-content-between flex-wrap gap-2 mb-3">
+-      <div class="min-w-0">
+-        <h3 class="settings-card-title fw-bold mb-1">{{ t('heading') }}</h3>
+-        <p class="settings-card-sub mb-0">{{ t('subtitle') }}</p>
++  <section class="settings-card holidays-card bg-white border rounded-3" :aria-label="t('heading')" :aria-busy="loading">
++    <template v-if="loading">
++      <div class="d-flex align-items-start justify-content-between flex-wrap gap-2 mb-3">
++        <div class="d-flex flex-column gap-2 flex-grow-1 min-w-0">
++          <Skeleton width="9.5rem" height="1.15rem" border-radius="0.4rem" />
++          <Skeleton width="min(23rem, 90%)" height="0.82rem" border-radius="0.35rem" />
++        </div>
++        <Skeleton width="7.5rem" height="1.55rem" border-radius="999px" />
++      </div>
++
++      <div class="holiday-add-form mb-3">
++        <Skeleton width="100%" height="2.375rem" border-radius="0.5rem" />
++        <Skeleton width="100%" height="2.375rem" border-radius="0.5rem" />
++        <Skeleton width="9.5rem" height="2.375rem" border-radius="0.5rem" class="holiday-add-btn-skeleton" />
++      </div>
++
++      <div class="holiday-list-grid">
++        <div
++          v-for="n in 4"
++          :key="n"
++          class="holiday-item-skeleton d-flex align-items-center justify-content-between gap-2 rounded-3 px-3 py-2"
++        >
++          <div class="d-flex align-items-center gap-2 gap-sm-3 flex-grow-1 min-w-0">
++            <Skeleton width="2.625rem" height="2.5rem" border-radius="0.4rem" class="flex-shrink-0" />
++            <div class="d-flex flex-column gap-2 flex-grow-1 min-w-0">
++              <Skeleton width="68%" height="0.88rem" border-radius="0.35rem" />
++              <Skeleton width="84%" height="0.72rem" border-radius="0.35rem" />
++            </div>
++          </div>
++          <Skeleton width="2rem" height="2rem" border-radius="0.5rem" class="flex-shrink-0" />
++        </div>
++      </div>
++    </template>
++
++    <template v-else>
++      <div class="d-flex align-items-start justify-content-between flex-wrap gap-2 mb-3">
++        <div class="min-w-0">
++          <h3 class="settings-card-title fw-bold mb-1">{{ t('heading') }}</h3>
++          <p class="settings-card-sub mb-0">{{ t('subtitle') }}</p>
++        </div>
++        <Tag
++          :value="t('countBadge', { year: yearLabel, count: holidays.length })"
++          class="status-pill flex-shrink-0"
++          data-tone="holiday"
++        />
+       </div>
+-      <Tag
+-        :value="t('countBadge', { year: yearLabel, count: holidays.length })"
+-        class="status-pill"
+-        data-tone="holiday"
+-      />
+-    </div>
+-
+-    <!-- ฟอร์มเพิ่มวันหยุดพิเศษแบบแถวเดียว -->
+-    <form class="holiday-add-form d-flex flex-column flex-md-row align-items-stretch align-items-md-center gap-2 mb-3" @submit.prevent="emit('add')">
+-      <DatePicker
+-        v-model="newDate"
+-        date-format="dd/mm/yy"
+-        show-icon
+-        icon-display="input"
+-        :panel-class="overlayThemeClass()"
+-        :placeholder="t('datePlaceholder')"
+-        class="holiday-date-picker flex-shrink-0"
+-        :aria-label="t('dateAria')"
+-      />
+-      <InputText
+-        v-model="newName"
+-        :placeholder="t('namePlaceholder')"
+-        class="flex-fill min-w-0"
+-        :aria-label="t('nameAria')"
+-      />
+-      <Button type="submit" size="small" :label="t('addBtn')" :loading="adding" class="holiday-add-btn flex-shrink-0">
+-        <template #icon><i class="bi bi-plus-lg me-1" aria-hidden="true"></i></template>
+-      </Button>
+-    </form>
+-
+-    <!-- รายการวันหยุดพิเศษแบบ 2 คอลัมน์ -->
+-    <div v-if="localizedHolidays.length" class="row row-cols-1 row-cols-md-2 g-2">
+-      <div v-for="item in localizedHolidays" :key="item.id" class="col">
+-        <div class="holiday-item d-flex align-items-center justify-content-between gap-2 rounded-3 px-3 py-2">
++
++      <!-- ฟอร์มเพิ่มวันหยุดพิเศษ (แถวเดียวบนจอกว้าง / ซ้อนแนวตั้งบนจอแคบ) -->
++      <form class="holiday-add-form mb-3" @submit.prevent="emit('add')">
++        <DatePicker
++          v-model="newDate"
++          date-format="dd/mm/yy"
++          show-icon
++          icon-display="input"
++          :panel-class="overlayThemeClass()"
++          :placeholder="t('datePlaceholder')"
++          class="holiday-date-picker w-100"
++          :aria-label="t('dateAria')"
++        />
++        <InputText
++          v-model="newName"
++          :placeholder="t('namePlaceholder')"
++          class="w-100 min-w-0"
++          :aria-label="t('nameAria')"
++        />
++        <Button type="submit" size="small" :label="t('addBtn')" :loading="adding" class="holiday-add-btn">
++          <template #icon><i class="bi bi-plus-lg me-1" aria-hidden="true"></i></template>
++        </Button>
++      </form>
++
++      <!-- รายการวันหยุดพิเศษ (2 คอลัมน์บนจอกว้าง / 1 คอลัมน์บนจอแคบ) -->
++      <div v-if="localizedHolidays.length" class="holiday-list-grid">
++        <div
++          v-for="item in localizedHolidays"
++          :key="item.id"
++          class="holiday-item d-flex align-items-center justify-content-between gap-2 rounded-3 px-3 py-2 min-w-0"
++        >
+           <div class="d-flex align-items-center gap-2 gap-sm-3 min-w-0">
+             <div class="holiday-date-box d-flex flex-column align-items-center justify-content-center rounded-2 flex-shrink-0">
+               <span class="holiday-day fw-bold lh-1">{{ item.badge.day }}</span>
+@@ -105,11 +145,11 @@ const localizedHolidays = computed(() =>
+           </Button>
+         </div>
+       </div>
+-    </div>
+ 
+-    <div v-else class="holiday-empty rounded-3 text-center py-3 px-2">
+-      {{ t('emptyState') }}
+-    </div>
++      <div v-else class="holiday-empty rounded-3 text-center py-3 px-2">
++        {{ t('emptyState') }}
++      </div>
++    </template>
+   </section>
+ </template>
+ 
+@@ -119,6 +159,12 @@ const localizedHolidays = computed(() =>
+   background: var(--cz-bg, #ffffff);
+ }
+ 
++.holidays-card {
++  container-type: inline-size;
++  container-name: holidays-card;
++  padding: 1rem;
++}
++
+ .settings-card-title {
+   color: var(--cz-text, #0f172a);
+   font-size: 0.95rem;
+@@ -129,20 +175,59 @@ const localizedHolidays = computed(() =>
+   font-size: 0.76rem;
+ }
+ 
+-.holiday-date-picker {
+-  width: 100%;
++.holiday-add-form {
++  display: grid;
++  grid-template-columns: minmax(0, 1fr);
++  gap: 0.5rem;
+ }
+ 
+-@media (min-width: 768px) {
+-  .holiday-date-picker {
+-    width: 11rem;
+-  }
++.holiday-list-grid {
++  display: grid;
++  grid-template-columns: minmax(0, 1fr);
++  gap: 0.5rem;
+ }
+ 
+ .holiday-add-btn.p-button {
+   min-height: 2.375rem;
+   padding-inline: 1rem;
+   white-space: nowrap;
++  width: 100%;
++}
++
++.holiday-add-btn-skeleton {
++  width: 100% !important;
++}
++
++.holiday-item-skeleton {
++  border: 1px solid var(--cz-border, #e2e8f0);
++  background: var(--cz-bg-subtle, #f8fafc);
++}
++
++@container holidays-card (min-width: 480px) {
++  .holidays-card {
++    padding: 1.25rem 1.5rem;
++  }
++}
++
++@container holidays-card (min-width: 540px) {
++  .holiday-list-grid {
++    grid-template-columns: repeat(2, minmax(0, 1fr));
++  }
++}
++
++@container holidays-card (min-width: 560px) {
++  .holiday-add-form {
++    grid-template-columns: 10.5rem minmax(0, 1fr) auto;
++    align-items: center;
++  }
++
++  .holiday-add-btn.p-button {
++    width: auto;
++  }
++
++  .holiday-add-btn-skeleton {
++    width: 9.5rem !important;
++  }
+ }
+ 
+ .holiday-item {
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-settings/ActingManagerCard.vue</code> [MOD] (+320 / -171)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-settings/ActingManagerCard.vue b/src/examples/customize/interpreter-settings/ActingManagerCard.vue
+index c0212bd..867f4ae 100644
+--- a/src/examples/customize/interpreter-settings/ActingManagerCard.vue
++++ b/src/examples/customize/interpreter-settings/ActingManagerCard.vue
+@@ -5,6 +5,7 @@ import Button from 'primevue/button'
+ import DatePicker from 'primevue/datepicker'
+ import InputText from 'primevue/inputtext'
+ import Select from 'primevue/select'
++import Skeleton from 'primevue/skeleton'
+ import Tag from 'primevue/tag'
+ import { createTranslator, customizeLocale, overlayThemeClass } from '../shared/customizeLocale.js'
+ import { formatShortDateRange, resolveLocalizedText } from './settingsSeedData.js'
+@@ -22,6 +23,8 @@ const props = defineProps({
+   durationDays: { type: Number, default: 0 },
+   /** กำลังบันทึกหรือยกเลิกการมอบหมาย (แสดง loading บนปุ่ม) */
+   saving: { type: Boolean, default: false },
++  /** แสดง Skeleton ระหว่างรอโหลดข้อมูล */
++  loading: { type: Boolean, default: false },
+ })
+ 
+ const staffId = defineModel('staffId', { type: String, default: '' })
+@@ -53,185 +56,241 @@ const selectedStaffOption = computed(() =>
+ </script>
+ 
+ <template>
+-  <section class="settings-card bg-white border rounded-3 overflow-hidden" :aria-label="t('heading')">
+-    <div class="p-3 p-sm-4 d-flex flex-column gap-3">
+-      <!-- หัวข้อการ์ด -->
+-      <div class="d-flex align-items-start align-items-sm-center justify-content-between flex-wrap flex-lg-nowrap gap-2">
+-        <div class="min-w-0">
+-          <h3 class="settings-card-title fw-bold mb-1">{{ t('heading') }}</h3>
+-          <p class="settings-card-sub mb-0">{{ t('subtitle') }}</p>
++  <section class="settings-card acting-card bg-white border rounded-3 overflow-hidden" :aria-label="t('heading')" :aria-busy="loading">
++    <template v-if="loading">
++      <div class="acting-card-body d-flex flex-column gap-3">
++        <div class="d-flex align-items-start justify-content-between flex-wrap gap-2">
++          <div class="acting-header-copy d-flex flex-column gap-2 min-w-0">
++            <Skeleton width="11.5rem" height="1.15rem" border-radius="0.4rem" />
++            <Skeleton width="min(26rem, 92%)" height="0.82rem" border-radius="0.35rem" />
++          </div>
++          <Skeleton width="9rem" height="1.55rem" border-radius="999px" />
+         </div>
+-        <Tag
+-          :value="activeDelegation ? t('activeCountBadge') : t('noneActiveBadge')"
+-          class="status-pill flex-shrink-0"
+-          :data-tone="activeDelegation ? 'available' : 'neutral'"
+-        />
+-      </div>
+ 
+-      <!-- แถบสถานะผู้จัดการชั่วคราวที่กำลังมีผล -->
+-      <div
+-        v-if="activeDelegation && activeStaff"
+-        class="active-delegation-banner rounded-3 px-3 py-3 d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between gap-3"
+-      >
+-        <div class="d-flex align-items-center gap-3 min-w-0">
+-          <Avatar
+-            :label="activeStaff.initials"
+-            shape="circle"
+-            class="staff-avatar flex-shrink-0"
+-            :style="{
+-              width: '2.5rem',
+-              height: '2.5rem',
+-              fontSize: '0.78rem',
+-              '--avatar-fill': activeStaff.color,
+-              '--avatar-text': activeStaff.textColor,
+-              '--avatar-ring': activeStaff.ring,
+-            }"
+-            aria-hidden="true"
+-          />
+-          <div class="min-w-0">
+-            <div class="d-flex align-items-center flex-wrap gap-2">
+-              <span class="active-person-name fw-bold">{{ activeStaff.name }}</span>
+-              <Tag :value="t('actingRoleTag')" class="status-pill status-pill-xs" data-tone="primary" data-dot="false" />
+-              <Tag :value="t('activeNowTag')" class="status-pill status-pill-xs" data-tone="available" />
+-            </div>
+-            <div class="active-person-meta mt-1">
+-              {{ t('activeDateSummary', { range: activeRangeText, days: activeDays }) }}
+-            </div>
+-            <div v-if="activeNoteText" class="active-person-note mt-1">
+-              {{ t('notePrefix', { note: activeNoteText }) }}
++        <div class="active-delegation-banner active-delegation-skeleton rounded-3 p-3">
++          <div class="d-flex align-items-center gap-3 flex-grow-1 min-w-0">
++            <Skeleton shape="circle" size="2.5rem" class="flex-shrink-0" />
++            <div class="d-flex flex-column gap-2 flex-grow-1 min-w-0">
++              <Skeleton width="min(14rem, 75%)" height="0.95rem" border-radius="0.35rem" />
++              <Skeleton width="min(18rem, 90%)" height="0.78rem" border-radius="0.35rem" />
+             </div>
+           </div>
++          <Skeleton width="8.5rem" height="2.125rem" border-radius="0.5rem" class="revoke-skeleton flex-shrink-0" />
+         </div>
+ 
+-        <Button
+-          type="button"
+-          size="small"
+-          :label="t('revokeBtn')"
+-          class="btn-outline-danger-soft revoke-btn flex-shrink-0"
+-          :loading="saving"
+-          @click="emit('revoke')"
+-        >
+-          <template #icon><i class="bi bi-x-circle me-1" aria-hidden="true"></i></template>
+-        </Button>
++        <div class="acting-form-grid">
++          <div class="acting-field-half d-flex flex-column gap-2">
++            <Skeleton width="8rem" height="0.8rem" border-radius="0.3rem" />
++            <Skeleton width="100%" height="2.375rem" border-radius="0.5rem" />
++          </div>
++          <div class="acting-field-half d-flex flex-column gap-2">
++            <Skeleton width="7rem" height="0.8rem" border-radius="0.3rem" />
++            <Skeleton width="100%" height="2.375rem" border-radius="0.5rem" />
++          </div>
++          <div class="acting-field-date d-flex flex-column gap-2">
++            <Skeleton width="5.5rem" height="0.8rem" border-radius="0.3rem" />
++            <Skeleton width="100%" height="2.375rem" border-radius="0.5rem" />
++          </div>
++          <div class="acting-field-date d-flex flex-column gap-2">
++            <Skeleton width="5.5rem" height="0.8rem" border-radius="0.3rem" />
++            <Skeleton width="100%" height="2.375rem" border-radius="0.5rem" />
++          </div>
++          <div class="acting-field-duration d-flex flex-column gap-2">
++            <Skeleton width="3.5rem" height="0.8rem" border-radius="0.3rem" />
++            <Skeleton width="100%" height="2.375rem" border-radius="0.5rem" />
++          </div>
++        </div>
+       </div>
+ 
+-      <!-- ฟอร์มกำหนดผู้จัดการชั่วคราว -->
+-      <div class="row g-3">
+-        <div class="col-12 col-md-6">
+-          <label class="form-label settings-field-label" for="acting-staff-select">{{ t('interpreterLabel') }} *</label>
+-          <Select
+-            v-model="staffId"
+-            input-id="acting-staff-select"
+-            :options="staffOptions"
+-            option-label="name"
+-            option-value="id"
+-            :placeholder="t('interpreterPlaceholder')"
+-            :overlay-class="overlayThemeClass()"
+-            class="w-100"
+-          >
+-            <template #value="{ placeholder }">
+-              <div v-if="selectedStaffOption" class="d-flex align-items-center gap-2 min-w-0">
+-                <Avatar
+-                  :label="selectedStaffOption.initials"
+-                  shape="circle"
+-                  class="staff-avatar"
+-                  :style="{
+-                    width: '1.45rem',
+-                    height: '1.45rem',
+-                    fontSize: '0.58rem',
+-                    '--avatar-fill': selectedStaffOption.color,
+-                    '--avatar-text': selectedStaffOption.textColor,
+-                  }"
+-                  aria-hidden="true"
+-                />
+-                <span class="text-truncate">{{ selectedStaffOption.name }} · {{ t('availableSuffix') }}</span>
+-              </div>
+-              <span v-else>{{ placeholder }}</span>
+-            </template>
+-            <template #option="{ option }">
+-              <div class="d-flex align-items-center gap-2">
+-                <Avatar
+-                  :label="option.initials"
+-                  shape="circle"
+-                  class="staff-avatar"
+-                  :style="{
+-                    width: '1.45rem',
+-                    height: '1.45rem',
+-                    fontSize: '0.58rem',
+-                    '--avatar-fill': option.color,
+-                    '--avatar-text': option.textColor,
+-                  }"
+-                  aria-hidden="true"
+-                />
+-                <span>{{ option.name }}</span>
+-              </div>
+-            </template>
+-          </Select>
++      <div class="settings-card-footer acting-card-footer border-top d-flex align-items-center justify-content-between flex-wrap gap-2">
++        <Skeleton width="min(20rem, 65%)" height="0.85rem" border-radius="0.35rem" />
++        <div class="acting-footer-actions d-flex align-items-center gap-2 ms-auto">
++          <Skeleton width="5rem" height="2.15rem" border-radius="0.5rem" />
++          <Skeleton width="8.5rem" height="2.15rem" border-radius="0.5rem" class="acting-save-btn" />
+         </div>
+-
+-        <div class="col-12 col-md-6">
+-          <label class="form-label settings-field-label" for="acting-note-input">{{ t('noteLabel') }}</label>
+-          <InputText
+-            id="acting-note-input"
+-            v-model="note"
+-            :placeholder="t('notePlaceholder')"
+-            class="w-100"
++      </div>
++    </template>
++
++    <template v-else>
++      <div class="acting-card-body d-flex flex-column gap-3">
++        <!-- หัวข้อการ์ด -->
++        <div class="d-flex align-items-start justify-content-between flex-wrap gap-2">
++          <div class="acting-header-copy min-w-0">
++            <h3 class="settings-card-title fw-bold mb-1">{{ t('heading') }}</h3>
++            <p class="settings-card-sub mb-0">{{ t('subtitle') }}</p>
++          </div>
++          <Tag
++            :value="activeDelegation ? t('activeCountBadge') : t('noneActiveBadge')"
++            class="status-pill flex-shrink-0"
++            :data-tone="activeDelegation ? 'available' : 'neutral'"
+           />
+         </div>
+ 
+-        <div class="col-12 col-sm-6 col-md-5">
+-          <label class="form-label settings-field-label" for="acting-start-date">{{ t('startDateLabel') }} *</label>
+-          <DatePicker
+-            v-model="startDate"
+-            input-id="acting-start-date"
+-            date-format="dd/mm/yy"
+-            show-icon
+-            icon-display="input"
+-            :panel-class="overlayThemeClass()"
+-            :placeholder="t('datePlaceholder')"
+-            class="w-100"
+-          />
+-        </div>
++        <!-- แถบสถานะผู้จัดการชั่วคราวที่กำลังมีผล -->
++        <div
++          v-if="activeDelegation && activeStaff"
++          class="active-delegation-banner rounded-3 p-3"
++        >
++          <div class="d-flex align-items-start gap-3 min-w-0">
++            <Avatar
++              :label="activeStaff.initials"
++              shape="circle"
++              class="staff-avatar flex-shrink-0"
++              :style="{
++                width: '2.5rem',
++                height: '2.5rem',
++                fontSize: '0.78rem',
++                '--avatar-fill': activeStaff.color,
++                '--avatar-text': activeStaff.textColor,
++                '--avatar-ring': activeStaff.ring,
++              }"
++              aria-hidden="true"
++            />
++            <div class="min-w-0">
++              <div class="d-flex align-items-center flex-wrap gap-2">
++                <span class="active-person-name fw-bold">{{ activeStaff.name }}</span>
++                <Tag :value="t('actingRoleTag')" class="status-pill status-pill-xs" data-tone="primary" data-dot="false" />
++                <Tag :value="t('activeNowTag')" class="status-pill status-pill-xs" data-tone="available" />
++              </div>
++              <div class="active-person-meta mt-1">
++                {{ t('activeDateSummary', { range: activeRangeText, days: activeDays }) }}
++              </div>
++              <div v-if="activeNoteText" class="active-person-note mt-1">
++                {{ t('notePrefix', { note: activeNoteText }) }}
++              </div>
++            </div>
++          </div>
+ 
+-        <div class="col-12 col-sm-6 col-md-5">
+-          <label class="form-label settings-field-label" for="acting-end-date">{{ t('endDateLabel') }} *</label>
+-          <DatePicker
+-            v-model="endDate"
+-            input-id="acting-end-date"
+-            date-format="dd/mm/yy"
+-            show-icon
+-            icon-display="input"
+-            :min-date="startDate || undefined"
+-            :panel-class="overlayThemeClass()"
+-            :placeholder="t('datePlaceholder')"
+-            class="w-100"
+-          />
++          <Button
++            type="button"
++            size="small"
++            :label="t('revokeBtn')"
++            class="btn-outline-danger-soft revoke-btn flex-shrink-0"
++            :loading="saving"
++            @click="emit('revoke')"
++          >
++            <template #icon><i class="bi bi-x-circle me-1" aria-hidden="true"></i></template>
++          </Button>
+         </div>
+ 
+-        <div class="col-12 col-md-2">
+-          <span class="form-label settings-field-label d-block">{{ t('durationLabel') }}</span>
+-          <div
+-            class="duration-readout w-100 rounded-2 d-flex align-items-center justify-content-center gap-1 px-2"
+-            :class="durationDays > 0 ? 'has-value' : 'is-empty'"
+-            role="status"
+-            aria-live="polite"
+-          >
+-            <i v-if="durationDays > 0" class="bi bi-calendar-range duration-icon" aria-hidden="true"></i>
+-            <span>{{ durationDays > 0 ? t('durationDays', { days: durationDays }) : t('durationInvalid') }}</span>
++        <!-- ฟอร์มกำหนดผู้จัดการชั่วคราว -->
++        <div class="acting-form-grid">
++          <div class="acting-field-half min-w-0">
++            <label class="form-label settings-field-label" for="acting-staff-select">{{ t('interpreterLabel') }} *</label>
++            <Select
++              v-model="staffId"
++              input-id="acting-staff-select"
++              :options="staffOptions"
++              option-label="name"
++              option-value="id"
++              :placeholder="t('interpreterPlaceholder')"
++              :overlay-class="overlayThemeClass()"
++              class="w-100"
++            >
++              <template #value="{ placeholder }">
++                <div v-if="selectedStaffOption" class="d-flex align-items-center gap-2 min-w-0">
++                  <Avatar
++                    :label="selectedStaffOption.initials"
++                    shape="circle"
++                    class="staff-avatar"
++                    :style="{
++                      width: '1.45rem',
++                      height: '1.45rem',
++                      fontSize: '0.58rem',
++                      '--avatar-fill': selectedStaffOption.color,
++                      '--avatar-text': selectedStaffOption.textColor,
++                    }"
++                    aria-hidden="true"
++                  />
++                  <span class="text-truncate">{{ selectedStaffOption.name }} · {{ t('availableSuffix') }}</span>
++                </div>
++                <span v-else>{{ placeholder }}</span>
++              </template>
++              <template #option="{ option }">
++                <div class="d-flex align-items-center gap-2">
++                  <Avatar
++                    :label="option.initials"
++                    shape="circle"
++                    class="staff-avatar"
++                    :style="{
++                      width: '1.45rem',
++                      height: '1.45rem',
++                      fontSize: '0.58rem',
++                      '--avatar-fill': option.color,
++                      '--avatar-text': option.textColor,
++                    }"
++                    aria-hidden="true"
++                  />
++                  <span>{{ option.name }}</span>
++                </div>
++              </template>
++            </Select>
++          </div>
++
++          <div class="acting-field-half min-w-0">
++            <label class="form-label settings-field-label" for="acting-note-input">{{ t('noteLabel') }}</label>
++            <InputText
++              id="acting-note-input"
++              v-model="note"
++              :placeholder="t('notePlaceholder')"
++              class="w-100"
++            />
++          </div>
++
++          <div class="acting-field-date min-w-0">
++            <label class="form-label settings-field-label" for="acting-start-date">{{ t('startDateLabel') }} *</label>
++            <DatePicker
++              v-model="startDate"
++              input-id="acting-start-date"
++              date-format="dd/mm/yy"
++              show-icon
++              icon-display="input"
++              :panel-class="overlayThemeClass()"
++              :placeholder="t('datePlaceholder')"
++              class="w-100"
++            />
++          </div>
++
++          <div class="acting-field-date min-w-0">
++            <label class="form-label settings-field-label" for="acting-end-date">{{ t('endDateLabel') }} *</label>
++            <DatePicker
++              v-model="endDate"
++              input-id="acting-end-date"
++              date-format="dd/mm/yy"
++              show-icon
++              icon-display="input"
++              :min-date="startDate || undefined"
++              :panel-class="overlayThemeClass()"
++              :placeholder="t('datePlaceholder')"
++              class="w-100"
++            />
++          </div>
++
++          <div class="acting-field-duration min-w-0">
++            <span class="form-label settings-field-label d-block">{{ t('durationLabel') }}</span>
++            <div
++              class="duration-readout w-100 rounded-2 d-flex align-items-center justify-content-center gap-1 px-2 text-nowrap"
++              :class="durationDays > 0 ? 'has-value' : 'is-empty'"
++              role="status"
++              aria-live="polite"
++            >
++              <i v-if="durationDays > 0" class="bi bi-calendar-range duration-icon" aria-hidden="true"></i>
++              <span>{{ durationDays > 0 ? t('durationDays', { days: durationDays }) : t('durationInvalid') }}</span>
++            </div>
+           </div>
+         </div>
+       </div>
+-    </div>
+-
+-    <div class="settings-card-footer border-top px-3 px-sm-4 py-3 d-flex align-items-center justify-content-between flex-wrap flex-lg-nowrap gap-2">
+-      <span class="settings-footer-note min-w-0">{{ t('footerNote') }}</span>
+-      <div class="d-flex align-items-center gap-2 flex-shrink-0">
+-        <Button type="button" size="small" :label="t('clearBtn')" class="btn-plain" @click="emit('reset')" />
+-        <Button type="button" size="small" :label="t('saveBtn')" :loading="saving" @click="emit('save')">
+-          <template #icon><i class="bi bi-check2 me-1" aria-hidden="true"></i></template>
+-        </Button>
++
++      <div class="settings-card-footer acting-card-footer border-top d-flex align-items-center justify-content-between flex-wrap gap-2">
++        <span class="settings-footer-note acting-footer-note min-w-0">{{ t('footerNote') }}</span>
++        <div class="acting-footer-actions d-flex align-items-center gap-2 flex-shrink-0 ms-auto">
++          <Button type="button" size="small" :label="t('clearBtn')" class="btn-plain" @click="emit('reset')" />
++          <Button type="button" size="small" :label="t('saveBtn')" class="acting-save-btn" :loading="saving" @click="emit('save')">
++            <template #icon><i class="bi bi-check2 me-1" aria-hidden="true"></i></template>
++          </Button>
++        </div>
+       </div>
+-    </div>
++    </template>
+   </section>
+ </template>
+ 
+@@ -241,6 +300,107 @@ const selectedStaffOption = computed(() =>
+   background: var(--cz-bg, #ffffff);
+ }
+ 
++.acting-card {
++  container-type: inline-size;
++  container-name: acting-card;
++}
++
++.acting-card-body {
++  padding: 1rem;
++}
++
++.acting-header-copy,
++.acting-footer-note {
++  flex: 1 1 15rem;
++}
++
++.acting-card-footer {
++  padding: 0.85rem 1rem;
++}
++
++.active-delegation-banner {
++  display: flex;
++  flex-direction: column;
++  align-items: stretch;
++  gap: 0.75rem;
++  border: 1px solid #c7d2fe;
++  background: #f5f7ff;
++}
++
++.active-delegation-skeleton {
++  border-color: var(--cz-border, #e2e8f0);
++  background: var(--cz-bg-subtle, #f8fafc);
++}
++
++.revoke-skeleton {
++  width: 100% !important;
++}
++
++.acting-form-grid {
++  display: grid;
++  grid-template-columns: minmax(0, 1fr);
++  gap: 0.85rem;
++}
++
++.revoke-btn.p-button {
++  min-height: 2.125rem;
++  padding-inline: 0.85rem;
++  width: 100%;
++  box-shadow: 0 1px 2px rgb(15 23 42 / 0.04);
++}
++
++@container acting-card (min-width: 480px) {
++  .acting-card-body {
++    padding: 1.25rem 1.5rem;
++  }
++
++  .acting-card-footer {
++    padding: 0.9rem 1.5rem;
++  }
++}
++
++@container acting-card (min-width: 540px) {
++  .active-delegation-banner {
++    flex-direction: row;
++    align-items: center;
++    justify-content: space-between;
++  }
++
++  .revoke-btn.p-button {
++    width: auto;
++  }
++
++  .revoke-skeleton {
++    width: 8.5rem !important;
++  }
++
++  .acting-form-grid {
++    grid-template-columns: repeat(12, minmax(0, 1fr));
++  }
++
++  .acting-field-half {
++    grid-column: span 6;
++  }
++
++  .acting-field-date {
++    grid-column: span 5;
++  }
++
++  .acting-field-duration {
++    grid-column: span 2;
++  }
++}
++
++@container acting-card (max-width: 460px) {
++  .acting-footer-actions {
++    width: 100%;
++  }
++
++  .acting-save-btn {
++    flex: 1 1 auto;
++  }
++}
++
+ .settings-card-title {
+   color: var(--cz-text, #0f172a);
+   font-size: 0.95rem;
+@@ -264,11 +424,6 @@ const selectedStaffOption = computed(() =>
+   border-top-color: var(--cz-border, #e2e8f0) !important;
+ }
+ 
+-.active-delegation-banner {
+-  border: 1px solid #c7d2fe;
+-  background: #f5f7ff;
+-}
+-
+ .active-person-name {
+   color: var(--cz-text, #0f172a);
+   font-size: 0.85rem;
+@@ -285,12 +440,6 @@ const selectedStaffOption = computed(() =>
+   font-size: 0.72rem;
+ }
+ 
+-.revoke-btn.p-button {
+-  min-height: 2.125rem;
+-  padding-inline: 0.85rem;
+-  box-shadow: 0 1px 2px rgb(15 23 42 / 0.04);
+-}
+-
+ .duration-readout {
+   min-height: 2.375rem;
+   border: 1px dashed var(--cz-border-strong, #cbd5e1);
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-settings/ProfileSettingsCard.vue</code> [MOD] (+218 / -88)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-settings/ProfileSettingsCard.vue b/src/examples/customize/interpreter-settings/ProfileSettingsCard.vue
+index 03dc351..5453724 100644
+--- a/src/examples/customize/interpreter-settings/ProfileSettingsCard.vue
++++ b/src/examples/customize/interpreter-settings/ProfileSettingsCard.vue
+@@ -2,6 +2,7 @@
+ import { computed, ref } from 'vue'
+ import Button from 'primevue/button'
+ import InputText from 'primevue/inputtext'
++import Skeleton from 'primevue/skeleton'
+ import Tag from 'primevue/tag'
+ import { createTranslator, customizeLocale } from '../shared/customizeLocale.js'
+ import { extractInitials, resolveLocalizedText } from './settingsSeedData.js'
+@@ -15,6 +16,8 @@ const props = defineProps({
+   updatedLabel: { type: String, required: true },
+   /** กำลังบันทึกโปรไฟล์ (แสดง loading บนปุ่มบันทึก) */
+   saving: { type: Boolean, default: false },
++  /** แสดง Skeleton ระหว่างรอโหลดข้อมูล */
++  loading: { type: Boolean, default: false },
+ })
+ 
+ const displayName = defineModel('displayName', { type: String, default: '' })
+@@ -48,111 +51,158 @@ function handleFileChange(event) {
+ </script>
+ 
+ <template>
+-  <section class="settings-card profile-card bg-white border rounded-3 overflow-hidden d-flex flex-column justify-content-between h-100" :aria-label="t('heading')">
+-    <div class="p-3 p-sm-4 d-flex flex-column gap-3">
+-      <!-- หัวข้อการ์ด -->
+-      <div class="d-flex align-items-start justify-content-between gap-2 pb-3 border-bottom">
+-        <div class="min-w-0">
+-          <h3 class="settings-card-title fw-bold mb-1">{{ t('heading') }}</h3>
+-          <p class="settings-card-sub mb-0">{{ t('subtitle') }}</p>
++  <section class="settings-card profile-card bg-white border rounded-3 overflow-hidden d-flex flex-column justify-content-between h-100" :aria-label="t('heading')" :aria-busy="loading">
++    <template v-if="loading">
++      <div class="profile-card-body d-flex flex-column gap-3">
++        <div class="d-flex align-items-start justify-content-between flex-wrap gap-2 pb-3 border-bottom">
++          <div class="d-flex flex-column gap-2 flex-grow-1 min-w-0">
++            <Skeleton width="8.5rem" height="1.15rem" border-radius="0.4rem" />
++            <Skeleton width="min(14rem, 90%)" height="0.8rem" border-radius="0.35rem" />
++          </div>
++          <Skeleton width="5.5rem" height="1.5rem" border-radius="999px" />
+         </div>
+-        <Tag :value="t('primaryRoleBadge')" class="status-pill" data-tone="primary" data-dot="false" />
+-      </div>
+ 
+-      <!-- กล่องรูปโปรไฟล์ -->
+-      <div class="profile-photo-box rounded-3 p-3 d-flex flex-column align-items-center text-center gap-3">
+-        <div class="avatar-preview-wrap position-relative">
+-          <div class="avatar-preview-circle rounded-circle d-flex align-items-center justify-content-center fw-bold overflow-hidden">
+-            <img v-if="photoUrl" :src="photoUrl" :alt="displayName" class="w-100 h-100 object-fit-cover" />
+-            <span v-else>{{ initials }}</span>
++        <div class="profile-content-grid">
++          <div class="profile-photo-box rounded-3 p-3 d-flex flex-column align-items-center justify-content-center text-center gap-3">
++            <Skeleton shape="circle" size="6.25rem" />
++            <div class="d-flex flex-column align-items-center gap-2 w-100">
++              <Skeleton width="5.5rem" height="0.95rem" border-radius="0.35rem" />
++              <Skeleton width="10rem" height="0.75rem" border-radius="0.35rem" />
++            </div>
++            <div class="d-flex align-items-center justify-content-center flex-wrap gap-2">
++              <Skeleton width="7.5rem" height="2rem" border-radius="0.5rem" />
++              <Skeleton width="5.5rem" height="2rem" border-radius="0.5rem" />
++            </div>
+           </div>
+-          <button
+-            type="button"
+-            class="avatar-camera-btn rounded-circle d-inline-flex align-items-center justify-content-center"
+-            :aria-label="t('uploadBtn')"
+-            @click="triggerFileDialog"
+-          >
+-            <i class="bi bi-camera-fill" aria-hidden="true"></i>
+-          </button>
+-        </div>
+ 
+-        <div>
+-          <div class="profile-photo-title fw-bold">{{ t('photoHeading') }}</div>
+-          <div class="profile-photo-hint mt-1">{{ t('photoHint') }}</div>
++          <div class="d-flex flex-column gap-3 min-w-0">
++            <div v-for="n in 3" :key="n" class="d-flex flex-column gap-2">
++              <Skeleton width="6.5rem" height="0.8rem" border-radius="0.3rem" />
++              <Skeleton width="100%" height="2.375rem" border-radius="0.5rem" />
++            </div>
++          </div>
+         </div>
++      </div>
+ 
+-        <input
+-          ref="fileInputRef"
+-          type="file"
+-          accept="image/png,image/jpeg,image/webp"
+-          class="d-none"
+-          @change="handleFileChange"
+-        />
+-
+-        <div class="d-flex align-items-center justify-content-center flex-wrap gap-2">
+-          <Button type="button" size="small" :label="t('uploadBtn')" class="btn-soft-primary" @click="triggerFileDialog">
+-            <template #icon><i class="bi bi-upload me-1" aria-hidden="true"></i></template>
+-          </Button>
+-          <Button
+-            type="button"
+-            size="small"
+-            :label="t('removePhotoBtn')"
+-            class="btn-outline-danger-soft"
+-            :disabled="!photoUrl"
+-            @click="emit('remove-photo')"
+-          >
+-            <template #icon><i class="bi bi-trash3 me-1" aria-hidden="true"></i></template>
+-          </Button>
++      <div class="settings-card-footer profile-card-footer border-top">
++        <div class="profile-footer-actions">
++          <Skeleton width="100%" height="2.375rem" border-radius="0.5rem" class="profile-save-btn profile-btn-skeleton" />
++          <Skeleton width="100%" height="2.375rem" border-radius="0.5rem" class="profile-cancel-btn profile-btn-skeleton" />
+         </div>
++        <Skeleton width="9.5rem" height="0.75rem" border-radius="0.35rem" class="mx-auto profile-updated-skeleton" />
+       </div>
++    </template>
+ 
+-      <!-- ฟอร์มชื่อที่จะแสดงผล อีเมล และบทบาท -->
+-      <div class="d-flex flex-column gap-3">
+-        <div>
+-          <label class="form-label settings-field-label" for="profile-display-name">{{ t('displayNameLabel') }} *</label>
+-          <InputText
+-            id="profile-display-name"
+-            v-model="displayName"
+-            :placeholder="t('displayNamePlaceholder')"
+-            class="w-100"
+-          />
+-          <div class="settings-field-helper mt-1">{{ t('displayNameHelper') }}</div>
++    <template v-else>
++      <div class="profile-card-body d-flex flex-column gap-3">
++        <!-- หัวข้อการ์ด -->
++        <div class="d-flex align-items-start justify-content-between flex-wrap gap-2 pb-3 border-bottom">
++          <div class="min-w-0">
++            <h3 class="settings-card-title fw-bold mb-1">{{ t('heading') }}</h3>
++            <p class="settings-card-sub mb-0">{{ t('subtitle') }}</p>
++          </div>
++          <Tag :value="t('primaryRoleBadge')" class="status-pill flex-shrink-0" data-tone="primary" data-dot="false" />
+         </div>
+ 
+-        <div>
+-          <label class="form-label settings-field-label" for="profile-email">{{ t('emailLabel') }}</label>
+-          <div id="profile-email" class="readonly-field rounded-3 d-flex align-items-center gap-2 px-3">
+-            <i class="bi bi-lock" aria-hidden="true"></i>
+-            <span class="text-truncate">{{ profile.email }}</span>
++        <div class="profile-content-grid">
++          <!-- กล่องรูปโปรไฟล์ -->
++          <div class="profile-photo-box rounded-3 p-3 d-flex flex-column align-items-center justify-content-center text-center gap-3">
++            <div class="avatar-preview-wrap position-relative">
++              <div class="avatar-preview-circle rounded-circle d-flex align-items-center justify-content-center fw-bold overflow-hidden">
++                <img v-if="photoUrl" :src="photoUrl" :alt="displayName" class="w-100 h-100 object-fit-cover" />
++                <span v-else>{{ initials }}</span>
++              </div>
++              <button
++                type="button"
++                class="avatar-camera-btn rounded-circle d-inline-flex align-items-center justify-content-center"
++                :aria-label="t('uploadBtn')"
++                @click="triggerFileDialog"
++              >
++                <i class="bi bi-camera-fill" aria-hidden="true"></i>
++              </button>
++            </div>
++
++            <div>
++              <div class="profile-photo-title fw-bold">{{ t('photoHeading') }}</div>
++              <div class="profile-photo-hint mt-1">{{ t('photoHint') }}</div>
++            </div>
++
++            <input
++              ref="fileInputRef"
++              type="file"
++              accept="image/png,image/jpeg,image/webp"
++              class="d-none"
++              @change="handleFileChange"
++            />
++
++            <div class="d-flex align-items-center justify-content-center flex-wrap gap-2">
++              <Button type="button" size="small" :label="t('uploadBtn')" class="btn-soft-primary" @click="triggerFileDialog">
++                <template #icon><i class="bi bi-upload me-1" aria-hidden="true"></i></template>
++              </Button>
++              <Button
++                type="button"
++                size="small"
++                :label="t('removePhotoBtn')"
++                class="btn-outline-danger-soft"
++                :disabled="!photoUrl"
++                @click="emit('remove-photo')"
++              >
++                <template #icon><i class="bi bi-trash3 me-1" aria-hidden="true"></i></template>
++              </Button>
++            </div>
+           </div>
+-        </div>
+ 
+-        <div>
+-          <label class="form-label settings-field-label" for="profile-role">{{ t('roleLabel') }}</label>
+-          <div id="profile-role" class="readonly-field rounded-3 d-flex align-items-center gap-2 px-3">
+-            <i class="bi bi-lock" aria-hidden="true"></i>
+-            <span class="text-truncate">{{ roleText }}</span>
++          <!-- ฟอร์มชื่อที่จะแสดงผล อีเมล และบทบาท -->
++          <div class="d-flex flex-column gap-3 min-w-0">
++            <div>
++              <label class="form-label settings-field-label" for="profile-display-name">{{ t('displayNameLabel') }} *</label>
++              <InputText
++                id="profile-display-name"
++                v-model="displayName"
++                :placeholder="t('displayNamePlaceholder')"
++                class="w-100"
++              />
++              <div class="settings-field-helper mt-1">{{ t('displayNameHelper') }}</div>
++            </div>
++
++            <div>
++              <label class="form-label settings-field-label" for="profile-email">{{ t('emailLabel') }}</label>
++              <div id="profile-email" class="readonly-field rounded-3 d-flex align-items-center gap-2 px-3">
++                <i class="bi bi-lock flex-shrink-0" aria-hidden="true"></i>
++                <span class="text-truncate">{{ profile.email }}</span>
++              </div>
++            </div>
++
++            <div>
++              <label class="form-label settings-field-label" for="profile-role">{{ t('roleLabel') }}</label>
++              <div id="profile-role" class="readonly-field rounded-3 d-flex align-items-center gap-2 px-3">
++                <i class="bi bi-lock flex-shrink-0" aria-hidden="true"></i>
++                <span class="text-truncate">{{ roleText }}</span>
++              </div>
++            </div>
+           </div>
+         </div>
+       </div>
+-    </div>
+-
+-    <!-- ปุ่มบันทึกและยกเลิกเต็มความกว้าง (สไตล์ Inspector Card) -->
+-    <div class="settings-card-footer border-top p-3 p-sm-4 d-flex flex-column gap-2">
+-      <Button type="button" :label="t('saveBtn')" class="w-100" :loading="saving" @click="emit('save')">
+-        <template #icon><i class="bi bi-check2 me-1" aria-hidden="true"></i></template>
+-      </Button>
+-      <Button
+-        type="button"
+-        :label="t('cancelBtn')"
+-        class="btn-plain w-100"
+-        :disabled="!dirty"
+-        @click="emit('cancel')"
+-      />
+-      <div class="profile-updated-note text-center mt-1">
+-        {{ t('updatedPrefix', { time: updatedLabel }) }}
++
++      <!-- ปุ่มบันทึกและยกเลิก (สไตล์ Inspector Card บนคอลัมน์แคบ / แถวแนวนอนบนการ์ดเต็มความกว้าง) -->
++      <div class="settings-card-footer profile-card-footer border-top">
++        <div class="profile-footer-actions">
++          <Button type="button" :label="t('saveBtn')" class="profile-save-btn" :loading="saving" @click="emit('save')">
++            <template #icon><i class="bi bi-check2 me-1" aria-hidden="true"></i></template>
++          </Button>
++          <Button
++            type="button"
++            :label="t('cancelBtn')"
++            class="btn-plain profile-cancel-btn"
++            :disabled="!dirty"
++            @click="emit('cancel')"
++          />
++        </div>
++        <div class="profile-updated-note">
++          {{ t('updatedPrefix', { time: updatedLabel }) }}
++        </div>
+       </div>
+-    </div>
++    </template>
+   </section>
+ </template>
+ 
+@@ -162,6 +212,85 @@ function handleFileChange(event) {
+   background: var(--cz-bg, #ffffff);
+ }
+ 
++.profile-card {
++  container-type: inline-size;
++  container-name: profile-card;
++}
++
++.profile-card-body {
++  padding: 1rem;
++}
++
++.profile-content-grid {
++  display: grid;
++  grid-template-columns: minmax(0, 1fr);
++  gap: 1rem;
++}
++
++.profile-card-footer {
++  display: flex;
++  flex-direction: column;
++  gap: 0.5rem;
++  padding: 1rem;
++}
++
++.profile-footer-actions {
++  display: flex;
++  flex-direction: column;
++  gap: 0.5rem;
++}
++
++.profile-save-btn,
++.profile-cancel-btn {
++  width: 100%;
++}
++
++@container profile-card (min-width: 480px) {
++  .profile-card-body {
++    padding: 1.25rem 1.5rem;
++  }
++
++  .profile-card-footer {
++    padding: 1rem 1.5rem;
++  }
++}
++
++/* เมื่อการ์ดโปรไฟล์ขยายเต็มหน้าบน Tablet/จอกลาง จัดรูปโปรไฟล์กับฟอร์มอยู่คู่กันอย่างสมดุล */
++@container profile-card (min-width: 580px) {
++  .profile-content-grid {
++    grid-template-columns: 15.5rem minmax(0, 1fr);
++    align-items: stretch;
++  }
++
++  .profile-card-footer {
++    flex-direction: row-reverse;
++    align-items: center;
++    justify-content: space-between;
++  }
++
++  .profile-footer-actions {
++    flex-direction: row-reverse;
++    align-items: center;
++  }
++
++  .profile-save-btn,
++  .profile-cancel-btn {
++    width: auto;
++  }
++
++  .profile-btn-skeleton {
++    width: 7.5rem !important;
++  }
++
++  .profile-updated-note {
++    text-align: left;
++  }
++
++  .profile-updated-skeleton {
++    margin-inline: 0 !important;
++  }
++}
++
+ .settings-card-title {
+   color: var(--cz-text, #0f172a);
+   font-size: 0.95rem;
+@@ -238,6 +367,7 @@ function handleFileChange(event) {
+ .profile-updated-note {
+   color: var(--cz-text-subtle, #94a3b8);
+   font-size: 0.7rem;
++  text-align: center;
+ }
+ 
+ :global(.customize-dark .avatar-camera-btn) {
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-settings/useInterpreterSettings.js</code> [MOD] (+23 / -0)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-settings/useInterpreterSettings.js b/src/examples/customize/interpreter-settings/useInterpreterSettings.js
+index 48d2a4c..0637cb1 100644
+--- a/src/examples/customize/interpreter-settings/useInterpreterSettings.js
++++ b/src/examples/customize/interpreter-settings/useInterpreterSettings.js
+@@ -322,6 +322,28 @@ export function useInterpreterSettings(options = {}) {
+     return true
+   }
+ 
++  /**
++   * ซิงก์ค่าตั้งต้นใหม่หลังโหลดข้อมูลจาก API เสร็จ (ใช้เมื่อสลับ prop loading จาก true → false)
++   */
++  function hydrate(next = {}) {
++    const lunchId = next.initialLunchSlotId ?? defaultLunchSlotId
++    savedLunchSlotId.value = lunchId
++    selectedLunchSlotId.value = lunchId
++
++    const nextHolidays = next.initialHolidays ?? defaultSpecialHolidays
++    holidays.value = nextHolidays.map(item => ({ ...item }))
++
++    const nextDelegation = next.initialDelegation === undefined ? defaultActiveDelegation : next.initialDelegation
++    activeDelegation.value = nextDelegation ? { ...nextDelegation } : null
++
++    const nextProfile = next.initialProfile ?? defaultManagerProfile
++    savedProfile.value = { ...nextProfile }
++    draftDisplayName.value = savedProfile.value.displayName
++    draftPhotoUrl.value = savedProfile.value.photoUrl || ''
++    draftPhotoFile.value = null
++    lastUpdatedAt.value = null
++  }
++
+   return {
+     staffOptions,
+     staffById,
+@@ -330,6 +352,7 @@ export function useInterpreterSettings(options = {}) {
+     noticeText,
+     clearNotice,
+     pending,
++    hydrate,
+     // Lunch Slot
+     savedLunchSlotId,
+     selectedLunchSlotId,
+```
+
+</details>
+
+<details>
+<summary><code>shared/tokens.css</code> [MOD] (+11 / -0)</summary>
+
+```diff
+diff --git a/src/examples/customize/shared/tokens.css b/src/examples/customize/shared/tokens.css
+index 7b934f0..4e1d94d 100644
+--- a/src/examples/customize/shared/tokens.css
++++ b/src/examples/customize/shared/tokens.css
+@@ -1007,6 +1007,17 @@
+   color: #bae6fd !important;
+ }
+ 
++/* PrimeVue Skeleton in light & dark mode */
++.p-skeleton {
++  background: #e2e8f0;
++}
++.customize-dark .p-skeleton {
++  background: #1e293b !important;
++}
++.customize-dark .p-skeleton::after {
++  background: linear-gradient(90deg, transparent, rgba(148, 163, 184, 0.16), transparent) !important;
++}
++
+ /* KPI icon badges & pills in dark mode */
+ .customize-dark .kpi-pill[data-kpi-tone='green'] { --pill-fill: #112d25; --pill-text: #6ee7b7; }
+ .customize-dark .kpi-pill[data-kpi-tone='neutral'] { --pill-fill: #1e293b; --pill-text: #cbd5e1; }
+```
+
+</details>
+
+</details>
 
 ## 2026-12-22: ปรับปรุง UI หน้า Settings (ช่องระยะเวลา, ปุ่มยกเลิก, ขนาดฟอนต์ input)
 
+Commit: `b9e495d..ac350a0` · รวม `+121 / -121` (9 ไฟล์)
+
 **ไฟล์ที่เปลี่ยน (9 ไฟล์)**
 
-- `interpreter-settings/InterpreterSettings.vue`
-- `interpreter-settings/ActingManagerCard.vue`
-- `interpreter-settings/SpecialHolidaysCard.vue`
-- `interpreter-settings/ProfileSettingsCard.vue`
-- `interpreter-settings/settingsSeedData.js`
-- `interpreter-settings/useInterpreterSettings.js`
-- `shared/locales/th.json`
-- `shared/locales/en.json`
-- `shared/locales/ja.json`
+- `interpreter-settings/InterpreterSettings.vue` (`+34 / -4`)
+- `interpreter-settings/ActingManagerCard.vue` (`+64 / -22`)
+- `interpreter-settings/SpecialHolidaysCard.vue` (`+2 / -1`)
+- `interpreter-settings/ProfileSettingsCard.vue` (`+8 / -54`)
+- `interpreter-settings/settingsSeedData.js` (`+0 / -11`)
+- `interpreter-settings/useInterpreterSettings.js` (`+0 / -13`)
+- `shared/locales/th.json` (`+5 / -6`)
+- `shared/locales/en.json` (`+4 / -5`)
+- `shared/locales/ja.json` (`+4 / -5`)
 
 **มีอะไรใหม่**
 
-- เปลี่ยนช่อง "ระบุช่วงวันที่" เป็นช่องแสดงผลแบบอ่านอย่างเดียว ("ระยะเวลา" / "ยังไม่ระบุ" / "5 วัน")
+- เปลี่ยนช่อง "ระบุช่วงวันที่" เป็นช่องแสดงผลแบบอ่านอย่างเดียว ("ระยะเวลา" / "ยังไม่ระบุ" / "5 วัน") ไม่ให้ดูเหมือนปุ่มกด
 - ปรับปุ่ม "ยกเลิกการมอบหมาย" และ "ลบรูปภาพ" เป็นแบบมีขอบชัดเจนไม่ลอย
-- ปรับขนาดฟอนต์ Input / Select / DatePicker ทั้งหน้าตั้งค่าเป็น `0.82rem` (~13px) สูง `38px`
+- ปรับขนาดฟอนต์ Input / Select / DatePicker ทั้งหน้าตั้งค่าเป็น 0.82rem (~13px) สูง 38px ให้สมดุลกับหัวข้อการ์ดและช่องอ่านอย่างเดียว
 - ตัดส่วนเลือกสีอวาตาร์เริ่มต้นออกจากการ์ดโปรไฟล์ (เหลืออัปโหลด/ลบรูปโปรไฟล์ และอักษรย่อพื้นสีเริ่มต้นเมื่อไม่มีรูป)
 
-**ต้องแก้ฝั่งเว็บ:** ไม่ต้องแก้โค้ดฝั่งเว็บ (ถ้าเพิ่งเริ่มก็อปครั้งแรก ให้ก็อปครบ 14 ไฟล์ตาม [pages/settings.md](pages/settings.md) ได้เลย)
+**ต้องแก้ฝั่งเว็บ:** ไม่ต้องแก้โค้ดฝั่งเว็บ (ถ้ายังไม่เคยก็อปหน้า Settings ให้ก็อปครบ 13 ไฟล์ได้เลย)
+
+<details>
+<summary>ดู Git Diff รายไฟล์ (+121 / -121 · 9 ไฟล์)</summary>
+
+<details>
+<summary><code>interpreter-settings/InterpreterSettings.vue</code> [MOD] (+34 / -4)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-settings/InterpreterSettings.vue b/src/examples/customize/interpreter-settings/InterpreterSettings.vue
+index 9208948..41313e6 100644
+--- a/src/examples/customize/interpreter-settings/InterpreterSettings.vue
++++ b/src/examples/customize/interpreter-settings/InterpreterSettings.vue
+@@ -86,9 +86,7 @@ const {
+   revokeDelegation,
+   savedProfile,
+   draftDisplayName,
+-  draftAvatarColorId,
+   draftPhotoUrl,
+-  activeSwatch,
+   isProfileDirty,
+   updatedLabel,
+   setProfilePhoto,
+@@ -164,10 +162,8 @@ const {
+       <div class="col-12 col-xl-4 min-w-0">
+         <ProfileSettingsCard
+           v-model:display-name="draftDisplayName"
+-          v-model:avatar-color-id="draftAvatarColorId"
+           v-model:photo-url="draftPhotoUrl"
+           :profile="savedProfile"
+-          :active-swatch="activeSwatch"
+           :dirty="isProfileDirty"
+           :updated-label="updatedLabel"
+           :saving="pending.profile"
+@@ -194,4 +190,38 @@ const {
+   max-width: 100%;
+   overflow-wrap: anywhere;
+ }
++
++/* ขนาดฟอนต์และความสูงมาตรฐานของ Input / Select / DatePicker ให้สมดุลกับหัวข้อและช่องอ่านอย่างเดียว */
++.interpreter-settings :deep(.p-inputtext),
++.interpreter-settings :deep(.p-select),
++.interpreter-settings :deep(.p-datepicker-input) {
++  border-radius: 0.5rem;
++  font-size: 0.82rem;
++}
++
++.interpreter-settings :deep(.p-inputtext:not(.p-select-label)),
++.interpreter-settings :deep(.p-select),
++.interpreter-settings :deep(.p-datepicker-input) {
++  min-height: 2.375rem;
++}
++
++.interpreter-settings :deep(.p-inputtext:not(.p-select-label)),
++.interpreter-settings :deep(.p-datepicker-input) {
++  padding-block: 0.42rem;
++}
++
++.interpreter-settings :deep(.p-select .p-select-label) {
++  display: flex;
++  align-items: center;
++  padding: 0.42rem 0.75rem;
++  font-size: 0.82rem;
++}
++
++.interpreter-settings :deep(.p-select .p-select-dropdown) {
++  width: 2.25rem;
++}
++
++.interpreter-settings :deep(.p-datepicker-input-icon-container) {
++  font-size: 0.8rem;
++}
+ </style>
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-settings/ActingManagerCard.vue</code> [MOD] (+64 / -22)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-settings/ActingManagerCard.vue b/src/examples/customize/interpreter-settings/ActingManagerCard.vue
+index e4361cc..c0212bd 100644
+--- a/src/examples/customize/interpreter-settings/ActingManagerCard.vue
++++ b/src/examples/customize/interpreter-settings/ActingManagerCard.vue
+@@ -71,7 +71,7 @@ const selectedStaffOption = computed(() =>
+       <!-- แถบสถานะผู้จัดการชั่วคราวที่กำลังมีผล -->
+       <div
+         v-if="activeDelegation && activeStaff"
+-        class="active-delegation-banner rounded-3 px-3 py-2 d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between gap-2"
++        class="active-delegation-banner rounded-3 px-3 py-3 d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between gap-3"
+       >
+         <div class="d-flex align-items-center gap-3 min-w-0">
+           <Avatar
+@@ -79,8 +79,8 @@ const selectedStaffOption = computed(() =>
+             shape="circle"
+             class="staff-avatar flex-shrink-0"
+             :style="{
+-              width: '2.4rem',
+-              height: '2.4rem',
++              width: '2.5rem',
++              height: '2.5rem',
+               fontSize: '0.78rem',
+               '--avatar-fill': activeStaff.color,
+               '--avatar-text': activeStaff.textColor,
+@@ -96,9 +96,9 @@ const selectedStaffOption = computed(() =>
+             </div>
+             <div class="active-person-meta mt-1">
+               {{ t('activeDateSummary', { range: activeRangeText, days: activeDays }) }}
+-              <template v-if="activeNoteText">
+-                · {{ t('notePrefix', { note: activeNoteText }) }}
+-              </template>
++            </div>
++            <div v-if="activeNoteText" class="active-person-note mt-1">
++              {{ t('notePrefix', { note: activeNoteText }) }}
+             </div>
+           </div>
+         </div>
+@@ -107,10 +107,12 @@ const selectedStaffOption = computed(() =>
+           type="button"
+           size="small"
+           :label="t('revokeBtn')"
+-          class="btn-soft-danger flex-shrink-0"
++          class="btn-outline-danger-soft revoke-btn flex-shrink-0"
+           :loading="saving"
+           @click="emit('revoke')"
+-        />
++        >
++          <template #icon><i class="bi bi-x-circle me-1" aria-hidden="true"></i></template>
++        </Button>
+       </div>
+ 
+       <!-- ฟอร์มกำหนดผู้จัดการชั่วคราว -->
+@@ -206,9 +208,16 @@ const selectedStaffOption = computed(() =>
+           />
+         </div>
+ 
+-        <div class="col-12 col-md-2 d-flex align-items-end">
+-          <div class="duration-pill w-100 rounded-3 d-flex align-items-center justify-content-center fw-semibold px-2">
+-            {{ durationDays > 0 ? t('durationDays', { days: durationDays }) : t('durationInvalid') }}
++        <div class="col-12 col-md-2">
++          <span class="form-label settings-field-label d-block">{{ t('durationLabel') }}</span>
++          <div
++            class="duration-readout w-100 rounded-2 d-flex align-items-center justify-content-center gap-1 px-2"
++            :class="durationDays > 0 ? 'has-value' : 'is-empty'"
++            role="status"
++            aria-live="polite"
++          >
++            <i v-if="durationDays > 0" class="bi bi-calendar-range duration-icon" aria-hidden="true"></i>
++            <span>{{ durationDays > 0 ? t('durationDays', { days: durationDays }) : t('durationInvalid') }}</span>
+           </div>
+         </div>
+       </div>
+@@ -266,17 +275,44 @@ const selectedStaffOption = computed(() =>
+ }
+ 
+ .active-person-meta {
+-  color: var(--cz-text-body, #475569);
+-  font-size: 0.73rem;
++  color: var(--cz-text-body, #334155);
++  font-size: 0.74rem;
++  font-weight: 500;
++}
++
++.active-person-note {
++  color: var(--cz-text-muted, #64748b);
++  font-size: 0.72rem;
++}
++
++.revoke-btn.p-button {
++  min-height: 2.125rem;
++  padding-inline: 0.85rem;
++  box-shadow: 0 1px 2px rgb(15 23 42 / 0.04);
+ }
+ 
+-.duration-pill {
++.duration-readout {
+   min-height: 2.375rem;
+-  border: 1px solid #c7d2fe;
+-  background: #eef2ff;
+-  color: #4338ca;
+-  font-size: 0.75rem;
++  border: 1px dashed var(--cz-border-strong, #cbd5e1);
++  background: var(--cz-bg-subtle, #f8fafc);
++  color: var(--cz-text-subtle, #94a3b8);
++  font-size: 0.8rem;
++  font-variant-numeric: tabular-nums;
+   white-space: nowrap;
++  user-select: none;
++}
++
++.duration-readout.has-value {
++  border-style: solid;
++  border-color: var(--cz-border, #e2e8f0);
++  background: var(--cz-bg-muted, #f1f5f9);
++  color: var(--cz-text, #0f172a);
++  font-weight: 600;
++}
++
++.duration-icon {
++  color: var(--cz-accent-text, #4338ca);
++  font-size: 0.76rem;
+ }
+ 
+ :global(.customize-dark .active-delegation-banner) {
+@@ -284,9 +320,15 @@ const selectedStaffOption = computed(() =>
+   background: #232852;
+ }
+ 
+-:global(.customize-dark .duration-pill) {
+-  border-color: #434c8c;
+-  background: #262b52;
+-  color: #c7d2fe;
++:global(.customize-dark .duration-readout) {
++  border-color: var(--cz-border-strong);
++  background: var(--cz-bg-subtle);
++  color: var(--cz-text-muted);
++}
++
++:global(.customize-dark .duration-readout.has-value) {
++  border-color: var(--cz-border);
++  background: var(--cz-bg-muted);
++  color: var(--cz-text);
+ }
+ </style>
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-settings/SpecialHolidaysCard.vue</code> [MOD] (+2 / -1)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-settings/SpecialHolidaysCard.vue b/src/examples/customize/interpreter-settings/SpecialHolidaysCard.vue
+index 1df2c4d..00244dd 100644
+--- a/src/examples/customize/interpreter-settings/SpecialHolidaysCard.vue
++++ b/src/examples/customize/interpreter-settings/SpecialHolidaysCard.vue
+@@ -135,12 +135,13 @@ const localizedHolidays = computed(() =>
+ 
+ @media (min-width: 768px) {
+   .holiday-date-picker {
+-    width: 12.5rem;
++    width: 11rem;
+   }
+ }
+ 
+ .holiday-add-btn.p-button {
+   min-height: 2.375rem;
++  padding-inline: 1rem;
+   white-space: nowrap;
+ }
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-settings/ProfileSettingsCard.vue</code> [MOD] (+8 / -54)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-settings/ProfileSettingsCard.vue b/src/examples/customize/interpreter-settings/ProfileSettingsCard.vue
+index bba98c8..03dc351 100644
+--- a/src/examples/customize/interpreter-settings/ProfileSettingsCard.vue
++++ b/src/examples/customize/interpreter-settings/ProfileSettingsCard.vue
+@@ -4,13 +4,11 @@ import Button from 'primevue/button'
+ import InputText from 'primevue/inputtext'
+ import Tag from 'primevue/tag'
+ import { createTranslator, customizeLocale } from '../shared/customizeLocale.js'
+-import { avatarColorSwatches, extractInitials, resolveLocalizedText } from './settingsSeedData.js'
++import { extractInitials, resolveLocalizedText } from './settingsSeedData.js'
+ 
+ const props = defineProps({
+   /** ข้อมูลโปรไฟล์ที่บันทึกไว้ล่าสุด */
+   profile: { type: Object, required: true },
+-  /** สีอวาตาร์ที่เลือกอยู่ */
+-  activeSwatch: { type: Object, required: true },
+   /** มีการแก้ไขที่ยังไม่บันทึกหรือไม่ */
+   dirty: { type: Boolean, default: false },
+   /** ข้อความเวลาอัปเดตล่าสุด */
+@@ -20,7 +18,6 @@ const props = defineProps({
+ })
+ 
+ const displayName = defineModel('displayName', { type: String, default: '' })
+-const avatarColorId = defineModel('avatarColorId', { type: String, default: 'emerald' })
+ const photoUrl = defineModel('photoUrl', { type: String, default: '' })
+ 
+ const emit = defineEmits(['save', 'cancel', 'upload-photo', 'remove-photo'])
+@@ -62,17 +59,10 @@ function handleFileChange(event) {
+         <Tag :value="t('primaryRoleBadge')" class="status-pill" data-tone="primary" data-dot="false" />
+       </div>
+ 
+-      <!-- กล่องรูปโปรไฟล์และสีอวาตาร์ -->
++      <!-- กล่องรูปโปรไฟล์ -->
+       <div class="profile-photo-box rounded-3 p-3 d-flex flex-column align-items-center text-center gap-3">
+         <div class="avatar-preview-wrap position-relative">
+-          <div
+-            class="avatar-preview-circle rounded-circle d-flex align-items-center justify-content-center fw-bold overflow-hidden"
+-            :style="{
+-              backgroundColor: activeSwatch.fill,
+-              borderColor: activeSwatch.ring,
+-              color: activeSwatch.text,
+-            }"
+-          >
++          <div class="avatar-preview-circle rounded-circle d-flex align-items-center justify-content-center fw-bold overflow-hidden">
+             <img v-if="photoUrl" :src="photoUrl" :alt="displayName" class="w-100 h-100 object-fit-cover" />
+             <span v-else>{{ initials }}</span>
+           </div>
+@@ -107,31 +97,13 @@ function handleFileChange(event) {
+             type="button"
+             size="small"
+             :label="t('removePhotoBtn')"
+-            class="btn-soft-danger"
++            class="btn-outline-danger-soft"
+             :disabled="!photoUrl"
+             @click="emit('remove-photo')"
+           >
+             <template #icon><i class="bi bi-trash3 me-1" aria-hidden="true"></i></template>
+           </Button>
+         </div>
+-
+-        <div class="w-100 border-top pt-3 d-flex flex-column align-items-center gap-2">
+-          <span class="profile-swatch-label">{{ t('swatchHint') }}</span>
+-          <div class="d-flex align-items-center justify-content-center gap-2">
+-            <button
+-              v-for="sw in avatarColorSwatches"
+-              :key="sw.id"
+-              type="button"
+-              class="avatar-swatch-btn rounded-circle d-inline-flex align-items-center justify-content-center"
+-              :class="{ 'is-active': avatarColorId === sw.id && !photoUrl }"
+-              :style="{ backgroundColor: sw.fill, borderColor: sw.ring, color: sw.text }"
+-              :aria-label="t('swatchAria', { id: sw.id })"
+-              @click="avatarColorId = sw.id; emit('remove-photo')"
+-            >
+-              <i v-if="avatarColorId === sw.id && !photoUrl" class="bi bi-check2 fw-bold" aria-hidden="true"></i>
+-            </button>
+-          </div>
+-        </div>
+       </div>
+ 
+       <!-- ฟอร์มชื่อที่จะแสดงผล อีเมล และบทบาท -->
+@@ -197,7 +169,6 @@ function handleFileChange(event) {
+ 
+ .settings-card-sub,
+ .profile-photo-hint,
+-.profile-swatch-label,
+ .settings-field-helper {
+   color: var(--cz-text-muted, #64748b);
+   font-size: 0.72rem;
+@@ -223,7 +194,9 @@ function handleFileChange(event) {
+ .avatar-preview-circle {
+   width: 6.25rem;
+   height: 6.25rem;
+-  border: 2px solid transparent;
++  border: 2px solid var(--cz-accent-border, #c7d2fe);
++  background: var(--cz-accent-soft, #eef2ff);
++  color: var(--cz-accent-text, #4338ca);
+   font-size: 1.85rem;
+ }
+ 
+@@ -249,27 +222,8 @@ function handleFileChange(event) {
+   font-size: 0.85rem;
+ }
+ 
+-.avatar-swatch-btn {
+-  width: 1.625rem;
+-  height: 1.625rem;
+-  padding: 0;
+-  border: 1.5px solid transparent;
+-  font-size: 0.75rem;
+-  cursor: pointer;
+-  transition: transform 0.12s ease;
+-}
+-
+-.avatar-swatch-btn:hover {
+-  transform: scale(1.08);
+-}
+-
+-.avatar-swatch-btn.is-active {
+-  border-width: 2px;
+-  box-shadow: 0 0 0 2px rgb(79 70 229 / 0.2);
+-}
+-
+ .readonly-field {
+-  min-height: 2.5rem;
++  min-height: 2.375rem;
+   border: 1px solid var(--cz-border, #e2e8f0);
+   background: var(--cz-bg-subtle, #f8fafc);
+   color: var(--cz-text-muted, #64748b);
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-settings/settingsSeedData.js</code> [MOD] (+0 / -11)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-settings/settingsSeedData.js b/src/examples/customize/interpreter-settings/settingsSeedData.js
+index 2e3dc4a..af271e0 100644
+--- a/src/examples/customize/interpreter-settings/settingsSeedData.js
++++ b/src/examples/customize/interpreter-settings/settingsSeedData.js
+@@ -62,7 +62,6 @@ export const defaultManagerProfile = {
+     en: 'Interpreter Center Manager',
+     ja: '通訳センター管理者 (Manager)',
+   },
+-  avatarColorId: 'emerald',
+   photoUrl: '',
+   updatedTimeLabel: {
+     th: 'วันนี้ 09:15 น.',
+@@ -71,16 +70,6 @@ export const defaultManagerProfile = {
+   },
+ }
+ 
+-// === ชุดสีอวาตาร์เริ่มต้น (กรณีไม่ใช้รูปภาพ) ===
+-export const avatarColorSwatches = [
+-  { id: 'emerald', fill: '#d1fae5', ring: '#059669', text: '#065f46' },
+-  { id: 'indigo', fill: '#e0e7ff', ring: '#6366f1', text: '#3730a3' },
+-  { id: 'sky', fill: '#e0f2fe', ring: '#0284c7', text: '#0369a1' },
+-  { id: 'amber', fill: '#fef3c7', ring: '#d97706', text: '#92400e' },
+-  { id: 'rose', fill: '#fce7f3', ring: '#db2777', text: '#9d174d' },
+-  { id: 'violet', fill: '#f3e8ff', ring: '#9333ea', text: '#6b21a8' },
+-]
+-
+ // === Pure helpers ===
+ export function getLunchSlotById(id, slots = lunchSlotOptions) {
+   return slots.find(opt => opt.id === id)
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-settings/useInterpreterSettings.js</code> [MOD] (+0 / -13)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-settings/useInterpreterSettings.js b/src/examples/customize/interpreter-settings/useInterpreterSettings.js
+index a677e50..48d2a4c 100644
+--- a/src/examples/customize/interpreter-settings/useInterpreterSettings.js
++++ b/src/examples/customize/interpreter-settings/useInterpreterSettings.js
+@@ -3,7 +3,6 @@ import { createTranslator, customizeLocale } from '../shared/customizeLocale.js'
+ import { parseDateKey } from '../shared/dateUtils.js'
+ import { staff } from '../shared/scheduleData.js'
+ import {
+-  avatarColorSwatches,
+   calculateInclusiveDays,
+   defaultActiveDelegation,
+   defaultFormValues,
+@@ -253,18 +252,12 @@ export function useInterpreterSettings(options = {}) {
+   const baseProfile = options.initialProfile ?? defaultManagerProfile
+   const savedProfile = ref({ ...baseProfile })
+   const draftDisplayName = ref(baseProfile.displayName)
+-  const draftAvatarColorId = ref(baseProfile.avatarColorId || 'emerald')
+   const draftPhotoUrl = ref(baseProfile.photoUrl || '')
+   const draftPhotoFile = ref(null)
+   const lastUpdatedAt = ref(null)
+ 
+-  const activeSwatch = computed(() =>
+-    avatarColorSwatches.find(s => s.id === draftAvatarColorId.value) ?? avatarColorSwatches[0],
+-  )
+-
+   const isProfileDirty = computed(() => (
+     draftDisplayName.value.trim() !== savedProfile.value.displayName
+-    || draftAvatarColorId.value !== savedProfile.value.avatarColorId
+     || draftPhotoUrl.value !== (savedProfile.value.photoUrl || '')
+   ))
+ 
+@@ -290,7 +283,6 @@ export function useInterpreterSettings(options = {}) {
+ 
+   function cancelProfileDraft() {
+     draftDisplayName.value = savedProfile.value.displayName
+-    draftAvatarColorId.value = savedProfile.value.avatarColorId
+     draftPhotoUrl.value = savedProfile.value.photoUrl || ''
+     draftPhotoFile.value = null
+   }
+@@ -304,7 +296,6 @@ export function useInterpreterSettings(options = {}) {
+     }
+     const payload = {
+       displayName: cleanName,
+-      avatarColorId: draftAvatarColorId.value,
+       photoUrl: draftPhotoUrl.value,
+       photoFile: draftPhotoFile.value,
+     }
+@@ -319,12 +310,10 @@ export function useInterpreterSettings(options = {}) {
+     savedProfile.value = {
+       ...savedProfile.value,
+       displayName: cleanName,
+-      avatarColorId: draftAvatarColorId.value,
+       photoUrl: draftPhotoUrl.value,
+       ...serverProfile,
+     }
+     draftDisplayName.value = savedProfile.value.displayName
+-    draftAvatarColorId.value = savedProfile.value.avatarColorId
+     draftPhotoUrl.value = savedProfile.value.photoUrl || ''
+     draftPhotoFile.value = null
+     lastUpdatedAt.value = new Date()
+@@ -369,10 +358,8 @@ export function useInterpreterSettings(options = {}) {
+     // Profile
+     savedProfile,
+     draftDisplayName,
+-    draftAvatarColorId,
+     draftPhotoUrl,
+     draftPhotoFile,
+-    activeSwatch,
+     isProfileDirty,
+     updatedLabel,
+     setProfilePhoto,
+```
+
+</details>
+
+<details>
+<summary><code>shared/locales/th.json</code> [MOD] (+5 / -6)</summary>
+
+```diff
+diff --git a/src/examples/customize/shared/locales/th.json b/src/examples/customize/shared/locales/th.json
+index faa9032..fea54f0 100644
+--- a/src/examples/customize/shared/locales/th.json
++++ b/src/examples/customize/shared/locales/th.json
+@@ -699,7 +699,7 @@
+     "countBadge": "{year} · {count} วันหยุด",
+     "datePlaceholder": "เลือกวันที่",
+     "dateAria": "วันที่วันหยุดพิเศษ",
+-    "namePlaceholder": "ระบุชื่อวันหยุดพิเศษ (เช่น วันสิ้นปี, วันหยุดประจำปีบริษัท)...",
++    "namePlaceholder": "ระบุชื่อวันหยุดพิเศษ เช่น วันสิ้นปี, วันหยุดบริษัท",
+     "nameAria": "ชื่อวันหยุดพิเศษ",
+     "addBtn": "เพิ่มวันหยุดพิเศษ",
+     "deleteAria": "ลบวันหยุด {name}",
+@@ -717,14 +717,15 @@
+     "revokeBtn": "ยกเลิกการมอบหมาย",
+     "interpreterLabel": "เลือกล่ามที่ต้องการมอบหมาย",
+     "interpreterPlaceholder": "เลือกล่าม...",
+-    "availableSuffix": "ล่ามประจำ (พร้อมปฏิบัติงาน)",
++    "availableSuffix": "พร้อมปฏิบัติงาน",
+     "noteLabel": "เหตุผล / หมายเหตุ (ไม่บังคับ)",
+     "notePlaceholder": "เช่น ดูแลตารางและอนุมัติคำขอช่วงประชุมประจำปี",
+     "startDateLabel": "วันเริ่มต้น",
+     "endDateLabel": "วันสิ้นสุด",
+     "datePlaceholder": "เลือกวันที่",
+-    "durationDays": "รวมระยะเวลา {days} วัน",
+-    "durationInvalid": "ระบุช่วงวันที่",
++    "durationLabel": "ระยะเวลา",
++    "durationDays": "{days} วัน",
++    "durationInvalid": "ยังไม่ระบุ",
+     "footerNote": "สิทธิ์จะสิ้นสุดอัตโนมัติเวลา 23:59 น. ของวันสิ้นสุด และระบบจะแจ้งเตือนไปยังล่ามทันทีเมื่อบันทึก",
+     "clearBtn": "ล้างข้อมูล",
+     "saveBtn": "บันทึกการมอบหมาย"
+@@ -737,8 +738,6 @@
+     "photoHint": "รองรับไฟล์ JPG, PNG หรือ WebP ขนาดไม่เกิน 2 MB",
+     "uploadBtn": "อัปโหลดรูปภาพใหม่",
+     "removePhotoBtn": "ลบรูปภาพ",
+-    "swatchHint": "หรือเลือกสีอวาตาร์เริ่มต้น (กรณีไม่ใช้รูปภาพ)",
+-    "swatchAria": "เลือกสีอวาตาร์ {id}",
+     "displayNameLabel": "ชื่อที่จะแสดงผล",
+     "displayNamePlaceholder": "กรอกชื่อที่จะแสดงผล...",
+     "displayNameHelper": "ชื่อนี้จะแสดงบนแถบเมนูด้านบนและรายการบันทึกในระบบ",
+```
+
+</details>
+
+<details>
+<summary><code>shared/locales/en.json</code> [MOD] (+4 / -5)</summary>
+
+```diff
+diff --git a/src/examples/customize/shared/locales/en.json b/src/examples/customize/shared/locales/en.json
+index c2340e2..14bb021 100644
+--- a/src/examples/customize/shared/locales/en.json
++++ b/src/examples/customize/shared/locales/en.json
+@@ -717,14 +717,15 @@
+     "revokeBtn": "Revoke Delegation",
+     "interpreterLabel": "Select interpreter",
+     "interpreterPlaceholder": "Choose an interpreter...",
+-    "availableSuffix": "Staff interpreter (Available)",
++    "availableSuffix": "Available",
+     "noteLabel": "Reason / Note (Optional)",
+     "notePlaceholder": "e.g. Covering schedule and approvals during annual summit",
+     "startDateLabel": "Start Date",
+     "endDateLabel": "End Date",
+     "datePlaceholder": "Select date",
+-    "durationDays": "Total {days} days",
+-    "durationInvalid": "Pick date range",
++    "durationLabel": "Duration",
++    "durationDays": "{days} days",
++    "durationInvalid": "Not set",
+     "footerNote": "Access expires automatically at 23:59 on the end date and notifies the assigned interpreter immediately",
+     "clearBtn": "Clear",
+     "saveBtn": "Save Delegation"
+@@ -737,8 +738,6 @@
+     "photoHint": "Supports JPG, PNG, or WebP up to 2 MB",
+     "uploadBtn": "Upload Photo",
+     "removePhotoBtn": "Remove Photo",
+-    "swatchHint": "Or choose a default avatar color when no photo is set",
+-    "swatchAria": "Select {id} avatar color",
+     "displayNameLabel": "Display Name",
+     "displayNamePlaceholder": "Enter display name...",
+     "displayNameHelper": "Shown in the top bar and across system activity logs",
+```
+
+</details>
+
+<details>
+<summary><code>shared/locales/ja.json</code> [MOD] (+4 / -5)</summary>
+
+```diff
+diff --git a/src/examples/customize/shared/locales/ja.json b/src/examples/customize/shared/locales/ja.json
+index 9dd0624..35bbe05 100644
+--- a/src/examples/customize/shared/locales/ja.json
++++ b/src/examples/customize/shared/locales/ja.json
+@@ -717,14 +717,15 @@
+     "revokeBtn": "委任を取り消す",
+     "interpreterLabel": "委任する通訳者",
+     "interpreterPlaceholder": "通訳者を選択...",
+-    "availableSuffix": "常勤通訳（稼働可）",
++    "availableSuffix": "稼働可",
+     "noteLabel": "理由・備考（任意）",
+     "notePlaceholder": "例：年次会議出張中のスケジュール管理・承認対応",
+     "startDateLabel": "開始日",
+     "endDateLabel": "終了日",
+     "datePlaceholder": "日付を選択",
+-    "durationDays": "合計 {days}日間",
+-    "durationInvalid": "期間を選択",
++    "durationLabel": "期間",
++    "durationDays": "{days}日間",
++    "durationInvalid": "未設定",
+     "footerNote": "権限は終了日の23:59に自動終了し、保存後すぐに対象の通訳者へ通知されます",
+     "clearBtn": "クリア",
+     "saveBtn": "委任を保存"
+@@ -737,8 +738,6 @@
+     "photoHint": "JPG・PNG・WebP形式に対応（最大 2 MB）",
+     "uploadBtn": "新しい画像をアップロード",
+     "removePhotoBtn": "画像を削除",
+-    "swatchHint": "画像未設定時のデフォルトアバター色を選択",
+-    "swatchAria": "アバター色 {id} を選択",
+     "displayNameLabel": "表示名",
+     "displayNamePlaceholder": "表示名を入力...",
+     "displayNameHelper": "上部メニューやシステム操作履歴に表示されます",
+```
+
+</details>
+
+</details>
 
 ## 2026-12-21: หน้า Settings พร้อมย้าย + ตั้งค่าครั้งแรก
 
-**ก็อปครั้งแรก (ทั้งหมด 14 ไฟล์)**
+Commit: `908ac55..303ecd1` · รวม `+222 / -41` (14 ไฟล์)
 
-- `shared/customizeLocale.js`
+**ไฟล์ที่เปลี่ยน (14 ไฟล์)**
+
+- `shared/customizeLocale.js` (`+2 / -2`)
 - `shared/dateUtils.js`
 - `shared/scheduleData.js`
 - `shared/tokens.css`
-- `shared/locales/th.json`
-- `shared/locales/en.json`
-- `shared/locales/ja.json`
-- `interpreter-settings/InterpreterSettings.vue`
-- `interpreter-settings/LunchSlotCard.vue`
-- `interpreter-settings/SpecialHolidaysCard.vue`
-- `interpreter-settings/ActingManagerCard.vue`
-- `interpreter-settings/ProfileSettingsCard.vue`
-- `interpreter-settings/settingsSeedData.js`
-- `interpreter-settings/useInterpreterSettings.js`
+- `shared/locales/th.json` (`+2 / -1`)
+- `shared/locales/en.json` (`+2 / -1`)
+- `shared/locales/ja.json` (`+2 / -1`)
+- `interpreter-settings/InterpreterSettings.vue` (`+35 / -1`)
+- `interpreter-settings/LunchSlotCard.vue` (`+10 / -5`)
+- `interpreter-settings/SpecialHolidaysCard.vue` (`+7 / -1`)
+- `interpreter-settings/ActingManagerCard.vue` (`+4 / -1`)
+- `interpreter-settings/ProfileSettingsCard.vue` (`+5 / -2`)
+- `interpreter-settings/settingsSeedData.js` (`+12 / -2`)
+- `interpreter-settings/useInterpreterSettings.js` (`+141 / -24`)
 
 **มีอะไรใหม่**
 
-- Settings รับตัวเลือกเวลาพักกลางวันผ่าน prop `lunchSlots` (ไม่ fix 3 รอบในโค้ดแล้ว)
-- เพิ่ม prop `actions` (ฟังก์ชัน async สำหรับเรียก API) หน้าจอจะรอผลก่อนอัปเดต ปุ่มแสดง loading และแสดง "บันทึกไม่สำเร็จ" ถ้า API ล้มเหลว
-- เพิ่ม prop `formDefaults` (ส่ง `{}` เพื่อเริ่มฟอร์มว่าง)
-- เพิ่ม events `add-holiday`, `remove-holiday`, `revoke-delegation` และ `action-error`
-- รูปโปรไฟล์: ส่งไฟล์จริงใน `payload.photoFile` ให้ `actions.saveProfile`
-- key ที่เก็บภาษาและธีมใน localStorage เปลี่ยนเป็น `interpreter-ui:locale` และ `interpreter-ui:theme`
+- Settings รับตัวเลือกเวลาพักกลางวันผ่าน prop lunchSlots (ไม่ fix 3 รอบในโค้ดแล้ว)
+- เพิ่ม prop actions (ฟังก์ชัน async) สำหรับบันทึกจริง พร้อม loading บนปุ่มและข้อความเมื่อ API ล้มเหลว
+- เพิ่ม prop formDefaults (ส่ง {} เพื่อเริ่มฟอร์มว่าง) และ events add-holiday / remove-holiday / revoke-delegation / action-error
+- รูปโปรไฟล์ส่งไฟล์จริงใน payload.photoFile ให้ actions.saveProfile
 
-**ต้องแก้ฝั่งเว็บ:** ทำตาม [README.md](README.md) หัวข้อ "ตั้งค่าครั้งแรก" และ [pages/settings.md](pages/settings.md)
+**ต้องแก้ฝั่งเว็บ:** ทำตามขั้นตอน "ตั้งค่าครั้งแรก" ด้านบน แล้วก็อปไฟล์ทั้งหมดในตารางหน้า Settings
+
+<details>
+<summary>ดู Git Diff รายไฟล์ (+222 / -41 · 11 ไฟล์)</summary>
+
+<details>
+<summary><code>shared/customizeLocale.js</code> [MOD] (+2 / -2)</summary>
+
+```diff
+diff --git a/src/examples/customize/shared/customizeLocale.js b/src/examples/customize/shared/customizeLocale.js
+index 95dff5f..8ae23fc 100644
+--- a/src/examples/customize/shared/customizeLocale.js
++++ b/src/examples/customize/shared/customizeLocale.js
+@@ -21,8 +21,8 @@ export const SUPPORTED_THEMES = [
+   { id: 'dark', label: 'Dark', icon: 'bi-moon-stars' },
+ ]
+ 
+-const THEME_STORAGE_KEY = 'ui-snippets:customize-theme'
+-const LOCALE_STORAGE_KEY = 'ui-snippets:customize-locale'
++const THEME_STORAGE_KEY = 'interpreter-ui:theme'
++const LOCALE_STORAGE_KEY = 'interpreter-ui:locale'
+ const VALID_LOCALES = new Set(['th', 'en', 'ja'])
+ const VALID_THEMES = new Set(['light', 'dark'])
+```
+
+</details>
+
+<details>
+<summary><code>shared/locales/th.json</code> [MOD] (+2 / -1)</summary>
+
+```diff
+diff --git a/src/examples/customize/shared/locales/th.json b/src/examples/customize/shared/locales/th.json
+index 47042e1..7723482 100644
+--- a/src/examples/customize/shared/locales/th.json
++++ b/src/examples/customize/shared/locales/th.json
+@@ -675,7 +675,8 @@
+     "delegationRevokedNotice": "ยกเลิกการมอบหมายผู้จัดการชั่วคราวของ {name} แล้ว",
+     "profileNameRequired": "กรุณาระบุชื่อที่จะแสดงผล",
+     "profileSavedNotice": "บันทึกโปรไฟล์ของ {name} เรียบร้อยแล้ว",
+-    "updatedJustNow": "วันนี้ {time} น."
++    "updatedJustNow": "วันนี้ {time} น.",
++    "actionFailedNotice": "บันทึกไม่สำเร็จ กรุณาลองใหม่อีกครั้ง"
+   },
+   "LunchSlotCard": {
+     "heading": "จัดการเวลาพักกลางวัน",
+```
+
+</details>
+
+<details>
+<summary><code>shared/locales/en.json</code> [MOD] (+2 / -1)</summary>
+
+```diff
+diff --git a/src/examples/customize/shared/locales/en.json b/src/examples/customize/shared/locales/en.json
+index 64a1592..5e2dcd8 100644
+--- a/src/examples/customize/shared/locales/en.json
++++ b/src/examples/customize/shared/locales/en.json
+@@ -675,7 +675,8 @@
+     "delegationRevokedNotice": "Revoked acting manager delegation for {name}.",
+     "profileNameRequired": "Please enter a display name.",
+     "profileSavedNotice": "Saved profile for {name}.",
+-    "updatedJustNow": "Today {time}"
++    "updatedJustNow": "Today {time}",
++    "actionFailedNotice": "Could not save. Please try again."
+   },
+   "LunchSlotCard": {
+     "heading": "Lunch Slot",
+```
+
+</details>
+
+<details>
+<summary><code>shared/locales/ja.json</code> [MOD] (+2 / -1)</summary>
+
+```diff
+diff --git a/src/examples/customize/shared/locales/ja.json b/src/examples/customize/shared/locales/ja.json
+index 2c658b0..2ceaefc 100644
+--- a/src/examples/customize/shared/locales/ja.json
++++ b/src/examples/customize/shared/locales/ja.json
+@@ -675,7 +675,8 @@
+     "delegationRevokedNotice": "{name} の一時管理者委任を取り消しました",
+     "profileNameRequired": "表示名を入力してください",
+     "profileSavedNotice": "{name} のプロフィールを保存しました",
+-    "updatedJustNow": "本日 {time}"
++    "updatedJustNow": "本日 {time}",
++    "actionFailedNotice": "保存できませんでした。もう一度お試しください。"
+   },
+   "LunchSlotCard": {
+     "heading": "昼休み枠の管理",
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-settings/InterpreterSettings.vue</code> [MOD] (+35 / -1)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-settings/InterpreterSettings.vue b/src/examples/customize/interpreter-settings/InterpreterSettings.vue
+index f620b52..9208948 100644
+--- a/src/examples/customize/interpreter-settings/InterpreterSettings.vue
++++ b/src/examples/customize/interpreter-settings/InterpreterSettings.vue
+@@ -10,15 +10,19 @@ import ProfileSettingsCard from './ProfileSettingsCard.vue'
+ import SpecialHolidaysCard from './SpecialHolidaysCard.vue'
+ import {
+   defaultActiveDelegation,
++  defaultFormValues,
+   defaultLunchSlotId,
+   defaultManagerProfile,
+   defaultSpecialHolidays,
++  lunchSlotOptions,
+ } from './settingsSeedData.js'
+ import { useInterpreterSettings } from './useInterpreterSettings.js'
+ 
+ const props = defineProps({
+-  /** รหัสช่วงเวลาพักกลางวันเริ่มต้น ('slot-1' | 'slot-2' | 'slot-3') */
++  /** รหัสช่วงเวลาพักกลางวันที่ใช้งานอยู่ (ต้องตรงกับ id ใน lunchSlots) */
+   initialLunchSlotId: { type: String, default: defaultLunchSlotId },
++  /** ตัวเลือกช่วงเวลาพักกลางวันทั้งหมด ({ id, round, start, end, minutes }[]) */
++  lunchSlots: { type: Array, default: () => lunchSlotOptions },
+   /** รายการวันหยุดพิเศษเริ่มต้น */
+   initialHolidays: { type: Array, default: () => defaultSpecialHolidays },
+   /** ข้อมูลผู้จัดการชั่วคราวที่กำลังมีผล (ส่ง null หากยังไม่มี) */
+@@ -27,22 +31,39 @@ const props = defineProps({
+   initialProfile: { type: Object, default: () => defaultManagerProfile },
+   /** รายชื่อล่ามที่สามารถมอบหมายเป็นผู้จัดการชั่วคราวได้ */
+   staffList: { type: Array, default: () => staff },
++  /**
++   * ค่าเริ่มต้นของฟอร์ม ({ holidayDateKey, delegation: { staffId, startDateKey, endDateKey } })
++   * ค่า default เป็นข้อมูล demo — ใช้งานจริงส่ง {} เพื่อเริ่มฟอร์มว่าง
++   */
++  formDefaults: { type: Object, default: () => defaultFormValues },
++  /**
++   * ฟังก์ชัน async สำหรับบันทึกจริง (ไม่บังคับ) — ถ้าส่งมา หน้าจอจะรอผลก่อนอัปเดต
++   * และแสดงข้อความ "บันทึกไม่สำเร็จ" ถ้าฟังก์ชัน throw
++   * { saveLunchSlot, addHoliday, removeHoliday, saveDelegation, revokeDelegation, saveProfile }
++   */
++  actions: { type: Object, default: null },
+ })
+ 
+ const emit = defineEmits([
+   'save-lunch-slot',
+   'change-holidays',
++  'add-holiday',
++  'remove-holiday',
+   'save-delegation',
++  'revoke-delegation',
+   'save-profile',
++  'action-error',
+ ])
+ 
+ const t = createTranslator('InterpreterSettings')
+ 
+ const {
+   staffOptions,
++  lunchSlots,
+   notice,
+   noticeText,
+   clearNotice,
++  pending,
+   savedLunchSlotId,
+   selectedLunchSlotId,
+   isLunchDirty,
+@@ -80,10 +101,17 @@ const {
+   initialDelegation: props.initialDelegation,
+   initialProfile: props.initialProfile,
+   staffList: toRef(props, 'staffList'),
++  lunchSlots: toRef(props, 'lunchSlots'),
++  formDefaults: props.formDefaults,
++  actions: props.actions,
+   onSaveLunchSlot: payload => emit('save-lunch-slot', payload),
+   onChangeHolidays: payload => emit('change-holidays', payload),
++  onAddHoliday: payload => emit('add-holiday', payload),
++  onRemoveHoliday: payload => emit('remove-holiday', payload),
+   onSaveDelegation: payload => emit('save-delegation', payload),
++  onRevokeDelegation: payload => emit('revoke-delegation', payload),
+   onSaveProfile: payload => emit('save-profile', payload),
++  onActionError: payload => emit('action-error', payload),
+ })
+ </script>
+ 
+@@ -100,6 +128,8 @@ const {
+           :selected-id="selectedLunchSlotId"
+           :saved-id="savedLunchSlotId"
+           :dirty="isLunchDirty"
++          :slots="lunchSlots"
++          :saving="pending.lunch"
+           @select="selectedLunchSlotId = $event"
+           @save="saveLunchSlot"
+         />
+@@ -108,6 +138,8 @@ const {
+           v-model:new-date="newHolidayDate"
+           v-model:new-name="newHolidayName"
+           :holidays="sortedHolidays"
++          :adding="pending.holidayAdd"
++          :removing-id="pending.holidayRemoveId"
+           @add="addHoliday"
+           @remove="removeHoliday"
+         />
+@@ -122,6 +154,7 @@ const {
+           :active-days="activeDelegationDays"
+           :staff-options="staffOptions"
+           :duration-days="delegationDurationDays"
++          :saving="pending.delegation"
+           @save="saveDelegation"
+           @reset="resetDelegationForm"
+           @revoke="revokeDelegation"
+@@ -137,6 +170,7 @@ const {
+           :active-swatch="activeSwatch"
+           :dirty="isProfileDirty"
+           :updated-label="updatedLabel"
++          :saving="pending.profile"
+           @save="saveProfile"
+           @cancel="cancelProfileDraft"
+           @upload-photo="setProfilePhoto"
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-settings/LunchSlotCard.vue</code> [MOD] (+10 / -5)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-settings/LunchSlotCard.vue b/src/examples/customize/interpreter-settings/LunchSlotCard.vue
+index 9a0b157..d0e28a8 100644
+--- a/src/examples/customize/interpreter-settings/LunchSlotCard.vue
++++ b/src/examples/customize/interpreter-settings/LunchSlotCard.vue
+@@ -2,15 +2,19 @@
+ import Button from 'primevue/button'
+ import Tag from 'primevue/tag'
+ import { createTranslator } from '../shared/customizeLocale.js'
+-import { formatLunchRange, lunchSlotOptions } from './settingsSeedData.js'
++import { formatLunchRange, getLunchSlotById, lunchSlotOptions } from './settingsSeedData.js'
+ 
+-defineProps({
++const props = defineProps({
++  /** ตัวเลือกช่วงเวลาพักกลางวัน ({ id, round, start, end, minutes }[]) */
++  slots: { type: Array, default: () => lunchSlotOptions },
+   /** รหัสช่วงเวลาพักกลางวันที่กำลังเลือก */
+   selectedId: { type: String, required: true },
+   /** รหัสช่วงเวลาพักกลางวันที่บันทึกใช้งานอยู่ */
+   savedId: { type: String, required: true },
+   /** มีการเปลี่ยนค่าที่ยังไม่บันทึกหรือไม่ */
+   dirty: { type: Boolean, default: false },
++  /** กำลังบันทึก (แสดง loading บนปุ่ม) */
++  saving: { type: Boolean, default: false },
+ })
+ 
+ const emit = defineEmits(['select', 'save'])
+@@ -18,8 +22,8 @@ const emit = defineEmits(['select', 'save'])
+ const t = createTranslator('LunchSlotCard')
+ 
+ function savedRangeText(savedId) {
+-  const slot = lunchSlotOptions.find(opt => opt.id === savedId) ?? lunchSlotOptions[1]
+-  return formatLunchRange(slot)
++  const slot = getLunchSlotById(savedId, props.slots)
++  return slot ? formatLunchRange(slot) : ''
+ }
+ </script>
+ 
+@@ -39,7 +43,7 @@ function savedRangeText(savedId) {
+       </div>
+ 
+       <div class="row row-cols-1 row-cols-md-3 g-3" role="radiogroup" :aria-label="t('heading')">
+-        <div v-for="opt in lunchSlotOptions" :key="opt.id" class="col">
++        <div v-for="opt in slots" :key="opt.id" class="col">
+           <button
+             type="button"
+             role="radio"
+@@ -76,6 +80,7 @@ function savedRangeText(savedId) {
+         size="small"
+         :label="t('saveBtn')"
+         :disabled="!dirty && selectedId === savedId"
++        :loading="saving"
+         @click="emit('save')"
+       >
+         <template #icon><i class="bi bi-check2 me-1" aria-hidden="true"></i></template>
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-settings/SpecialHolidaysCard.vue</code> [MOD] (+7 / -1)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-settings/SpecialHolidaysCard.vue b/src/examples/customize/interpreter-settings/SpecialHolidaysCard.vue
+index ebf0ead..1df2c4d 100644
+--- a/src/examples/customize/interpreter-settings/SpecialHolidaysCard.vue
++++ b/src/examples/customize/interpreter-settings/SpecialHolidaysCard.vue
+@@ -11,6 +11,10 @@ import { formatHolidayDateBadge, resolveLocalizedText } from './settingsSeedData
+ const props = defineProps({
+   /** รายการวันหยุดพิเศษที่เรียงตามวันที่แล้ว */
+   holidays: { type: Array, required: true },
++  /** กำลังบันทึกวันหยุดใหม่ (แสดง loading บนปุ่มเพิ่ม) */
++  adding: { type: Boolean, default: false },
++  /** id ของวันหยุดที่กำลังลบ (แสดง loading บนปุ่มลบ) */
++  removingId: { type: String, default: '' },
+ })
+ 
+ const newDate = defineModel('newDate', { type: [Date, null], default: null })
+@@ -67,7 +71,7 @@ const localizedHolidays = computed(() =>
+         class="flex-fill min-w-0"
+         :aria-label="t('nameAria')"
+       />
+-      <Button type="submit" size="small" :label="t('addBtn')" class="holiday-add-btn flex-shrink-0">
++      <Button type="submit" size="small" :label="t('addBtn')" :loading="adding" class="holiday-add-btn flex-shrink-0">
+         <template #icon><i class="bi bi-plus-lg me-1" aria-hidden="true"></i></template>
+       </Button>
+     </form>
+@@ -93,6 +97,8 @@ const localizedHolidays = computed(() =>
+             size="small"
+             class="holiday-del-btn flex-shrink-0"
+             :aria-label="t('deleteAria', { name: item.displayName })"
++            :loading="removingId === item.id"
++            :disabled="Boolean(removingId) && removingId !== item.id"
+             @click="emit('remove', item.id)"
+           >
+             <template #icon><i class="bi bi-trash3" aria-hidden="true"></i></template>
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-settings/ActingManagerCard.vue</code> [MOD] (+4 / -1)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-settings/ActingManagerCard.vue b/src/examples/customize/interpreter-settings/ActingManagerCard.vue
+index a782e84..e4361cc 100644
+--- a/src/examples/customize/interpreter-settings/ActingManagerCard.vue
++++ b/src/examples/customize/interpreter-settings/ActingManagerCard.vue
+@@ -20,6 +20,8 @@ const props = defineProps({
+   staffOptions: { type: Array, required: true },
+   /** จำนวนวันที่คำนวณจากช่วงวันที่ในฟอร์ม */
+   durationDays: { type: Number, default: 0 },
++  /** กำลังบันทึกหรือยกเลิกการมอบหมาย (แสดง loading บนปุ่ม) */
++  saving: { type: Boolean, default: false },
+ })
+ 
+ const staffId = defineModel('staffId', { type: String, default: '' })
+@@ -106,6 +108,7 @@ const selectedStaffOption = computed(() =>
+           size="small"
+           :label="t('revokeBtn')"
+           class="btn-soft-danger flex-shrink-0"
++          :loading="saving"
+           @click="emit('revoke')"
+         />
+       </div>
+@@ -215,7 +218,7 @@ const selectedStaffOption = computed(() =>
+       <span class="settings-footer-note min-w-0">{{ t('footerNote') }}</span>
+       <div class="d-flex align-items-center gap-2 flex-shrink-0">
+         <Button type="button" size="small" :label="t('clearBtn')" class="btn-plain" @click="emit('reset')" />
+-        <Button type="button" size="small" :label="t('saveBtn')" @click="emit('save')">
++        <Button type="button" size="small" :label="t('saveBtn')" :loading="saving" @click="emit('save')">
+           <template #icon><i class="bi bi-check2 me-1" aria-hidden="true"></i></template>
+         </Button>
+       </div>
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-settings/ProfileSettingsCard.vue</code> [MOD] (+5 / -2)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-settings/ProfileSettingsCard.vue b/src/examples/customize/interpreter-settings/ProfileSettingsCard.vue
+index 1ca8a28..bba98c8 100644
+--- a/src/examples/customize/interpreter-settings/ProfileSettingsCard.vue
++++ b/src/examples/customize/interpreter-settings/ProfileSettingsCard.vue
+@@ -15,6 +15,8 @@ const props = defineProps({
+   dirty: { type: Boolean, default: false },
+   /** ข้อความเวลาอัปเดตล่าสุด */
+   updatedLabel: { type: String, required: true },
++  /** กำลังบันทึกโปรไฟล์ (แสดง loading บนปุ่มบันทึก) */
++  saving: { type: Boolean, default: false },
+ })
+ 
+ const displayName = defineModel('displayName', { type: String, default: '' })
+@@ -39,7 +41,8 @@ function handleFileChange(event) {
+   const reader = new FileReader()
+   reader.onload = () => {
+     if (typeof reader.result === 'string') {
+-      emit('upload-photo', reader.result)
++      // ส่งทั้ง Data URL (แสดงตัวอย่าง) และไฟล์จริง (สำหรับอัปโหลดขึ้น server)
++      emit('upload-photo', reader.result, file)
+     }
+   }
+   reader.readAsDataURL(file)
+@@ -164,7 +167,7 @@ function handleFileChange(event) {
+ 
+     <!-- ปุ่มบันทึกและยกเลิกเต็มความกว้าง (สไตล์ Inspector Card) -->
+     <div class="settings-card-footer border-top p-3 p-sm-4 d-flex flex-column gap-2">
+-      <Button type="button" :label="t('saveBtn')" class="w-100" @click="emit('save')">
++      <Button type="button" :label="t('saveBtn')" class="w-100" :loading="saving" @click="emit('save')">
+         <template #icon><i class="bi bi-check2 me-1" aria-hidden="true"></i></template>
+       </Button>
+       <Button
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-settings/settingsSeedData.js</code> [MOD] (+12 / -2)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-settings/settingsSeedData.js b/src/examples/customize/interpreter-settings/settingsSeedData.js
+index 9fb6369..2e3dc4a 100644
+--- a/src/examples/customize/interpreter-settings/settingsSeedData.js
++++ b/src/examples/customize/interpreter-settings/settingsSeedData.js
+@@ -10,6 +10,13 @@ export const lunchSlotOptions = [
+ 
+ export const defaultLunchSlotId = 'slot-2'
+ 
++// === ค่าเริ่มต้นของฟอร์ม (สำหรับ demo) ===
++// ใช้งานจริงส่ง :form-defaults="{}" เพื่อเริ่มฟอร์มว่าง (วันหยุด = วันนี้, ยังไม่เลือกผู้รับมอบหมาย)
++export const defaultFormValues = {
++  holidayDateKey: '2026-12-31',
++  delegation: { staffId: 'iris', startDateKey: '2026-12-01', endDateKey: '2026-12-05' },
++}
++
+ // === วันหยุดพิเศษเริ่มต้น (ปี 2569 / 2026) ===
+ export const defaultSpecialHolidays = [
+   {
+@@ -75,8 +82,11 @@ export const avatarColorSwatches = [
+ ]
+ 
+ // === Pure helpers ===
+-export function getLunchSlotById(id) {
+-  return lunchSlotOptions.find(opt => opt.id === id) ?? lunchSlotOptions[1]
++export function getLunchSlotById(id, slots = lunchSlotOptions) {
++  return slots.find(opt => opt.id === id)
++    ?? slots.find(opt => opt.id === defaultLunchSlotId)
++    ?? slots[0]
++    ?? null
+ }
+ 
+ export function formatLunchRange(slot) {
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-settings/useInterpreterSettings.js</code> [MOD] (+141 / -24)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-settings/useInterpreterSettings.js b/src/examples/customize/interpreter-settings/useInterpreterSettings.js
+index ef7ad1e..a677e50 100644
+--- a/src/examples/customize/interpreter-settings/useInterpreterSettings.js
++++ b/src/examples/customize/interpreter-settings/useInterpreterSettings.js
+@@ -1,4 +1,4 @@
+-import { computed, ref } from 'vue'
++import { computed, reactive, ref, unref } from 'vue'
+ import { createTranslator, customizeLocale } from '../shared/customizeLocale.js'
+ import { parseDateKey } from '../shared/dateUtils.js'
+ import { staff } from '../shared/scheduleData.js'
+@@ -6,21 +6,38 @@ import {
+   avatarColorSwatches,
+   calculateInclusiveDays,
+   defaultActiveDelegation,
++  defaultFormValues,
+   defaultLunchSlotId,
+   defaultManagerProfile,
+   defaultSpecialHolidays,
+   formatLunchRange,
+   getLunchSlotById,
++  lunchSlotOptions,
+   normalizeDateKey,
+   resolveLocalizedText,
+   validateDelegationRange,
+ } from './settingsSeedData.js'
+ 
++/**
++ * State และการทำงานของหน้า Settings
++ *
++ * options (ทุกตัวไม่บังคับ):
++ * - initialLunchSlotId, initialHolidays, initialDelegation, initialProfile: ค่าตั้งต้น
++ * - staffList (ref | array), lunchSlots (ref | array): ข้อมูลตัวเลือก
++ * - formDefaults: ค่าเริ่มต้นของฟอร์ม ({ holidayDateKey, delegation: { staffId, startDateKey, endDateKey } })
++ * - actions: ฟังก์ชัน async สำหรับบันทึกจริง (เช่นเรียก API) ถ้าส่งมา จะรอผลก่อนอัปเดตหน้าจอ
++ *   ถ้า throw จะไม่อัปเดตหน้าจอและแสดงข้อความ "บันทึกไม่สำเร็จ"
++ *   { saveLunchSlot, addHoliday, removeHoliday, saveDelegation, revokeDelegation, saveProfile }
++ * - onSaveLunchSlot, onChangeHolidays, onAddHoliday, onRemoveHoliday, onSaveDelegation,
++ *   onRevokeDelegation, onSaveProfile, onActionError: callback หลังทำสำเร็จ / เมื่อผิดพลาด
++ */
+ export function useInterpreterSettings(options = {}) {
+   const t = createTranslator('InterpreterSettings')
+ 
+-  const staffOptions = computed(() => options.staffList?.value ?? staff)
++  const staffOptions = computed(() => unref(options.staffList) ?? staff)
+   const staffById = computed(() => Object.fromEntries(staffOptions.value.map(person => [person.id, person])))
++  const lunchSlots = computed(() => unref(options.lunchSlots) ?? lunchSlotOptions)
++  const formDefaults = options.formDefaults ?? defaultFormValues
+ 
+   // === ข้อความแจ้งเตือนกลาง ===
+   const notice = ref(null)
+@@ -34,32 +51,70 @@ export function useInterpreterSettings(options = {}) {
+     notice.value ? t(notice.value.key, notice.value.params) : ''
+   ))
+ 
++  // === สถานะกำลังบันทึก (ใช้แสดง loading บนปุ่ม) ===
++  const pending = reactive({
++    lunch: false,
++    holidayAdd: false,
++    holidayRemoveId: '',
++    delegation: false,
++    profile: false,
++  })
++
++  /**
++   * เรียก action ภายนอก (ถ้ามี) และจับข้อผิดพลาด
++   * คืนค่า { ok, result } โดย result คือค่าที่ action คืนกลับมา
++   */
++  async function runAction(name, payload) {
++    const action = options.actions?.[name]
++    if (typeof action !== 'function') return { ok: true, result: undefined }
++    try {
++      return { ok: true, result: await action(payload) }
++    } catch (error) {
++      showNotice('error', 'actionFailedNotice')
++      options.onActionError?.({ action: name, payload, error })
++      return { ok: false, result: undefined }
++    }
++  }
++
+   // === 1. จัดการเวลาพักกลางวัน (Lunch Slot) ===
+   const savedLunchSlotId = ref(options.initialLunchSlotId ?? defaultLunchSlotId)
+   const selectedLunchSlotId = ref(savedLunchSlotId.value)
+ 
+-  const savedLunchSlot = computed(() => getLunchSlotById(savedLunchSlotId.value))
++  const savedLunchSlot = computed(() => getLunchSlotById(savedLunchSlotId.value, lunchSlots.value))
+   const isLunchDirty = computed(() => selectedLunchSlotId.value !== savedLunchSlotId.value)
+ 
+-  function saveLunchSlot() {
+-    savedLunchSlotId.value = selectedLunchSlotId.value
+-    const slot = savedLunchSlot.value
++  async function saveLunchSlot() {
++    if (pending.lunch) return false
++    const slot = getLunchSlotById(selectedLunchSlotId.value, lunchSlots.value)
++    if (!slot) return false
++    const payload = { slotId: slot.id, start: slot.start, end: slot.end, minutes: slot.minutes }
++
++    pending.lunch = true
++    const { ok } = await runAction('saveLunchSlot', payload)
++    pending.lunch = false
++    if (!ok) return false
++
++    savedLunchSlotId.value = slot.id
+     showNotice('success', 'lunchSavedNotice', { range: formatLunchRange(slot) })
+-    options.onSaveLunchSlot?.({ slotId: slot.id, start: slot.start, end: slot.end, minutes: slot.minutes })
++    options.onSaveLunchSlot?.(payload)
++    return true
+   }
+ 
+   // === 2. จัดการวันหยุดพิเศษ (Special Holidays) ===
+   const holidays = ref(
+     (options.initialHolidays ?? defaultSpecialHolidays).map(item => ({ ...item })),
+   )
+-  const newHolidayDate = ref(parseDateKey('2026-12-31'))
++  const newHolidayDate = ref(
++    formDefaults.holidayDateKey ? parseDateKey(formDefaults.holidayDateKey) : new Date(),
++  )
+   const newHolidayName = ref('')
+ 
+   const sortedHolidays = computed(() =>
+     [...holidays.value].sort((a, b) => a.dateKey.localeCompare(b.dateKey)),
+   )
+ 
+-  function addHoliday() {
++  async function addHoliday() {
++    if (pending.holidayAdd) return false
+     const key = normalizeDateKey(newHolidayDate.value)
+     const trimmedName = newHolidayName.value.trim()
+     if (!key || !trimmedName) {
+@@ -70,24 +125,41 @@ export function useInterpreterSettings(options = {}) {
+       showNotice('warn', 'holidayDuplicateNotice')
+       return false
+     }
++
++    pending.holidayAdd = true
++    const { ok, result } = await runAction('addHoliday', { dateKey: key, name: trimmedName })
++    pending.holidayAdd = false
++    if (!ok) return false
++
++    // ถ้า action คืนข้อมูลที่บันทึกแล้ว (เช่นมี id จริงจาก DB) ให้ใช้ค่านั้น
+     const created = {
+       id: `hol-${key}-${Date.now()}`,
+       dateKey: key,
+       name: trimmedName,
++      ...(result && typeof result === 'object' ? result : {}),
+     }
+     holidays.value = [...holidays.value, created]
+     newHolidayName.value = ''
+     showNotice('success', 'holidayAddedNotice', { name: trimmedName })
++    options.onAddHoliday?.(created)
+     options.onChangeHolidays?.(sortedHolidays.value)
+     return true
+   }
+ 
+-  function removeHoliday(id) {
++  async function removeHoliday(id) {
+     const target = holidays.value.find(item => item.id === id)
+-    if (!target) return
++    if (!target || pending.holidayRemoveId) return false
++
++    pending.holidayRemoveId = id
++    const { ok } = await runAction('removeHoliday', { ...target })
++    pending.holidayRemoveId = ''
++    if (!ok) return false
++
+     holidays.value = holidays.value.filter(item => item.id !== id)
+     showNotice('info', 'holidayRemovedNotice', { name: resolveLocalizedText(target.name) })
++    options.onRemoveHoliday?.(target)
+     options.onChangeHolidays?.(sortedHolidays.value)
++    return true
+   }
+ 
+   // === 3. มอบหมายผู้จัดการชั่วคราว (Acting Manager Delegation) ===
+@@ -97,10 +169,11 @@ export function useInterpreterSettings(options = {}) {
+       : { ...(options.initialDelegation ?? defaultActiveDelegation) },
+   )
+ 
+-  const delegationStaffId = ref('iris')
++  const delegationDraft = formDefaults.delegation ?? {}
++  const delegationStaffId = ref(delegationDraft.staffId ?? '')
+   const delegationNote = ref('')
+-  const delegationStartDate = ref(parseDateKey('2026-12-01'))
+-  const delegationEndDate = ref(parseDateKey('2026-12-05'))
++  const delegationStartDate = ref(delegationDraft.startDateKey ? parseDateKey(delegationDraft.startDateKey) : null)
++  const delegationEndDate = ref(delegationDraft.endDateKey ? parseDateKey(delegationDraft.endDateKey) : null)
+ 
+   const delegationDurationDays = computed(() =>
+     calculateInclusiveDays(delegationStartDate.value, delegationEndDate.value),
+@@ -125,7 +198,8 @@ export function useInterpreterSettings(options = {}) {
+     delegationEndDate.value = null
+   }
+ 
+-  function saveDelegation() {
++  async function saveDelegation() {
++    if (pending.delegation) return false
+     const err = validateDelegationRange(
+       delegationStaffId.value,
+       delegationStartDate.value,
+@@ -136,12 +210,19 @@ export function useInterpreterSettings(options = {}) {
+       return false
+     }
+     const person = staffById.value[delegationStaffId.value]
+-    const next = {
++    const draft = {
+       staffId: delegationStaffId.value,
+       startDateKey: normalizeDateKey(delegationStartDate.value),
+       endDateKey: normalizeDateKey(delegationEndDate.value),
+       note: delegationNote.value.trim(),
+     }
++
++    pending.delegation = true
++    const { ok, result } = await runAction('saveDelegation', draft)
++    pending.delegation = false
++    if (!ok) return false
++
++    const next = { ...draft, ...(result && typeof result === 'object' ? result : {}) }
+     activeDelegation.value = next
+     showNotice('success', 'delegationSavedNotice', {
+       name: person?.name ?? next.staffId,
+@@ -151,12 +232,21 @@ export function useInterpreterSettings(options = {}) {
+     return true
+   }
+ 
+-  function revokeDelegation() {
+-    if (!activeDelegation.value) return
++  async function revokeDelegation() {
++    if (!activeDelegation.value || pending.delegation) return false
++    const previous = { ...activeDelegation.value }
+     const prevName = activeDelegationStaff.value?.name ?? ''
++
++    pending.delegation = true
++    const { ok } = await runAction('revokeDelegation', previous)
++    pending.delegation = false
++    if (!ok) return false
++
+     activeDelegation.value = null
+     showNotice('info', 'delegationRevokedNotice', { name: prevName })
++    options.onRevokeDelegation?.(previous)
+     options.onSaveDelegation?.(null)
++    return true
+   }
+ 
+   // === 4. จัดการโปรไฟล์ (Profile Settings) ===
+@@ -165,6 +255,7 @@ export function useInterpreterSettings(options = {}) {
+   const draftDisplayName = ref(baseProfile.displayName)
+   const draftAvatarColorId = ref(baseProfile.avatarColorId || 'emerald')
+   const draftPhotoUrl = ref(baseProfile.photoUrl || '')
++  const draftPhotoFile = ref(null)
+   const lastUpdatedAt = ref(null)
+ 
+   const activeSwatch = computed(() =>
+@@ -174,7 +265,7 @@ export function useInterpreterSettings(options = {}) {
+   const isProfileDirty = computed(() => (
+     draftDisplayName.value.trim() !== savedProfile.value.displayName
+     || draftAvatarColorId.value !== savedProfile.value.avatarColorId
+-    || draftPhotoUrl.value !== savedProfile.value.photoUrl
++    || draftPhotoUrl.value !== (savedProfile.value.photoUrl || '')
+   ))
+ 
+   const updatedLabel = computed(() => {
+@@ -186,35 +277,58 @@ export function useInterpreterSettings(options = {}) {
+     return t('updatedJustNow', { time: hhmm })
+   })
+ 
+-  function setProfilePhoto(dataUrl) {
++  /** dataUrl ใช้แสดงตัวอย่างรูป / file คือไฟล์จริงสำหรับอัปโหลดขึ้น server */
++  function setProfilePhoto(dataUrl, file = null) {
+     draftPhotoUrl.value = dataUrl || ''
++    draftPhotoFile.value = file
+   }
+ 
+   function removeProfilePhoto() {
+     draftPhotoUrl.value = ''
++    draftPhotoFile.value = null
+   }
+ 
+   function cancelProfileDraft() {
+     draftDisplayName.value = savedProfile.value.displayName
+     draftAvatarColorId.value = savedProfile.value.avatarColorId
+-    draftPhotoUrl.value = savedProfile.value.photoUrl
++    draftPhotoUrl.value = savedProfile.value.photoUrl || ''
++    draftPhotoFile.value = null
+   }
+ 
+-  function saveProfile() {
++  async function saveProfile() {
++    if (pending.profile) return false
+     const cleanName = draftDisplayName.value.trim()
+     if (!cleanName) {
+       showNotice('warn', 'profileNameRequired')
+       return false
+     }
++    const payload = {
++      displayName: cleanName,
++      avatarColorId: draftAvatarColorId.value,
++      photoUrl: draftPhotoUrl.value,
++      photoFile: draftPhotoFile.value,
++    }
++
++    pending.profile = true
++    const { ok, result } = await runAction('saveProfile', payload)
++    pending.profile = false
++    if (!ok) return false
++
++    // action คืน { photoUrl } (URL จริงหลังอัปโหลด) หรือข้อมูลโปรไฟล์ที่บันทึกแล้วได้
++    const serverProfile = result && typeof result === 'object' ? result : {}
+     savedProfile.value = {
+       ...savedProfile.value,
+       displayName: cleanName,
+       avatarColorId: draftAvatarColorId.value,
+       photoUrl: draftPhotoUrl.value,
++      ...serverProfile,
+     }
+-    draftDisplayName.value = cleanName
++    draftDisplayName.value = savedProfile.value.displayName
++    draftAvatarColorId.value = savedProfile.value.avatarColorId
++    draftPhotoUrl.value = savedProfile.value.photoUrl || ''
++    draftPhotoFile.value = null
+     lastUpdatedAt.value = new Date()
+-    showNotice('success', 'profileSavedNotice', { name: cleanName })
++    showNotice('success', 'profileSavedNotice', { name: savedProfile.value.displayName })
+     options.onSaveProfile?.({ ...savedProfile.value })
+     return true
+   }
+@@ -222,9 +336,11 @@ export function useInterpreterSettings(options = {}) {
+   return {
+     staffOptions,
+     staffById,
++    lunchSlots,
+     notice,
+     noticeText,
+     clearNotice,
++    pending,
+     // Lunch Slot
+     savedLunchSlotId,
+     selectedLunchSlotId,
+@@ -255,6 +371,7 @@ export function useInterpreterSettings(options = {}) {
+     draftDisplayName,
+     draftAvatarColorId,
+     draftPhotoUrl,
++    draftPhotoFile,
+     activeSwatch,
+     isProfileDirty,
+     updatedLabel,
+```
+
+</details>
+
+</details>

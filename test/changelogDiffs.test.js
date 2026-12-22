@@ -1,0 +1,70 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { collectChangelogDiffs } from '../server/changelogDiffs.js'
+import { handoffChangelogSpecs } from '../src/data/handoffChangelogSpecs.js'
+import { parseUnifiedDiff } from '../src/utils/unifiedDiff.js'
+
+test('parseUnifiedDiff tracks hunk headers, line numbers, additions, deletions, and new-file status', () => {
+  const patch = [
+    'diff --git a/a.js b/a.js',
+    'new file mode 100644',
+    '--- /dev/null',
+    '+++ b/a.js',
+    '@@ -0,0 +1,3 @@',
+    '+const a = 1',
+    '+const b = 2',
+    '+export { a, b }',
+  ].join('\n')
+
+  const parsed = parseUnifiedDiff(patch)
+  assert.equal(parsed.status, 'added')
+  assert.equal(parsed.additions, 3)
+  assert.equal(parsed.deletions, 0)
+  assert.equal(parsed.hunks.length, 1)
+  assert.deepEqual(
+    parsed.hunks[0].lines.map(line => [line.type, line.oldLine, line.newLine, line.text]),
+    [
+      ['add', null, 1, 'const a = 1'],
+      ['add', null, 2, 'const b = 2'],
+      ['add', null, 3, 'export { a, b }'],
+    ],
+  )
+
+  const modPatch = [
+    'diff --git a/b.js b/b.js',
+    '--- a/b.js',
+    '+++ b/b.js',
+    '@@ -10,3 +10,4 @@ function demo() {',
+    ' const keep = true',
+    '-const oldVal = 1',
+    '+const newVal = 2',
+    '+const extra = 3',
+  ].join('\n')
+
+  const mod = parseUnifiedDiff(modPatch)
+  assert.equal(mod.status, 'modified')
+  assert.equal(mod.additions, 2)
+  assert.equal(mod.deletions, 1)
+  assert.deepEqual(
+    mod.hunks[0].lines.map(line => [line.type, line.oldLine, line.newLine]),
+    [
+      ['context', 10, 10],
+      ['del', 11, null],
+      ['add', null, 11],
+      ['add', null, 12],
+    ],
+  )
+})
+
+test('collectChangelogDiffs extracts real per-file git diffs for changelog entries', () => {
+  const diffs = collectChangelogDiffs(handoffChangelogSpecs.slice(0, 2))
+  const utcEntry = diffs['utc-thai-time']
+  assert.ok(utcEntry, 'Expected utc-thai-time diff map')
+  assert.ok(utcEntry['shared/dateUtils.js'].additions > 100)
+  assert.ok(utcEntry['shared/dateUtils.js'].patch.includes('fromServerUtcToThaiIso'))
+  assert.ok(utcEntry['interpreter-settings/useInterpreterSettings.js'].additions > 30)
+
+  const uxEntry = diffs['toast-icons-sort-css-dark']
+  assert.ok(uxEntry['interpreter-settings/InterpreterSettings.vue'].patch.includes('useToast'))
+  assert.ok(uxEntry['shared/tokens.css'].patch.includes('.cz-section-icon'))
+})

@@ -1,4 +1,6 @@
 // คู่มือย้าย UI ระบบจองล่ามไปเว็บจริง (แสดงในแท็บ Setup สำหรับสมาชิกที่ล็อกอินเท่านั้น)
+import changelogDiffMap from 'virtual:customize-changelog-diffs'
+import { handoffChangelogSpecs } from './handoffChangelogSpecs.js'
 
 export const handoffFirstTimeSetup = {
   packages: [
@@ -166,133 +168,10 @@ export const handoffPageStatus = [
   { order: 6, name: 'Schedule', folder: 'interpreter-schedule/ + appointment-calendar/', ready: false, note: 'รอรับคิว, ล่าม, เวลาพักกลางวัน และ actions' },
 ]
 
-export const handoffChangelog = [
-  {
-    date: '2026-12-22',
-    title: 'แปลงวันเวลา UTC (no offset) ↔ เวลาไทย (+07:00)',
-    files: [
-      'shared/dateUtils.js',
-      'interpreter-settings/useInterpreterSettings.js',
-      'appointment-calendar/useCalendarSchedule.js',
-      'interpreter-schedule/InterpreterSchedule.vue',
-      'mini-calendar/MiniCalendar.vue',
-    ],
-    highlights: [
-      'เพิ่มชุด helper ใน shared/dateUtils.js: รับ UTC แบบไม่มี offset (เช่น 2026-12-22T05:30:00) → แปลงเป็นเวลาไทยมี offset (+07:00) และตอนส่งเข้า server แปลงกลับเป็น UTC แบบไม่มี offset (toServerUtcNoOffset / thaiWallTimeToServerUtcNoOffset)',
-      'useInterpreterSettings.js แปลงวันหยุด, ช่วงผู้จัดการชั่วคราว และ profile.updatedAt จาก UTC no-offset เป็นเวลาไทยอัตโนมัติ พร้อมส่ง dateUtc / startAtUtc / endAtUtc / updatedAtUtc ใน payload ของ actions',
-      'นาฬิกาเวลาปัจจุบันในตารางนัดหมายและ MiniCalendar อ้างอิงเขตเวลาไทย (Asia/Bangkok, +07:00) เสมอ',
-    ],
-    webChanges: 'ใช้ helper จาก shared/dateUtils.js ใน settingsMapper.js และส่ง dateUtc / startAtUtc / endAtUtc ใน settingsService.js ตามตัวอย่างด้านล่าง',
-  },
-  {
-    date: '2026-12-22',
-    title: 'แจ้งเตือนด้วย useToast(), เพิ่มไอคอนหัวข้อ, ตาราง Sort ได้ทุกตาราง, ป้องกัน CSS ชน และปรับ Dark Theme',
-    files: [
-      'shared/tokens.css',
-      'shared/locales/th.json',
-      'shared/locales/en.json',
-      'shared/locales/ja.json',
-      'interpreter-settings/InterpreterSettings.vue',
-      'interpreter-settings/LunchSlotCard.vue',
-      'interpreter-settings/SpecialHolidaysCard.vue',
-      'interpreter-settings/ActingManagerCard.vue',
-      'interpreter-settings/ProfileSettingsCard.vue',
-    ],
-    highlights: [
-      'เปลี่ยนการแจ้งเตือนของทั้ง 6 หน้ามาใช้ useToast() ของ PrimeVue พร้อมหัวข้อ 3 ภาษา (toastSuccess / toastWarn / toastError / toastInfo)',
-      'เพิ่มไอคอนหัวข้อ (.cz-section-icon) ในการ์ดตั้งค่าและส่วนสำคัญทุกหน้า (รวมถึง Skeleton)',
-      'อัปเกรดตารางทั้งหมด 5 ตาราง (ReportHoursTable, FeedbackTable, DirectoryTabPanel, OtFlexTabPanel, LeaveTabPanel) เป็น PrimeVue DataTable รองรับ Sort ครบทุกคอลัมน์พร้อม removable-sort',
-      'ล็อก display / flex-direction บน <section> และ <article> ใน <style scoped> ป้องกัน global CSS จากเว็บปลายทางชนเลย์เอาต์ และปรับ Dark Theme เป็น Neutral Graphite',
-    ],
-    webChanges: 'ลงทะเบียน ToastService ใน src/plugin/primevue.js และวาง <Toast position="top-right" /> ใน src/App.vue (ถ้ายังไม่มี)',
-  },
-  {
-    date: '2026-12-22',
-    title: 'แยก mock data ออกจากหน้า Settings (ลดเหลือ 13 ไฟล์ ไม่มี mock data ติดไปเว็บจริง)',
-    files: [
-      'interpreter-settings/InterpreterSettings.vue',
-      'interpreter-settings/LunchSlotCard.vue',
-      'interpreter-settings/SpecialHolidaysCard.vue',
-      'interpreter-settings/ActingManagerCard.vue',
-      'interpreter-settings/ProfileSettingsCard.vue',
-      'interpreter-settings/settingsHelpers.js',
-      'interpreter-settings/useInterpreterSettings.js',
-    ],
-    highlights: [
-      'แยกฟังก์ชันคำนวณ/จัดรูปแบบที่ใช้งานจริงไปไว้ที่ settingsHelpers.js แทน settingsSeedData.js',
-      'ตัดการ import shared/scheduleData.js และ settingsSeedData.js ออกจากหน้า Settings ทั้งหมด (ไม่ต้องก็อป 2 ไฟล์นี้ไปเว็บจริงแล้ว)',
-      'ค่า default ของ props ทั้งหมดเป็นค่าว่างเปล่า ([] / null / "" / {}) เพื่อไม่ให้มีข้อมูลตัวอย่างหลุดไปแสดงในเว็บจริง และไม่จำเป็นต้องส่ง :form-defaults="{}" เองแล้ว',
-    ],
-    webChanges: 'ถ้าเคยก็อปหน้า Settings ไปก่อนหน้านี้ ให้ก็อป 7 ไฟล์ด้านบนวางทับ แล้วลบ interpreter-settings/settingsSeedData.js (และลบ shared/scheduleData.js ออกได้ถ้ายังไม่ได้ใช้กับหน้าอื่น)',
-  },
-  {
-    date: '2026-12-22',
-    title: 'หน้า Settings รองรับ Responsive แบบ Container Queries, ย้ายโปรไฟล์ขึ้นบนสุด และเพิ่ม Skeleton Loading',
-    files: [
-      'interpreter-settings/InterpreterSettings.vue',
-      'interpreter-settings/LunchSlotCard.vue',
-      'interpreter-settings/SpecialHolidaysCard.vue',
-      'interpreter-settings/ActingManagerCard.vue',
-      'interpreter-settings/ProfileSettingsCard.vue',
-      'interpreter-settings/useInterpreterSettings.js',
-      'shared/tokens.css',
-    ],
-    highlights: [
-      'เปลี่ยนเลย์เอาต์หน้าตั้งค่าทั้ง 5 ไฟล์เป็น CSS Container Queries รองรับทุกขนาดจอและโหมดพรีวิว Tablet / Mobile โดยไม่ล้นขอบ',
-      'เมื่อหน้าจอยุบเป็น 1 คอลัมน์ (Tablet / Mobile) การ์ดจัดการโปรไฟล์จะแสดงอยู่บนสุดก่อนการ์ดตั้งค่าระบบ',
-      'เพิ่ม prop :loading เพื่อแสดงโครงร่าง PrimeVue Skeleton ครบทั้ง 4 การ์ดทั้ง Light / Dark Mode และซิงก์ค่า initial-* จาก API อัตโนมัติทันทีที่โหลดเสร็จ',
-    ],
-    webChanges: 'ส่ง :loading="isLoading" เข้า <InterpreterSettings> ได้เลยตามตัวอย่าง SettingsView.vue ด้านล่าง',
-  },
-  {
-    date: '2026-12-22',
-    title: 'ปรับปรุง UI หน้า Settings (ช่องระยะเวลา, ปุ่มยกเลิก, ขนาดฟอนต์ input)',
-    files: [
-      'interpreter-settings/InterpreterSettings.vue',
-      'interpreter-settings/ActingManagerCard.vue',
-      'interpreter-settings/SpecialHolidaysCard.vue',
-      'interpreter-settings/ProfileSettingsCard.vue',
-      'interpreter-settings/settingsSeedData.js',
-      'interpreter-settings/useInterpreterSettings.js',
-      'shared/locales/th.json',
-      'shared/locales/en.json',
-      'shared/locales/ja.json',
-    ],
-    highlights: [
-      'เปลี่ยนช่อง "ระบุช่วงวันที่" เป็นช่องแสดงผลแบบอ่านอย่างเดียว ("ระยะเวลา" / "ยังไม่ระบุ" / "5 วัน") ไม่ให้ดูเหมือนปุ่มกด',
-      'ปรับปุ่ม "ยกเลิกการมอบหมาย" และ "ลบรูปภาพ" เป็นแบบมีขอบชัดเจน ไม่ดูลอย',
-      'ปรับขนาดฟอนต์ Input / Select / DatePicker ทั้งหน้าตั้งค่าเป็น 0.82rem (~13px) สูง 38px ให้สมดุลกับหัวข้อการ์ดและช่องอ่านอย่างเดียว',
-      'ตัดส่วนเลือกสีอวาตาร์เริ่มต้นออกจากการ์ดโปรไฟล์ (เหลืออัปโหลด/ลบรูปโปรไฟล์ และอักษรย่อพื้นสีเริ่มต้นเมื่อไม่มีรูป)',
-    ],
-    webChanges: 'ไม่ต้องแก้โค้ดฝั่งเว็บ (ถ้ายังไม่เคยก็อปหน้า Settings ให้ก็อปครบ 14 ไฟล์ได้เลย)',
-  },
-  {
-    date: '2026-12-21',
-    title: 'หน้า Settings พร้อมย้าย + ตั้งค่าครั้งแรก (14 ไฟล์)',
-    files: [
-      'shared/customizeLocale.js',
-      'shared/dateUtils.js',
-      'shared/scheduleData.js',
-      'shared/tokens.css',
-      'shared/locales/th.json',
-      'shared/locales/en.json',
-      'shared/locales/ja.json',
-      'interpreter-settings/InterpreterSettings.vue',
-      'interpreter-settings/LunchSlotCard.vue',
-      'interpreter-settings/SpecialHolidaysCard.vue',
-      'interpreter-settings/ActingManagerCard.vue',
-      'interpreter-settings/ProfileSettingsCard.vue',
-      'interpreter-settings/settingsSeedData.js',
-      'interpreter-settings/useInterpreterSettings.js',
-    ],
-    highlights: [
-      'เพิ่ม prop lunchSlots, formDefaults (เว็บจริงส่ง {}), และ actions แบบ async พร้อม loading และข้อความแจ้ง error 3 ภาษา',
-      'ส่งไฟล์รูปจริงใน payload.photoFile ให้ actions.saveProfile และ merge ค่า id / photoUrl จาก server',
-      'เปลี่ยน localStorage key เป็น interpreter-ui:locale และ interpreter-ui:theme',
-    ],
-    webChanges: 'ทำตามหัวข้อ "ตั้งค่าครั้งแรกฝั่งเว็บ" และวางโค้ด Mapper / Service / View / Router ตามตัวอย่างด้านล่าง',
-  },
-]
+export const handoffChangelog = handoffChangelogSpecs.map(entry => ({
+  ...entry,
+  fileDiffs: changelogDiffMap?.[entry.id] ?? {},
+}))
 
 export const customizeHandoffDocs = {
   'interpreter-settings': {
