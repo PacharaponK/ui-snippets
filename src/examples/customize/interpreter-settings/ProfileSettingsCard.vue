@@ -269,7 +269,7 @@ function handleFileChange(event) {
 }
 
 .readonly-field {
-  min-height: 2.5rem;
+  min-height: 2.375rem;
   border: 1px solid var(--cz-border, #e2e8f0);
   background: var(--cz-bg-subtle, #f8fafc);
   color: var(--cz-text-muted, #64748b);

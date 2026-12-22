@@ -292,11 +292,11 @@ const selectedStaffOption = computed(() =>
 }
 
 .duration-readout {
-  min-height: 2.625rem;
+  min-height: 2.375rem;
   border: 1px dashed var(--cz-border-strong, #cbd5e1);
   background: var(--cz-bg-subtle, #f8fafc);
   color: var(--cz-text-subtle, #94a3b8);
-  font-size: 0.78rem;
+  font-size: 0.8rem;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   user-select: none;

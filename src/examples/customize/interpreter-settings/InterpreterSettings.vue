@@ -194,4 +194,38 @@ const {
   max-width: 100%;
   overflow-wrap: anywhere;
 }
+
+/* ขนาดฟอนต์และความสูงมาตรฐานของ Input / Select / DatePicker ให้สมดุลกับหัวข้อและช่องอ่านอย่างเดียว */
+.interpreter-settings :deep(.p-inputtext),
+.interpreter-settings :deep(.p-select),
+.interpreter-settings :deep(.p-datepicker-input) {
+  border-radius: 0.5rem;
+  font-size: 0.82rem;
+}
+
+.interpreter-settings :deep(.p-inputtext:not(.p-select-label)),
+.interpreter-settings :deep(.p-select),
+.interpreter-settings :deep(.p-datepicker-input) {
+  min-height: 2.375rem;
+}
+
+.interpreter-settings :deep(.p-inputtext:not(.p-select-label)),
+.interpreter-settings :deep(.p-datepicker-input) {
+  padding-block: 0.42rem;
+}
+
+.interpreter-settings :deep(.p-select .p-select-label) {
+  display: flex;
+  align-items: center;
+  padding: 0.42rem 0.75rem;
+  font-size: 0.82rem;
+}
+
+.interpreter-settings :deep(.p-select .p-select-dropdown) {
+  width: 2.25rem;
+}
+
+.interpreter-settings :deep(.p-datepicker-input-icon-container) {
+  font-size: 0.8rem;
+}
 </style>

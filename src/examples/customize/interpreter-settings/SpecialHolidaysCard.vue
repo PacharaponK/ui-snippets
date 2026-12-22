@@ -135,12 +135,12 @@ const localizedHolidays = computed(() =>
 
 @media (min-width: 768px) {
   .holiday-date-picker {
-    width: 12.5rem;
+    width: 11rem;
   }
 }
 
 .holiday-add-btn.p-button {
-  min-height: 2.625rem;
+  min-height: 2.375rem;
   padding-inline: 1rem;
   white-space: nowrap;
 }
