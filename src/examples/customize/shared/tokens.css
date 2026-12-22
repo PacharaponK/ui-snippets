@@ -606,7 +606,7 @@
   --status-title: #94a3b8;
 }
 
-.customize-dark .schedule-theme .appointment-entry[data-own] {
+.customize-dark .schedule-theme .appointment-entry[data-own]:not(.is-elapsed-full):not([data-status='completed']) {
   --status-dot: #818cf8;
   --status-fill: #232852;
   --status-border: #6366f1;

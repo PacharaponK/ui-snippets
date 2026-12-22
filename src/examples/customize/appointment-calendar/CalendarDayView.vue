@@ -374,7 +374,7 @@ const footerHint = computed(() => {
           @dragend="emit('drag-end')"
         >
           <span
-            v-if="isElapsedPartial(entry, todayKey, now) && !isMaskedForCustomer(entry)"
+            v-if="isElapsedPartial(entry, todayKey, now)"
             class="elapsed-overlay"
             :style="{ height: `${elapsedRatio(entry, todayKey, now) * 100}%` }"
             aria-hidden="true"
@@ -719,8 +719,8 @@ const footerHint = computed(() => {
 
 .appointment-entry[data-masked] { cursor: default; }
 
-/* คิวของลูกค้าเอง (มุมมองลูกค้า) ใช้โทน Indigo */
-.appointment-entry[data-own] {
+/* คิวของลูกค้าเอง (มุมมองลูกค้า) ใช้โทน Indigo เฉพาะรายการที่ยังไม่ผ่านเวลาจบ */
+.appointment-entry[data-own]:not(.is-elapsed-full):not([data-status='completed']) {
   --status-dot: #4f46e5;
   --status-fill: #eef2ff;
   --status-border: #818cf8;
