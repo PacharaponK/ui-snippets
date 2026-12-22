@@ -62,7 +62,27 @@
     "blockTime": "ปิดช่วงเวลา",
     "newBooking": "+ จองล่ามใหม่",
     "undo": "เลิกทำ",
-    "closeToast": "ปิดการแจ้งเตือน"
+    "closeToast": "ปิดการแจ้งเตือน",
+    "confirmDeleteBookingTitle": "ยืนยันการยกเลิกการจอง",
+    "confirmDeleteBookingSub": "รายการจองจะถูกลบออกจากตารางนัดหมายทันที",
+    "confirmDeleteBookingDesc": "ช่วงเวลาของล่ามจะกลับมาว่างและเปิดรับการจองใหม่ได้",
+    "confirmDeleteBookingBtn": "ยกเลิกการจอง",
+    "confirmDeleteBlockTitle": "ยืนยันการลบช่วงไม่ว่าง",
+    "confirmDeleteBlockSub": "ช่วงเวลาที่ปิดไว้จะถูกนำออกจากตาราง",
+    "confirmDeleteBlockDesc": "ช่วงเวลานี้จะกลับมาพร้อมรับคิวงานตามกะปกติของล่าม",
+    "confirmDeleteBlockBtn": "ลบช่วงไม่ว่าง",
+    "confirmRejectTitle": "ยืนยันการปฏิเสธคำขอจอง",
+    "confirmRejectSub": "คำขอจองนี้จะถูกปฏิเสธและนำออกจากตาราง",
+    "confirmRejectDesc": "ผู้จองจะต้องส่งคำขอเข้ามาใหม่หากยังต้องการใช้บริการล่าม",
+    "confirmRejectBtn": "ปฏิเสธคำขอ",
+    "confirmDiscardTitle": "ยกเลิกการย้ายคิวที่ยังไม่ได้บันทึก",
+    "confirmDiscardSub": "การปรับตารางทั้งหมดที่ยังไม่ได้กดบันทึกจะถูกย้อนกลับ",
+    "confirmDiscardTarget": "มีรายการย้ายคิวรอการบันทึก {count} รายการ",
+    "confirmDiscardDesc": "รายการทั้งหมดจะกลับไปอยู่ตำแหน่งเดิมก่อนเริ่มลากย้าย",
+    "confirmDiscardBtn": "ยกเลิกการเปลี่ยนแปลง"
+  },
+  "ConfirmActionDialog": {
+    "confirm": "ยืนยัน"
   },
   "AppointmentDetailsDialog": {
     "titleBlock": "รายละเอียดช่วงไม่ว่าง",
@@ -685,7 +705,21 @@
     "profileNameRequired": "กรุณาระบุชื่อที่จะแสดงผล",
     "profileSavedNotice": "บันทึกโปรไฟล์ของ {name} เรียบร้อยแล้ว",
     "updatedJustNow": "วันนี้ {time} น.",
-    "actionFailedNotice": "บันทึกไม่สำเร็จ กรุณาลองใหม่อีกครั้ง"
+    "actionFailedNotice": "บันทึกไม่สำเร็จ กรุณาลองใหม่อีกครั้ง",
+    "confirmRemoveHolidayTitle": "ยืนยันการลบวันหยุดพิเศษ",
+    "confirmRemoveHolidaySub": "วันหยุดนี้จะถูกลบออกจากรายการและปฏิทินการจอง",
+    "confirmRemoveHolidayDesc": "ระบบจะเปิดรับการจองตามปกติในวันดังกล่าวทันทีหลังยืนยัน",
+    "confirmRemoveHolidayBtn": "ลบวันหยุด",
+    "confirmRevokeTitle": "ยืนยันการยกเลิกผู้จัดการชั่วคราว",
+    "confirmRevokeSub": "สิทธิ์ผู้จัดการชั่วคราวจะถูกเพิกถอนทันที",
+    "confirmRevokeMeta": "{range} ({days} วัน)",
+    "confirmRevokeDesc": "ล่ามที่รับมอบหมายจะกลับมามีสิทธิ์ใช้งานตามบทบาทปกติทันที",
+    "confirmRevokeBtn": "ยกเลิกการมอบหมาย",
+    "confirmRemovePhotoTitle": "ยืนยันการลบรูปโปรไฟล์",
+    "confirmRemovePhotoSub": "รูปโปรไฟล์ปัจจุบันจะถูกนำออก",
+    "confirmRemovePhotoMeta": "จะแสดงอักษรย่อแทนรูปภาพเมื่อกดบันทึกโปรไฟล์",
+    "confirmRemovePhotoDesc": "คุณสามารถอัปโหลดรูปโปรไฟล์ใหม่ได้ทุกเมื่อ หรือกดยกเลิกก่อนบันทึกเพื่อคืนค่ารูปเดิม",
+    "confirmRemovePhotoBtn": "ลบรูปภาพ"
   },
   "LunchSlotCard": {
     "heading": "จัดการเวลาพักกลางวัน",

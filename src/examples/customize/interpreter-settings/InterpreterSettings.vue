@@ -1,12 +1,14 @@
 <script setup>
-import { toRef, watch } from 'vue'
+import { computed, ref, toRef, watch } from 'vue'
 import { useToast } from 'primevue/usetoast'
-import { createTranslator } from '../shared/customizeLocale.js'
+import ConfirmActionDialog from '../shared/ConfirmActionDialog.vue'
+import { createTranslator, customizeLocale } from '../shared/customizeLocale.js'
 import '../shared/tokens.css'
 import ActingManagerCard from './ActingManagerCard.vue'
 import LunchSlotCard from './LunchSlotCard.vue'
 import ProfileSettingsCard from './ProfileSettingsCard.vue'
 import SpecialHolidaysCard from './SpecialHolidaysCard.vue'
+import { formatHolidayDateBadge, formatShortDateRange, resolveLocalizedText } from './settingsHelpers.js'
 import { useInterpreterSettings } from './useInterpreterSettings.js'
 
 const props = defineProps({
@@ -129,6 +131,84 @@ watch(notice, (next) => {
   clearNotice()
 })
 
+// === Dialog ยืนยันก่อนดำเนินการที่อันตราย (ลบวันหยุด / ยกเลิกผู้จัดการชั่วคราว / ลบรูปโปรไฟล์) ===
+const pendingConfirm = ref(null) // { kind: 'remove-holiday' | 'revoke-delegation' | 'remove-photo', id?, title, subtitle, targetTitle, targetMeta, targetIcon, warningDesc, confirmLabel }
+const confirmVisible = computed({
+  get: () => Boolean(pendingConfirm.value),
+  set: (value) => {
+    if (!value) pendingConfirm.value = null
+  },
+})
+const confirmLoading = computed(() => {
+  const kind = pendingConfirm.value?.kind
+  if (kind === 'remove-holiday') return Boolean(pending.holidayRemoveId)
+  if (kind === 'revoke-delegation') return pending.delegation
+  return false
+})
+
+function requestRemoveHoliday(id) {
+  const target = sortedHolidays.value.find(item => item.id === id)
+  if (!target) return
+  const badge = formatHolidayDateBadge(target.dateKey, customizeLocale.value)
+  pendingConfirm.value = {
+    kind: 'remove-holiday',
+    id,
+    title: t('confirmRemoveHolidayTitle'),
+    subtitle: t('confirmRemoveHolidaySub'),
+    targetTitle: resolveLocalizedText(target.name, customizeLocale.value),
+    targetMeta: badge.fullDate,
+    targetIcon: 'bi-calendar-event',
+    warningDesc: t('confirmRemoveHolidayDesc'),
+    confirmLabel: t('confirmRemoveHolidayBtn'),
+  }
+}
+
+function requestRevokeDelegation() {
+  if (!activeDelegation.value) return
+  const range = formatShortDateRange(
+    activeDelegation.value.startDateKey,
+    activeDelegation.value.endDateKey,
+    customizeLocale.value,
+  )
+  pendingConfirm.value = {
+    kind: 'revoke-delegation',
+    title: t('confirmRevokeTitle'),
+    subtitle: t('confirmRevokeSub'),
+    targetTitle: activeDelegationStaff.value?.name || activeDelegation.value.staffId,
+    targetMeta: t('confirmRevokeMeta', { range, days: activeDelegationDays.value }),
+    targetIcon: 'bi-person-badge',
+    warningDesc: t('confirmRevokeDesc'),
+    confirmLabel: t('confirmRevokeBtn'),
+  }
+}
+
+function requestRemoveProfilePhoto() {
+  if (!draftPhotoUrl.value) return
+  pendingConfirm.value = {
+    kind: 'remove-photo',
+    title: t('confirmRemovePhotoTitle'),
+    subtitle: t('confirmRemovePhotoSub'),
+    targetTitle: draftDisplayName.value.trim() || savedProfile.value.displayName || t('confirmRemovePhotoTitle'),
+    targetMeta: t('confirmRemovePhotoMeta'),
+    targetIcon: 'bi-person-circle',
+    warningDesc: t('confirmRemovePhotoDesc'),
+    confirmLabel: t('confirmRemovePhotoBtn'),
+  }
+}
+
+async function executePendingConfirm() {
+  const current = pendingConfirm.value
+  if (!current) return
+  if (current.kind === 'remove-holiday') {
+    await removeHoliday(current.id)
+  } else if (current.kind === 'revoke-delegation') {
+    await revokeDelegation()
+  } else if (current.kind === 'remove-photo') {
+    removeProfilePhoto()
+  }
+  pendingConfirm.value = null
+}
+
 // เมื่อโหลดข้อมูลเสร็จ (loading: true → false) ให้ซิงก์ค่า initial-* ที่เพิ่งได้รับจาก API เข้าสู่ state
 watch(() => props.loading, (isLoading, wasLoading) => {
   if (wasLoading && !isLoading) {
@@ -166,7 +246,7 @@ watch(() => props.loading, (isLoading, wasLoading) => {
           :removing-id="pending.holidayRemoveId"
           :loading="loading"
           @add="addHoliday"
-          @remove="removeHoliday"
+          @remove="requestRemoveHoliday"
         />
 
         <ActingManagerCard
@@ -183,7 +263,7 @@ watch(() => props.loading, (isLoading, wasLoading) => {
           :loading="loading"
           @save="saveDelegation"
           @reset="resetDelegationForm"
-          @revoke="revokeDelegation"
+          @revoke="requestRevokeDelegation"
         />
       </div>
 
@@ -199,10 +279,23 @@ watch(() => props.loading, (isLoading, wasLoading) => {
           @save="saveProfile"
           @cancel="cancelProfileDraft"
           @upload-photo="setProfilePhoto"
-          @remove-photo="removeProfilePhoto"
+          @remove-photo="requestRemoveProfilePhoto"
         />
       </div>
     </div>
+
+    <ConfirmActionDialog
+      v-model:visible="confirmVisible"
+      :title="pendingConfirm?.title || ''"
+      :subtitle="pendingConfirm?.subtitle || ''"
+      :target-title="pendingConfirm?.targetTitle || ''"
+      :target-meta="pendingConfirm?.targetMeta || ''"
+      :target-icon="pendingConfirm?.targetIcon || 'bi-exclamation-triangle'"
+      :warning-desc="pendingConfirm?.warningDesc || ''"
+      :confirm-label="pendingConfirm?.confirmLabel || ''"
+      :loading="confirmLoading"
+      @confirm="executePendingConfirm"
+    />
   </section>
 </template>
 

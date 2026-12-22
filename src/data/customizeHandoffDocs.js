@@ -159,7 +159,7 @@ watch(webTheme, value => setCustomizeTheme(value), { immediate: true })     // '
 }
 
 export const handoffPageStatus = [
-  { order: 1, name: 'Settings', folder: 'interpreter-settings/', ready: true, note: 'พร้อมย้ายแล้ว (13 ไฟล์ · ไม่มี mock data)' },
+  { order: 1, name: 'Settings', folder: 'interpreter-settings/', ready: true, note: 'พร้อมย้ายแล้ว (14 ไฟล์ · ไม่มี mock data)' },
   { order: 2, name: 'App Shell', folder: 'workspace-app-shell/', ready: false, note: 'ยังดึงข้อมูลแจ้งเตือน/ผู้ใช้จาก seed' },
   { order: 3, name: 'Management', folder: 'interpreter-management/', ready: false, note: 'รอเพิ่ม props และ async actions' },
   { order: 4, name: 'Evaluation', folder: 'interpreter-evaluation/', ready: false, note: 'รอรับรายชื่อล่ามผ่าน props' },
@@ -177,8 +177,9 @@ export const customizeHandoffDocs = {
   'interpreter-settings': {
     status: 'ready',
     updatedAt: '2026-12-22',
-    summary: 'พร้อมก็อปไปวางในเว็บจริงแล้วครบทั้ง 13 ไฟล์ (ไม่มีไฟล์ mock data ติดมาด้วย) — กดปุ่ม "เปิดโค้ด" ในแต่ละแถวเพื่อเปิดไฟล์แล้วกด Copy ได้ทันที',
+    summary: 'พร้อมก็อปไปวางในเว็บจริงแล้วครบทั้ง 14 ไฟล์ (ไม่มีไฟล์ mock data ติดมาด้วย) — กดปุ่ม "เปิดโค้ด" ในแต่ละแถวเพื่อเปิดไฟล์แล้วกด Copy ได้ทันที',
     files: [
+      { sourcePath: 'shared/ConfirmActionDialog.vue', destPath: 'src/components/shared/ConfirmActionDialog.vue' },
       { sourcePath: 'shared/customizeLocale.js', destPath: 'src/components/shared/customizeLocale.js' },
       { sourcePath: 'shared/dateUtils.js', destPath: 'src/components/shared/dateUtils.js' },
       { sourcePath: 'shared/tokens.css', destPath: 'src/components/shared/tokens.css' },

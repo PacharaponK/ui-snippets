@@ -31,9 +31,14 @@ function confirmDelete() {
     @update:visible="emit('update:visible', $event)"
   >
     <template #header>
-      <div>
-        <div class="dialog-title">{{ t('title') }}</div>
-        <div class="dialog-subtitle mt-1">{{ t('subtitle') }}</div>
+      <div class="d-flex align-items-start gap-2 pe-3">
+        <span class="cz-section-icon mt-1" data-tone="holiday" aria-hidden="true">
+          <i class="bi bi-exclamation-triangle"></i>
+        </span>
+        <div class="min-w-0">
+          <div class="dialog-title">{{ t('title') }}</div>
+          <div class="dialog-subtitle mt-1">{{ t('subtitle') }}</div>
+        </div>
       </div>
     </template>
 
@@ -57,7 +62,9 @@ function confirmDelete() {
 
     <template #footer>
       <Button type="button" size="small" class="btn-plain" :label="t('cancel')" @click="emit('update:visible', false)" />
-      <Button type="button" size="small" class="btn-solid-danger" :label="t('btnConfirm')" @click="confirmDelete" />
+      <Button type="button" size="small" class="btn-solid-danger" :label="t('btnConfirm')" @click="confirmDelete">
+        <template #icon><i class="bi bi-trash3 me-1" aria-hidden="true"></i></template>
+      </Button>
     </template>
   </Dialog>
 </template>

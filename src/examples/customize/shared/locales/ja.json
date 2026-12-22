@@ -62,7 +62,27 @@
     "blockTime": "時間ブロック",
     "newBooking": "+ 新規予約",
     "undo": "元に戻す",
-    "closeToast": "通知を閉じる"
+    "closeToast": "通知を閉じる",
+    "confirmDeleteBookingTitle": "予約をキャンセルしますか？",
+    "confirmDeleteBookingSub": "この予約はスケジュールから直ちに削除されます。",
+    "confirmDeleteBookingDesc": "通訳者の該当時間帯は再び予約可能になります。",
+    "confirmDeleteBookingBtn": "予約をキャンセル",
+    "confirmDeleteBlockTitle": "ブロック時間を削除しますか？",
+    "confirmDeleteBlockSub": "設定されたブロック時間がスケジュールから解除されます。",
+    "confirmDeleteBlockDesc": "この時間帯は通常シフトとして予約を受け付けられるようになります。",
+    "confirmDeleteBlockBtn": "ブロックを削除",
+    "confirmRejectTitle": "予約リクエストを却下しますか？",
+    "confirmRejectSub": "承認待ちのリクエストが却下され、一覧から削除されます。",
+    "confirmRejectDesc": "必要な場合は依頼者から再度予約リクエストを送信してもらう必要があります。",
+    "confirmRejectBtn": "却下する",
+    "confirmDiscardTitle": "未保存の移動を破棄しますか？",
+    "confirmDiscardSub": "保存されていないドラッグ移動はすべて元に戻されます。",
+    "confirmDiscardTarget": "未保存の移動が {count} 件あります",
+    "confirmDiscardDesc": "移動した予約は編集前の枠へ戻ります。",
+    "confirmDiscardBtn": "変更を破棄"
+  },
+  "ConfirmActionDialog": {
+    "confirm": "確認"
   },
   "AppointmentDetailsDialog": {
     "titleBlock": "ブロック時間の詳細",
@@ -685,7 +705,21 @@
     "profileNameRequired": "表示名を入力してください",
     "profileSavedNotice": "{name} のプロフィールを保存しました",
     "updatedJustNow": "本日 {time}",
-    "actionFailedNotice": "保存できませんでした。もう一度お試しください。"
+    "actionFailedNotice": "保存できませんでした。もう一度お試しください。",
+    "confirmRemoveHolidayTitle": "特別休日を削除しますか？",
+    "confirmRemoveHolidaySub": "この日付は特別休日リストとカレンダーから削除されます。",
+    "confirmRemoveHolidayDesc": "確定すると、この日付の通常予約が再び可能になります。",
+    "confirmRemoveHolidayBtn": "特別休日を削除",
+    "confirmRevokeTitle": "一時管理者の委任を取り消しますか？",
+    "confirmRevokeSub": "一時管理者権限は直ちに解除されます。",
+    "confirmRevokeMeta": "{range}（{days}日間）",
+    "confirmRevokeDesc": "委任されていた通訳者は直ちに通常権限へ戻ります。",
+    "confirmRevokeBtn": "委任を取り消す",
+    "confirmRemovePhotoTitle": "プロフィール写真を削除しますか？",
+    "confirmRemovePhotoSub": "現在のプロフィール写真がクリアされます。",
+    "confirmRemovePhotoMeta": "プロフィールを保存するとイニシャルアバターが表示されます。",
+    "confirmRemovePhotoDesc": "いつでも新しい写真をアップロードできます。保存前にキャンセルすれば元の画像に戻せます。",
+    "confirmRemovePhotoBtn": "写真を削除"
   },
   "LunchSlotCard": {
     "heading": "昼休み枠の管理",

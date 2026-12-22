@@ -195,6 +195,7 @@ test('collectWorkspaceFiles auto-traces only dependencies used by each customize
     'interpreter-settings/ProfileSettingsCard.vue',
     'interpreter-settings/settingsHelpers.js',
     'interpreter-settings/useInterpreterSettings.js',
+    'shared/ConfirmActionDialog.vue',
     'shared/customizeLocale.js',
     'shared/dateUtils.js',
     'shared/tokens.css',
@@ -204,7 +205,7 @@ test('collectWorkspaceFiles auto-traces only dependencies used by each customize
   ]) {
     assert.ok(settingsFiles.includes(expected), `Expected ${expected} in InterpreterSettings workspace`)
   }
-  assert.equal(settingsFiles.length, 13)
+  assert.equal(settingsFiles.length, 14)
   assert.equal(settingsFiles.includes('interpreter-settings/settingsSeedData.js'), false)
   assert.equal(settingsFiles.includes('shared/scheduleData.js'), false)
 })

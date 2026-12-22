@@ -2,10 +2,11 @@
 
 สถานะ: ✅ พร้อมย้าย (อัปเดต 2026-12-22)
 
-## 1. ไฟล์ที่ต้องก็อป (13 ไฟล์ · ไม่มี mock data)
+## 1. ไฟล์ที่ต้องก็อป (14 ไฟล์ · ไม่มี mock data)
 
 | ต้นทาง (ui-snippets) | ปลายทาง (เว็บ) |
 |---|---|
+| `src/examples/customize/shared/ConfirmActionDialog.vue` | `src/components/shared/ConfirmActionDialog.vue` |
 | `src/examples/customize/shared/customizeLocale.js` | `src/components/shared/customizeLocale.js` |
 | `src/examples/customize/shared/dateUtils.js` | `src/components/shared/dateUtils.js` |
 | `src/examples/customize/shared/tokens.css` | `src/components/shared/tokens.css` |
@@ -300,6 +301,7 @@ onMounted(async () => {
 - [ ] เปลี่ยนรอบพักกลางวันแล้วกดบันทึก → รีเฟรชแล้วค่ายังอยู่
 - [ ] เพิ่มและลบวันหยุดพิเศษ → รีเฟรชแล้วตรงกับ DB
 - [ ] มอบหมายและยกเลิกผู้จัดการชั่วคราว
+- [ ] กดลบวันหยุดพิเศษ / ยกเลิกผู้จัดการชั่วคราว / ลบรูปโปรไฟล์ → มี Dialog ยืนยันก่อนดำเนินการทุกครั้ง
 - [ ] เปลี่ยนชื่อและรูปโปรไฟล์ → รูปแสดงจาก URL จริงหลังรีเฟรช
 - [ ] ปิด API หรือทำให้ API ตอบ error → เห็น Toast แจ้งเตือน "บันทึกไม่สำเร็จ" และค่าบนหน้าจอไม่เปลี่ยน
 - [ ] ทดสอบเวลาที่รับจากหลังบ้าน (UTC no offset) แสดงตรงตามเวลาไทย (+07:00) และค่าที่ส่งเข้า API เป็น UTC แบบไม่มี offset

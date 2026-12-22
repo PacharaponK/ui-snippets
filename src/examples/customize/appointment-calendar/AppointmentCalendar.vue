@@ -4,7 +4,9 @@ import Button from 'primevue/button'
 import SelectButton from 'primevue/selectbutton'
 import Skeleton from 'primevue/skeleton'
 import { useToast } from 'primevue/usetoast'
+import ConfirmActionDialog from '../shared/ConfirmActionDialog.vue'
 import { createTranslator } from '../shared/customizeLocale'
+import { formatRange } from '../shared/dateUtils'
 import '../shared/tokens.css'
 import AppointmentDetailsDialog from './AppointmentDetailsDialog.vue'
 import AppointmentEditorDialog from './AppointmentEditorDialog.vue'
@@ -12,7 +14,7 @@ import CalendarDayView from './CalendarDayView.vue'
 import CalendarMonthView from './CalendarMonthView.vue'
 import CalendarOverviewView from './CalendarOverviewView.vue'
 import CalendarWeekView from './CalendarWeekView.vue'
-import { effectiveStatus } from './scheduleLayout'
+import { effectiveStatus, localizeCalendarText } from './scheduleLayout'
 import { useCalendarSchedule } from './useCalendarSchedule'
 
 // === คำแปล 3 ภาษา (TH / EN / JA) ===
@@ -156,16 +158,88 @@ function approveFromDetails(id) {
   inspectedEntry.value = null
 }
 
+// === Dialog ยืนยันก่อนดำเนินการที่อันตราย (ยกเลิกการจอง / ลบช่วงไม่ว่าง / ปฏิเสธคำขอ / ยกเลิกการย้ายคิว) ===
+const pendingConfirm = ref(null)
+const confirmVisible = computed({
+  get: () => Boolean(pendingConfirm.value),
+  set: (value) => {
+    if (!value) pendingConfirm.value = null
+  },
+})
+
+function entryConfirmSummary(entry) {
+  const isBlock = entry?.status === 'blocked'
+  const title = localizeCalendarText(isBlock ? entry.name : (entry.service || entry.name))
+  const person = staffMap[entry.staffId]?.name
+  const timeRange = formatRange(entry.start, entry.end)
+  const meta = [person, timeRange, entry.code].filter(Boolean).join(' · ')
+  return { isBlock, title, meta }
+}
+
 function rejectFromDetails(id) {
-  rejectEntry(id)
-  detailsVisible.value = false
-  inspectedEntry.value = null
+  const entry = inspectedEntry.value?.id === id ? inspectedEntry.value : null
+  const summary = entry ? entryConfirmSummary(entry) : { title: id, meta: '' }
+  pendingConfirm.value = {
+    kind: 'reject',
+    id,
+    severity: 'danger',
+    title: t('confirmRejectTitle'),
+    subtitle: t('confirmRejectSub'),
+    targetTitle: summary.title,
+    targetMeta: summary.meta,
+    targetIcon: 'bi-x-octagon',
+    warningDesc: t('confirmRejectDesc'),
+    confirmLabel: t('confirmRejectBtn'),
+  }
 }
 
 function deleteFromDetails(id) {
-  deleteEntry(id)
-  detailsVisible.value = false
-  inspectedEntry.value = null
+  const entry = inspectedEntry.value?.id === id ? inspectedEntry.value : null
+  const summary = entry ? entryConfirmSummary(entry) : { isBlock: false, title: id, meta: '' }
+  pendingConfirm.value = {
+    kind: 'delete',
+    id,
+    severity: 'danger',
+    title: summary.isBlock ? t('confirmDeleteBlockTitle') : t('confirmDeleteBookingTitle'),
+    subtitle: summary.isBlock ? t('confirmDeleteBlockSub') : t('confirmDeleteBookingSub'),
+    targetTitle: summary.title,
+    targetMeta: summary.meta,
+    targetIcon: summary.isBlock ? 'bi-slash-circle' : 'bi-calendar-x',
+    warningDesc: summary.isBlock ? t('confirmDeleteBlockDesc') : t('confirmDeleteBookingDesc'),
+    confirmLabel: summary.isBlock ? t('confirmDeleteBlockBtn') : t('confirmDeleteBookingBtn'),
+  }
+}
+
+function requestDiscardDragDraft() {
+  if (!hasPendingDrag.value) return
+  pendingConfirm.value = {
+    kind: 'discard-drag',
+    severity: 'warn',
+    title: t('confirmDiscardTitle'),
+    subtitle: t('confirmDiscardSub'),
+    targetTitle: t('confirmDiscardTarget', { count: pendingDragCount.value }),
+    targetMeta: dateLabel.value,
+    targetIcon: 'bi-arrow-counterclockwise',
+    warningDesc: t('confirmDiscardDesc'),
+    confirmLabel: t('confirmDiscardBtn'),
+  }
+}
+
+function executePendingConfirm() {
+  const current = pendingConfirm.value
+  if (!current) return
+  if (current.kind === 'reject') {
+    rejectEntry(current.id)
+    detailsVisible.value = false
+    inspectedEntry.value = null
+  } else if (current.kind === 'delete') {
+    deleteEntry(current.id)
+    detailsVisible.value = false
+    inspectedEntry.value = null
+  } else if (current.kind === 'discard-drag') {
+    discardDragDraft()
+  }
+  pendingConfirm.value = null
 }
 </script>
 
@@ -274,7 +348,7 @@ function deleteFromDetails(id) {
         <Button class="btn-plain" size="small" :label="t('undo')" @click="undoDragStep">
           <template #icon><i class="bi bi-arrow-counterclockwise me-1" aria-hidden="true"></i></template>
         </Button>
-        <Button class="btn-plain" size="small" :label="t('discard')" @click="discardDragDraft" />
+        <Button class="btn-plain" size="small" :label="t('discard')" @click="requestDiscardDragDraft" />
         <Button size="small" class="fw-bold px-4" :label="t('saveSchedule')" @click="applyDragDraft" />
       </div>
     </div>
@@ -465,6 +539,19 @@ function deleteFromDetails(id) {
       :initial-draft="editorDraft"
       :on-save="saveEntry"
       :role-mode="roleMode"
+    />
+
+    <ConfirmActionDialog
+      v-model:visible="confirmVisible"
+      :title="pendingConfirm?.title || ''"
+      :subtitle="pendingConfirm?.subtitle || ''"
+      :target-title="pendingConfirm?.targetTitle || ''"
+      :target-meta="pendingConfirm?.targetMeta || ''"
+      :target-icon="pendingConfirm?.targetIcon || 'bi-exclamation-triangle'"
+      :warning-desc="pendingConfirm?.warningDesc || ''"
+      :confirm-label="pendingConfirm?.confirmLabel || ''"
+      :severity="pendingConfirm?.severity || 'danger'"
+      @confirm="executePendingConfirm"
     />
     </template>
   </section>

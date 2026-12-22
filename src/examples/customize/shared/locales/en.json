@@ -62,7 +62,27 @@
     "blockTime": "Block Time",
     "newBooking": "+ New Booking",
     "undo": "Undo",
-    "closeToast": "Dismiss notification"
+    "closeToast": "Dismiss notification",
+    "confirmDeleteBookingTitle": "Cancel Booking?",
+    "confirmDeleteBookingSub": "This booking will be removed from the schedule immediately.",
+    "confirmDeleteBookingDesc": "The interpreter's time slot will become available for new bookings.",
+    "confirmDeleteBookingBtn": "Cancel Booking",
+    "confirmDeleteBlockTitle": "Delete Blocked Time?",
+    "confirmDeleteBlockSub": "This unavailable block will be removed from the schedule.",
+    "confirmDeleteBlockDesc": "The interpreter will be open for assignments during this window.",
+    "confirmDeleteBlockBtn": "Delete Block",
+    "confirmRejectTitle": "Reject Booking Request?",
+    "confirmRejectSub": "This pending request will be rejected and removed.",
+    "confirmRejectDesc": "The requester will need to submit a new booking request if still needed.",
+    "confirmRejectBtn": "Reject Request",
+    "confirmDiscardTitle": "Discard Unsaved Schedule Moves?",
+    "confirmDiscardSub": "All unsaved drag-and-drop adjustments will be reverted.",
+    "confirmDiscardTarget": "{count} unsaved booking moves",
+    "confirmDiscardDesc": "Every moved booking will return to its previous slot before editing.",
+    "confirmDiscardBtn": "Discard Changes"
+  },
+  "ConfirmActionDialog": {
+    "confirm": "Confirm"
   },
   "AppointmentDetailsDialog": {
     "titleBlock": "Blocked Time Details",
@@ -685,7 +705,21 @@
     "profileNameRequired": "Please enter a display name.",
     "profileSavedNotice": "Saved profile for {name}.",
     "updatedJustNow": "Today {time}",
-    "actionFailedNotice": "Could not save. Please try again."
+    "actionFailedNotice": "Could not save. Please try again.",
+    "confirmRemoveHolidayTitle": "Remove Special Holiday?",
+    "confirmRemoveHolidaySub": "This date will be removed from the special holidays list and calendar.",
+    "confirmRemoveHolidayDesc": "Bookings will reopen for this date immediately once confirmed.",
+    "confirmRemoveHolidayBtn": "Remove Holiday",
+    "confirmRevokeTitle": "Revoke Acting Manager Delegation?",
+    "confirmRevokeSub": "Temporary manager permissions will be revoked immediately.",
+    "confirmRevokeMeta": "{range} ({days} days)",
+    "confirmRevokeDesc": "The assigned interpreter will immediately return to standard interpreter permissions.",
+    "confirmRevokeBtn": "Revoke Delegation",
+    "confirmRemovePhotoTitle": "Remove Profile Photo?",
+    "confirmRemovePhotoSub": "The current profile photo will be cleared.",
+    "confirmRemovePhotoMeta": "Your initials avatar will be displayed after saving the profile.",
+    "confirmRemovePhotoDesc": "You can upload a new photo anytime, or cancel before saving to keep the previous image.",
+    "confirmRemovePhotoBtn": "Remove Photo"
   },
   "LunchSlotCard": {
     "heading": "Lunch Slot",
