@@ -58,6 +58,7 @@ src/
 
 ```js
 import PrimeVue from 'primevue/config'
+import ToastService from 'primevue/toastservice'
 import Aura from '@primeuix/themes/aura'
 import { definePreset } from '@primeuix/themes'
 
@@ -121,6 +122,7 @@ export default function installPrimeVue(app) {
       options: { darkModeSelector: '.customize-dark' },
     },
   })
+  app.use(ToastService)
 }
 ```
 
@@ -138,15 +140,23 @@ installPrimeVue(app)
 
 ไม่ต้อง import `tokens.css` เอง เพราะ component import ให้แล้ว
 
-### 4. `src/App.vue`: ซิงก์ภาษาและธีม
+### 4. `src/App.vue`: ซิงก์ภาษา, ธีม และวาง `<Toast />`
 
-```js
+```vue
+<script setup>
 import { watch } from 'vue'
+import Toast from 'primevue/toast'
 import { setCustomizeLocale, setCustomizeTheme } from '@/components/shared/customizeLocale.js'
 
 // webLocale / webTheme คือ state ภาษาและธีมของเว็บคุณ (เช่นจาก vue-i18n หรือ store)
 watch(webLocale, value => setCustomizeLocale(value), { immediate: true })   // 'th' | 'en' | 'ja'
 watch(webTheme, value => setCustomizeTheme(value), { immediate: true })     // 'light' | 'dark'
+</script>
+
+<template>
+  <RouterView />
+  <Toast position="top-right" />
+</template>
 ```
 
 ข้อความของ component อยู่ใน `components/shared/locales/{th,en,ja}.json` อย่าย้ายไปรวมกับ `src/locales/`

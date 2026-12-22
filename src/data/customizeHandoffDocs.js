@@ -21,8 +21,9 @@ export const handoffFirstTimeSetup = {
     {
       id: 'primevue-plugin',
       title: 'src/plugin/primevue.js',
-      summary: 'ตั้งค่า PrimeVue v4 preset สี Indigo และ darkModeSelector (.customize-dark)',
+      summary: 'ตั้งค่า PrimeVue v4 preset สี Indigo, darkModeSelector (.customize-dark) และลงทะเบียน ToastService',
       code: `import PrimeVue from 'primevue/config'
+import ToastService from 'primevue/toastservice'
 import Aura from '@primeuix/themes/aura'
 import { definePreset } from '@primeuix/themes'
 
@@ -86,6 +87,7 @@ export default function installPrimeVue(app) {
       options: { darkModeSelector: '.customize-dark' },
     },
   })
+  app.use(ToastService)
 }`,
     },
     {
@@ -102,14 +104,22 @@ installPrimeVue(app)`,
     },
     {
       id: 'app-vue',
-      title: 'src/App.vue (ซิงก์ภาษาและธีม)',
-      summary: 'เชื่อมภาษา (th/en/ja) และธีม (light/dark) จากเว็บเข้ากับชุด UI (เก็บใน localStorage key interpreter-ui:locale / interpreter-ui:theme)',
-      code: `import { watch } from 'vue'
+      title: 'src/App.vue (ซิงก์ภาษา, ธีม และวาง Toast)',
+      summary: 'เชื่อมภาษา (th/en/ja), ธีม (light/dark) และวาง <Toast /> สำหรับการแจ้งเตือนจาก useToast() ทุกหน้า',
+      code: `<script setup>
+import { watch } from 'vue'
+import Toast from 'primevue/toast'
 import { setCustomizeLocale, setCustomizeTheme } from '@/components/shared/customizeLocale.js'
 
 // webLocale / webTheme คือ state ภาษาและธีมของเว็บคุณ (เช่นจาก vue-i18n หรือ store)
 watch(webLocale, value => setCustomizeLocale(value), { immediate: true })   // 'th' | 'en' | 'ja'
-watch(webTheme, value => setCustomizeTheme(value), { immediate: true })     // 'light' | 'dark'`,
+watch(webTheme, value => setCustomizeTheme(value), { immediate: true })     // 'light' | 'dark'
+</script>
+
+<template>
+  <RouterView />
+  <Toast position="top-right" />
+</template>`,
     },
     {
       id: 'components-readme',
@@ -157,6 +167,45 @@ export const handoffPageStatus = [
 ]
 
 export const handoffChangelog = [
+  {
+    date: '2026-12-22',
+    title: 'แปลงวันเวลา UTC (no offset) ↔ เวลาไทย (+07:00)',
+    files: [
+      'shared/dateUtils.js',
+      'interpreter-settings/useInterpreterSettings.js',
+      'appointment-calendar/useCalendarSchedule.js',
+      'interpreter-schedule/InterpreterSchedule.vue',
+      'mini-calendar/MiniCalendar.vue',
+    ],
+    highlights: [
+      'เพิ่มชุด helper ใน shared/dateUtils.js: รับ UTC แบบไม่มี offset (เช่น 2026-12-22T05:30:00) → แปลงเป็นเวลาไทยมี offset (+07:00) และตอนส่งเข้า server แปลงกลับเป็น UTC แบบไม่มี offset (toServerUtcNoOffset / thaiWallTimeToServerUtcNoOffset)',
+      'useInterpreterSettings.js แปลงวันหยุด, ช่วงผู้จัดการชั่วคราว และ profile.updatedAt จาก UTC no-offset เป็นเวลาไทยอัตโนมัติ พร้อมส่ง dateUtc / startAtUtc / endAtUtc / updatedAtUtc ใน payload ของ actions',
+      'นาฬิกาเวลาปัจจุบันในตารางนัดหมายและ MiniCalendar อ้างอิงเขตเวลาไทย (Asia/Bangkok, +07:00) เสมอ',
+    ],
+    webChanges: 'ใช้ helper จาก shared/dateUtils.js ใน settingsMapper.js และส่ง dateUtc / startAtUtc / endAtUtc ใน settingsService.js ตามตัวอย่างด้านล่าง',
+  },
+  {
+    date: '2026-12-22',
+    title: 'แจ้งเตือนด้วย useToast(), เพิ่มไอคอนหัวข้อ, ตาราง Sort ได้ทุกตาราง, ป้องกัน CSS ชน และปรับ Dark Theme',
+    files: [
+      'shared/tokens.css',
+      'shared/locales/th.json',
+      'shared/locales/en.json',
+      'shared/locales/ja.json',
+      'interpreter-settings/InterpreterSettings.vue',
+      'interpreter-settings/LunchSlotCard.vue',
+      'interpreter-settings/SpecialHolidaysCard.vue',
+      'interpreter-settings/ActingManagerCard.vue',
+      'interpreter-settings/ProfileSettingsCard.vue',
+    ],
+    highlights: [
+      'เปลี่ยนการแจ้งเตือนของทั้ง 6 หน้ามาใช้ useToast() ของ PrimeVue พร้อมหัวข้อ 3 ภาษา (toastSuccess / toastWarn / toastError / toastInfo)',
+      'เพิ่มไอคอนหัวข้อ (.cz-section-icon) ในการ์ดตั้งค่าและส่วนสำคัญทุกหน้า (รวมถึง Skeleton)',
+      'อัปเกรดตารางทั้งหมด 5 ตาราง (ReportHoursTable, FeedbackTable, DirectoryTabPanel, OtFlexTabPanel, LeaveTabPanel) เป็น PrimeVue DataTable รองรับ Sort ครบทุกคอลัมน์พร้อม removable-sort',
+      'ล็อก display / flex-direction บน <section> และ <article> ใน <style scoped> ป้องกัน global CSS จากเว็บปลายทางชนเลย์เอาต์ และปรับ Dark Theme เป็น Neutral Graphite',
+    ],
+    webChanges: 'ลงทะเบียน ToastService ใน src/plugin/primevue.js และวาง <Toast position="top-right" /> ใน src/App.vue (ถ้ายังไม่มี)',
+  },
   {
     date: '2026-12-22',
     title: 'แยก mock data ออกจากหน้า Settings (ลดเหลือ 13 ไฟล์ ไม่มี mock data ติดไปเว็บจริง)',

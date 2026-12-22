@@ -3,6 +3,58 @@
 รายการใหม่อยู่บนสุด ก็อปทุกไฟล์ในรายการที่ใหม่กว่าวันที่คุณก็อปครั้งล่าสุด (วางทับทั้งไฟล์)
 path ในรายการเทียบจาก `src/components/` ของเว็บ
 
+## 2026-12-22: แปลงวันเวลา UTC (no offset) ↔ เวลาไทย (+07:00)
+
+**ไฟล์ที่เปลี่ยน (5 ไฟล์)**
+
+- `shared/dateUtils.js`
+- `interpreter-settings/useInterpreterSettings.js`
+- `appointment-calendar/useCalendarSchedule.js`
+- `interpreter-schedule/InterpreterSchedule.vue`
+- `mini-calendar/MiniCalendar.vue`
+
+**มีอะไรใหม่**
+
+- เพิ่มชุด helper ใน `shared/dateUtils.js` สำหรับแปลงข้อมูลจากหลังบ้านที่เป็น UTC แบบไม่มี offset (`'2026-12-22T05:30:00'`) → เวลาไทยแบบมี offset (`'2026-12-22T12:30:00+07:00'`) และแปลงกลับก่อนส่งเข้า server เป็น UTC แบบไม่มี offset (`toServerUtcNoOffset`, `thaiWallTimeToServerUtcNoOffset`)
+- `useInterpreterSettings.js` แปลงวันหยุด, ช่วงผู้จัดการชั่วคราว และ `profile.updatedAt` จาก UTC no-offset เป็นเวลาไทยอัตโนมัติ พร้อมแนบ `dateUtc` / `startAtUtc` / `endAtUtc` / `updatedAtUtc` (UTC no-offset) และ `*ThaiIso` (`+07:00`) ใน payload ของ `actions`
+- นาฬิกาเวลาปัจจุบันในหน้าตารางและ MiniCalendar อ้างอิงเวลาไทย (`Asia/Bangkok`, `+07:00`) เสมอ
+
+**ต้องแก้ฝั่งเว็บ:** ใช้ helper จาก `shared/dateUtils.js` ใน `settingsMapper.js` และส่ง `dateUtc` / `startAtUtc` / `endAtUtc` ใน `settingsService.js` ตามตัวอย่างใน [pages/settings.md](pages/settings.md)
+
+## 2026-12-22: แจ้งเตือนด้วย PrimeVue `useToast()`, เพิ่มไอคอนหัวข้อ, ตาราง Sort ได้ทุกตาราง, ป้องกัน CSS ชน และปรับ Dark Theme
+
+**ไฟล์ที่เปลี่ยน (สำหรับหน้า Settings: 9 ไฟล์)**
+
+- `shared/tokens.css`
+- `shared/locales/th.json`
+- `shared/locales/en.json`
+- `shared/locales/ja.json`
+- `interpreter-settings/InterpreterSettings.vue`
+- `interpreter-settings/LunchSlotCard.vue`
+- `interpreter-settings/SpecialHolidaysCard.vue`
+- `interpreter-settings/ActingManagerCard.vue`
+- `interpreter-settings/ProfileSettingsCard.vue`
+
+**ไฟล์ที่เปลี่ยนเพิ่มเติม (หน้าอื่นใน Customize: 22 ไฟล์)**
+
+- `appointment-calendar/AppointmentCalendar.vue`, `appointment-calendar/CalendarOverviewView.vue`
+- `interpreter-schedule/InterpreterSchedule.vue`, `mini-calendar/MiniCalendar.vue`, `schedule-filter-panel/ScheduleFilterPanel.vue`, `schedule-kpi-cards/ScheduleKpiCards.vue`
+- `interpreter-management/InterpreterManagement.vue`, `ManagementTabs.vue`, `DirectoryTabPanel.vue`, `OtFlexTabPanel.vue`, `LeaveTabPanel.vue`
+- `interpreter-evaluation/InterpreterEvaluation.vue`, `MeetingQueuePanel.vue`, `EvaluationFormCard.vue`
+- `interpreter-report/InterpreterReport.vue`, `ReportHoursTable.vue`, `ReportInsightPanel.vue`, `reportMetrics.js`
+- `interpreter-feedback/InterpreterFeedback.vue`, `FeedbackTable.vue`, `FeedbackCriteriaPanel.vue`, `FeedbackCommentsPanel.vue`
+- `workspace-app-shell/WorkspaceAppShell.vue`
+
+**มีอะไรใหม่**
+
+- เปลี่ยนการแจ้งเตือนของทั้ง 6 หน้ามาใช้ `useToast()` จาก `primevue/usetoast` พร้อมหัวข้อ 3 ภาษา (`toastSuccess` / `toastWarn` / `toastError` / `toastInfo`)
+- เพิ่มไอคอน Bootstrap Icons (`.cz-section-icon`) ในหัวข้อและส่วนสำคัญของหน้า Settings และทุกหน้าอื่น (รวมถึง Skeleton)
+- อัปเกรดตารางทั้งหมด 5 ตาราง (`ReportHoursTable`, `FeedbackTable`, `DirectoryTabPanel`, `OtFlexTabPanel`, `LeaveTabPanel`) ให้ใช้ PrimeVue `DataTable` รองรับการ Sort ครบทุกคอลัมน์ข้อมูลพร้อม `removable-sort`
+- ล็อก `display` / `flex-direction` บน `<section>` และ `<article>` ใน `<style scoped>` ป้องกัน global CSS ของเว็บปลายทาง (เช่น `section { display: flex; }`) ทำให้การ์ดวางซ้อนแนวนอนผิดรูปแบบ
+- ปรับโทน Dark Theme (`.customize-dark`) เป็น Neutral Graphite ที่อ่านสบายตาและคอนทราสต์คมชัดขึ้น
+
+**ต้องแก้ฝั่งเว็บ:** ตรวจสอบว่าได้ลงทะเบียน `ToastService` ใน `src/plugin/primevue.js` และวาง `<Toast position="top-right" />` ใน `src/App.vue` แล้วตาม [README.md](README.md)
+
 ## 2026-12-22: แยก mock data ออกจากหน้า Settings (ลดเหลือ 13 ไฟล์ ไม่มี mock data ติดไปเว็บจริง)
 
 **ไฟล์ที่เปลี่ยน / เพิ่มใหม่ (7 ไฟล์)**

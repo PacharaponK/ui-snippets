@@ -47,16 +47,18 @@
 | ฟังก์ชัน | ได้รับ | ควรคืนค่า |
 |---|---|---|
 | `saveLunchSlot` | `{ slotId, start, end, minutes }` | ไม่ต้องคืน |
-| `addHoliday` | `{ dateKey, name }` | `{ id }` ที่ได้จาก DB (ใช้ตอนลบภายหลัง) |
+| `addHoliday` | `{ dateKey, dateThaiIso, dateUtc, name }` | `{ id }` ที่ได้จาก DB (ใช้ตอนลบภายหลัง) |
 | `removeHoliday` | `{ id, dateKey, name }` | ไม่ต้องคืน |
-| `saveDelegation` | `{ staffId, startDateKey, endDateKey, note }` | `{ id }` (ถ้ามี) |
+| `saveDelegation` | `{ staffId, startDateKey, endDateKey, startAtThaiIso, endAtThaiIso, startAtUtc, endAtUtc, note }` | `{ id }` (ถ้ามี) |
 | `revokeDelegation` | delegation เดิมทั้งก้อน (รวม `id`) | ไม่ต้องคืน |
-| `saveProfile` | `{ displayName, photoUrl, photoFile }` | `{ photoUrl }` เป็น URL จริงหลังอัปโหลด (ถ้ามีรูป) |
+| `saveProfile` | `{ displayName, photoUrl, photoFile, updatedAtUtc, updatedAtThaiIso }` | `{ photoUrl, updatedAt }` เป็น URL และเวลา UTC จากเซิร์ฟเวอร์ |
 
 การทำงานของ component:
 - ระหว่างรอ ปุ่มที่เกี่ยวข้องจะแสดง loading และกดซ้ำไม่ได้
-- ถ้าฟังก์ชัน **throw** หน้าจอจะไม่เปลี่ยนค่า และแสดงข้อความ "บันทึกไม่สำเร็จ กรุณาลองใหม่อีกครั้ง" (มี 3 ภาษา) พร้อมส่ง event `action-error`
-- ถ้าสำเร็จ หน้าจอจะอัปเดตและแสดงข้อความสำเร็จ
+- การแจ้งเตือนทั้งหมดแสดงผ่าน PrimeVue `useToast()` (ต้องติดตั้ง `ToastService` และ `<Toast />` ในเว็บ)
+- ถ้าฟังก์ชัน **throw** หน้าจอจะไม่เปลี่ยนค่า และแจ้งเตือน Toast "บันทึกไม่สำเร็จ กรุณาลองใหม่อีกครั้ง" (มี 3 ภาษา) พร้อมส่ง event `action-error`
+- ถ้าสำเร็จ หน้าจอจะอัปเดตและแจ้งเตือน Toast สำเร็จ
+- วันเวลาเชื่อมหลังบ้าน: รับค่า UTC แบบไม่มี offset (เช่น `'2026-12-22T05:30:00'`) → แปลงเป็นเวลาไทย `+07:00` อัตโนมัติ และตอนส่งเข้า server มี `dateUtc` / `startAtUtc` / `endAtUtc` / `updatedAtUtc` (UTC no-offset) พร้อมส่งให้ทันที
 - `photoFile` เป็น `File` (หรือ `null` ถ้าไม่ได้เปลี่ยนรูป) ใช้กับ `FormData` ได้เลย ส่วน `photoUrl` ที่เป็น `data:...` ใช้แสดงตัวอย่างอย่างเดียว ไม่ควรบันทึกลง DB
 
 ## 4. Events (ไม่บังคับใช้)
@@ -115,6 +117,12 @@
 ### `src/services/mappers/settingsMapper.js`
 
 ```js
+import {
+  formatServerUtcThaiDateTime,
+  fromServerUtcToThaiDateKey,
+  fromServerUtcToThaiIso,
+} from '@/components/shared/dateUtils.js'
+
 export function toLunchSlot(row, index) {
   return {
     id: String(row.id),
@@ -126,7 +134,13 @@ export function toLunchSlot(row, index) {
 }
 
 export function toHoliday(row) {
-  return { id: row.id, dateKey: row.holiday_date, name: row.name }
+  // รับ '2026-12-04T17:00:00' (UTC no offset) หรือ '2026-12-05' → แปลงเป็นเวลาไทย (+07:00)
+  return {
+    id: row.id,
+    dateKey: fromServerUtcToThaiDateKey(row.holiday_date),
+    dateThaiIso: fromServerUtcToThaiIso(row.holiday_date),
+    name: row.name,
+  }
 }
 
 export function toDelegation(row) {
@@ -134,8 +148,10 @@ export function toDelegation(row) {
   return {
     id: row.id,
     staffId: String(row.interpreter_id),
-    startDateKey: row.start_date,
-    endDateKey: row.end_date,
+    startDateKey: fromServerUtcToThaiDateKey(row.start_date),
+    endDateKey: fromServerUtcToThaiDateKey(row.end_date),
+    startAtThaiIso: fromServerUtcToThaiIso(row.start_date),
+    endAtThaiIso: fromServerUtcToThaiIso(row.end_date),
     note: row.note ?? '',
   }
 }
@@ -157,7 +173,8 @@ export function toProfile(row) {
     email: row.email,
     role: row.role_label,
     photoUrl: row.photo_url ?? '',
-    updatedTimeLabel: new Date(row.updated_at).toLocaleString('th-TH', { dateStyle: 'medium', timeStyle: 'short' }),
+    updatedAt: row.updated_at ?? '',
+    updatedTimeLabel: row.updated_at ? formatServerUtcThaiDateTime(row.updated_at) : '',
   }
 }
 ```
@@ -191,18 +208,20 @@ export const settingsActions = {
   async saveLunchSlot({ slotId }) {
     await api.put('/settings/lunch-slot', { lunch_slot_id: Number(slotId) })
   },
-  async addHoliday({ dateKey, name }) {
-    const res = await api.post('/holidays', { holiday_date: dateKey, name })
+  async addHoliday({ dateUtc, name }) {
+    // dateUtc เป็น UTC with no offset เช่น '2026-12-24T17:00:00' (หรือใช้ dateKey ถ้า DB เก็บ DATE)
+    const res = await api.post('/holidays', { holiday_date: dateUtc, name })
     return { id: res.data.id }
   },
   async removeHoliday({ id }) {
     await api.delete(`/holidays/${id}`)
   },
-  async saveDelegation({ staffId, startDateKey, endDateKey, note }) {
+  async saveDelegation({ staffId, startAtUtc, endAtUtc, note }) {
+    // startAtUtc / endAtUtc แปลงเป็น UTC with no offset ให้อัตโนมัติแล้ว
     const res = await api.post('/acting-manager', {
       interpreter_id: Number(staffId),
-      start_date: startDateKey,
-      end_date: endDateKey,
+      start_date: startAtUtc,
+      end_date: endAtUtc,
       note,
     })
     return { id: res.data.id }
@@ -221,7 +240,7 @@ export const settingsActions = {
     const res = await api.put('/me', form, {
       headers: { 'Content-Type': 'multipart/form-data' },
     })
-    return { photoUrl: res.data.photo_url ?? '' }
+    return { photoUrl: res.data.photo_url ?? '', updatedAt: res.data.updated_at ?? '' }
   },
 }
 ```
@@ -282,5 +301,6 @@ onMounted(async () => {
 - [ ] เพิ่มและลบวันหยุดพิเศษ → รีเฟรชแล้วตรงกับ DB
 - [ ] มอบหมายและยกเลิกผู้จัดการชั่วคราว
 - [ ] เปลี่ยนชื่อและรูปโปรไฟล์ → รูปแสดงจาก URL จริงหลังรีเฟรช
-- [ ] ปิด API หรือทำให้ API ตอบ error → เห็นข้อความ "บันทึกไม่สำเร็จ" และค่าบนหน้าจอไม่เปลี่ยน
+- [ ] ปิด API หรือทำให้ API ตอบ error → เห็น Toast แจ้งเตือน "บันทึกไม่สำเร็จ" และค่าบนหน้าจอไม่เปลี่ยน
+- [ ] ทดสอบเวลาที่รับจากหลังบ้าน (UTC no offset) แสดงตรงตามเวลาไทย (+07:00) และค่าที่ส่งเข้า API เป็น UTC แบบไม่มี offset
 - [ ] สลับภาษา TH / EN / JA และธีมสว่าง / มืดของเว็บ → หน้า Settings เปลี่ยนตาม
