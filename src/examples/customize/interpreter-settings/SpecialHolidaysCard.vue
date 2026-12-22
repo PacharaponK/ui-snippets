@@ -7,7 +7,7 @@ import Skeleton from 'primevue/skeleton'
 import Tag from 'primevue/tag'
 import { createTranslator, customizeLocale, overlayThemeClass } from '../shared/customizeLocale.js'
 import { formatYearLabel } from '../shared/dateUtils.js'
-import { formatHolidayDateBadge, resolveLocalizedText } from './settingsSeedData.js'
+import { formatHolidayDateBadge, resolveLocalizedText } from './settingsHelpers.js'
 
 const props = defineProps({
   /** รายการวันหยุดพิเศษที่เรียงตามวันที่แล้ว */

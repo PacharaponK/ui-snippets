@@ -10,6 +10,10 @@ const props = defineProps({
 
 const isCustomize = computed(() => props.example?.category === customizeCategoryId)
 const darkActive = computed(() => isCustomize.value && isCustomizeDark.value)
+const mergedPreviewProps = computed(() => ({
+  ...(props.example?.defaultPreviewProps || {}),
+  ...props.previewProps,
+}))
 </script>
 
 <template>
@@ -21,6 +25,6 @@ const darkActive = computed(() => isCustomize.value && isCustomizeDark.value)
     role="group"
     :aria-label="`${example.name} live preview`"
   >
-    <component :is="example.previewComponent" v-bind="previewProps" />
+    <component :is="example.previewComponent" v-bind="mergedPreviewProps" />
   </div>
 </template>

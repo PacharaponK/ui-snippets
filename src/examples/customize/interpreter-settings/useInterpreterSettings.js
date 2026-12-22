@@ -1,21 +1,25 @@
 import { computed, reactive, ref, unref } from 'vue'
 import { createTranslator, customizeLocale } from '../shared/customizeLocale.js'
 import { parseDateKey } from '../shared/dateUtils.js'
-import { staff } from '../shared/scheduleData.js'
 import {
   calculateInclusiveDays,
-  defaultActiveDelegation,
-  defaultFormValues,
-  defaultLunchSlotId,
-  defaultManagerProfile,
-  defaultSpecialHolidays,
   formatLunchRange,
   getLunchSlotById,
-  lunchSlotOptions,
   normalizeDateKey,
   resolveLocalizedText,
   validateDelegationRange,
-} from './settingsSeedData.js'
+} from './settingsHelpers.js'
+
+function normalizeProfile(profile) {
+  return {
+    displayName: '',
+    email: '',
+    role: '',
+    photoUrl: '',
+    updatedTimeLabel: '',
+    ...(profile && typeof profile === 'object' ? profile : {}),
+  }
+}
 
 /**
  * State และการทำงานของหน้า Settings
@@ -33,10 +37,10 @@ import {
 export function useInterpreterSettings(options = {}) {
   const t = createTranslator('InterpreterSettings')
 
-  const staffOptions = computed(() => unref(options.staffList) ?? staff)
+  const staffOptions = computed(() => unref(options.staffList) ?? [])
   const staffById = computed(() => Object.fromEntries(staffOptions.value.map(person => [person.id, person])))
-  const lunchSlots = computed(() => unref(options.lunchSlots) ?? lunchSlotOptions)
-  const formDefaults = options.formDefaults ?? defaultFormValues
+  const lunchSlots = computed(() => unref(options.lunchSlots) ?? [])
+  const formDefaults = options.formDefaults ?? {}
 
   // === ข้อความแจ้งเตือนกลาง ===
   const notice = ref(null)
@@ -76,7 +80,7 @@ export function useInterpreterSettings(options = {}) {
   }
 
   // === 1. จัดการเวลาพักกลางวัน (Lunch Slot) ===
-  const savedLunchSlotId = ref(options.initialLunchSlotId ?? defaultLunchSlotId)
+  const savedLunchSlotId = ref(options.initialLunchSlotId ?? '')
   const selectedLunchSlotId = ref(savedLunchSlotId.value)
 
   const savedLunchSlot = computed(() => getLunchSlotById(savedLunchSlotId.value, lunchSlots.value))
@@ -101,7 +105,7 @@ export function useInterpreterSettings(options = {}) {
 
   // === 2. จัดการวันหยุดพิเศษ (Special Holidays) ===
   const holidays = ref(
-    (options.initialHolidays ?? defaultSpecialHolidays).map(item => ({ ...item })),
+    (Array.isArray(options.initialHolidays) ? options.initialHolidays : []).map(item => ({ ...item })),
   )
   const newHolidayDate = ref(
     formDefaults.holidayDateKey ? parseDateKey(formDefaults.holidayDateKey) : new Date(),
@@ -163,9 +167,7 @@ export function useInterpreterSettings(options = {}) {
 
   // === 3. มอบหมายผู้จัดการชั่วคราว (Acting Manager Delegation) ===
   const activeDelegation = ref(
-    options.initialDelegation === null
-      ? null
-      : { ...(options.initialDelegation ?? defaultActiveDelegation) },
+    options.initialDelegation ? { ...options.initialDelegation } : null,
   )
 
   const delegationDraft = formDefaults.delegation ?? {}
@@ -249,7 +251,7 @@ export function useInterpreterSettings(options = {}) {
   }
 
   // === 4. จัดการโปรไฟล์ (Profile Settings) ===
-  const baseProfile = options.initialProfile ?? defaultManagerProfile
+  const baseProfile = normalizeProfile(options.initialProfile)
   const savedProfile = ref({ ...baseProfile })
   const draftDisplayName = ref(baseProfile.displayName)
   const draftPhotoUrl = ref(baseProfile.photoUrl || '')
@@ -326,18 +328,18 @@ export function useInterpreterSettings(options = {}) {
    * ซิงก์ค่าตั้งต้นใหม่หลังโหลดข้อมูลจาก API เสร็จ (ใช้เมื่อสลับ prop loading จาก true → false)
    */
   function hydrate(next = {}) {
-    const lunchId = next.initialLunchSlotId ?? defaultLunchSlotId
+    const lunchId = next.initialLunchSlotId ?? ''
     savedLunchSlotId.value = lunchId
     selectedLunchSlotId.value = lunchId
 
-    const nextHolidays = next.initialHolidays ?? defaultSpecialHolidays
+    const nextHolidays = Array.isArray(next.initialHolidays) ? next.initialHolidays : []
     holidays.value = nextHolidays.map(item => ({ ...item }))
 
-    const nextDelegation = next.initialDelegation === undefined ? defaultActiveDelegation : next.initialDelegation
+    const nextDelegation = next.initialDelegation ?? null
     activeDelegation.value = nextDelegation ? { ...nextDelegation } : null
 
-    const nextProfile = next.initialProfile ?? defaultManagerProfile
-    savedProfile.value = { ...nextProfile }
+    const nextProfile = normalizeProfile(next.initialProfile)
+    savedProfile.value = nextProfile
     draftDisplayName.value = savedProfile.value.displayName
     draftPhotoUrl.value = savedProfile.value.photoUrl || ''
     draftPhotoFile.value = null

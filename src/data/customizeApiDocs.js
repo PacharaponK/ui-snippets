@@ -498,13 +498,13 @@ import InterpreterFeedback from './interpreter-feedback/InterpreterFeedback.vue'
     mode: 'props',
     modeNote: 'ส่งข้อมูลจริงทั้ง 4 ส่วนผ่าน props และส่งฟังก์ชันบันทึก (เรียก API) ผ่าน :actions — หน้าจอจะรอผลก่อนอัปเดต และแสดง "บันทึกไม่สำเร็จ" ถ้าฟังก์ชัน throw',
     props: {
-      initialLunchSlotId: { type: 'string', defaultLabel: "'slot-2'" },
-      lunchSlots: { type: 'LunchSlot[]', defaultLabel: 'lunchSlotOptions' },
-      initialHolidays: { type: 'SpecialHoliday[]', defaultLabel: 'defaultSpecialHolidays' },
-      initialDelegation: { type: 'ActingDelegation | null', defaultLabel: 'defaultActiveDelegation' },
-      initialProfile: { type: 'ManagerProfile', defaultLabel: 'defaultManagerProfile' },
-      staffList: { type: 'StaffMember[]', defaultLabel: 'staff' },
-      formDefaults: { type: '{ holidayDateKey?, delegation? }', defaultLabel: 'defaultFormValues (demo)' },
+      initialLunchSlotId: { type: 'string', defaultLabel: "''" },
+      lunchSlots: { type: 'LunchSlot[]', defaultLabel: '[]' },
+      initialHolidays: { type: 'SpecialHoliday[]', defaultLabel: '[]' },
+      initialDelegation: { type: 'ActingDelegation | null', defaultLabel: 'null' },
+      initialProfile: { type: 'ManagerProfile', defaultLabel: "{ displayName: '', email: '', ... }" },
+      staffList: { type: 'StaffMember[]', defaultLabel: '[]' },
+      formDefaults: { type: '{ holidayDateKey?, delegation? }', defaultLabel: '{}' },
       actions: { type: 'SettingsActions | null', defaultLabel: 'null' },
       loading: { type: 'boolean', defaultLabel: 'false' },
     },
@@ -578,12 +578,11 @@ const actions = {
     :initial-delegation="data?.delegation"
     :initial-profile="data?.profile"
     :staff-list="data?.staff"
-    :form-defaults="{}"
     :actions="actions"
   />
 </template>`,
     notes: [
-      'ค่า default ของทุก prop เป็นข้อมูล demo — ใช้งานจริงให้ส่งข้อมูลจาก API เข้าไปทุกตัว และส่ง :form-defaults="{}" เพื่อเริ่มฟอร์มว่าง',
+      'ไม่มี mock data ภายในคอมโพเนนต์ — ค่า default ของทุก prop เป็นค่าว่างเปล่า ([] / null / "" / {}) เพื่อความปลอดภัยบนเว็บจริง',
       'ระหว่างรอ actions ปุ่มที่เกี่ยวข้องจะแสดง loading และกดซ้ำไม่ได้',
       'เลือกรูปโปรไฟล์แล้วแสดงตัวอย่างทันที (Data URL) และส่งไฟล์จริงไปที่ actions.saveProfile ใน payload.photoFile',
       'รองรับ Dark Theme (.customize-dark) และ 3 ภาษา (TH / EN / JA) เต็มรูปแบบ',
@@ -591,7 +590,7 @@ const actions = {
     dataShapes: [
       {
         name: 'LunchSlot',
-        file: 'interpreter-settings/settingsSeedData.js',
+        file: 'interpreter-settings/settingsHelpers.js',
         summary: 'ตัวเลือกช่วงเวลาพักกลางวัน 1 รอบ',
         example: `{
   id: 'slot-2',
@@ -616,7 +615,7 @@ const actions = {
       },
       {
         name: 'SpecialHoliday',
-        file: 'interpreter-settings/settingsSeedData.js',
+        file: 'interpreter-settings/InterpreterSettings.vue',
         summary: 'ข้อมูลวันหยุดพิเศษ 1 รายการ',
         example: `{
   id: 'hol-2026-12-05',
@@ -626,7 +625,7 @@ const actions = {
       },
       {
         name: 'ActingDelegation',
-        file: 'interpreter-settings/settingsSeedData.js',
+        file: 'interpreter-settings/InterpreterSettings.vue',
         summary: 'ข้อมูลการมอบหมายผู้จัดการชั่วคราว',
         example: `{
   staffId: 'kai',

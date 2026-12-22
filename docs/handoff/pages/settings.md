@@ -1,14 +1,13 @@
 # หน้า Settings (`interpreter-settings`)
 
-สถานะ: ✅ พร้อมย้าย (อัปเดต 2026-12-21)
+สถานะ: ✅ พร้อมย้าย (อัปเดต 2026-12-22)
 
-## 1. ไฟล์ที่ต้องก็อป (14 ไฟล์)
+## 1. ไฟล์ที่ต้องก็อป (13 ไฟล์ · ไม่มี mock data)
 
 | ต้นทาง (ui-snippets) | ปลายทาง (เว็บ) |
 |---|---|
 | `src/examples/customize/shared/customizeLocale.js` | `src/components/shared/customizeLocale.js` |
 | `src/examples/customize/shared/dateUtils.js` | `src/components/shared/dateUtils.js` |
-| `src/examples/customize/shared/scheduleData.js` | `src/components/shared/scheduleData.js` |
 | `src/examples/customize/shared/tokens.css` | `src/components/shared/tokens.css` |
 | `src/examples/customize/shared/locales/th.json` | `src/components/shared/locales/th.json` |
 | `src/examples/customize/shared/locales/en.json` | `src/components/shared/locales/en.json` |
@@ -18,25 +17,28 @@
 | `src/examples/customize/interpreter-settings/SpecialHolidaysCard.vue` | `src/components/interpreter-settings/SpecialHolidaysCard.vue` |
 | `src/examples/customize/interpreter-settings/ActingManagerCard.vue` | `src/components/interpreter-settings/ActingManagerCard.vue` |
 | `src/examples/customize/interpreter-settings/ProfileSettingsCard.vue` | `src/components/interpreter-settings/ProfileSettingsCard.vue` |
-| `src/examples/customize/interpreter-settings/settingsSeedData.js` | `src/components/interpreter-settings/settingsSeedData.js` |
+| `src/examples/customize/interpreter-settings/settingsHelpers.js` | `src/components/interpreter-settings/settingsHelpers.js` |
 | `src/examples/customize/interpreter-settings/useInterpreterSettings.js` | `src/components/interpreter-settings/useInterpreterSettings.js` |
+
+> ไม่ต้องก็อป `settingsSeedData.js` และ `shared/scheduleData.js` — ทั้งสองไฟล์ใช้เฉพาะพรีวิวใน `ui-snippets` เท่านั้น
 
 ## 2. Props
 
-ทุก prop มีค่า default เป็นข้อมูล demo ใช้งานจริงให้ส่งข้อมูลจาก API เข้าไปทุกตัว
+ทุก prop มีค่า default เป็นค่าว่างเปล่า (ไม่มี mock data ภายใน) ใช้งานจริงให้ส่งข้อมูลจาก API เข้าไปผ่าน props
 
 | Prop | ชนิด | ความหมาย |
 |---|---|---|
+| `loading` | `boolean` | แสดงโครงร่าง PrimeVue Skeleton ทั้ง 4 การ์ดระหว่างดึงข้อมูล เมื่อเปลี่ยนจาก `true → false` จะซิงก์ `initial-*` อัตโนมัติ |
 | `initial-lunch-slot-id` | `string` | id ของรอบพักกลางวันที่ใช้งานอยู่ (ต้องตรงกับ id ใน `lunch-slots`) |
 | `lunch-slots` | `LunchSlot[]` | ตัวเลือกรอบพักกลางวันทั้งหมด |
 | `initial-holidays` | `SpecialHoliday[]` | วันหยุดพิเศษ |
 | `initial-delegation` | `ActingDelegation \| null` | ผู้จัดการชั่วคราวที่กำลังมีผล (ส่ง `null` ถ้าไม่มี) |
 | `initial-profile` | `ManagerProfile` | โปรไฟล์ผู้ใช้ที่ล็อกอิน |
 | `staff-list` | `StaffMember[]` | ล่ามที่เลือกเป็นผู้จัดการชั่วคราวได้ |
-| `form-defaults` | `object` | **ส่ง `{}` เสมอ** (ฟอร์มเริ่มว่าง, วันหยุดใหม่ = วันนี้) ค่า default เป็นข้อมูล demo |
+| `form-defaults` | `object` | ไม่บังคับ — ค่าเริ่มต้นคือ `{}` (ฟอร์มว่าง, วันหยุดใหม่ = วันนี้) |
 | `actions` | `SettingsActions` | ฟังก์ชัน async สำหรับบันทึก (ดูข้อ 3) |
 
-**ข้อควรรู้:** component อ่านค่า `initial-*` แค่ตอนสร้างครั้งแรก ต้องรอข้อมูลจาก API มาครบก่อนแล้วค่อยแสดง (`v-if="data"`) ถ้าต้องการโหลดข้อมูลใหม่ทั้งหน้า ให้เปลี่ยน `:key` เพื่อสร้าง component ใหม่
+**ข้อควรรู้:** แนะนำให้ส่ง `:loading="isLoading"` ระหว่างดึงข้อมูลจาก API คอมโพเนนต์จะแสดง Skeleton และซิงก์ค่า `initial-*` เข้าสู่ state อัตโนมัติทันทีที่ `isLoading` เปลี่ยนเป็น `false` (หรือถ้าต้องการโหลดข้อมูลใหม่ทั้งหน้า สามารถเปลี่ยน `:key` เพื่อสร้าง component ใหม่ก็ได้)
 
 ## 3. `actions`: บันทึกลง API
 
@@ -235,6 +237,7 @@ import InterpreterSettings from '@/components/interpreter-settings/InterpreterSe
 import { fetchSettings, settingsActions } from '@/services/settingsService.js'
 
 const data = ref(null)
+const isLoading = ref(true)
 const loadError = ref(false)
 
 onMounted(async () => {
@@ -242,6 +245,8 @@ onMounted(async () => {
     data.value = await fetchSettings()
   } catch {
     loadError.value = true
+  } finally {
+    isLoading.value = false
   }
 })
 </script>
@@ -250,14 +255,14 @@ onMounted(async () => {
   <div class="container-fluid py-3">
     <p v-if="loadError" class="text-danger">โหลดข้อมูลไม่สำเร็จ</p>
     <InterpreterSettings
-      v-else-if="data"
-      :initial-lunch-slot-id="data.lunchSlotId"
-      :lunch-slots="data.lunchSlots"
-      :initial-holidays="data.holidays"
-      :initial-delegation="data.delegation"
-      :initial-profile="data.profile"
-      :staff-list="data.staff"
-      :form-defaults="{}"
+      v-else
+      :loading="isLoading"
+      :initial-lunch-slot-id="data?.lunchSlotId"
+      :lunch-slots="data?.lunchSlots"
+      :initial-holidays="data?.holidays"
+      :initial-delegation="data?.delegation"
+      :initial-profile="data?.profile"
+      :staff-list="data?.staff"
       :actions="settingsActions"
     />
   </div>
@@ -272,7 +277,7 @@ onMounted(async () => {
 
 ## 7. เช็กลิสต์หลังก็อป
 
-- [ ] เปิด `/settings` แล้วเห็นข้อมูลจริงจาก DB (ไม่ใช่ Maya Patel / Kai)
+- [ ] เปิด `/settings` แล้วเห็น Skeleton ระหว่างโหลด และแสดงข้อมูลจริงจาก DB ทันทีเมื่อโหลดเสร็จ
 - [ ] เปลี่ยนรอบพักกลางวันแล้วกดบันทึก → รีเฟรชแล้วค่ายังอยู่
 - [ ] เพิ่มและลบวันหยุดพิเศษ → รีเฟรชแล้วตรงกับ DB
 - [ ] มอบหมายและยกเลิกผู้จัดการชั่วคราว

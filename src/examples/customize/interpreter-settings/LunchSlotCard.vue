@@ -3,11 +3,11 @@ import Button from 'primevue/button'
 import Skeleton from 'primevue/skeleton'
 import Tag from 'primevue/tag'
 import { createTranslator } from '../shared/customizeLocale.js'
-import { formatLunchRange, getLunchSlotById, lunchSlotOptions } from './settingsSeedData.js'
+import { formatLunchRange, getLunchSlotById } from './settingsHelpers.js'
 
 const props = defineProps({
   /** ตัวเลือกช่วงเวลาพักกลางวัน ({ id, round, start, end, minutes }[]) */
-  slots: { type: Array, default: () => lunchSlotOptions },
+  slots: { type: Array, default: () => [] },
   /** รหัสช่วงเวลาพักกลางวันที่กำลังเลือก */
   selectedId: { type: String, required: true },
   /** รหัสช่วงเวลาพักกลางวันที่บันทึกใช้งานอยู่ */
@@ -70,6 +70,7 @@ function savedRangeText(savedId) {
             <p class="settings-card-sub mb-0">{{ t('subtitle') }}</p>
           </div>
           <Tag
+            v-if="savedRangeText(savedId)"
             :value="t('activeBadge', { range: savedRangeText(savedId) })"
             class="status-pill flex-shrink-0"
             data-tone="primary"

@@ -131,8 +131,9 @@ watch(webTheme, value => setCustomizeTheme(value), { immediate: true })     // '
 ใช้เฉพาะ component ชุดนี้: ข้อความ 3 ภาษา (shared/locales/), ธีมสว่าง/มืด,
 ฟังก์ชันวันที่ และ CSS tokens (shared/tokens.css)
 
-## ไฟล์ *SeedData.js
-เป็นค่าตั้งต้นและตัวเลือกของแต่ละหน้า ใช้งานจริงให้ส่งข้อมูลจาก API ผ่าน props แทน
+## ไฟล์ *Helpers.js / *SeedData.js
+- หน้าที่แยก mock data ออกแล้ว (เช่น Settings) ใช้ \`*Helpers.js\` สำหรับฟังก์ชันคำนวณ/จัดรูปแบบโดยไม่มีข้อมูลจำลองติดมาด้วย
+- หน้าที่ยังมี \`*SeedData.js\` เป็นค่าตั้งต้นและตัวเลือกสำหรับพรีวิว ใช้งานจริงให้ส่งข้อมูลจาก API ผ่าน props แทน
 
 ## ชื่อ customize / cz
 คำว่า customize (เช่น customizeLocale.js, class .customize-dark) และ prefix --cz-*
@@ -146,7 +147,7 @@ watch(webTheme, value => setCustomizeTheme(value), { immediate: true })     // '
 }
 
 export const handoffPageStatus = [
-  { order: 1, name: 'Settings', folder: 'interpreter-settings/', ready: true, note: 'พร้อมย้ายแล้ว (14 ไฟล์)' },
+  { order: 1, name: 'Settings', folder: 'interpreter-settings/', ready: true, note: 'พร้อมย้ายแล้ว (13 ไฟล์ · ไม่มี mock data)' },
   { order: 2, name: 'App Shell', folder: 'workspace-app-shell/', ready: false, note: 'ยังดึงข้อมูลแจ้งเตือน/ผู้ใช้จาก seed' },
   { order: 3, name: 'Management', folder: 'interpreter-management/', ready: false, note: 'รอเพิ่ม props และ async actions' },
   { order: 4, name: 'Evaluation', folder: 'interpreter-evaluation/', ready: false, note: 'รอรับรายชื่อล่ามผ่าน props' },
@@ -156,6 +157,25 @@ export const handoffPageStatus = [
 ]
 
 export const handoffChangelog = [
+  {
+    date: '2026-12-22',
+    title: 'แยก mock data ออกจากหน้า Settings (ลดเหลือ 13 ไฟล์ ไม่มี mock data ติดไปเว็บจริง)',
+    files: [
+      'interpreter-settings/InterpreterSettings.vue',
+      'interpreter-settings/LunchSlotCard.vue',
+      'interpreter-settings/SpecialHolidaysCard.vue',
+      'interpreter-settings/ActingManagerCard.vue',
+      'interpreter-settings/ProfileSettingsCard.vue',
+      'interpreter-settings/settingsHelpers.js',
+      'interpreter-settings/useInterpreterSettings.js',
+    ],
+    highlights: [
+      'แยกฟังก์ชันคำนวณ/จัดรูปแบบที่ใช้งานจริงไปไว้ที่ settingsHelpers.js แทน settingsSeedData.js',
+      'ตัดการ import shared/scheduleData.js และ settingsSeedData.js ออกจากหน้า Settings ทั้งหมด (ไม่ต้องก็อป 2 ไฟล์นี้ไปเว็บจริงแล้ว)',
+      'ค่า default ของ props ทั้งหมดเป็นค่าว่างเปล่า ([] / null / "" / {}) เพื่อไม่ให้มีข้อมูลตัวอย่างหลุดไปแสดงในเว็บจริง และไม่จำเป็นต้องส่ง :form-defaults="{}" เองแล้ว',
+    ],
+    webChanges: 'ถ้าเคยก็อปหน้า Settings ไปก่อนหน้านี้ ให้ก็อป 7 ไฟล์ด้านบนวางทับ แล้วลบ interpreter-settings/settingsSeedData.js (และลบ shared/scheduleData.js ออกได้ถ้ายังไม่ได้ใช้กับหน้าอื่น)',
+  },
   {
     date: '2026-12-22',
     title: 'หน้า Settings รองรับ Responsive แบบ Container Queries, ย้ายโปรไฟล์ขึ้นบนสุด และเพิ่ม Skeleton Loading',
@@ -229,11 +249,10 @@ export const customizeHandoffDocs = {
   'interpreter-settings': {
     status: 'ready',
     updatedAt: '2026-12-22',
-    summary: 'พร้อมก็อปไปวางในเว็บจริงแล้วครบทั้ง 14 ไฟล์ — กดปุ่ม "เปิดโค้ด" ในแต่ละแถวเพื่อเปิดไฟล์แล้วกด Copy ได้ทันที',
+    summary: 'พร้อมก็อปไปวางในเว็บจริงแล้วครบทั้ง 13 ไฟล์ (ไม่มีไฟล์ mock data ติดมาด้วย) — กดปุ่ม "เปิดโค้ด" ในแต่ละแถวเพื่อเปิดไฟล์แล้วกด Copy ได้ทันที',
     files: [
       { sourcePath: 'shared/customizeLocale.js', destPath: 'src/components/shared/customizeLocale.js' },
       { sourcePath: 'shared/dateUtils.js', destPath: 'src/components/shared/dateUtils.js' },
-      { sourcePath: 'shared/scheduleData.js', destPath: 'src/components/shared/scheduleData.js' },
       { sourcePath: 'shared/tokens.css', destPath: 'src/components/shared/tokens.css' },
       { sourcePath: 'shared/locales/th.json', destPath: 'src/components/shared/locales/th.json' },
       { sourcePath: 'shared/locales/en.json', destPath: 'src/components/shared/locales/en.json' },
@@ -243,7 +262,7 @@ export const customizeHandoffDocs = {
       { sourcePath: 'interpreter-settings/SpecialHolidaysCard.vue', destPath: 'src/components/interpreter-settings/SpecialHolidaysCard.vue' },
       { sourcePath: 'interpreter-settings/ActingManagerCard.vue', destPath: 'src/components/interpreter-settings/ActingManagerCard.vue' },
       { sourcePath: 'interpreter-settings/ProfileSettingsCard.vue', destPath: 'src/components/interpreter-settings/ProfileSettingsCard.vue' },
-      { sourcePath: 'interpreter-settings/settingsSeedData.js', destPath: 'src/components/interpreter-settings/settingsSeedData.js' },
+      { sourcePath: 'interpreter-settings/settingsHelpers.js', destPath: 'src/components/interpreter-settings/settingsHelpers.js' },
       { sourcePath: 'interpreter-settings/useInterpreterSettings.js', destPath: 'src/components/interpreter-settings/useInterpreterSettings.js' },
     ],
     actions: [
@@ -255,7 +274,8 @@ export const customizeHandoffDocs = {
       { name: 'saveProfile', receives: '{ displayName, photoUrl, photoFile }', returns: '{ photoUrl } เป็น URL จริงหลังอัปโหลด' },
     ],
     actionNotes: [
-      'ส่ง :loading="isLoading" ขณะดึงข้อมูลจาก API เพื่อให้แสดง PrimeVue Skeleton ทั้ง 4 การ์ด และเมื่อ loading เปลี่ยนจาก true → false คอมโพเนนต์จะซิงก์ค่า initial-* ที่ได้รับจาก API เข้าสู่ state ให้อัตโนมัติ (อย่าลืมส่ง :form-defaults="{}")',
+      'ส่ง :loading="isLoading" ขณะดึงข้อมูลจาก API เพื่อให้แสดง PrimeVue Skeleton ทั้ง 4 การ์ด และเมื่อ loading เปลี่ยนจาก true → false คอมโพเนนต์จะซิงก์ค่า initial-* ที่ได้รับจาก API เข้าสู่ state ให้อัตโนมัติ',
+      'ค่า default ของ props ทั้งหมดเป็นค่าว่างเปล่า (ไม่มี mock data ภายใน และ formDefaults เริ่มเป็น {} อยู่แล้ว จึงไม่จำเป็นต้องส่ง :form-defaults="{}" เอง)',
       'ระหว่างรอ async action ปุ่มจะแสดง loading และกดซ้ำไม่ได้ ถ้าฟังก์ชัน throw หน้าจอจะไม่เปลี่ยนค่า แสดงข้อความ "บันทึกไม่สำเร็จ" และส่ง @action-error',
       'photoFile เป็นอ็อบเจกต์ File (หรือ null ถ้าไม่ได้เปลี่ยนรูป) ใช้กับ FormData ได้เลย ส่วน photoUrl ที่ขึ้นต้นด้วย data:... ใช้แสดงตัวอย่างเท่านั้น ไม่ควรบันทึกลง DB',
       'staffId ใน initial-delegation ต้องมีชนิดข้อมูลตรงกับ id ใน staff-list (เช่น แปลงเป็น String ทั้งสองฝั่งใน mapper)',
@@ -412,7 +432,6 @@ onMounted(async () => {
       :initial-delegation="data?.delegation"
       :initial-profile="data?.profile"
       :staff-list="data?.staff"
-      :form-defaults="{}"
       :actions="settingsActions"
     />
   </div>
@@ -426,7 +445,7 @@ onMounted(async () => {
       },
     ],
     checklist: [
-      'เปิด /settings แล้วเห็นข้อมูลจริงจาก DB (ไม่ใช่ข้อมูลตัวอย่าง Maya Patel / Kai)',
+      'เปิด /settings แล้วเห็น Skeleton ระหว่างโหลด และแสดงข้อมูลจริงจาก DB ทันทีเมื่อโหลดเสร็จ',
       'เปลี่ยนรอบพักกลางวันแล้วกดบันทึก → รีเฟรชแล้วค่ายังอยู่',
       'เพิ่มและลบวันหยุดพิเศษ → รีเฟรชแล้วตรงกับ DB',
       'มอบหมายและยกเลิกผู้จัดการชั่วคราว',

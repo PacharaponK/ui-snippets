@@ -6,8 +6,11 @@ import {
   calculateInclusiveDays,
   extractInitials,
   formatLunchRange,
-  lunchSlotOptions,
   validateDelegationRange,
+} from '../src/examples/customize/interpreter-settings/settingsHelpers.js'
+import {
+  lunchSlotOptions,
+  settingsDemoProps,
 } from '../src/examples/customize/interpreter-settings/settingsSeedData.js'
 import { useInterpreterSettings } from '../src/examples/customize/interpreter-settings/useInterpreterSettings.js'
 
@@ -33,11 +36,24 @@ test('calculateInclusiveDays and validateDelegationRange check inclusive day cou
   assert.equal(extractInitials('Maya Patel'), 'MP')
 })
 
+test('useInterpreterSettings starts clean with empty defaults (no mock data)', () => {
+  const state = useInterpreterSettings()
+  assert.equal(state.savedLunchSlotId.value, '')
+  assert.deepEqual(state.lunchSlots.value, [])
+  assert.deepEqual(state.holidays.value, [])
+  assert.equal(state.activeDelegation.value, null)
+  assert.deepEqual(state.staffOptions.value, [])
+  assert.equal(state.savedProfile.value.displayName, '')
+  assert.equal(state.delegationStaffId.value, '')
+  assert.equal(state.delegationStartDate.value, null)
+})
+
 test('useInterpreterSettings manages lunch slot, special holidays, delegation, and profile', async () => {
   setCustomizeLocale('th')
   let savedLunch = null
   let savedProfile = null
   const state = useInterpreterSettings({
+    ...settingsDemoProps,
     onSaveLunchSlot: payload => { savedLunch = payload },
     onSaveProfile: payload => { savedProfile = payload },
   })
@@ -90,6 +106,7 @@ test('useInterpreterSettings waits for async actions and uses values returned by
   const state = useInterpreterSettings({
     initialHolidays: [],
     initialDelegation: null,
+    initialProfile: { displayName: 'Manager One', email: 'm@example.com', role: 'Manager', photoUrl: '' },
     staffList: [{ id: 'u1', name: 'Ann Lee' }],
     lunchSlots: [
       { id: 'a', round: 1, start: '11.30', end: '12.30', minutes: 60 },
@@ -151,6 +168,8 @@ test('useInterpreterSettings keeps the previous state and shows an error when an
   const errors = []
   let saved = null
   const state = useInterpreterSettings({
+    lunchSlots: lunchSlotOptions,
+    initialLunchSlotId: 'slot-2',
     initialHolidays: [],
     actions: {
       saveLunchSlot: async () => { throw new Error('500') },

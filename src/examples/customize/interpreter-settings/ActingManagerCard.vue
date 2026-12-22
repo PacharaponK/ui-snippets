@@ -8,7 +8,7 @@ import Select from 'primevue/select'
 import Skeleton from 'primevue/skeleton'
 import Tag from 'primevue/tag'
 import { createTranslator, customizeLocale, overlayThemeClass } from '../shared/customizeLocale.js'
-import { formatShortDateRange, resolveLocalizedText } from './settingsSeedData.js'
+import { formatShortDateRange, resolveLocalizedText } from './settingsHelpers.js'
 
 const props = defineProps({
   /** ข้อมูลการมอบหมายผู้จัดการชั่วคราวที่กำลังมีผล (หรือ null) */

@@ -180,6 +180,30 @@ test('collectWorkspaceFiles auto-traces only dependencies used by each customize
   ]) {
     assert.ok(schedPageFiles.includes(expected), `Expected ${expected} in InterpreterSchedule workspace`)
   }
+
+  const settingsPath = fileURLToPath(new URL('../src/examples/customize/interpreter-settings/InterpreterSettings.vue', import.meta.url))
+  const settingsWs = await collectWorkspaceFiles(settingsPath)
+  const settingsFiles = settingsWs.workspaceFiles.map(file => file.path)
+  for (const expected of [
+    'interpreter-settings/InterpreterSettings.vue',
+    'interpreter-settings/LunchSlotCard.vue',
+    'interpreter-settings/SpecialHolidaysCard.vue',
+    'interpreter-settings/ActingManagerCard.vue',
+    'interpreter-settings/ProfileSettingsCard.vue',
+    'interpreter-settings/settingsHelpers.js',
+    'interpreter-settings/useInterpreterSettings.js',
+    'shared/customizeLocale.js',
+    'shared/dateUtils.js',
+    'shared/tokens.css',
+    'shared/locales/th.json',
+    'shared/locales/en.json',
+    'shared/locales/ja.json',
+  ]) {
+    assert.ok(settingsFiles.includes(expected), `Expected ${expected} in InterpreterSettings workspace`)
+  }
+  assert.equal(settingsFiles.length, 13)
+  assert.equal(settingsFiles.includes('interpreter-settings/settingsSeedData.js'), false)
+  assert.equal(settingsFiles.includes('shared/scheduleData.js'), false)
 })
 
 test('collectWorkspaceFiles handles circular JS imports without infinite recursion', async () => {

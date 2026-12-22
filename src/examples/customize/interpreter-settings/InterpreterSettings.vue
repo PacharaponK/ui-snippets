@@ -2,40 +2,34 @@
 import { toRef, watch } from 'vue'
 import Message from 'primevue/message'
 import { createTranslator } from '../shared/customizeLocale.js'
-import { staff } from '../shared/scheduleData.js'
 import '../shared/tokens.css'
 import ActingManagerCard from './ActingManagerCard.vue'
 import LunchSlotCard from './LunchSlotCard.vue'
 import ProfileSettingsCard from './ProfileSettingsCard.vue'
 import SpecialHolidaysCard from './SpecialHolidaysCard.vue'
-import {
-  defaultActiveDelegation,
-  defaultFormValues,
-  defaultLunchSlotId,
-  defaultManagerProfile,
-  defaultSpecialHolidays,
-  lunchSlotOptions,
-} from './settingsSeedData.js'
 import { useInterpreterSettings } from './useInterpreterSettings.js'
 
 const props = defineProps({
   /** รหัสช่วงเวลาพักกลางวันที่ใช้งานอยู่ (ต้องตรงกับ id ใน lunchSlots) */
-  initialLunchSlotId: { type: String, default: defaultLunchSlotId },
+  initialLunchSlotId: { type: String, default: '' },
   /** ตัวเลือกช่วงเวลาพักกลางวันทั้งหมด ({ id, round, start, end, minutes }[]) */
-  lunchSlots: { type: Array, default: () => lunchSlotOptions },
+  lunchSlots: { type: Array, default: () => [] },
   /** รายการวันหยุดพิเศษเริ่มต้น */
-  initialHolidays: { type: Array, default: () => defaultSpecialHolidays },
+  initialHolidays: { type: Array, default: () => [] },
   /** ข้อมูลผู้จัดการชั่วคราวที่กำลังมีผล (ส่ง null หากยังไม่มี) */
-  initialDelegation: { type: Object, default: () => defaultActiveDelegation },
+  initialDelegation: { type: Object, default: null },
   /** ข้อมูลโปรไฟล์ผู้จัดการเริ่มต้น */
-  initialProfile: { type: Object, default: () => defaultManagerProfile },
+  initialProfile: {
+    type: Object,
+    default: () => ({ displayName: '', email: '', role: '', photoUrl: '', updatedTimeLabel: '' }),
+  },
   /** รายชื่อล่ามที่สามารถมอบหมายเป็นผู้จัดการชั่วคราวได้ */
-  staffList: { type: Array, default: () => staff },
+  staffList: { type: Array, default: () => [] },
   /**
-   * ค่าเริ่มต้นของฟอร์ม ({ holidayDateKey, delegation: { staffId, startDateKey, endDateKey } })
-   * ค่า default เป็นข้อมูล demo — ใช้งานจริงส่ง {} เพื่อเริ่มฟอร์มว่าง
+   * ค่าเริ่มต้นของฟอร์ม (ไม่บังคับ) — ค่าเริ่มต้นคือ {} (ฟอร์มว่าง, วันหยุดใหม่ = วันนี้)
+   * รองรับ { holidayDateKey, delegation: { staffId, startDateKey, endDateKey } }
    */
-  formDefaults: { type: Object, default: () => defaultFormValues },
+  formDefaults: { type: Object, default: () => ({}) },
   /**
    * ฟังก์ชัน async สำหรับบันทึกจริง (ไม่บังคับ) — ถ้าส่งมา หน้าจอจะรอผลก่อนอัปเดต
    * และแสดงข้อความ "บันทึกไม่สำเร็จ" ถ้าฟังก์ชัน throw

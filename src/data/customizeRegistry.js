@@ -20,6 +20,7 @@ import InterpreterReport from '../examples/customize/interpreter-report/Interpre
 import interpreterReportSource from '../examples/customize/interpreter-report/InterpreterReport.vue?snippet-workspace'
 import InterpreterSettings from '../examples/customize/interpreter-settings/InterpreterSettings.vue'
 import interpreterSettingsSource from '../examples/customize/interpreter-settings/InterpreterSettings.vue?snippet-workspace'
+import { settingsDemoProps } from '../examples/customize/interpreter-settings/settingsSeedData.js'
 import { customizeApiDocs } from './customizeApiDocs'
 import {
   customizeHandoffDocs,
@@ -843,39 +844,39 @@ const entries = [
     moduleGroup: 'Interpreter Schedule Kit',
     tags: ['settings', 'lunch', 'holidays', 'delegation', 'profile', 'manager', 'bootstrap'],
     previewComponent: InterpreterSettings,
+    defaultPreviewProps: settingsDemoProps,
     ...interpreterSettingsSource,
     widePreview: true,
     supportsLoading: true,
     fileNotes: {
-      'interpreter-settings/InterpreterSettings.vue': 'Entry component วางกริด 2 คอลัมน์เต็มหน้า (ซ้าย 3 การ์ดตั้งค่าระบบ / ขวา การ์ดโปรไฟล์) รองรับ Container Queries และโหมดโหลด Skeleton',
+      'interpreter-settings/InterpreterSettings.vue': 'Entry component วางกริด 2 คอลัมน์เต็มหน้า (ซ้าย 3 การ์ดตั้งค่าระบบ / ขวา การ์ดโปรไฟล์) รองรับ Container Queries และโหมดโหลด Skeleton (ไม่มี mock data ภายใน)',
       'interpreter-settings/LunchSlotCard.vue': 'การ์ดเลือกช่วงเวลาพักกลางวัน 40 นาที 3 รอบ (11.50–12.30, 12.00–12.40, 12.10–12.50) พร้อม Skeleton',
       'interpreter-settings/SpecialHolidaysCard.vue': 'ฟอร์มเพิ่มวันหยุดพิเศษแบบแถวเดียวพร้อมกริดรายการวันหยุด ปุ่มลบรายวัน และ Skeleton',
       'interpreter-settings/ActingManagerCard.vue': 'ส่วนมอบหมายล่ามเป็นผู้จัดการชั่วคราวตามช่วงวันที่ พร้อมแถบสถานะปัจจุบัน ปุ่มยกเลิก และ Skeleton',
       'interpreter-settings/ProfileSettingsCard.vue': 'การ์ดจัดการโปรไฟล์แบบ Inspector อัปโหลด/ลบรูปโปรไฟล์ แก้ไขชื่อที่จะแสดงผล และ Skeleton',
       'interpreter-settings/useInterpreterSettings.js': 'Composable รวม state และ action ของทั้ง 4 ส่วนการตั้งค่า พร้อม validation และข้อความแจ้งเตือน',
-      'interpreter-settings/settingsSeedData.js': 'ข้อมูลตั้งต้นของรอบพักกลางวัน 3 รอบ, วันหยุดพิเศษ, ผู้จัดการชั่วคราว, โปรไฟล์ และ pure helpers',
-      'shared/scheduleData.js': 'รายชื่อล่าม 10 คนสำหรับเลือกมอบหมายผู้จัดการชั่วคราว',
+      'interpreter-settings/settingsHelpers.js': 'Pure helpers สำหรับจัดรูปแบบวันที่, คำนวณจำนวนวัน, ตรวจสอบช่วงวันที่ และสร้างอักษรย่อโปรไฟล์ (ไม่มี mock data)',
       'shared/dateUtils.js': 'ตัวจัดการ dateKey และฟอร์แมตปีตามภาษา',
       'shared/customizeLocale.js': 'ตัวจัดการธีมมืดและระบบแปล 3 ภาษา (TH/EN/JA)',
       'shared/tokens.css': 'Design Token และธีมมืดแบบ scoped (.customize-dark)',
     },
     editGuide: [
       {
-        goal: 'ปรับตัวเลือกเวลาพักกลางวัน 3 รอบ หรือระยะเวลาพัก',
-        file: 'interpreter-settings/settingsSeedData.js',
-        hint: 'แก้ไขอาร์เรย์ lunchSlotOptions และค่าเริ่มต้น defaultLunchSlotId',
-        query: 'export const lunchSlotOptions',
+        goal: 'ส่งข้อมูลตั้งต้นจาก API เข้าหน้า Settings (เวลาพัก, วันหยุด, ผู้จัดการชั่วคราว, โปรไฟล์, รายชื่อล่าม)',
+        file: 'interpreter-settings/InterpreterSettings.vue',
+        hint: 'ส่งผ่าน props :lunch-slots, :initial-lunch-slot-id, :initial-holidays, :initial-delegation, :initial-profile และ :staff-list',
+        query: 'defineProps',
       },
       {
-        goal: 'แก้ไขรายการวันหยุดพิเศษตั้งต้นหรือข้อมูลโปรไฟล์เริ่มต้น',
-        file: 'interpreter-settings/settingsSeedData.js',
-        hint: 'อัปเดต defaultSpecialHolidays และ defaultManagerProfile',
-        query: 'export const defaultSpecialHolidays',
+        goal: 'ปรับวิธีจัดรูปแบบช่วงเวลา, วันที่วันหยุด หรือเงื่อนไขตรวจช่วงวันมอบหมาย',
+        file: 'interpreter-settings/settingsHelpers.js',
+        hint: 'แก้ไขฟังก์ชัน formatLunchRange, formatHolidayDateBadge หรือ validateDelegationRange',
+        query: 'validateDelegationRange',
       },
       {
         goal: 'เชื่อมต่อ API จริงเมื่อบันทึกการตั้งค่าแต่ละส่วน',
         file: 'interpreter-settings/InterpreterSettings.vue',
-        hint: 'รับ event @save-lunch-slot, @change-holidays, @save-delegation และ @save-profile',
+        hint: 'ส่ง prop :actions (async functions) หรือรับ event @save-lunch-slot, @change-holidays, @save-delegation และ @save-profile',
         query: 'defineEmits',
       },
     ],

@@ -5,7 +5,7 @@ import InputText from 'primevue/inputtext'
 import Skeleton from 'primevue/skeleton'
 import Tag from 'primevue/tag'
 import { createTranslator, customizeLocale } from '../shared/customizeLocale.js'
-import { extractInitials, resolveLocalizedText } from './settingsSeedData.js'
+import { extractInitials, resolveLocalizedText } from './settingsHelpers.js'
 
 const props = defineProps({
   /** ข้อมูลโปรไฟล์ที่บันทึกไว้ล่าสุด */
@@ -198,7 +198,7 @@ function handleFileChange(event) {
             @click="emit('cancel')"
           />
         </div>
-        <div class="profile-updated-note">
+        <div v-if="updatedLabel" class="profile-updated-note">
           {{ t('updatedPrefix', { time: updatedLabel }) }}
         </div>
       </div>

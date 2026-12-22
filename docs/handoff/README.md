@@ -172,8 +172,9 @@ watch(webTheme, value => setCustomizeTheme(value), { immediate: true })     // '
 ใช้เฉพาะ component ชุดนี้: ข้อความ 3 ภาษา (shared/locales/), ธีมสว่าง/มืด,
 ฟังก์ชันวันที่ และ CSS tokens (shared/tokens.css)
 
-## ไฟล์ *SeedData.js
-เป็นค่าตั้งต้นและตัวเลือกของแต่ละหน้า ใช้งานจริงให้ส่งข้อมูลจาก API ผ่าน props แทน
+## ไฟล์ *Helpers.js / *SeedData.js
+- หน้าที่แยก mock data ออกแล้ว (เช่น Settings) ใช้ `*Helpers.js` สำหรับฟังก์ชันคำนวณ/จัดรูปแบบโดยไม่มีข้อมูลจำลองติดมาด้วย
+- หน้าที่ยังมี `*SeedData.js` เป็นค่าตั้งต้นและตัวเลือกสำหรับพรีวิว ใช้งานจริงให้ส่งข้อมูลจาก API ผ่าน props แทน
 
 ## ชื่อ customize / cz
 คำว่า customize (เช่น customizeLocale.js, class .customize-dark) และ prefix --cz-*

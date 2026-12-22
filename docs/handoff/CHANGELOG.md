@@ -3,6 +3,45 @@
 รายการใหม่อยู่บนสุด ก็อปทุกไฟล์ในรายการที่ใหม่กว่าวันที่คุณก็อปครั้งล่าสุด (วางทับทั้งไฟล์)
 path ในรายการเทียบจาก `src/components/` ของเว็บ
 
+## 2026-12-22: แยก mock data ออกจากหน้า Settings (ลดเหลือ 13 ไฟล์ ไม่มี mock data ติดไปเว็บจริง)
+
+**ไฟล์ที่เปลี่ยน / เพิ่มใหม่ (7 ไฟล์)**
+
+- `interpreter-settings/InterpreterSettings.vue`
+- `interpreter-settings/LunchSlotCard.vue`
+- `interpreter-settings/SpecialHolidaysCard.vue`
+- `interpreter-settings/ActingManagerCard.vue`
+- `interpreter-settings/ProfileSettingsCard.vue`
+- `interpreter-settings/settingsHelpers.js` (ใหม่ — แยก pure helpers ออกจาก `settingsSeedData.js`)
+- `interpreter-settings/useInterpreterSettings.js`
+
+**มีอะไรใหม่**
+
+- แยกฟังก์ชันคำนวณ/จัดรูปแบบที่ใช้งานจริงไปไว้ที่ `settingsHelpers.js` และตัดการ import `settingsSeedData.js` กับ `shared/scheduleData.js` ออกจากหน้า Settings ทั้งหมด
+- ค่า default ของ props ทั้งหมดเป็นค่าว่างเปล่า (`[]` / `null` / `''` / `{}`) ไม่มีข้อมูลจำลองติดไปเว็บจริง และไม่จำเป็นต้องส่ง `:form-defaults="{}"` เองแล้ว
+
+**ต้องแก้ฝั่งเว็บ:** ถ้าเคยก็อปหน้า Settings ไปก่อนหน้านี้ ให้ก็อป 7 ไฟล์ด้านบนวางทับ แล้วลบ `interpreter-settings/settingsSeedData.js` (และลบ `shared/scheduleData.js` ออกได้ถ้ายังไม่ได้ใช้กับหน้าอื่น) — ถ้าเพิ่งเริ่มก็อปครั้งแรก ให้ก็อปครบ 13 ไฟล์ตาม [pages/settings.md](pages/settings.md) ได้เลย
+
+## 2026-12-22: หน้า Settings รองรับ Responsive แบบ Container Queries, ย้ายโปรไฟล์ขึ้นบนสุด และเพิ่ม Skeleton Loading
+
+**ไฟล์ที่เปลี่ยน (7 ไฟล์)**
+
+- `interpreter-settings/InterpreterSettings.vue`
+- `interpreter-settings/LunchSlotCard.vue`
+- `interpreter-settings/SpecialHolidaysCard.vue`
+- `interpreter-settings/ActingManagerCard.vue`
+- `interpreter-settings/ProfileSettingsCard.vue`
+- `interpreter-settings/useInterpreterSettings.js`
+- `shared/tokens.css`
+
+**มีอะไรใหม่**
+
+- เปลี่ยนเลย์เอาต์หน้าตั้งค่าทั้ง 5 ไฟล์เป็น CSS Container Queries รองรับทุกขนาดจอและโหมดพรีวิว Tablet / Mobile โดยไม่ล้นขอบ
+- เมื่อหน้าจอยุบเป็น 1 คอลัมน์ (Tablet / Mobile) การ์ดจัดการโปรไฟล์จะแสดงอยู่บนสุดก่อนการ์ดตั้งค่าระบบ
+- เพิ่ม prop `:loading` เพื่อแสดงโครงร่าง PrimeVue Skeleton ครบทั้ง 4 การ์ดทั้ง Light / Dark Mode และซิงก์ค่า `initial-*` จาก API อัตโนมัติทันทีที่โหลดเสร็จ
+
+**ต้องแก้ฝั่งเว็บ:** ส่ง `:loading="isLoading"` เข้า `<InterpreterSettings>` ตามตัวอย่างใน [pages/settings.md](pages/settings.md)
+
 ## 2026-12-22: ปรับปรุง UI หน้า Settings (ช่องระยะเวลา, ปุ่มยกเลิก, ขนาดฟอนต์ input)
 
 **ไฟล์ที่เปลี่ยน (9 ไฟล์)**
