@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 import Button from 'primevue/button'
 import InputText from 'primevue/inputtext'
+import Skeleton from 'primevue/skeleton'
 import Tag from 'primevue/tag'
 import { createTranslator, customizeLocale } from '../shared/customizeLocale.js'
 import { extractInitials, resolveLocalizedText } from './settingsSeedData.js'
@@ -15,6 +16,8 @@ const props = defineProps({
   updatedLabel: { type: String, required: true },
   /** กำลังบันทึกโปรไฟล์ (แสดง loading บนปุ่มบันทึก) */
   saving: { type: Boolean, default: false },
+  /** แสดง Skeleton ระหว่างรอโหลดข้อมูล */
+  loading: { type: Boolean, default: false },
 })
 
 const displayName = defineModel('displayName', { type: String, default: '' })
@@ -48,115 +51,158 @@ function handleFileChange(event) {
 </script>
 
 <template>
-  <section class="settings-card profile-card bg-white border rounded-3 overflow-hidden d-flex flex-column justify-content-between h-100" :aria-label="t('heading')">
-    <div class="profile-card-body d-flex flex-column gap-3">
-      <!-- หัวข้อการ์ด -->
-      <div class="d-flex align-items-start justify-content-between flex-wrap gap-2 pb-3 border-bottom">
-        <div class="min-w-0">
-          <h3 class="settings-card-title fw-bold mb-1">{{ t('heading') }}</h3>
-          <p class="settings-card-sub mb-0">{{ t('subtitle') }}</p>
+  <section class="settings-card profile-card bg-white border rounded-3 overflow-hidden d-flex flex-column justify-content-between h-100" :aria-label="t('heading')" :aria-busy="loading">
+    <template v-if="loading">
+      <div class="profile-card-body d-flex flex-column gap-3">
+        <div class="d-flex align-items-start justify-content-between flex-wrap gap-2 pb-3 border-bottom">
+          <div class="d-flex flex-column gap-2 flex-grow-1 min-w-0">
+            <Skeleton width="8.5rem" height="1.15rem" border-radius="0.4rem" />
+            <Skeleton width="min(14rem, 90%)" height="0.8rem" border-radius="0.35rem" />
+          </div>
+          <Skeleton width="5.5rem" height="1.5rem" border-radius="999px" />
         </div>
-        <Tag :value="t('primaryRoleBadge')" class="status-pill flex-shrink-0" data-tone="primary" data-dot="false" />
+
+        <div class="profile-content-grid">
+          <div class="profile-photo-box rounded-3 p-3 d-flex flex-column align-items-center justify-content-center text-center gap-3">
+            <Skeleton shape="circle" size="6.25rem" />
+            <div class="d-flex flex-column align-items-center gap-2 w-100">
+              <Skeleton width="5.5rem" height="0.95rem" border-radius="0.35rem" />
+              <Skeleton width="10rem" height="0.75rem" border-radius="0.35rem" />
+            </div>
+            <div class="d-flex align-items-center justify-content-center flex-wrap gap-2">
+              <Skeleton width="7.5rem" height="2rem" border-radius="0.5rem" />
+              <Skeleton width="5.5rem" height="2rem" border-radius="0.5rem" />
+            </div>
+          </div>
+
+          <div class="d-flex flex-column gap-3 min-w-0">
+            <div v-for="n in 3" :key="n" class="d-flex flex-column gap-2">
+              <Skeleton width="6.5rem" height="0.8rem" border-radius="0.3rem" />
+              <Skeleton width="100%" height="2.375rem" border-radius="0.5rem" />
+            </div>
+          </div>
+        </div>
       </div>
 
-      <div class="profile-content-grid">
-        <!-- กล่องรูปโปรไฟล์ -->
-        <div class="profile-photo-box rounded-3 p-3 d-flex flex-column align-items-center justify-content-center text-center gap-3">
-          <div class="avatar-preview-wrap position-relative">
-            <div class="avatar-preview-circle rounded-circle d-flex align-items-center justify-content-center fw-bold overflow-hidden">
-              <img v-if="photoUrl" :src="photoUrl" :alt="displayName" class="w-100 h-100 object-fit-cover" />
-              <span v-else>{{ initials }}</span>
-            </div>
-            <button
-              type="button"
-              class="avatar-camera-btn rounded-circle d-inline-flex align-items-center justify-content-center"
-              :aria-label="t('uploadBtn')"
-              @click="triggerFileDialog"
-            >
-              <i class="bi bi-camera-fill" aria-hidden="true"></i>
-            </button>
-          </div>
+      <div class="settings-card-footer profile-card-footer border-top">
+        <div class="profile-footer-actions">
+          <Skeleton width="100%" height="2.375rem" border-radius="0.5rem" class="profile-save-btn profile-btn-skeleton" />
+          <Skeleton width="100%" height="2.375rem" border-radius="0.5rem" class="profile-cancel-btn profile-btn-skeleton" />
+        </div>
+        <Skeleton width="9.5rem" height="0.75rem" border-radius="0.35rem" class="mx-auto profile-updated-skeleton" />
+      </div>
+    </template>
 
-          <div>
-            <div class="profile-photo-title fw-bold">{{ t('photoHeading') }}</div>
-            <div class="profile-photo-hint mt-1">{{ t('photoHint') }}</div>
+    <template v-else>
+      <div class="profile-card-body d-flex flex-column gap-3">
+        <!-- หัวข้อการ์ด -->
+        <div class="d-flex align-items-start justify-content-between flex-wrap gap-2 pb-3 border-bottom">
+          <div class="min-w-0">
+            <h3 class="settings-card-title fw-bold mb-1">{{ t('heading') }}</h3>
+            <p class="settings-card-sub mb-0">{{ t('subtitle') }}</p>
           </div>
-
-          <input
-            ref="fileInputRef"
-            type="file"
-            accept="image/png,image/jpeg,image/webp"
-            class="d-none"
-            @change="handleFileChange"
-          />
-
-          <div class="d-flex align-items-center justify-content-center flex-wrap gap-2">
-            <Button type="button" size="small" :label="t('uploadBtn')" class="btn-soft-primary" @click="triggerFileDialog">
-              <template #icon><i class="bi bi-upload me-1" aria-hidden="true"></i></template>
-            </Button>
-            <Button
-              type="button"
-              size="small"
-              :label="t('removePhotoBtn')"
-              class="btn-outline-danger-soft"
-              :disabled="!photoUrl"
-              @click="emit('remove-photo')"
-            >
-              <template #icon><i class="bi bi-trash3 me-1" aria-hidden="true"></i></template>
-            </Button>
-          </div>
+          <Tag :value="t('primaryRoleBadge')" class="status-pill flex-shrink-0" data-tone="primary" data-dot="false" />
         </div>
 
-        <!-- ฟอร์มชื่อที่จะแสดงผล อีเมล และบทบาท -->
-        <div class="d-flex flex-column gap-3 min-w-0">
-          <div>
-            <label class="form-label settings-field-label" for="profile-display-name">{{ t('displayNameLabel') }} *</label>
-            <InputText
-              id="profile-display-name"
-              v-model="displayName"
-              :placeholder="t('displayNamePlaceholder')"
-              class="w-100"
+        <div class="profile-content-grid">
+          <!-- กล่องรูปโปรไฟล์ -->
+          <div class="profile-photo-box rounded-3 p-3 d-flex flex-column align-items-center justify-content-center text-center gap-3">
+            <div class="avatar-preview-wrap position-relative">
+              <div class="avatar-preview-circle rounded-circle d-flex align-items-center justify-content-center fw-bold overflow-hidden">
+                <img v-if="photoUrl" :src="photoUrl" :alt="displayName" class="w-100 h-100 object-fit-cover" />
+                <span v-else>{{ initials }}</span>
+              </div>
+              <button
+                type="button"
+                class="avatar-camera-btn rounded-circle d-inline-flex align-items-center justify-content-center"
+                :aria-label="t('uploadBtn')"
+                @click="triggerFileDialog"
+              >
+                <i class="bi bi-camera-fill" aria-hidden="true"></i>
+              </button>
+            </div>
+
+            <div>
+              <div class="profile-photo-title fw-bold">{{ t('photoHeading') }}</div>
+              <div class="profile-photo-hint mt-1">{{ t('photoHint') }}</div>
+            </div>
+
+            <input
+              ref="fileInputRef"
+              type="file"
+              accept="image/png,image/jpeg,image/webp"
+              class="d-none"
+              @change="handleFileChange"
             />
-            <div class="settings-field-helper mt-1">{{ t('displayNameHelper') }}</div>
-          </div>
 
-          <div>
-            <label class="form-label settings-field-label" for="profile-email">{{ t('emailLabel') }}</label>
-            <div id="profile-email" class="readonly-field rounded-3 d-flex align-items-center gap-2 px-3">
-              <i class="bi bi-lock flex-shrink-0" aria-hidden="true"></i>
-              <span class="text-truncate">{{ profile.email }}</span>
+            <div class="d-flex align-items-center justify-content-center flex-wrap gap-2">
+              <Button type="button" size="small" :label="t('uploadBtn')" class="btn-soft-primary" @click="triggerFileDialog">
+                <template #icon><i class="bi bi-upload me-1" aria-hidden="true"></i></template>
+              </Button>
+              <Button
+                type="button"
+                size="small"
+                :label="t('removePhotoBtn')"
+                class="btn-outline-danger-soft"
+                :disabled="!photoUrl"
+                @click="emit('remove-photo')"
+              >
+                <template #icon><i class="bi bi-trash3 me-1" aria-hidden="true"></i></template>
+              </Button>
             </div>
           </div>
 
-          <div>
-            <label class="form-label settings-field-label" for="profile-role">{{ t('roleLabel') }}</label>
-            <div id="profile-role" class="readonly-field rounded-3 d-flex align-items-center gap-2 px-3">
-              <i class="bi bi-lock flex-shrink-0" aria-hidden="true"></i>
-              <span class="text-truncate">{{ roleText }}</span>
+          <!-- ฟอร์มชื่อที่จะแสดงผล อีเมล และบทบาท -->
+          <div class="d-flex flex-column gap-3 min-w-0">
+            <div>
+              <label class="form-label settings-field-label" for="profile-display-name">{{ t('displayNameLabel') }} *</label>
+              <InputText
+                id="profile-display-name"
+                v-model="displayName"
+                :placeholder="t('displayNamePlaceholder')"
+                class="w-100"
+              />
+              <div class="settings-field-helper mt-1">{{ t('displayNameHelper') }}</div>
+            </div>
+
+            <div>
+              <label class="form-label settings-field-label" for="profile-email">{{ t('emailLabel') }}</label>
+              <div id="profile-email" class="readonly-field rounded-3 d-flex align-items-center gap-2 px-3">
+                <i class="bi bi-lock flex-shrink-0" aria-hidden="true"></i>
+                <span class="text-truncate">{{ profile.email }}</span>
+              </div>
+            </div>
+
+            <div>
+              <label class="form-label settings-field-label" for="profile-role">{{ t('roleLabel') }}</label>
+              <div id="profile-role" class="readonly-field rounded-3 d-flex align-items-center gap-2 px-3">
+                <i class="bi bi-lock flex-shrink-0" aria-hidden="true"></i>
+                <span class="text-truncate">{{ roleText }}</span>
+              </div>
             </div>
           </div>
         </div>
       </div>
-    </div>
 
-    <!-- ปุ่มบันทึกและยกเลิก (สไตล์ Inspector Card บนคอลัมน์แคบ / แถวแนวนอนบนการ์ดเต็มความกว้าง) -->
-    <div class="settings-card-footer profile-card-footer border-top">
-      <div class="profile-footer-actions">
-        <Button type="button" :label="t('saveBtn')" class="profile-save-btn" :loading="saving" @click="emit('save')">
-          <template #icon><i class="bi bi-check2 me-1" aria-hidden="true"></i></template>
-        </Button>
-        <Button
-          type="button"
-          :label="t('cancelBtn')"
-          class="btn-plain profile-cancel-btn"
-          :disabled="!dirty"
-          @click="emit('cancel')"
-        />
+      <!-- ปุ่มบันทึกและยกเลิก (สไตล์ Inspector Card บนคอลัมน์แคบ / แถวแนวนอนบนการ์ดเต็มความกว้าง) -->
+      <div class="settings-card-footer profile-card-footer border-top">
+        <div class="profile-footer-actions">
+          <Button type="button" :label="t('saveBtn')" class="profile-save-btn" :loading="saving" @click="emit('save')">
+            <template #icon><i class="bi bi-check2 me-1" aria-hidden="true"></i></template>
+          </Button>
+          <Button
+            type="button"
+            :label="t('cancelBtn')"
+            class="btn-plain profile-cancel-btn"
+            :disabled="!dirty"
+            @click="emit('cancel')"
+          />
+        </div>
+        <div class="profile-updated-note">
+          {{ t('updatedPrefix', { time: updatedLabel }) }}
+        </div>
       </div>
-      <div class="profile-updated-note">
-        {{ t('updatedPrefix', { time: updatedLabel }) }}
-      </div>
-    </div>
+    </template>
   </section>
 </template>
 
@@ -232,8 +278,16 @@ function handleFileChange(event) {
     width: auto;
   }
 
+  .profile-btn-skeleton {
+    width: 7.5rem !important;
+  }
+
   .profile-updated-note {
     text-align: left;
+  }
+
+  .profile-updated-skeleton {
+    margin-inline: 0 !important;
   }
 }
 

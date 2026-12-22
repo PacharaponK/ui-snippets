@@ -51,8 +51,17 @@ const splitMode = ref(false)
 const sourceFullscreen = ref(false)
 const activeCustomizeFile = ref(null)
 const previewViewport = ref('full')
+const previewLoading = ref(false)
 const inspectMode = ref(false)
 const activeRegionId = ref('')
+
+const detailPreviewProps = computed(() => (
+  example.value?.supportsLoading ? { loading: previewLoading.value } : {}
+))
+
+watch(() => example.value?.id, () => {
+  previewLoading.value = false
+})
 
 const customizeViewer = useTemplateRef('customizeViewer')
 const previewFrame = useTemplateRef('previewFrame')
@@ -292,6 +301,18 @@ watch(() => route.params.id, () => {
 
             <div class="d-flex flex-wrap align-items-center gap-2">
               <PreviewModeBar compact />
+              <div v-if="example.supportsLoading" class="preview-mode-group" role="group" aria-label="จำลองสถานะการโหลด">
+                <button
+                  type="button"
+                  class="preview-mode-btn"
+                  :aria-pressed="previewLoading"
+                  title="สลับแสดงโครงร่าง Skeleton ระหว่างโหลดข้อมูล"
+                  @click="previewLoading = !previewLoading"
+                >
+                  <i class="bi bi-hourglass-split" aria-hidden="true"></i>
+                  <span>Skeleton</span>
+                </button>
+              </div>
               <div
                 v-if="example.widePreview && !isSplitActive"
                 class="preview-viewport-switch"
@@ -344,7 +365,7 @@ watch(() => route.params.id, () => {
             :data-viewport="example.widePreview && !isSplitActive ? previewViewport : 'full'"
             @click.capture="onPreviewCaptureClick"
           >
-            <ComponentPreview :example="example" />
+            <ComponentPreview :example="example" :preview-props="detailPreviewProps" />
           </div>
         </section>
 

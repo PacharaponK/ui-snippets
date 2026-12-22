@@ -175,3 +175,22 @@ test('useInterpreterSettings keeps the previous state and shows an error when an
   assert.equal(state.newHolidayName.value, 'Test')
   assert.deepEqual(errors, ['saveLunchSlot', 'addHoliday'])
 })
+
+test('useInterpreterSettings hydrate() syncs API data after Skeleton loading completes', () => {
+  const state = useInterpreterSettings({ formDefaults: {} })
+  state.hydrate({
+    initialLunchSlotId: 'slot-3',
+    initialHolidays: [{ id: 'h-99', dateKey: '2027-04-13', name: 'Songkran' }],
+    initialDelegation: null,
+    initialProfile: { displayName: 'Real Manager', email: 'real@corp.co.th', role: 'Manager', photoUrl: 'https://cdn.example/m.jpg' },
+  })
+
+  assert.equal(state.savedLunchSlotId.value, 'slot-3')
+  assert.equal(state.selectedLunchSlotId.value, 'slot-3')
+  assert.equal(state.holidays.value.length, 1)
+  assert.equal(state.holidays.value[0].id, 'h-99')
+  assert.equal(state.activeDelegation.value, null)
+  assert.equal(state.savedProfile.value.displayName, 'Real Manager')
+  assert.equal(state.draftDisplayName.value, 'Real Manager')
+  assert.equal(state.draftPhotoUrl.value, 'https://cdn.example/m.jpg')
+})

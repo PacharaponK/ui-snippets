@@ -158,6 +158,25 @@ export const handoffPageStatus = [
 export const handoffChangelog = [
   {
     date: '2026-12-22',
+    title: 'หน้า Settings รองรับ Responsive แบบ Container Queries, ย้ายโปรไฟล์ขึ้นบนสุด และเพิ่ม Skeleton Loading',
+    files: [
+      'interpreter-settings/InterpreterSettings.vue',
+      'interpreter-settings/LunchSlotCard.vue',
+      'interpreter-settings/SpecialHolidaysCard.vue',
+      'interpreter-settings/ActingManagerCard.vue',
+      'interpreter-settings/ProfileSettingsCard.vue',
+      'interpreter-settings/useInterpreterSettings.js',
+      'shared/tokens.css',
+    ],
+    highlights: [
+      'เปลี่ยนเลย์เอาต์หน้าตั้งค่าทั้ง 5 ไฟล์เป็น CSS Container Queries รองรับทุกขนาดจอและโหมดพรีวิว Tablet / Mobile โดยไม่ล้นขอบ',
+      'เมื่อหน้าจอยุบเป็น 1 คอลัมน์ (Tablet / Mobile) การ์ดจัดการโปรไฟล์จะแสดงอยู่บนสุดก่อนการ์ดตั้งค่าระบบ',
+      'เพิ่ม prop :loading เพื่อแสดงโครงร่าง PrimeVue Skeleton ครบทั้ง 4 การ์ดทั้ง Light / Dark Mode และซิงก์ค่า initial-* จาก API อัตโนมัติทันทีที่โหลดเสร็จ',
+    ],
+    webChanges: 'ส่ง :loading="isLoading" เข้า <InterpreterSettings> ได้เลยตามตัวอย่าง SettingsView.vue ด้านล่าง',
+  },
+  {
+    date: '2026-12-22',
     title: 'ปรับปรุง UI หน้า Settings (ช่องระยะเวลา, ปุ่มยกเลิก, ขนาดฟอนต์ input)',
     files: [
       'interpreter-settings/InterpreterSettings.vue',
@@ -236,7 +255,7 @@ export const customizeHandoffDocs = {
       { name: 'saveProfile', receives: '{ displayName, photoUrl, photoFile }', returns: '{ photoUrl } เป็น URL จริงหลังอัปโหลด' },
     ],
     actionNotes: [
-      'component อ่านค่า initial-* แค่ตอนสร้างครั้งแรก — ให้รอข้อมูลจาก API มาครบก่อนแล้วค่อยแสดงด้วย v-if="data" และส่ง :form-defaults="{}" เสมอ',
+      'ส่ง :loading="isLoading" ขณะดึงข้อมูลจาก API เพื่อให้แสดง PrimeVue Skeleton ทั้ง 4 การ์ด และเมื่อ loading เปลี่ยนจาก true → false คอมโพเนนต์จะซิงก์ค่า initial-* ที่ได้รับจาก API เข้าสู่ state ให้อัตโนมัติ (อย่าลืมส่ง :form-defaults="{}")',
       'ระหว่างรอ async action ปุ่มจะแสดง loading และกดซ้ำไม่ได้ ถ้าฟังก์ชัน throw หน้าจอจะไม่เปลี่ยนค่า แสดงข้อความ "บันทึกไม่สำเร็จ" และส่ง @action-error',
       'photoFile เป็นอ็อบเจกต์ File (หรือ null ถ้าไม่ได้เปลี่ยนรูป) ใช้กับ FormData ได้เลย ส่วน photoUrl ที่ขึ้นต้นด้วย data:... ใช้แสดงตัวอย่างเท่านั้น ไม่ควรบันทึกลง DB',
       'staffId ใน initial-delegation ต้องมีชนิดข้อมูลตรงกับ id ใน staff-list (เช่น แปลงเป็น String ทั้งสองฝั่งใน mapper)',
@@ -367,6 +386,7 @@ import InterpreterSettings from '@/components/interpreter-settings/InterpreterSe
 import { fetchSettings, settingsActions } from '@/services/settingsService.js'
 
 const data = ref(null)
+const isLoading = ref(true)
 const loadError = ref(false)
 
 onMounted(async () => {
@@ -374,6 +394,8 @@ onMounted(async () => {
     data.value = await fetchSettings()
   } catch {
     loadError.value = true
+  } finally {
+    isLoading.value = false
   }
 })
 </script>
@@ -382,13 +404,14 @@ onMounted(async () => {
   <div class="container-fluid py-3">
     <p v-if="loadError" class="text-danger">โหลดข้อมูลไม่สำเร็จ</p>
     <InterpreterSettings
-      v-else-if="data"
-      :initial-lunch-slot-id="data.lunchSlotId"
-      :lunch-slots="data.lunchSlots"
-      :initial-holidays="data.holidays"
-      :initial-delegation="data.delegation"
-      :initial-profile="data.profile"
-      :staff-list="data.staff"
+      v-else
+      :loading="isLoading"
+      :initial-lunch-slot-id="data?.lunchSlotId"
+      :lunch-slots="data?.lunchSlots"
+      :initial-holidays="data?.holidays"
+      :initial-delegation="data?.delegation"
+      :initial-profile="data?.profile"
+      :staff-list="data?.staff"
       :form-defaults="{}"
       :actions="settingsActions"
     />

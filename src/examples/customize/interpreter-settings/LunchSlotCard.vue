@@ -1,5 +1,6 @@
 <script setup>
 import Button from 'primevue/button'
+import Skeleton from 'primevue/skeleton'
 import Tag from 'primevue/tag'
 import { createTranslator } from '../shared/customizeLocale.js'
 import { formatLunchRange, getLunchSlotById, lunchSlotOptions } from './settingsSeedData.js'
@@ -15,6 +16,8 @@ const props = defineProps({
   dirty: { type: Boolean, default: false },
   /** กำลังบันทึก (แสดง loading บนปุ่ม) */
   saving: { type: Boolean, default: false },
+  /** แสดง Skeleton ระหว่างรอโหลดข้อมูล */
+  loading: { type: Boolean, default: false },
 })
 
 const emit = defineEmits(['select', 'save'])
@@ -28,65 +31,97 @@ function savedRangeText(savedId) {
 </script>
 
 <template>
-  <section class="settings-card lunch-slot-card bg-white border rounded-3 overflow-hidden" :aria-label="t('heading')">
-    <div class="lunch-card-body">
-      <div class="d-flex align-items-start justify-content-between flex-wrap gap-2 mb-3">
-        <div class="min-w-0">
-          <h3 class="settings-card-title fw-bold mb-1">{{ t('heading') }}</h3>
-          <p class="settings-card-sub mb-0">{{ t('subtitle') }}</p>
+  <section class="settings-card lunch-slot-card bg-white border rounded-3 overflow-hidden" :aria-label="t('heading')" :aria-busy="loading">
+    <template v-if="loading">
+      <div class="lunch-card-body">
+        <div class="d-flex align-items-start justify-content-between flex-wrap gap-2 mb-3">
+          <div class="d-flex flex-column gap-2 flex-grow-1 min-w-0">
+            <Skeleton width="11rem" height="1.15rem" border-radius="0.4rem" />
+            <Skeleton width="min(22rem, 90%)" height="0.82rem" border-radius="0.35rem" />
+          </div>
+          <Skeleton width="8.5rem" height="1.55rem" border-radius="999px" />
         </div>
-        <Tag
-          :value="t('activeBadge', { range: savedRangeText(savedId) })"
-          class="status-pill flex-shrink-0"
-          data-tone="primary"
-        />
+
+        <div class="lunch-options-grid">
+          <div v-for="n in 3" :key="n" class="lunch-option-card rounded-3 p-3 d-flex flex-column justify-content-between gap-3">
+            <div class="d-flex align-items-center justify-content-between gap-2">
+              <Skeleton shape="circle" size="1.125rem" />
+              <Skeleton width="4.25rem" height="1.35rem" border-radius="999px" />
+            </div>
+            <div class="d-flex flex-column gap-2">
+              <Skeleton width="7.5rem" height="1.35rem" border-radius="0.4rem" />
+              <Skeleton width="5.5rem" height="0.8rem" border-radius="0.35rem" />
+            </div>
+          </div>
+        </div>
       </div>
 
-      <div class="lunch-options-grid" role="radiogroup" :aria-label="t('heading')">
-        <button
-          v-for="opt in slots"
-          :key="opt.id"
-          type="button"
-          role="radio"
-          :aria-checked="selectedId === opt.id"
-          class="lunch-option-card w-100 h-100 text-start rounded-3 p-3 d-flex flex-column justify-content-between gap-3"
-          :class="{ 'is-selected': selectedId === opt.id }"
-          @click="emit('select', opt.id)"
-        >
-          <div class="d-flex align-items-center justify-content-between gap-2 w-100">
-            <span class="lunch-radio" :class="{ 'is-checked': selectedId === opt.id }" aria-hidden="true">
-              <span v-if="selectedId === opt.id" class="lunch-radio-dot"></span>
-            </span>
-            <span
-              class="lunch-round-pill rounded-pill fw-semibold px-2 py-1 text-nowrap"
-              :class="selectedId === opt.id ? 'is-active' : ''"
-            >
-              {{ savedId === opt.id ? t('roundActive', { n: opt.round }) : t('roundLabel', { n: opt.round }) }}
-            </span>
-          </div>
+      <div class="settings-card-footer lunch-card-footer border-top d-flex align-items-center justify-content-between flex-wrap gap-2">
+        <Skeleton width="min(18rem, 65%)" height="0.85rem" border-radius="0.35rem" />
+        <Skeleton width="8.5rem" height="2.15rem" border-radius="0.5rem" class="lunch-save-btn ms-auto" />
+      </div>
+    </template>
 
+    <template v-else>
+      <div class="lunch-card-body">
+        <div class="d-flex align-items-start justify-content-between flex-wrap gap-2 mb-3">
           <div class="min-w-0">
-            <div class="lunch-time fw-bold text-nowrap">{{ formatLunchRange(opt) }}</div>
-            <div class="lunch-duration mt-1">{{ t('durationLabel', { mins: opt.minutes }) }}</div>
+            <h3 class="settings-card-title fw-bold mb-1">{{ t('heading') }}</h3>
+            <p class="settings-card-sub mb-0">{{ t('subtitle') }}</p>
           </div>
-        </button>
-      </div>
-    </div>
+          <Tag
+            :value="t('activeBadge', { range: savedRangeText(savedId) })"
+            class="status-pill flex-shrink-0"
+            data-tone="primary"
+          />
+        </div>
 
-    <div class="settings-card-footer lunch-card-footer border-top d-flex align-items-center justify-content-between flex-wrap gap-2">
-      <span class="settings-footer-note lunch-footer-note min-w-0">{{ t('footerNote') }}</span>
-      <Button
-        type="button"
-        size="small"
-        class="lunch-save-btn flex-shrink-0 ms-auto"
-        :label="t('saveBtn')"
-        :disabled="!dirty && selectedId === savedId"
-        :loading="saving"
-        @click="emit('save')"
-      >
-        <template #icon><i class="bi bi-check2 me-1" aria-hidden="true"></i></template>
-      </Button>
-    </div>
+        <div class="lunch-options-grid" role="radiogroup" :aria-label="t('heading')">
+          <button
+            v-for="opt in slots"
+            :key="opt.id"
+            type="button"
+            role="radio"
+            :aria-checked="selectedId === opt.id"
+            class="lunch-option-card w-100 h-100 text-start rounded-3 p-3 d-flex flex-column justify-content-between gap-3"
+            :class="{ 'is-selected': selectedId === opt.id }"
+            @click="emit('select', opt.id)"
+          >
+            <div class="d-flex align-items-center justify-content-between gap-2 w-100">
+              <span class="lunch-radio" :class="{ 'is-checked': selectedId === opt.id }" aria-hidden="true">
+                <span v-if="selectedId === opt.id" class="lunch-radio-dot"></span>
+              </span>
+              <span
+                class="lunch-round-pill rounded-pill fw-semibold px-2 py-1 text-nowrap"
+                :class="selectedId === opt.id ? 'is-active' : ''"
+              >
+                {{ savedId === opt.id ? t('roundActive', { n: opt.round }) : t('roundLabel', { n: opt.round }) }}
+              </span>
+            </div>
+
+            <div class="min-w-0">
+              <div class="lunch-time fw-bold text-nowrap">{{ formatLunchRange(opt) }}</div>
+              <div class="lunch-duration mt-1">{{ t('durationLabel', { mins: opt.minutes }) }}</div>
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <div class="settings-card-footer lunch-card-footer border-top d-flex align-items-center justify-content-between flex-wrap gap-2">
+        <span class="settings-footer-note lunch-footer-note min-w-0">{{ t('footerNote') }}</span>
+        <Button
+          type="button"
+          size="small"
+          class="lunch-save-btn flex-shrink-0 ms-auto"
+          :label="t('saveBtn')"
+          :disabled="!dirty && selectedId === savedId"
+          :loading="saving"
+          @click="emit('save')"
+        >
+          <template #icon><i class="bi bi-check2 me-1" aria-hidden="true"></i></template>
+        </Button>
+      </div>
+    </template>
   </section>
 </template>
 

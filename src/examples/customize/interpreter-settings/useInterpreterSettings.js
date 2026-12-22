@@ -322,6 +322,28 @@ export function useInterpreterSettings(options = {}) {
     return true
   }
 
+  /**
+   * ซิงก์ค่าตั้งต้นใหม่หลังโหลดข้อมูลจาก API เสร็จ (ใช้เมื่อสลับ prop loading จาก true → false)
+   */
+  function hydrate(next = {}) {
+    const lunchId = next.initialLunchSlotId ?? defaultLunchSlotId
+    savedLunchSlotId.value = lunchId
+    selectedLunchSlotId.value = lunchId
+
+    const nextHolidays = next.initialHolidays ?? defaultSpecialHolidays
+    holidays.value = nextHolidays.map(item => ({ ...item }))
+
+    const nextDelegation = next.initialDelegation === undefined ? defaultActiveDelegation : next.initialDelegation
+    activeDelegation.value = nextDelegation ? { ...nextDelegation } : null
+
+    const nextProfile = next.initialProfile ?? defaultManagerProfile
+    savedProfile.value = { ...nextProfile }
+    draftDisplayName.value = savedProfile.value.displayName
+    draftPhotoUrl.value = savedProfile.value.photoUrl || ''
+    draftPhotoFile.value = null
+    lastUpdatedAt.value = null
+  }
+
   return {
     staffOptions,
     staffById,
@@ -330,6 +352,7 @@ export function useInterpreterSettings(options = {}) {
     noticeText,
     clearNotice,
     pending,
+    hydrate,
     // Lunch Slot
     savedLunchSlotId,
     selectedLunchSlotId,

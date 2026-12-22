@@ -1,5 +1,5 @@
 <script setup>
-import { toRef } from 'vue'
+import { toRef, watch } from 'vue'
 import Message from 'primevue/message'
 import { createTranslator } from '../shared/customizeLocale.js'
 import { staff } from '../shared/scheduleData.js'
@@ -42,6 +42,8 @@ const props = defineProps({
    * { saveLunchSlot, addHoliday, removeHoliday, saveDelegation, revokeDelegation, saveProfile }
    */
   actions: { type: Object, default: null },
+  /** แสดงโครงร่าง Skeleton ระหว่างรอโหลดข้อมูลตั้งต้นจาก API */
+  loading: { type: Boolean, default: false },
 })
 
 const emit = defineEmits([
@@ -64,6 +66,7 @@ const {
   noticeText,
   clearNotice,
   pending,
+  hydrate,
   savedLunchSlotId,
   selectedLunchSlotId,
   isLunchDirty,
@@ -111,11 +114,23 @@ const {
   onSaveProfile: payload => emit('save-profile', payload),
   onActionError: payload => emit('action-error', payload),
 })
+
+// เมื่อโหลดข้อมูลเสร็จ (loading: true → false) ให้ซิงก์ค่า initial-* ที่เพิ่งได้รับจาก API เข้าสู่ state
+watch(() => props.loading, (isLoading, wasLoading) => {
+  if (wasLoading && !isLoading) {
+    hydrate({
+      initialLunchSlotId: props.initialLunchSlotId,
+      initialHolidays: props.initialHolidays,
+      initialDelegation: props.initialDelegation,
+      initialProfile: props.initialProfile,
+    })
+  }
+})
 </script>
 
 <template>
-  <section class="interpreter-settings indigo-theme w-100 d-grid gap-3" :aria-label="t('sectionAria')">
-    <Message v-if="noticeText" :severity="notice.severity" closable @close="clearNotice">
+  <section class="interpreter-settings indigo-theme w-100 d-grid gap-3" :aria-label="t('sectionAria')" :aria-busy="loading">
+    <Message v-if="noticeText && !loading" :severity="notice.severity" closable @close="clearNotice">
       {{ noticeText }}
     </Message>
 
@@ -128,6 +143,7 @@ const {
           :dirty="isLunchDirty"
           :slots="lunchSlots"
           :saving="pending.lunch"
+          :loading="loading"
           @select="selectedLunchSlotId = $event"
           @save="saveLunchSlot"
         />
@@ -138,6 +154,7 @@ const {
           :holidays="sortedHolidays"
           :adding="pending.holidayAdd"
           :removing-id="pending.holidayRemoveId"
+          :loading="loading"
           @add="addHoliday"
           @remove="removeHoliday"
         />
@@ -153,6 +170,7 @@ const {
           :staff-options="staffOptions"
           :duration-days="delegationDurationDays"
           :saving="pending.delegation"
+          :loading="loading"
           @save="saveDelegation"
           @reset="resetDelegationForm"
           @revoke="revokeDelegation"
@@ -167,6 +185,7 @@ const {
           :dirty="isProfileDirty"
           :updated-label="updatedLabel"
           :saving="pending.profile"
+          :loading="loading"
           @save="saveProfile"
           @cancel="cancelProfileDraft"
           @upload-photo="setProfilePhoto"

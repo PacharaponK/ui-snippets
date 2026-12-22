@@ -496,6 +496,7 @@ import InterpreterFeedback from './interpreter-feedback/InterpreterFeedback.vue'
       staffList: { type: 'StaffMember[]', defaultLabel: 'staff' },
       formDefaults: { type: '{ holidayDateKey?, delegation? }', defaultLabel: 'defaultFormValues (demo)' },
       actions: { type: 'SettingsActions | null', defaultLabel: 'null' },
+      loading: { type: 'boolean', defaultLabel: 'false' },
     },
     emits: {
       'save-lunch-slot': {
@@ -537,7 +538,14 @@ import InterpreterSettings from './interpreter-settings/InterpreterSettings.vue'
 import * as settingsService from './services/settingsService.js'
 
 const data = ref(null)
-onMounted(async () => { data.value = await settingsService.fetchSettings() })
+const isLoading = ref(true)
+onMounted(async () => {
+  try {
+    data.value = await settingsService.fetchSettings()
+  } finally {
+    isLoading.value = false
+  }
+})
 
 // แต่ละฟังก์ชันเรียก API และ throw เมื่อผิดพลาด
 const actions = {
@@ -551,15 +559,15 @@ const actions = {
 </script>
 
 <template>
-  <!-- รอข้อมูลก่อน เพราะ component อ่านค่า initial-* ครั้งเดียวตอนสร้าง -->
+  <!-- ส่ง :loading="isLoading" เพื่อแสดง Skeleton และซิงก์ค่า initial-* อัตโนมัติเมื่อโหลดเสร็จ -->
   <InterpreterSettings
-    v-if="data"
-    :initial-lunch-slot-id="data.lunchSlotId"
-    :lunch-slots="data.lunchSlots"
-    :initial-holidays="data.holidays"
-    :initial-delegation="data.delegation"
-    :initial-profile="data.profile"
-    :staff-list="data.staff"
+    :loading="isLoading"
+    :initial-lunch-slot-id="data?.lunchSlotId"
+    :lunch-slots="data?.lunchSlots"
+    :initial-holidays="data?.holidays"
+    :initial-delegation="data?.delegation"
+    :initial-profile="data?.profile"
+    :staff-list="data?.staff"
     :form-defaults="{}"
     :actions="actions"
   />

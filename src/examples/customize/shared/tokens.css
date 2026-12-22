@@ -1007,6 +1007,17 @@
   color: #bae6fd !important;
 }
 
+/* PrimeVue Skeleton in light & dark mode */
+.p-skeleton {
+  background: #e2e8f0;
+}
+.customize-dark .p-skeleton {
+  background: #1e293b !important;
+}
+.customize-dark .p-skeleton::after {
+  background: linear-gradient(90deg, transparent, rgba(148, 163, 184, 0.16), transparent) !important;
+}
+
 /* KPI icon badges & pills in dark mode */
 .customize-dark .kpi-pill[data-kpi-tone='green'] { --pill-fill: #112d25; --pill-text: #6ee7b7; }
 .customize-dark .kpi-pill[data-kpi-tone='neutral'] { --pill-fill: #1e293b; --pill-text: #cbd5e1; }

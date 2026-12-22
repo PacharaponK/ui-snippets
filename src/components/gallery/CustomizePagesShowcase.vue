@@ -23,6 +23,7 @@ const activeRole = ref('all')
 const dualPageRole = ref('manager')
 const previewViewport = ref('full')
 const previewFullscreen = ref(false)
+const previewLoading = ref(false)
 
 function toggleFullscreen() {
   previewFullscreen.value = !previewFullscreen.value
@@ -81,9 +82,13 @@ const effectiveDualRole = computed(() => {
   return dualPageRole.value
 })
 
-const activePreviewProps = computed(() => (
-  isDualRolePage.value ? { initialRole: effectiveDualRole.value } : {}
-))
+const activePreviewProps = computed(() => {
+  const next = isDualRolePage.value ? { initialRole: effectiveDualRole.value } : {}
+  if (activePage.value?.supportsLoading) {
+    next.loading = previewLoading.value
+  }
+  return next
+})
 
 const activePreviewKey = computed(() => (
   activePage.value
@@ -119,6 +124,7 @@ function selectDualPageRole(roleId) {
 
 function handlePageTabChange(pageId) {
   if (typeof pageId === 'string' && pageId) {
+    previewLoading.value = false
     emit('select-page', pageId)
   }
 }
@@ -279,6 +285,18 @@ function resetAll() {
 
           <div class="d-flex flex-wrap align-items-center gap-2">
             <PreviewModeBar compact />
+            <div v-if="activePage.supportsLoading" class="preview-mode-group" role="group" aria-label="จำลองสถานะการโหลด">
+              <button
+                type="button"
+                class="preview-mode-btn"
+                :aria-pressed="previewLoading"
+                title="สลับแสดงโครงร่าง Skeleton ระหว่างโหลดข้อมูล"
+                @click="previewLoading = !previewLoading"
+              >
+                <i class="bi bi-hourglass-split" aria-hidden="true"></i>
+                <span>Skeleton</span>
+              </button>
+            </div>
             <div v-if="!previewFullscreen" class="preview-viewport-switch d-none d-lg-inline-flex flex-shrink-0" role="group" aria-label="ขนาดความกว้างหน้าจอ">
             <button
               v-for="mode in viewportOptions"
