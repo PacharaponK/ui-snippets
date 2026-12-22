@@ -107,7 +107,7 @@ function handleFileChange(event) {
             type="button"
             size="small"
             :label="t('removePhotoBtn')"
-            class="btn-soft-danger"
+            class="btn-outline-danger-soft"
             :disabled="!photoUrl"
             @click="emit('remove-photo')"
           >

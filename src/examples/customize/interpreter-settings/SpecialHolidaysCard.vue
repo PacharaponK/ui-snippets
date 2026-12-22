@@ -140,7 +140,8 @@ const localizedHolidays = computed(() =>
 }
 
 .holiday-add-btn.p-button {
-  min-height: 2.375rem;
+  min-height: 2.625rem;
+  padding-inline: 1rem;
   white-space: nowrap;
 }
 

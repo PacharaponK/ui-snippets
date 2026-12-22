@@ -71,7 +71,7 @@ const selectedStaffOption = computed(() =>
       <!-- แถบสถานะผู้จัดการชั่วคราวที่กำลังมีผล -->
       <div
         v-if="activeDelegation && activeStaff"
-        class="active-delegation-banner rounded-3 px-3 py-2 d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between gap-2"
+        class="active-delegation-banner rounded-3 px-3 py-3 d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between gap-3"
       >
         <div class="d-flex align-items-center gap-3 min-w-0">
           <Avatar
@@ -79,8 +79,8 @@ const selectedStaffOption = computed(() =>
             shape="circle"
             class="staff-avatar flex-shrink-0"
             :style="{
-              width: '2.4rem',
-              height: '2.4rem',
+              width: '2.5rem',
+              height: '2.5rem',
               fontSize: '0.78rem',
               '--avatar-fill': activeStaff.color,
               '--avatar-text': activeStaff.textColor,
@@ -96,9 +96,9 @@ const selectedStaffOption = computed(() =>
             </div>
             <div class="active-person-meta mt-1">
               {{ t('activeDateSummary', { range: activeRangeText, days: activeDays }) }}
-              <template v-if="activeNoteText">
-                · {{ t('notePrefix', { note: activeNoteText }) }}
-              </template>
+            </div>
+            <div v-if="activeNoteText" class="active-person-note mt-1">
+              {{ t('notePrefix', { note: activeNoteText }) }}
             </div>
           </div>
         </div>
@@ -107,10 +107,12 @@ const selectedStaffOption = computed(() =>
           type="button"
           size="small"
           :label="t('revokeBtn')"
-          class="btn-soft-danger flex-shrink-0"
+          class="btn-outline-danger-soft revoke-btn flex-shrink-0"
           :loading="saving"
           @click="emit('revoke')"
-        />
+        >
+          <template #icon><i class="bi bi-x-circle me-1" aria-hidden="true"></i></template>
+        </Button>
       </div>
 
       <!-- ฟอร์มกำหนดผู้จัดการชั่วคราว -->
@@ -206,9 +208,16 @@ const selectedStaffOption = computed(() =>
           />
         </div>
 
-        <div class="col-12 col-md-2 d-flex align-items-end">
-          <div class="duration-pill w-100 rounded-3 d-flex align-items-center justify-content-center fw-semibold px-2">
-            {{ durationDays > 0 ? t('durationDays', { days: durationDays }) : t('durationInvalid') }}
+        <div class="col-12 col-md-2">
+          <span class="form-label settings-field-label d-block">{{ t('durationLabel') }}</span>
+          <div
+            class="duration-readout w-100 rounded-2 d-flex align-items-center justify-content-center gap-1 px-2"
+            :class="durationDays > 0 ? 'has-value' : 'is-empty'"
+            role="status"
+            aria-live="polite"
+          >
+            <i v-if="durationDays > 0" class="bi bi-calendar-range duration-icon" aria-hidden="true"></i>
+            <span>{{ durationDays > 0 ? t('durationDays', { days: durationDays }) : t('durationInvalid') }}</span>
           </div>
         </div>
       </div>
@@ -266,17 +275,44 @@ const selectedStaffOption = computed(() =>
 }
 
 .active-person-meta {
-  color: var(--cz-text-body, #475569);
-  font-size: 0.73rem;
+  color: var(--cz-text-body, #334155);
+  font-size: 0.74rem;
+  font-weight: 500;
 }
 
-.duration-pill {
-  min-height: 2.375rem;
-  border: 1px solid #c7d2fe;
-  background: #eef2ff;
-  color: #4338ca;
-  font-size: 0.75rem;
+.active-person-note {
+  color: var(--cz-text-muted, #64748b);
+  font-size: 0.72rem;
+}
+
+.revoke-btn.p-button {
+  min-height: 2.125rem;
+  padding-inline: 0.85rem;
+  box-shadow: 0 1px 2px rgb(15 23 42 / 0.04);
+}
+
+.duration-readout {
+  min-height: 2.625rem;
+  border: 1px dashed var(--cz-border-strong, #cbd5e1);
+  background: var(--cz-bg-subtle, #f8fafc);
+  color: var(--cz-text-subtle, #94a3b8);
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
+  user-select: none;
+}
+
+.duration-readout.has-value {
+  border-style: solid;
+  border-color: var(--cz-border, #e2e8f0);
+  background: var(--cz-bg-muted, #f1f5f9);
+  color: var(--cz-text, #0f172a);
+  font-weight: 600;
+}
+
+.duration-icon {
+  color: var(--cz-accent-text, #4338ca);
+  font-size: 0.76rem;
 }
 
 :global(.customize-dark .active-delegation-banner) {
@@ -284,9 +320,15 @@ const selectedStaffOption = computed(() =>
   background: #232852;
 }
 
-:global(.customize-dark .duration-pill) {
-  border-color: #434c8c;
-  background: #262b52;
-  color: #c7d2fe;
+:global(.customize-dark .duration-readout) {
+  border-color: var(--cz-border-strong);
+  background: var(--cz-bg-subtle);
+  color: var(--cz-text-muted);
+}
+
+:global(.customize-dark .duration-readout.has-value) {
+  border-color: var(--cz-border);
+  background: var(--cz-bg-muted);
+  color: var(--cz-text);
 }
 </style>
