@@ -293,17 +293,18 @@ export function toProfile(row) {
       {
         id: 'settings-service',
         title: 'src/services/settingsService.js',
-        summary: 'ดึงข้อมูลตั้งต้นและสร้าง actions สำหรับบันทึกกลับไปที่ API',
-        code: `import http from './http'   // HTTP client ที่มีอยู่แล้ว (axios หรือ fetch wrapper)
+        summary: 'ดึงข้อมูลตั้งต้นและสร้าง actions สำหรับบันทึกกลับไปที่ API ด้วย Axios instance ที่ตั้งค่าไว้แล้ว',
+        code: `import api from '@/config/axios'   // เปลี่ยน path ให้ตรงกับไฟล์ axios config ของคุณ
 import { toDelegation, toHoliday, toLunchSlot, toProfile, toStaffMember } from './mappers/settingsMapper.js'
 
+// หมายเหตุ: ถ้า axios interceptor ของคุณ unwrap response.data ไว้แล้ว ให้ตัด .data ออกได้เลย
 export async function fetchSettings() {
   const [settings, holidays, delegation, staff, profile] = await Promise.all([
-    http.get('/settings'),
-    http.get('/holidays'),
-    http.get('/acting-manager/active'),
-    http.get('/interpreters'),
-    http.get('/me'),
+    api.get('/settings'),
+    api.get('/holidays'),
+    api.get('/acting-manager/active'),
+    api.get('/interpreters'),
+    api.get('/me'),
   ])
   return {
     lunchSlots: settings.data.lunch_slots.map(toLunchSlot),
@@ -317,17 +318,17 @@ export async function fetchSettings() {
 
 export const settingsActions = {
   async saveLunchSlot({ slotId }) {
-    await http.put('/settings/lunch-slot', { lunch_slot_id: Number(slotId) })
+    await api.put('/settings/lunch-slot', { lunch_slot_id: Number(slotId) })
   },
   async addHoliday({ dateKey, name }) {
-    const res = await http.post('/holidays', { holiday_date: dateKey, name })
+    const res = await api.post('/holidays', { holiday_date: dateKey, name })
     return { id: res.data.id }
   },
   async removeHoliday({ id }) {
-    await http.delete(\`/holidays/\${id}\`)
+    await api.delete(\`/holidays/\${id}\`)
   },
   async saveDelegation({ staffId, startDateKey, endDateKey, note }) {
-    const res = await http.post('/acting-manager', {
+    const res = await api.post('/acting-manager', {
       interpreter_id: Number(staffId),
       start_date: startDateKey,
       end_date: endDateKey,
@@ -336,14 +337,21 @@ export const settingsActions = {
     return { id: res.data.id }
   },
   async revokeDelegation({ id }) {
-    await http.delete(\`/acting-manager/\${id}\`)
+    await api.delete(\`/acting-manager/\${id}\`)
   },
-  async saveProfile({ displayName, avatarColorId, photoFile }) {
+  async saveProfile({ displayName, avatarColorId, photoUrl, photoFile }) {
     const form = new FormData()
     form.append('display_name', displayName)
     form.append('avatar_color', avatarColorId)
-    if (photoFile) form.append('photo', photoFile)
-    const res = await http.put('/me', form)
+    if (photoFile) {
+      form.append('photo', photoFile)
+    } else if (photoUrl === '') {
+      form.append('remove_photo', 'true')
+    }
+    // ถ้า axios instance ตั้ง default Content-Type: application/json ไว้ ให้ override เพื่อให้ส่ง multipart boundary ได้
+    const res = await api.put('/me', form, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    })
     return { photoUrl: res.data.photo_url ?? '' }
   },
 }`,
