@@ -72,6 +72,7 @@ watch(
       note: '',
       isPrivate: false,
       ...nextDraft,
+      status: isBlockedDraft ? 'blocked' : (nextDraft.status === 'pending' ? 'pending' : 'confirmed'),
       service: isBlockedDraft ? '' : nextDraft.service || meetingTopics[0].service,
     }
     error.value = ''

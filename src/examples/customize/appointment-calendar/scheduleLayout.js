@@ -48,17 +48,17 @@ export function rowAt(minutes) {
 
 export function effectiveStatus(entry, todayKey, nowDate) {
   if (entry.isOt) return 'ot'
-  if (entry.status === 'blocked' || entry.status === 'completed') return entry.status
+  if (entry.status === 'blocked') return 'blocked'
   if (entry.date < todayKey) return 'completed'
   if (entry.date === todayKey) {
     const minute = nowDate.getHours() * 60 + nowDate.getMinutes()
     if (minute >= entry.end) return 'completed'
   }
-  return entry.status
+  return entry.status === 'completed' ? 'confirmed' : entry.status
 }
 
 export function elapsedRatio(entry, todayKey, nowDate) {
-  if (entry.status === 'blocked' || entry.status === 'completed' || entry.isOt) return 0
+  if (entry.status === 'blocked' || entry.isOt) return 0
   if (entry.date < todayKey) return 1
   if (entry.date > todayKey) return 0
 
