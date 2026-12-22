@@ -193,9 +193,18 @@ const {
   min-width: 0;
 }
 
+/* บนหน้าจอ 1 คอลัมน์ (Tablet / Mobile) แสดงการ์ดจัดการโปรไฟล์ไว้บนสุดก่อนการตั้งค่าระบบ */
+.settings-profile-col {
+  order: -1;
+}
+
 @container settings-page (min-width: 980px) {
   .settings-layout {
     grid-template-columns: minmax(0, 1.85fr) minmax(18.5rem, 1fr);
+  }
+
+  .settings-profile-col {
+    order: 0;
   }
 }
 
