@@ -191,13 +191,13 @@ const progressPt = computed(() => (
 .kpi-icon[data-kpi-tone='amber'] { background: #fffbeb; color: #d97706; }
 
 /* โทนสี pill และกล่องไอคอน (โหมดมืด .customize-dark) */
-:global(.customize-dark .kpi-pill[data-kpi-tone='green']) { --pill-fill: #112d25; --pill-text: #6ee7b7; }
-:global(.customize-dark .kpi-pill[data-kpi-tone='neutral']) { --pill-fill: #1e293b; --pill-text: #cbd5e1; }
-:global(.customize-dark .kpi-pill[data-kpi-tone='indigo']) { --pill-fill: #262b52; --pill-text: #c7d2fe; }
-:global(.customize-dark .kpi-pill[data-kpi-tone='amber']) { --pill-fill: #322714; --pill-text: #fcd34d; }
-:global(.customize-dark .kpi-icon[data-kpi-tone='indigo']) { background: #262b52; color: #a5b4fc; }
-:global(.customize-dark .kpi-icon[data-kpi-tone='green']) { background: #112d25; color: #34d399; }
-:global(.customize-dark .kpi-icon[data-kpi-tone='neutral']) { background: #1e293b; color: #94a3b8; }
-:global(.customize-dark .kpi-icon[data-kpi-tone='amber']) { background: #322714; color: #fbbf24; }
-:global(.customize-dark .kpi-progress) { background: #263348; }
+:global(.customize-dark .kpi-pill[data-kpi-tone='green']) { --pill-fill: rgba(16, 185, 129, 0.12); --pill-text: #6ee7b7; }
+:global(.customize-dark .kpi-pill[data-kpi-tone='neutral']) { --pill-fill: rgba(255, 255, 255, 0.06); --pill-text: #d4d4d8; }
+:global(.customize-dark .kpi-pill[data-kpi-tone='indigo']) { --pill-fill: rgba(99, 102, 241, 0.14); --pill-text: #c7d2fe; }
+:global(.customize-dark .kpi-pill[data-kpi-tone='amber']) { --pill-fill: rgba(245, 158, 11, 0.12); --pill-text: #fcd34d; }
+:global(.customize-dark .kpi-icon[data-kpi-tone='indigo']) { background: rgba(99, 102, 241, 0.14); color: #a5b4fc; }
+:global(.customize-dark .kpi-icon[data-kpi-tone='green']) { background: rgba(16, 185, 129, 0.12); color: #34d399; }
+:global(.customize-dark .kpi-icon[data-kpi-tone='neutral']) { background: rgba(255, 255, 255, 0.06); color: #a1a1aa; }
+:global(.customize-dark .kpi-icon[data-kpi-tone='amber']) { background: rgba(245, 158, 11, 0.12); color: #fbbf24; }
+:global(.customize-dark .kpi-progress) { background: rgba(255, 255, 255, 0.08); }
 </style>

@@ -153,10 +153,10 @@ const cards = computed(() => {
 .kpi-icon[data-tone='neutral'] { background: #f1f5f9; color: #475569; }
 .kpi-icon[data-tone='warn'] { background: #fffbeb; color: #d97706; }
 
-:global(.customize-dark .kpi-icon[data-tone='primary']) { background: #262b52; color: #a5b4fc; }
-:global(.customize-dark .kpi-icon[data-tone='success']) { background: #112d25; color: #34d399; }
-:global(.customize-dark .kpi-icon[data-tone='neutral']) { background: #1e293b; color: #cbd5e1; }
-:global(.customize-dark .kpi-icon[data-tone='warn']) { background: #322714; color: #fbbf24; }
+:global(.customize-dark .kpi-icon[data-tone='primary']) { background: rgba(99, 102, 241, 0.14); color: #a5b4fc; }
+:global(.customize-dark .kpi-icon[data-tone='success']) { background: rgba(16, 185, 129, 0.12); color: #34d399; }
+:global(.customize-dark .kpi-icon[data-tone='neutral']) { background: rgba(255, 255, 255, 0.06); color: #d4d4d8; }
+:global(.customize-dark .kpi-icon[data-tone='warn']) { background: rgba(245, 158, 11, 0.12); color: #fbbf24; }
 
 .kpi-pill.p-tag { border-radius: 0.375rem; }
 </style>
