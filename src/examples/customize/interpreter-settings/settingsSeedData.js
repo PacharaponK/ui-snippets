@@ -62,7 +62,6 @@ export const defaultManagerProfile = {
     en: 'Interpreter Center Manager',
     ja: '通訳センター管理者 (Manager)',
   },
-  avatarColorId: 'emerald',
   photoUrl: '',
   updatedTimeLabel: {
     th: 'วันนี้ 09:15 น.',
@@ -70,16 +69,6 @@ export const defaultManagerProfile = {
     ja: '本日 09:15',
   },
 }
-
-// === ชุดสีอวาตาร์เริ่มต้น (กรณีไม่ใช้รูปภาพ) ===
-export const avatarColorSwatches = [
-  { id: 'emerald', fill: '#d1fae5', ring: '#059669', text: '#065f46' },
-  { id: 'indigo', fill: '#e0e7ff', ring: '#6366f1', text: '#3730a3' },
-  { id: 'sky', fill: '#e0f2fe', ring: '#0284c7', text: '#0369a1' },
-  { id: 'amber', fill: '#fef3c7', ring: '#d97706', text: '#92400e' },
-  { id: 'rose', fill: '#fce7f3', ring: '#db2777', text: '#9d174d' },
-  { id: 'violet', fill: '#f3e8ff', ring: '#9333ea', text: '#6b21a8' },
-]
 
 // === Pure helpers ===
 export function getLunchSlotById(id, slots = lunchSlotOptions) {

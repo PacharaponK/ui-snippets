@@ -738,8 +738,6 @@
     "photoHint": "รองรับไฟล์ JPG, PNG หรือ WebP ขนาดไม่เกิน 2 MB",
     "uploadBtn": "อัปโหลดรูปภาพใหม่",
     "removePhotoBtn": "ลบรูปภาพ",
-    "swatchHint": "หรือเลือกสีอวาตาร์เริ่มต้น (กรณีไม่ใช้รูปภาพ)",
-    "swatchAria": "เลือกสีอวาตาร์ {id}",
     "displayNameLabel": "ชื่อที่จะแสดงผล",
     "displayNamePlaceholder": "กรอกชื่อที่จะแสดงผล...",
     "displayNameHelper": "ชื่อนี้จะแสดงบนแถบเมนูด้านบนและรายการบันทึกในระบบ",

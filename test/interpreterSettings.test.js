@@ -79,11 +79,9 @@ test('useInterpreterSettings manages lunch slot, special holidays, delegation, a
 
   // Profile update & reset
   state.draftDisplayName.value = 'Maya P.'
-  state.draftAvatarColorId.value = 'indigo'
   assert.equal(state.isProfileDirty.value, true)
   assert.equal(await state.saveProfile(), true)
   assert.equal(savedProfile.displayName, 'Maya P.')
-  assert.equal(savedProfile.avatarColorId, 'indigo')
 })
 
 test('useInterpreterSettings waits for async actions and uses values returned by the server', async () => {

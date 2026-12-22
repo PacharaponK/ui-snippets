@@ -738,8 +738,6 @@
     "photoHint": "Supports JPG, PNG, or WebP up to 2 MB",
     "uploadBtn": "Upload Photo",
     "removePhotoBtn": "Remove Photo",
-    "swatchHint": "Or choose a default avatar color when no photo is set",
-    "swatchAria": "Select {id} avatar color",
     "displayNameLabel": "Display Name",
     "displayNamePlaceholder": "Enter display name...",
     "displayNameHelper": "Shown in the top bar and across system activity logs",

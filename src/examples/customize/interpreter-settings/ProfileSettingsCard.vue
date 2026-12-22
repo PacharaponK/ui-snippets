@@ -4,13 +4,11 @@ import Button from 'primevue/button'
 import InputText from 'primevue/inputtext'
 import Tag from 'primevue/tag'
 import { createTranslator, customizeLocale } from '../shared/customizeLocale.js'
-import { avatarColorSwatches, extractInitials, resolveLocalizedText } from './settingsSeedData.js'
+import { extractInitials, resolveLocalizedText } from './settingsSeedData.js'
 
 const props = defineProps({
   /** ข้อมูลโปรไฟล์ที่บันทึกไว้ล่าสุด */
   profile: { type: Object, required: true },
-  /** สีอวาตาร์ที่เลือกอยู่ */
-  activeSwatch: { type: Object, required: true },
   /** มีการแก้ไขที่ยังไม่บันทึกหรือไม่ */
   dirty: { type: Boolean, default: false },
   /** ข้อความเวลาอัปเดตล่าสุด */
@@ -20,7 +18,6 @@ const props = defineProps({
 })
 
 const displayName = defineModel('displayName', { type: String, default: '' })
-const avatarColorId = defineModel('avatarColorId', { type: String, default: 'emerald' })
 const photoUrl = defineModel('photoUrl', { type: String, default: '' })
 
 const emit = defineEmits(['save', 'cancel', 'upload-photo', 'remove-photo'])
@@ -62,17 +59,10 @@ function handleFileChange(event) {
         <Tag :value="t('primaryRoleBadge')" class="status-pill" data-tone="primary" data-dot="false" />
       </div>
 
-      <!-- กล่องรูปโปรไฟล์และสีอวาตาร์ -->
+      <!-- กล่องรูปโปรไฟล์ -->
       <div class="profile-photo-box rounded-3 p-3 d-flex flex-column align-items-center text-center gap-3">
         <div class="avatar-preview-wrap position-relative">
-          <div
-            class="avatar-preview-circle rounded-circle d-flex align-items-center justify-content-center fw-bold overflow-hidden"
-            :style="{
-              backgroundColor: activeSwatch.fill,
-              borderColor: activeSwatch.ring,
-              color: activeSwatch.text,
-            }"
-          >
+          <div class="avatar-preview-circle rounded-circle d-flex align-items-center justify-content-center fw-bold overflow-hidden">
             <img v-if="photoUrl" :src="photoUrl" :alt="displayName" class="w-100 h-100 object-fit-cover" />
             <span v-else>{{ initials }}</span>
           </div>
@@ -113,24 +103,6 @@ function handleFileChange(event) {
           >
             <template #icon><i class="bi bi-trash3 me-1" aria-hidden="true"></i></template>
           </Button>
-        </div>
-
-        <div class="w-100 border-top pt-3 d-flex flex-column align-items-center gap-2">
-          <span class="profile-swatch-label">{{ t('swatchHint') }}</span>
-          <div class="d-flex align-items-center justify-content-center gap-2">
-            <button
-              v-for="sw in avatarColorSwatches"
-              :key="sw.id"
-              type="button"
-              class="avatar-swatch-btn rounded-circle d-inline-flex align-items-center justify-content-center"
-              :class="{ 'is-active': avatarColorId === sw.id && !photoUrl }"
-              :style="{ backgroundColor: sw.fill, borderColor: sw.ring, color: sw.text }"
-              :aria-label="t('swatchAria', { id: sw.id })"
-              @click="avatarColorId = sw.id; emit('remove-photo')"
-            >
-              <i v-if="avatarColorId === sw.id && !photoUrl" class="bi bi-check2 fw-bold" aria-hidden="true"></i>
-            </button>
-          </div>
         </div>
       </div>
 
@@ -197,7 +169,6 @@ function handleFileChange(event) {
 
 .settings-card-sub,
 .profile-photo-hint,
-.profile-swatch-label,
 .settings-field-helper {
   color: var(--cz-text-muted, #64748b);
   font-size: 0.72rem;
@@ -223,7 +194,9 @@ function handleFileChange(event) {
 .avatar-preview-circle {
   width: 6.25rem;
   height: 6.25rem;
-  border: 2px solid transparent;
+  border: 2px solid var(--cz-accent-border, #c7d2fe);
+  background: var(--cz-accent-soft, #eef2ff);
+  color: var(--cz-accent-text, #4338ca);
   font-size: 1.85rem;
 }
 
@@ -247,25 +220,6 @@ function handleFileChange(event) {
 .profile-photo-title {
   color: var(--cz-text, #0f172a);
   font-size: 0.85rem;
-}
-
-.avatar-swatch-btn {
-  width: 1.625rem;
-  height: 1.625rem;
-  padding: 0;
-  border: 1.5px solid transparent;
-  font-size: 0.75rem;
-  cursor: pointer;
-  transition: transform 0.12s ease;
-}
-
-.avatar-swatch-btn:hover {
-  transform: scale(1.08);
-}
-
-.avatar-swatch-btn.is-active {
-  border-width: 2px;
-  box-shadow: 0 0 0 2px rgb(79 70 229 / 0.2);
 }
 
 .readonly-field {

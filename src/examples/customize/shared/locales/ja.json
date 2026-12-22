@@ -738,8 +738,6 @@
     "photoHint": "JPG・PNG・WebP形式に対応（最大 2 MB）",
     "uploadBtn": "新しい画像をアップロード",
     "removePhotoBtn": "画像を削除",
-    "swatchHint": "画像未設定時のデフォルトアバター色を選択",
-    "swatchAria": "アバター色 {id} を選択",
     "displayNameLabel": "表示名",
     "displayNamePlaceholder": "表示名を入力...",
     "displayNameHelper": "上部メニューやシステム操作履歴に表示されます",

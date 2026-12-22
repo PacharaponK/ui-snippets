@@ -593,7 +593,7 @@ const actions = {
   removeHoliday: async ({ id, dateKey, name }) => {},
   saveDelegation: async ({ staffId, startDateKey, endDateKey, note }) => ({ id }),
   revokeDelegation: async (delegation) => {},
-  saveProfile: async ({ displayName, avatarColorId, photoUrl, photoFile }) => ({ photoUrl }),
+  saveProfile: async ({ displayName, photoUrl, photoFile }) => ({ photoUrl }),
 }`,
       },
       {

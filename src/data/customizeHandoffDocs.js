@@ -164,6 +164,8 @@ export const handoffChangelog = [
       'interpreter-settings/ActingManagerCard.vue',
       'interpreter-settings/SpecialHolidaysCard.vue',
       'interpreter-settings/ProfileSettingsCard.vue',
+      'interpreter-settings/settingsSeedData.js',
+      'interpreter-settings/useInterpreterSettings.js',
       'shared/locales/th.json',
       'shared/locales/en.json',
       'shared/locales/ja.json',
@@ -172,6 +174,7 @@ export const handoffChangelog = [
       'เปลี่ยนช่อง "ระบุช่วงวันที่" เป็นช่องแสดงผลแบบอ่านอย่างเดียว ("ระยะเวลา" / "ยังไม่ระบุ" / "5 วัน") ไม่ให้ดูเหมือนปุ่มกด',
       'ปรับปุ่ม "ยกเลิกการมอบหมาย" และ "ลบรูปภาพ" เป็นแบบมีขอบชัดเจน ไม่ดูลอย',
       'ปรับขนาดฟอนต์ Input / Select / DatePicker ทั้งหน้าตั้งค่าเป็น 0.82rem (~13px) สูง 38px ให้สมดุลกับหัวข้อการ์ดและช่องอ่านอย่างเดียว',
+      'ตัดส่วนเลือกสีอวาตาร์เริ่มต้นออกจากการ์ดโปรไฟล์ (เหลืออัปโหลด/ลบรูปโปรไฟล์ และอักษรย่อพื้นสีเริ่มต้นเมื่อไม่มีรูป)',
     ],
     webChanges: 'ไม่ต้องแก้โค้ดฝั่งเว็บ (ถ้ายังไม่เคยก็อปหน้า Settings ให้ก็อปครบ 14 ไฟล์ได้เลย)',
   },
@@ -230,7 +233,7 @@ export const customizeHandoffDocs = {
       { name: 'removeHoliday', receives: '{ id, dateKey, name }', returns: 'ไม่ต้องคืน' },
       { name: 'saveDelegation', receives: '{ staffId, startDateKey, endDateKey, note }', returns: '{ id } (ถ้ามี)' },
       { name: 'revokeDelegation', receives: 'delegation เดิมทั้งก้อน (รวม id)', returns: 'ไม่ต้องคืน' },
-      { name: 'saveProfile', receives: '{ displayName, avatarColorId, photoUrl, photoFile }', returns: '{ photoUrl } เป็น URL จริงหลังอัปโหลด' },
+      { name: 'saveProfile', receives: '{ displayName, photoUrl, photoFile }', returns: '{ photoUrl } เป็น URL จริงหลังอัปโหลด' },
     ],
     actionNotes: [
       'component อ่านค่า initial-* แค่ตอนสร้างครั้งแรก — ให้รอข้อมูลจาก API มาครบก่อนแล้วค่อยแสดงด้วย v-if="data" และส่ง :form-defaults="{}" เสมอ',
@@ -284,7 +287,6 @@ export function toProfile(row) {
     displayName: row.display_name,
     email: row.email,
     role: row.role_label,
-    avatarColorId: row.avatar_color ?? 'emerald',
     photoUrl: row.photo_url ?? '',
     updatedTimeLabel: new Date(row.updated_at).toLocaleString('th-TH', { dateStyle: 'medium', timeStyle: 'short' }),
   }
@@ -339,10 +341,9 @@ export const settingsActions = {
   async revokeDelegation({ id }) {
     await api.delete(\`/acting-manager/\${id}\`)
   },
-  async saveProfile({ displayName, avatarColorId, photoUrl, photoFile }) {
+  async saveProfile({ displayName, photoUrl, photoFile }) {
     const form = new FormData()
     form.append('display_name', displayName)
-    form.append('avatar_color', avatarColorId)
     if (photoFile) {
       form.append('photo', photoFile)
     } else if (photoUrl === '') {
@@ -406,7 +407,7 @@ onMounted(async () => {
       'เปลี่ยนรอบพักกลางวันแล้วกดบันทึก → รีเฟรชแล้วค่ายังอยู่',
       'เพิ่มและลบวันหยุดพิเศษ → รีเฟรชแล้วตรงกับ DB',
       'มอบหมายและยกเลิกผู้จัดการชั่วคราว',
-      'เปลี่ยนชื่อ สี และรูปโปรไฟล์ → รูปแสดงจาก URL จริงหลังรีเฟรช',
+      'เปลี่ยนชื่อและรูปโปรไฟล์ → รูปแสดงจาก URL จริงหลังรีเฟรช',
       'ทดสอบกรณี API ล้มเหลว → เห็นข้อความ "บันทึกไม่สำเร็จ" และค่าบนหน้าจอไม่เปลี่ยน',
       'สลับภาษา TH / EN / JA และธีมสว่าง / มืดของเว็บ → หน้า Settings เปลี่ยนตามครบ',
     ],

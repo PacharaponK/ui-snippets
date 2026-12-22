@@ -86,9 +86,7 @@ const {
   revokeDelegation,
   savedProfile,
   draftDisplayName,
-  draftAvatarColorId,
   draftPhotoUrl,
-  activeSwatch,
   isProfileDirty,
   updatedLabel,
   setProfilePhoto,
@@ -164,10 +162,8 @@ const {
       <div class="col-12 col-xl-4 min-w-0">
         <ProfileSettingsCard
           v-model:display-name="draftDisplayName"
-          v-model:avatar-color-id="draftAvatarColorId"
           v-model:photo-url="draftPhotoUrl"
           :profile="savedProfile"
-          :active-swatch="activeSwatch"
           :dirty="isProfileDirty"
           :updated-label="updatedLabel"
           :saving="pending.profile"

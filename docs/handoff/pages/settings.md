@@ -49,7 +49,7 @@
 | `removeHoliday` | `{ id, dateKey, name }` | ไม่ต้องคืน |
 | `saveDelegation` | `{ staffId, startDateKey, endDateKey, note }` | `{ id }` (ถ้ามี) |
 | `revokeDelegation` | delegation เดิมทั้งก้อน (รวม `id`) | ไม่ต้องคืน |
-| `saveProfile` | `{ displayName, avatarColorId, photoUrl, photoFile }` | `{ photoUrl }` เป็น URL จริงหลังอัปโหลด (ถ้ามีรูป) |
+| `saveProfile` | `{ displayName, photoUrl, photoFile }` | `{ photoUrl }` เป็น URL จริงหลังอัปโหลด (ถ้ามีรูป) |
 
 การทำงานของ component:
 - ระหว่างรอ ปุ่มที่เกี่ยวข้องจะแสดง loading และกดซ้ำไม่ได้
@@ -90,7 +90,6 @@
   displayName: 'Maya Patel',
   email: 'maya.patel@company.co.th',
   role: 'ผู้จัดการศูนย์ล่าม',      // string หรือ { th, en, ja }
-  avatarColorId: 'emerald',         // 'emerald' | 'indigo' | 'sky' | 'amber' | 'rose' | 'violet'
   photoUrl: '',                     // URL รูป หรือ '' ถ้าไม่มี
   updatedTimeLabel: '20 ธ.ค. 2569 09:15',  // ข้อความเวลาอัปเดตล่าสุด
 }
@@ -155,7 +154,6 @@ export function toProfile(row) {
     displayName: row.display_name,
     email: row.email,
     role: row.role_label,
-    avatarColorId: row.avatar_color ?? 'emerald',
     photoUrl: row.photo_url ?? '',
     updatedTimeLabel: new Date(row.updated_at).toLocaleString('th-TH', { dateStyle: 'medium', timeStyle: 'short' }),
   }
@@ -210,10 +208,9 @@ export const settingsActions = {
   async revokeDelegation({ id }) {
     await api.delete(`/acting-manager/${id}`)
   },
-  async saveProfile({ displayName, avatarColorId, photoUrl, photoFile }) {
+  async saveProfile({ displayName, photoUrl, photoFile }) {
     const form = new FormData()
     form.append('display_name', displayName)
-    form.append('avatar_color', avatarColorId)
     if (photoFile) {
       form.append('photo', photoFile)
     } else if (photoUrl === '') {
@@ -279,6 +276,6 @@ onMounted(async () => {
 - [ ] เปลี่ยนรอบพักกลางวันแล้วกดบันทึก → รีเฟรชแล้วค่ายังอยู่
 - [ ] เพิ่มและลบวันหยุดพิเศษ → รีเฟรชแล้วตรงกับ DB
 - [ ] มอบหมายและยกเลิกผู้จัดการชั่วคราว
-- [ ] เปลี่ยนชื่อ สี และรูปโปรไฟล์ → รูปแสดงจาก URL จริงหลังรีเฟรช
+- [ ] เปลี่ยนชื่อและรูปโปรไฟล์ → รูปแสดงจาก URL จริงหลังรีเฟรช
 - [ ] ปิด API หรือทำให้ API ตอบ error → เห็นข้อความ "บันทึกไม่สำเร็จ" และค่าบนหน้าจอไม่เปลี่ยน
 - [ ] สลับภาษา TH / EN / JA และธีมสว่าง / มืดของเว็บ → หน้า Settings เปลี่ยนตาม

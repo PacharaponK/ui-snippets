@@ -856,9 +856,9 @@ const entries = [
         query: 'export const lunchSlotOptions',
       },
       {
-        goal: 'แก้ไขรายการวันหยุดพิเศษตั้งต้นหรือชุดสีอวาตาร์',
+        goal: 'แก้ไขรายการวันหยุดพิเศษตั้งต้นหรือข้อมูลโปรไฟล์เริ่มต้น',
         file: 'interpreter-settings/settingsSeedData.js',
-        hint: 'อัปเดต defaultSpecialHolidays และ avatarColorSwatches',
+        hint: 'อัปเดต defaultSpecialHolidays และ defaultManagerProfile',
         query: 'export const defaultSpecialHolidays',
       },
       {
@@ -896,7 +896,7 @@ const entries = [
       {
         id: 'settings-profile',
         label: 'จัดการโปรไฟล์',
-        description: 'อัปโหลด/ลบรูปโปรไฟล์ เลือกสีอวาตาร์ แก้ไขชื่อแสดงผล และแสดงอีเมล/บทบาท',
+        description: 'อัปโหลด/ลบรูปโปรไฟล์ แก้ไขชื่อแสดงผล และแสดงอีเมล/บทบาท',
         selector: '.profile-card',
         file: 'interpreter-settings/ProfileSettingsCard.vue',
         query: 'profile-card',

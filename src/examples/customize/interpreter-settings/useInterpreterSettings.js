@@ -3,7 +3,6 @@ import { createTranslator, customizeLocale } from '../shared/customizeLocale.js'
 import { parseDateKey } from '../shared/dateUtils.js'
 import { staff } from '../shared/scheduleData.js'
 import {
-  avatarColorSwatches,
   calculateInclusiveDays,
   defaultActiveDelegation,
   defaultFormValues,
@@ -253,18 +252,12 @@ export function useInterpreterSettings(options = {}) {
   const baseProfile = options.initialProfile ?? defaultManagerProfile
   const savedProfile = ref({ ...baseProfile })
   const draftDisplayName = ref(baseProfile.displayName)
-  const draftAvatarColorId = ref(baseProfile.avatarColorId || 'emerald')
   const draftPhotoUrl = ref(baseProfile.photoUrl || '')
   const draftPhotoFile = ref(null)
   const lastUpdatedAt = ref(null)
 
-  const activeSwatch = computed(() =>
-    avatarColorSwatches.find(s => s.id === draftAvatarColorId.value) ?? avatarColorSwatches[0],
-  )
-
   const isProfileDirty = computed(() => (
     draftDisplayName.value.trim() !== savedProfile.value.displayName
-    || draftAvatarColorId.value !== savedProfile.value.avatarColorId
     || draftPhotoUrl.value !== (savedProfile.value.photoUrl || '')
   ))
 
@@ -290,7 +283,6 @@ export function useInterpreterSettings(options = {}) {
 
   function cancelProfileDraft() {
     draftDisplayName.value = savedProfile.value.displayName
-    draftAvatarColorId.value = savedProfile.value.avatarColorId
     draftPhotoUrl.value = savedProfile.value.photoUrl || ''
     draftPhotoFile.value = null
   }
@@ -304,7 +296,6 @@ export function useInterpreterSettings(options = {}) {
     }
     const payload = {
       displayName: cleanName,
-      avatarColorId: draftAvatarColorId.value,
       photoUrl: draftPhotoUrl.value,
       photoFile: draftPhotoFile.value,
     }
@@ -319,12 +310,10 @@ export function useInterpreterSettings(options = {}) {
     savedProfile.value = {
       ...savedProfile.value,
       displayName: cleanName,
-      avatarColorId: draftAvatarColorId.value,
       photoUrl: draftPhotoUrl.value,
       ...serverProfile,
     }
     draftDisplayName.value = savedProfile.value.displayName
-    draftAvatarColorId.value = savedProfile.value.avatarColorId
     draftPhotoUrl.value = savedProfile.value.photoUrl || ''
     draftPhotoFile.value = null
     lastUpdatedAt.value = new Date()
@@ -369,10 +358,8 @@ export function useInterpreterSettings(options = {}) {
     // Profile
     savedProfile,
     draftDisplayName,
-    draftAvatarColorId,
     draftPhotoUrl,
     draftPhotoFile,
-    activeSwatch,
     isProfileDirty,
     updatedLabel,
     setProfilePhoto,
