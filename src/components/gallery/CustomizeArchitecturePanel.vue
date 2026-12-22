@@ -5,6 +5,7 @@ import AccordionContent from 'primevue/accordioncontent'
 import AccordionHeader from 'primevue/accordionheader'
 import AccordionPanel from 'primevue/accordionpanel'
 import { extractFileApi } from '../../utils/sourceInspector'
+import { tokenizeFileLines } from '../../utils/vueHighlight'
 import {
   buildArchitectureLayers,
   buildWorkspaceSetup,
@@ -156,6 +157,58 @@ const subComponentApis = computed(() => {
     .sort((a, b) => a.name.localeCompare(b.name))
 })
 
+function inferSnippetLanguage(title = '', source = '') {
+  const lower = title.toLowerCase()
+  if (lower.includes('.vue')) return 'vue'
+  if (lower.includes('.css')) return 'css'
+  if (lower.includes('.json')) return 'json'
+  if (lower.includes('.md')) return 'md'
+  if (lower.includes('.js') || lower.includes('.ts')) return 'js'
+  if (/^\s*<(script|template|style)\b/m.test(source)) return 'vue'
+  return 'js'
+}
+
+function tokenizeMarkdownLines(source) {
+  return source.split(/\r?\n/).map((text, index) => {
+    let tokens
+    if (/^\s*#{1,6}\s/.test(text)) {
+      tokens = [{ type: 'keyword', text }]
+    } else if (/^\s*[-*]\s/.test(text)) {
+      const m = text.match(/^(\s*[-*]\s)(.*)$/)
+      tokens = [{ type: 'directive', text: m[1] }, { type: 'plain', text: m[2] }]
+    } else {
+      tokens = [{ type: 'plain', text }]
+    }
+    return { lineNumber: index + 1, tokens }
+  })
+}
+
+function tokenizeShellLines(source) {
+  return source.split(/\r?\n/).map((text, index) => {
+    const parts = text.split(/(\s+)/)
+    let cmdSeen = false
+    const tokens = parts.filter(Boolean).map(part => {
+      if (/^\s+$/.test(part)) return { type: 'plain', text: part }
+      if (!cmdSeen) {
+        cmdSeen = true
+        return { type: 'keyword', text: part }
+      }
+      if (part.startsWith('-')) return { type: 'directive', text: part }
+      if (part === 'install' || part === 'i' || part === 'run' || part === 'add') return { type: 'tag', text: part }
+      return { type: 'string', text: part }
+    })
+    return { lineNumber: index + 1, tokens }
+  })
+}
+
+function highlightSnippet(source, language = 'js', title = '') {
+  if (!source) return []
+  const lang = language === 'auto' ? inferSnippetLanguage(title, source) : language
+  if (lang === 'md') return tokenizeMarkdownLines(source)
+  if (lang === 'sh') return tokenizeShellLines(source)
+  return tokenizeFileLines(source, lang)
+}
+
 function fileBasename(path) {
   const parts = (path || '').split('/')
   return parts[parts.length - 1] || path
@@ -301,7 +354,7 @@ function nodeStateClass(node) {
                   <span class="shape-summary">{{ snip.summary }}</span>
                 </div>
                 <div class="setup-snippet">
-                  <pre><code>{{ snip.code }}</code></pre>
+                  <pre class="setup-code"><code><span v-for="line in highlightSnippet(snip.code, 'auto', snip.title)" :key="line.lineNumber" class="setup-code-line"><span v-for="(tok, tIdx) in line.tokens" :key="tIdx" :class="`tok-${tok.type}`">{{ tok.text }}</span>{{ '\n' }}</span></code></pre>
                   <button
                     type="button"
                     class="setup-copy-btn"
@@ -375,7 +428,7 @@ function nodeStateClass(node) {
                   <span class="shape-summary">{{ ex.summary }}</span>
                 </div>
                 <div class="setup-snippet">
-                  <pre><code>{{ ex.code }}</code></pre>
+                  <pre class="setup-code"><code><span v-for="line in highlightSnippet(ex.code, 'auto', ex.title)" :key="line.lineNumber" class="setup-code-line"><span v-for="(tok, tIdx) in line.tokens" :key="tIdx" :class="`tok-${tok.type}`">{{ tok.text }}</span>{{ '\n' }}</span></code></pre>
                   <button
                     type="button"
                     class="setup-copy-btn"
@@ -484,7 +537,7 @@ function nodeStateClass(node) {
           <div class="setup-step-body">
             <div class="setup-step-title">ติดตั้งแพ็กเกจที่ต้องใช้</div>
             <div class="setup-snippet">
-              <pre><code>{{ setup.installCommand }}</code></pre>
+              <pre class="setup-code"><code><span v-for="line in highlightSnippet(setup.installCommand, 'sh')" :key="line.lineNumber" class="setup-code-line"><span v-for="(tok, tIdx) in line.tokens" :key="tIdx" :class="`tok-${tok.type}`">{{ tok.text }}</span>{{ '\n' }}</span></code></pre>
               <button
                 type="button"
                 class="setup-copy-btn"
@@ -514,7 +567,7 @@ function nodeStateClass(node) {
               </template>
             </p>
             <div class="setup-snippet">
-              <pre><code>{{ setup.cssImportsSnippet }}</code></pre>
+              <pre class="setup-code"><code><span v-for="line in highlightSnippet(setup.cssImportsSnippet, 'js')" :key="line.lineNumber" class="setup-code-line"><span v-for="(tok, tIdx) in line.tokens" :key="tIdx" :class="`tok-${tok.type}`">{{ tok.text }}</span>{{ '\n' }}</span></code></pre>
               <button
                 type="button"
                 class="setup-copy-btn"
@@ -563,7 +616,7 @@ function nodeStateClass(node) {
               </div>
             </div>
             <div class="setup-snippet">
-              <pre><code>{{ activeUsageSnippet }}</code></pre>
+              <pre class="setup-code"><code><span v-for="line in highlightSnippet(activeUsageSnippet, 'vue')" :key="line.lineNumber" class="setup-code-line"><span v-for="(tok, tIdx) in line.tokens" :key="tIdx" :class="`tok-${tok.type}`">{{ tok.text }}</span>{{ '\n' }}</span></code></pre>
               <button
                 type="button"
                 class="setup-copy-btn"
@@ -677,7 +730,7 @@ function nodeStateClass(node) {
             </AccordionHeader>
             <AccordionContent>
               <div class="setup-snippet">
-                <pre><code>{{ shape.example }}</code></pre>
+                <pre class="setup-code"><code><span v-for="line in highlightSnippet(shape.example, 'js')" :key="line.lineNumber" class="setup-code-line"><span v-for="(tok, tIdx) in line.tokens" :key="tIdx" :class="`tok-${tok.type}`">{{ tok.text }}</span>{{ '\n' }}</span></code></pre>
                 <button
                   type="button"
                   class="setup-copy-btn"
@@ -1015,8 +1068,13 @@ function nodeStateClass(node) {
   overflow-x: auto;
   color: #ece9ff;
   font-family: var(--font-code);
-  font-size: 0.76rem;
-  line-height: 1.6;
+  font-size: 0.79rem;
+  line-height: 1.65;
+  font-variant-ligatures: none;
+}
+
+.setup-code-line {
+  display: inline;
 }
 
 .setup-copy-btn {
