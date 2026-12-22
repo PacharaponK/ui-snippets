@@ -119,7 +119,16 @@ export function dateKey(date) {
 }
 
 export function parseDateKey(key) {
-  const [year, month, day] = key.split('-').map(Number)
+  if (key instanceof Date && !Number.isNaN(key.getTime())) {
+    return new Date(key.getFullYear(), key.getMonth(), key.getDate())
+  }
+  const raw = String(key ?? '').trim()
+  if (!raw) return new Date(Number.NaN)
+  if (raw.includes('T') || raw.includes(' ')) {
+    const parts = fromServerUtcToThaiParts(raw)
+    if (parts) return new Date(parts.year, parts.month - 1, parts.day)
+  }
+  const [year, month, day] = raw.split('-').map(Number)
   return new Date(year, month - 1, day)
 }
 
@@ -183,4 +192,247 @@ export function weekdayDayLabel(date, locale = customizeLocale.value) {
   const wd = (SHORT_WEEKDAYS_SUN[locale] || SHORT_WEEKDAYS_SUN.th)[date.getDay()]
   if (locale === 'ja') return `${date.getDate()}日(${wd})`
   return `${wd} ${date.getDate()}`
+}
+
+// =====================================================================
+// แปลงวันเวลาระหว่าง Server (UTC with no offset) ↔ เวลาไทย (Asia/Bangkok, +07:00)
+// - รับจากหลังบ้าน: '2026-12-22T05:30:00' (UTC no offset) → '2026-12-22T12:30:00+07:00'
+// - ส่งเข้าหลังบ้าน: '2026-12-22T12:30:00+07:00' (เวลาไทย) → '2026-12-22T05:30:00' (UTC no offset)
+// =====================================================================
+export const THAILAND_TIMEZONE = 'Asia/Bangkok'
+export const THAILAND_UTC_OFFSET = '+07:00'
+export const THAILAND_OFFSET_MINUTES = 7 * 60
+const THAILAND_OFFSET_MS = THAILAND_OFFSET_MINUTES * 60 * 1000
+
+const DATE_ONLY_RE = /^\d{4}-\d{2}-\d{2}$/
+const HAS_TZ_SUFFIX_RE = /(?:Z|[+-]\d{2}:?\d{2})$/i
+const DATETIME_SPACE_RE = /^(\d{4}-\d{2}-\d{2})\s+(\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?)(.*)$/
+
+const pad2 = n => String(n).padStart(2, '0')
+const pad3 = n => String(n).padStart(3, '0')
+
+function normalizeIsoText(raw) {
+  let str = String(raw ?? '').trim()
+  if (!str) return ''
+  const spaceMatch = str.match(DATETIME_SPACE_RE)
+  if (spaceMatch) {
+    str = `${spaceMatch[1]}T${spaceMatch[2]}${spaceMatch[3]}`
+  }
+  // ตัดทศนิยมวินาทีเกิน 3 หลัก (เช่น .123456 จาก Python/Postgres) ให้ JS Date.parse อ่านได้ตรงทุกเบราว์เซอร์
+  str = str.replace(/\.(\d{3})\d+/, '.$1')
+  return str
+}
+
+function formatUtcComponents(date, { includeSeconds = true, includeMs = false, suffix = '' } = {}) {
+  const y = date.getUTCFullYear()
+  const mo = pad2(date.getUTCMonth() + 1)
+  const d = pad2(date.getUTCDate())
+  const h = pad2(date.getUTCHours())
+  const mi = pad2(date.getUTCMinutes())
+  const s = pad2(date.getUTCSeconds())
+  const ms = pad3(date.getUTCMilliseconds())
+  let out = `${y}-${mo}-${d}T${h}:${mi}`
+  if (includeSeconds) out += `:${s}`
+  if (includeMs) out += `.${ms}`
+  return `${out}${suffix}`
+}
+
+function normalizeWallTime(time = '00:00:00') {
+  if (typeof time === 'number' && Number.isFinite(time)) {
+    const clamped = Math.max(0, Math.min(1439, Math.floor(time)))
+    return { hour: Math.floor(clamped / 60), minute: clamped % 60, second: 0 }
+  }
+  const clean = String(time ?? '00:00:00').trim().replace(/\./g, ':')
+  const [h = 0, m = 0, s = 0] = clean.split(':').map(Number)
+  return {
+    hour: Number.isFinite(h) ? h : 0,
+    minute: Number.isFinite(m) ? m : 0,
+    second: Number.isFinite(s) ? s : 0,
+  }
+}
+
+/**
+ * แปลงค่าวันเวลาจากหลังบ้าน (UTC with no offset เช่น '2026-12-22T05:30:00' หรือ '2026-12-22 05:30:00')
+ * ให้เป็น JS Date โดยตีความค่าที่ไม่มี offset ว่าเป็น UTC เสมอ (ไม่ปล่อยให้ JS ตีความเป็นเวลาเครื่อง)
+ */
+export function parseServerUtc(value) {
+  if (value == null || value === '') return null
+  if (value instanceof Date) {
+    return Number.isNaN(value.getTime()) ? null : new Date(value.getTime())
+  }
+  if (typeof value === 'number') {
+    const d = new Date(value)
+    return Number.isNaN(d.getTime()) ? null : d
+  }
+  const str = normalizeIsoText(value)
+  if (!str) return null
+  let iso = str
+  if (DATE_ONLY_RE.test(str)) {
+    iso = `${str}T00:00:00Z`
+  } else if (!HAS_TZ_SUFFIX_RE.test(str)) {
+    iso = `${str}Z`
+  }
+  const parsed = new Date(iso)
+  return Number.isNaN(parsed.getTime()) ? null : parsed
+}
+
+/**
+ * แปลงวันเวลา UTC จากหลังบ้าน เป็นองค์ประกอบเวลาไทย (+07:00)
+ * คืนค่า { year, month, day, hour, minute, second, ms, dateKey, time, timeWithSeconds, minutesOfDay, iso, date, utcDate }
+ */
+export function fromServerUtcToThaiParts(value) {
+  const utcDate = parseServerUtc(value)
+  if (!utcDate) return null
+  const shifted = new Date(utcDate.getTime() + THAILAND_OFFSET_MS)
+  const year = shifted.getUTCFullYear()
+  const month = shifted.getUTCMonth() + 1
+  const day = shifted.getUTCDate()
+  const hour = shifted.getUTCHours()
+  const minute = shifted.getUTCMinutes()
+  const second = shifted.getUTCSeconds()
+  const ms = shifted.getUTCMilliseconds()
+  const dKey = `${year}-${pad2(month)}-${pad2(day)}`
+  const time = `${pad2(hour)}:${pad2(minute)}`
+  const timeWithSeconds = `${time}:${pad2(second)}`
+  return {
+    year,
+    month,
+    day,
+    hour,
+    minute,
+    second,
+    ms,
+    dateKey: dKey,
+    time,
+    timeWithSeconds,
+    minutesOfDay: hour * 60 + minute,
+    iso: `${dKey}T${timeWithSeconds}${THAILAND_UTC_OFFSET}`,
+    date: new Date(year, month - 1, day, hour, minute, second, ms),
+    utcDate,
+  }
+}
+
+/**
+ * รับจากหลังบ้าน (UTC no offset) → แปลงเป็น ISO เวลาไทยแบบมี offset (+07:00)
+ * ตัวอย่าง: '2026-12-22T05:30:00' → '2026-12-22T12:30:00+07:00'
+ */
+export function fromServerUtcToThaiIso(value, { includeSeconds = true, includeMs = false } = {}) {
+  const utcDate = parseServerUtc(value)
+  if (!utcDate) return ''
+  const shifted = new Date(utcDate.getTime() + THAILAND_OFFSET_MS)
+  return formatUtcComponents(shifted, { includeSeconds, includeMs, suffix: THAILAND_UTC_OFFSET })
+}
+
+/**
+ * รับจากหลังบ้าน (UTC no offset) → แปลงเป็น Date ที่วันและเวลาตรงตามเวลาไทย (เหมาะสำหรับ bind PrimeVue DatePicker)
+ */
+export function fromServerUtcToThaiDate(value) {
+  return fromServerUtcToThaiParts(value)?.date ?? null
+}
+
+/**
+ * รับจากหลังบ้าน (UTC no offset หรือ 'YYYY-MM-DD') → แปลงเป็นคีย์วันที่เวลาไทย 'YYYY-MM-DD'
+ * ตัวอย่าง: '2026-12-21T17:00:00' (UTC) → '2026-12-22' (เวลาไทย)
+ */
+export function fromServerUtcToThaiDateKey(value) {
+  if (value == null || value === '') return ''
+  if (typeof value === 'string' && DATE_ONLY_RE.test(value.trim())) {
+    return value.trim()
+  }
+  return fromServerUtcToThaiParts(value)?.dateKey ?? ''
+}
+
+/**
+ * แปลงวันที่ (Date หรือ 'YYYY-MM-DD') + เวลาไทย ('09:30' / '09.30' / 570 นาที) → ISO เวลาไทยมี offset (+07:00)
+ */
+export function thaiWallTimeToThaiIso(dateOrKey, time = '00:00:00', { includeSeconds = true, includeMs = false } = {}) {
+  const key = dateOrKey instanceof Date
+    ? dateKey(dateOrKey)
+    : fromServerUtcToThaiDateKey(dateOrKey)
+  if (!key || !DATE_ONLY_RE.test(key)) return ''
+  const { hour, minute, second } = normalizeWallTime(time)
+  let out = `${key}T${pad2(hour)}:${pad2(minute)}`
+  if (includeSeconds) out += `:${pad2(second)}`
+  if (includeMs) out += '.000'
+  return `${out}${THAILAND_UTC_OFFSET}`
+}
+
+/**
+ * ส่งเข้า Server → แปลงเวลาไทย (ISO มี +07:00, สตริงเวลาไทย, หรือ Date) เป็น UTC with NO offset
+ * ตัวอย่าง: '2026-12-22T12:30:00+07:00' → '2026-12-22T05:30:00' (ไม่มี Z / ไม่มี +00:00)
+ */
+export function toServerUtcNoOffset(value, { includeSeconds = true, includeMs = false, treatDateAsThaiWallTime = false } = {}) {
+  if (value == null || value === '') return ''
+  let instant = null
+
+  if (value instanceof Date) {
+    if (Number.isNaN(value.getTime())) return ''
+    instant = treatDateAsThaiWallTime
+      ? new Date(Date.UTC(
+          value.getFullYear(),
+          value.getMonth(),
+          value.getDate(),
+          value.getHours(),
+          value.getMinutes(),
+          value.getSeconds(),
+          value.getMilliseconds(),
+        ) - THAILAND_OFFSET_MS)
+      : value
+  } else if (typeof value === 'number') {
+    const d = new Date(value)
+    if (!Number.isNaN(d.getTime())) instant = d
+  } else {
+    const str = normalizeIsoText(value)
+    if (!str) return ''
+    let iso = str
+    if (DATE_ONLY_RE.test(str)) {
+      iso = `${str}T00:00:00${THAILAND_UTC_OFFSET}`
+    } else if (!HAS_TZ_SUFFIX_RE.test(str)) {
+      // ค่าที่ผู้ใช้กรอกฝั่งหน้าบ้านโดยไม่มี offset ให้ถือว่าเป็นเวลาไทย (+07:00)
+      iso = `${str}${THAILAND_UTC_OFFSET}`
+    }
+    const parsed = new Date(iso)
+    if (!Number.isNaN(parsed.getTime())) instant = parsed
+  }
+
+  if (!instant) return ''
+  return formatUtcComponents(instant, { includeSeconds, includeMs, suffix: '' })
+}
+
+/**
+ * ส่งเข้า Server → แปลงวันที่จากหน้าจอ (DatePicker / 'YYYY-MM-DD') + เวลาไทย เป็น UTC with NO offset
+ * ตัวอย่าง: ('2026-12-22', '00:00:00') → '2026-12-21T17:00:00'
+ * ตัวอย่าง: ('2026-12-22', '09:30') → '2026-12-22T02:30:00'
+ */
+export function thaiWallTimeToServerUtcNoOffset(dateOrKey, time = '00:00:00', options = {}) {
+  const thaiIso = thaiWallTimeToThaiIso(dateOrKey, time, options)
+  return thaiIso ? toServerUtcNoOffset(thaiIso, options) : ''
+}
+
+/**
+ * แปลงวันเวลา UTC จากหลังบ้าน เป็นเวลา HH:mm ตามเวลาไทย (เช่น '12:30')
+ */
+export function formatServerUtcThaiTime(value) {
+  return fromServerUtcToThaiParts(value)?.time ?? ''
+}
+
+/**
+ * แปลงวันเวลา UTC จากหลังบ้าน เป็นข้อความวันเวลาตามภาษา UI (TH / EN / JA) ในเขตเวลาไทย (Asia/Bangkok)
+ */
+export function formatServerUtcThaiDateTime(value, locale = customizeLocale.value) {
+  const utcDate = parseServerUtc(value)
+  if (!utcDate) return ''
+  return new Intl.DateTimeFormat(getIntl(locale), {
+    timeZone: THAILAND_TIMEZONE,
+    dateStyle: 'medium',
+    timeStyle: 'short',
+    hour12: false,
+  }).format(utcDate)
+}
+
+/**
+ * เวลาปัจจุบันในเขตเวลาไทย (Asia/Bangkok, +07:00) ไม่ขึ้นกับ timezone ของเครื่องผู้ใช้
+ */
+export function getThaiNow() {
+  return fromServerUtcToThaiParts(new Date())
 }

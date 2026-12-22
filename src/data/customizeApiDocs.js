@@ -603,14 +603,14 @@ const actions = {
       {
         name: 'SettingsActions',
         file: 'interpreter-settings/useInterpreterSettings.js',
-        summary: 'ฟังก์ชัน async สำหรับบันทึกจริง (ส่งเฉพาะตัวที่ต้องการ) — throw เมื่อผิดพลาด',
+        summary: 'ฟังก์ชัน async สำหรับบันทึกจริง (ส่งค่าวันเวลา UTC no offset มาให้พร้อมใช้) — throw เมื่อผิดพลาด',
         example: `{
   saveLunchSlot: async ({ slotId, start, end, minutes }) => {},
-  addHoliday: async ({ dateKey, name }) => ({ id }),        // คืน id จริง
+  addHoliday: async ({ dateKey, dateThaiIso, dateUtc, name }) => ({ id }),        // dateUtc: '2026-12-24T17:00:00'
   removeHoliday: async ({ id, dateKey, name }) => {},
-  saveDelegation: async ({ staffId, startDateKey, endDateKey, note }) => ({ id }),
+  saveDelegation: async ({ staffId, startDateKey, endDateKey, startAtUtc, endAtUtc, note }) => ({ id }),
   revokeDelegation: async (delegation) => {},
-  saveProfile: async ({ displayName, photoUrl, photoFile }) => ({ photoUrl }),
+  saveProfile: async ({ displayName, photoUrl, photoFile, updatedAtUtc }) => ({ photoUrl, updatedAt }),
 }`,
       },
       {

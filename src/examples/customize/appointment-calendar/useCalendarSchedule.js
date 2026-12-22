@@ -7,6 +7,7 @@ import {
   formatRange,
   getLongMonths,
   getSpecialHolidayKeys,
+  getThaiNow,
   isWeekend,
   monthDayFormat,
   monthTitleFormat,
@@ -62,8 +63,8 @@ function formatDateRangeLabel(firstDay, lastDay, locale) {
 }
 
 export function useCalendarSchedule({ initialRole = 'manager', initialView = 'day', filters = null } = {}) {
-  // === สถานะหลักของปฏิทินและบทบาทผู้ใช้ ===
-  const now = ref(new Date())
+  // === สถานะหลักของปฏิทินและบทบาทผู้ใช้ (อ้างอิงเวลาไทย Asia/Bangkok +07:00 เสมอ) ===
+  const now = ref(getThaiNow().date)
   const initialToday = new Date(now.value.getFullYear(), now.value.getMonth(), now.value.getDate())
   const selectedDate = ref(new Date(initialToday))
   const viewMode = ref(initialView)
@@ -130,7 +131,7 @@ export function useCalendarSchedule({ initialRole = 'manager', initialView = 'da
   if (getCurrentInstance()) {
     onMounted(() => {
       clock = setInterval(() => {
-        now.value = new Date()
+        now.value = getThaiNow().date
       }, 60_000)
     })
     onUnmounted(() => {
@@ -502,7 +503,7 @@ export function useCalendarSchedule({ initialRole = 'manager', initialView = 'da
   }
 
   function jumpToToday() {
-    now.value = new Date()
+    now.value = getThaiNow().date
     selectDate(new Date(now.value.getFullYear(), now.value.getMonth(), now.value.getDate()))
   }
 

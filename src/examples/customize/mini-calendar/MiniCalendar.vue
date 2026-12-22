@@ -14,6 +14,7 @@ import {
   getMonWeekdays,
   getShortMonths,
   getSpecialHolidayKeys,
+  getThaiNow,
   isWeekend,
   monthTitleFormat,
   parseDateKey,
@@ -31,7 +32,7 @@ const pickerModes = computed(() => [
 const shortMonths = computed(() => getShortMonths(customizeLocale.value))
 const monWeekdays = computed(() => getMonWeekdays(customizeLocale.value))
 
-const now = new Date()
+const now = getThaiNow().date
 const initialToday = new Date(now.getFullYear(), now.getMonth(), now.getDate())
 
 const props = defineProps({
@@ -51,7 +52,7 @@ const props = defineProps({
 const selectedDate = defineModel({
   type: Date,
   default: () => {
-    const today = new Date()
+    const today = getThaiNow().date
     return new Date(today.getFullYear(), today.getMonth(), today.getDate())
   },
 })

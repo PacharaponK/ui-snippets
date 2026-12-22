@@ -8,6 +8,7 @@ import MiniCalendar from '../mini-calendar/MiniCalendar.vue'
 import ScheduleFilterPanel from '../schedule-filter-panel/ScheduleFilterPanel.vue'
 import ScheduleKpiCards from '../schedule-kpi-cards/ScheduleKpiCards.vue'
 import { createTranslator } from '../shared/customizeLocale'
+import { getThaiNow } from '../shared/dateUtils'
 import { staff, statusItems } from '../shared/scheduleData'
 
 const t = createTranslator('InterpreterSchedule')
@@ -28,7 +29,7 @@ const props = defineProps({
   loading: { type: Boolean, default: false },
 })
 
-const now = new Date()
+const now = getThaiNow().date
 const selectedDate = ref(new Date(now.getFullYear(), now.getMonth(), now.getDate()))
 const roleMode = ref(props.initialRole)
 const viewMode = ref(props.initialView)

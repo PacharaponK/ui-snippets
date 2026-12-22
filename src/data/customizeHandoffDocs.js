@@ -267,14 +267,16 @@ export const customizeHandoffDocs = {
     ],
     actions: [
       { name: 'saveLunchSlot', receives: '{ slotId, start, end, minutes }', returns: 'ไม่ต้องคืน' },
-      { name: 'addHoliday', receives: '{ dateKey, name }', returns: '{ id } ที่ได้จาก DB (ใช้ตอนลบภายหลัง)' },
+      { name: 'addHoliday', receives: '{ dateKey, dateThaiIso, dateUtc, name }', returns: '{ id } ที่ได้จาก DB (ใช้ตอนลบภายหลัง)' },
       { name: 'removeHoliday', receives: '{ id, dateKey, name }', returns: 'ไม่ต้องคืน' },
-      { name: 'saveDelegation', receives: '{ staffId, startDateKey, endDateKey, note }', returns: '{ id } (ถ้ามี)' },
+      { name: 'saveDelegation', receives: '{ staffId, startDateKey, endDateKey, startAtThaiIso, endAtThaiIso, startAtUtc, endAtUtc, note }', returns: '{ id } (ถ้ามี)' },
       { name: 'revokeDelegation', receives: 'delegation เดิมทั้งก้อน (รวม id)', returns: 'ไม่ต้องคืน' },
-      { name: 'saveProfile', receives: '{ displayName, photoUrl, photoFile }', returns: '{ photoUrl } เป็น URL จริงหลังอัปโหลด' },
+      { name: 'saveProfile', receives: '{ displayName, photoUrl, photoFile, updatedAtUtc, updatedAtThaiIso }', returns: '{ photoUrl, updatedAt } เป็น URL และเวลา UTC จากเซิร์ฟเวอร์' },
     ],
     actionNotes: [
+      'วันเวลาเชื่อมหลังบ้าน: รับค่า UTC แบบไม่มี offset (เช่น 2026-12-22T05:30:00) → แปลงเป็นเวลาไทย +07:00 อัตโนมัติผ่าน shared/dateUtils.js (fromServerUtcToThaiIso / fromServerUtcToThaiDateKey / formatServerUtcThaiDateTime) และตอนส่งเข้า server ใช้ dateUtc / startAtUtc / endAtUtc / updatedAtUtc (หรือ toServerUtcNoOffset) ที่แปลงเป็น UTC แบบไม่มี offset แล้ว',
       'ส่ง :loading="isLoading" ขณะดึงข้อมูลจาก API เพื่อให้แสดง PrimeVue Skeleton ทั้ง 4 การ์ด และเมื่อ loading เปลี่ยนจาก true → false คอมโพเนนต์จะซิงก์ค่า initial-* ที่ได้รับจาก API เข้าสู่ state ให้อัตโนมัติ',
+      'ระบบแจ้งเตือนใช้ PrimeVue useToast() (ต้องติดตั้ง ToastService ใน main.js และวาง <Toast /> ใน App.vue)',
       'ค่า default ของ props ทั้งหมดเป็นค่าว่างเปล่า (ไม่มี mock data ภายใน และ formDefaults เริ่มเป็น {} อยู่แล้ว จึงไม่จำเป็นต้องส่ง :form-defaults="{}" เอง)',
       'ระหว่างรอ async action ปุ่มจะแสดง loading และกดซ้ำไม่ได้ ถ้าฟังก์ชัน throw หน้าจอจะไม่เปลี่ยนค่า แสดงข้อความ "บันทึกไม่สำเร็จ" และส่ง @action-error',
       'photoFile เป็นอ็อบเจกต์ File (หรือ null ถ้าไม่ได้เปลี่ยนรูป) ใช้กับ FormData ได้เลย ส่วน photoUrl ที่ขึ้นต้นด้วย data:... ใช้แสดงตัวอย่างเท่านั้น ไม่ควรบันทึกลง DB',
@@ -284,8 +286,14 @@ export const customizeHandoffDocs = {
       {
         id: 'settings-mapper',
         title: 'src/services/mappers/settingsMapper.js',
-        summary: 'แปลงข้อมูล API ↔ รูปแบบที่หน้า Settings ใช้ (แก้ชื่อฟิลด์ให้ตรงกับ API จริงของคุณ)',
-        code: `export function toLunchSlot(row, index) {
+        summary: 'แปลงข้อมูล API (UTC with no offset) ↔ เวลาไทย (+07:00) สำหรับหน้า Settings',
+        code: `import {
+  formatServerUtcThaiDateTime,
+  fromServerUtcToThaiDateKey,
+  fromServerUtcToThaiIso,
+} from '@/components/shared/dateUtils.js'
+
+export function toLunchSlot(row, index) {
   return {
     id: String(row.id),
     round: index + 1,
@@ -296,7 +304,13 @@ export const customizeHandoffDocs = {
 }
 
 export function toHoliday(row) {
-  return { id: row.id, dateKey: row.holiday_date, name: row.name }
+  // รับ '2026-12-04T17:00:00' (UTC no offset) หรือ '2026-12-05' → แปลงเป็นเวลาไทย (+07:00)
+  return {
+    id: row.id,
+    dateKey: fromServerUtcToThaiDateKey(row.holiday_date),
+    dateThaiIso: fromServerUtcToThaiIso(row.holiday_date),
+    name: row.name,
+  }
 }
 
 export function toDelegation(row) {
@@ -304,8 +318,10 @@ export function toDelegation(row) {
   return {
     id: row.id,
     staffId: String(row.interpreter_id),
-    startDateKey: row.start_date,
-    endDateKey: row.end_date,
+    startDateKey: fromServerUtcToThaiDateKey(row.start_date),
+    endDateKey: fromServerUtcToThaiDateKey(row.end_date),
+    startAtThaiIso: fromServerUtcToThaiIso(row.start_date),
+    endAtThaiIso: fromServerUtcToThaiIso(row.end_date),
     note: row.note ?? '',
   }
 }
@@ -327,14 +343,15 @@ export function toProfile(row) {
     email: row.email,
     role: row.role_label,
     photoUrl: row.photo_url ?? '',
-    updatedTimeLabel: new Date(row.updated_at).toLocaleString('th-TH', { dateStyle: 'medium', timeStyle: 'short' }),
+    updatedAt: row.updated_at ?? '',
+    updatedTimeLabel: row.updated_at ? formatServerUtcThaiDateTime(row.updated_at) : '',
   }
 }`,
       },
       {
         id: 'settings-service',
         title: 'src/services/settingsService.js',
-        summary: 'ดึงข้อมูลตั้งต้นและสร้าง actions สำหรับบันทึกกลับไปที่ API ด้วย Axios instance ที่ตั้งค่าไว้แล้ว',
+        summary: 'ดึงข้อมูลตั้งต้นและส่งค่ากลับไปหลังบ้านแบบ UTC with no offset ด้วย Axios instance',
         code: `import api from '@/config/axios'   // เปลี่ยน path ให้ตรงกับไฟล์ axios config ของคุณ
 import { toDelegation, toHoliday, toLunchSlot, toProfile, toStaffMember } from './mappers/settingsMapper.js'
 
@@ -361,18 +378,20 @@ export const settingsActions = {
   async saveLunchSlot({ slotId }) {
     await api.put('/settings/lunch-slot', { lunch_slot_id: Number(slotId) })
   },
-  async addHoliday({ dateKey, name }) {
-    const res = await api.post('/holidays', { holiday_date: dateKey, name })
+  async addHoliday({ dateUtc, name }) {
+    // dateUtc เป็น UTC with no offset เช่น '2026-12-24T17:00:00' (หรือใช้ dateKey ถ้า DB เก็บ DATE)
+    const res = await api.post('/holidays', { holiday_date: dateUtc, name })
     return { id: res.data.id }
   },
   async removeHoliday({ id }) {
     await api.delete(\`/holidays/\${id}\`)
   },
-  async saveDelegation({ staffId, startDateKey, endDateKey, note }) {
+  async saveDelegation({ staffId, startAtUtc, endAtUtc, note }) {
+    // startAtUtc / endAtUtc แปลงเป็น UTC with no offset ให้อัตโนมัติแล้ว
     const res = await api.post('/acting-manager', {
       interpreter_id: Number(staffId),
-      start_date: startDateKey,
-      end_date: endDateKey,
+      start_date: startAtUtc,
+      end_date: endAtUtc,
       note,
     })
     return { id: res.data.id }
@@ -392,7 +411,7 @@ export const settingsActions = {
     const res = await api.put('/me', form, {
       headers: { 'Content-Type': 'multipart/form-data' },
     })
-    return { photoUrl: res.data.photo_url ?? '' }
+    return { photoUrl: res.data.photo_url ?? '', updatedAt: res.data.updated_at ?? '' }
   },
 }`,
       },

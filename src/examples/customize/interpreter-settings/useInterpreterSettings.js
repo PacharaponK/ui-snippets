@@ -1,6 +1,16 @@
 import { computed, reactive, ref, unref } from 'vue'
 import { createTranslator, customizeLocale } from '../shared/customizeLocale.js'
-import { parseDateKey } from '../shared/dateUtils.js'
+import {
+  formatServerUtcThaiDateTime,
+  formatServerUtcThaiTime,
+  fromServerUtcToThaiDateKey,
+  fromServerUtcToThaiIso,
+  getThaiNow,
+  parseDateKey,
+  thaiWallTimeToServerUtcNoOffset,
+  thaiWallTimeToThaiIso,
+  toServerUtcNoOffset,
+} from '../shared/dateUtils.js'
 import {
   calculateInclusiveDays,
   formatLunchRange,
@@ -11,13 +21,47 @@ import {
 } from './settingsHelpers.js'
 
 function normalizeProfile(profile) {
-  return {
+  const merged = {
     displayName: '',
     email: '',
     role: '',
     photoUrl: '',
+    updatedAt: '',
     updatedTimeLabel: '',
     ...(profile && typeof profile === 'object' ? profile : {}),
+  }
+  return {
+    ...merged,
+    updatedAtThaiIso: merged.updatedAt ? fromServerUtcToThaiIso(merged.updatedAt) : '',
+  }
+}
+
+function normalizeHolidayRecord(item) {
+  if (!item || typeof item !== 'object') return item
+  const rawDate = item.dateKey ?? item.dateUtc ?? item.date ?? ''
+  const dateKey = fromServerUtcToThaiDateKey(rawDate)
+  const hasTime = typeof rawDate === 'string' && (rawDate.includes('T') || rawDate.includes(' '))
+  const dateThaiIso = item.dateThaiIso
+    || (hasTime ? fromServerUtcToThaiIso(rawDate) : thaiWallTimeToThaiIso(dateKey, '00:00:00'))
+  return { ...item, dateKey, dateThaiIso }
+}
+
+function normalizeDelegationRecord(item) {
+  if (!item || typeof item !== 'object') return null
+  const rawStart = item.startDateKey ?? item.startAtUtc ?? item.startAt ?? ''
+  const rawEnd = item.endDateKey ?? item.endAtUtc ?? item.endAt ?? ''
+  const startDateKey = fromServerUtcToThaiDateKey(rawStart)
+  const endDateKey = fromServerUtcToThaiDateKey(rawEnd)
+  const startHasTime = typeof rawStart === 'string' && (rawStart.includes('T') || rawStart.includes(' '))
+  const endHasTime = typeof rawEnd === 'string' && (rawEnd.includes('T') || rawEnd.includes(' '))
+  return {
+    ...item,
+    startDateKey,
+    endDateKey,
+    startAtThaiIso: item.startAtThaiIso
+      || (startHasTime ? fromServerUtcToThaiIso(rawStart) : thaiWallTimeToThaiIso(startDateKey, '00:00:00')),
+    endAtThaiIso: item.endAtThaiIso
+      || (endHasTime ? fromServerUtcToThaiIso(rawEnd) : thaiWallTimeToThaiIso(endDateKey, '23:59:59')),
   }
 }
 
@@ -105,10 +149,13 @@ export function useInterpreterSettings(options = {}) {
 
   // === 2. จัดการวันหยุดพิเศษ (Special Holidays) ===
   const holidays = ref(
-    (Array.isArray(options.initialHolidays) ? options.initialHolidays : []).map(item => ({ ...item })),
+    (Array.isArray(options.initialHolidays) ? options.initialHolidays : []).map(normalizeHolidayRecord),
   )
+  const thaiToday = getThaiNow().date
   const newHolidayDate = ref(
-    formDefaults.holidayDateKey ? parseDateKey(formDefaults.holidayDateKey) : new Date(),
+    formDefaults.holidayDateKey
+      ? parseDateKey(formDefaults.holidayDateKey)
+      : new Date(thaiToday.getFullYear(), thaiToday.getMonth(), thaiToday.getDate()),
   )
   const newHolidayName = ref('')
 
@@ -129,18 +176,24 @@ export function useInterpreterSettings(options = {}) {
       return false
     }
 
+    const payload = {
+      dateKey: key,
+      dateThaiIso: thaiWallTimeToThaiIso(key, '00:00:00'),
+      dateUtc: thaiWallTimeToServerUtcNoOffset(key, '00:00:00'),
+      name: trimmedName,
+    }
+
     pending.holidayAdd = true
-    const { ok, result } = await runAction('addHoliday', { dateKey: key, name: trimmedName })
+    const { ok, result } = await runAction('addHoliday', payload)
     pending.holidayAdd = false
     if (!ok) return false
 
-    // ถ้า action คืนข้อมูลที่บันทึกแล้ว (เช่นมี id จริงจาก DB) ให้ใช้ค่านั้น
-    const created = {
+    // ถ้า action คืนข้อมูลที่บันทึกแล้ว (เช่นมี id จริงจาก DB หรือวันเวลา UTC จากหลังบ้าน) ให้แปลงเป็นเวลาไทย
+    const created = normalizeHolidayRecord({
       id: `hol-${key}-${Date.now()}`,
-      dateKey: key,
-      name: trimmedName,
+      ...payload,
       ...(result && typeof result === 'object' ? result : {}),
-    }
+    })
     holidays.value = [...holidays.value, created]
     newHolidayName.value = ''
     showNotice('success', 'holidayAddedNotice', { name: trimmedName })
@@ -167,7 +220,7 @@ export function useInterpreterSettings(options = {}) {
 
   // === 3. มอบหมายผู้จัดการชั่วคราว (Acting Manager Delegation) ===
   const activeDelegation = ref(
-    options.initialDelegation ? { ...options.initialDelegation } : null,
+    normalizeDelegationRecord(options.initialDelegation),
   )
 
   const delegationDraft = formDefaults.delegation ?? {}
@@ -211,10 +264,16 @@ export function useInterpreterSettings(options = {}) {
       return false
     }
     const person = staffById.value[delegationStaffId.value]
+    const startKey = normalizeDateKey(delegationStartDate.value)
+    const endKey = normalizeDateKey(delegationEndDate.value)
     const draft = {
       staffId: delegationStaffId.value,
-      startDateKey: normalizeDateKey(delegationStartDate.value),
-      endDateKey: normalizeDateKey(delegationEndDate.value),
+      startDateKey: startKey,
+      endDateKey: endKey,
+      startAtThaiIso: thaiWallTimeToThaiIso(startKey, '00:00:00'),
+      endAtThaiIso: thaiWallTimeToThaiIso(endKey, '23:59:59'),
+      startAtUtc: thaiWallTimeToServerUtcNoOffset(startKey, '00:00:00'),
+      endAtUtc: thaiWallTimeToServerUtcNoOffset(endKey, '23:59:59'),
       note: delegationNote.value.trim(),
     }
 
@@ -223,7 +282,7 @@ export function useInterpreterSettings(options = {}) {
     pending.delegation = false
     if (!ok) return false
 
-    const next = { ...draft, ...(result && typeof result === 'object' ? result : {}) }
+    const next = normalizeDelegationRecord({ ...draft, ...(result && typeof result === 'object' ? result : {}) })
     activeDelegation.value = next
     showNotice('success', 'delegationSavedNotice', {
       name: person?.name ?? next.staffId,
@@ -265,10 +324,14 @@ export function useInterpreterSettings(options = {}) {
 
   const updatedLabel = computed(() => {
     if (!lastUpdatedAt.value) {
-      return resolveLocalizedText(savedProfile.value.updatedTimeLabel, customizeLocale.value)
+      const explicitLabel = resolveLocalizedText(savedProfile.value.updatedTimeLabel, customizeLocale.value)
+      if (explicitLabel) return explicitLabel
+      if (savedProfile.value.updatedAt) {
+        return formatServerUtcThaiDateTime(savedProfile.value.updatedAt, customizeLocale.value)
+      }
+      return ''
     }
-    const tag = customizeLocale.value === 'ja' ? 'ja-JP' : customizeLocale.value === 'en' ? 'en-US' : 'th-TH'
-    const hhmm = new Intl.DateTimeFormat(tag, { hour: '2-digit', minute: '2-digit', hour12: false }).format(lastUpdatedAt.value)
+    const hhmm = formatServerUtcThaiTime(lastUpdatedAt.value)
     return t('updatedJustNow', { time: hhmm })
   })
 
@@ -296,10 +359,13 @@ export function useInterpreterSettings(options = {}) {
       showNotice('warn', 'profileNameRequired')
       return false
     }
+    const nowInstant = new Date()
     const payload = {
       displayName: cleanName,
       photoUrl: draftPhotoUrl.value,
       photoFile: draftPhotoFile.value,
+      updatedAtUtc: toServerUtcNoOffset(nowInstant),
+      updatedAtThaiIso: fromServerUtcToThaiIso(nowInstant),
     }
 
     pending.profile = true
@@ -307,18 +373,19 @@ export function useInterpreterSettings(options = {}) {
     pending.profile = false
     if (!ok) return false
 
-    // action คืน { photoUrl } (URL จริงหลังอัปโหลด) หรือข้อมูลโปรไฟล์ที่บันทึกแล้วได้
+    // action คืน { photoUrl, updatedAt } (URL จริงและเวลา UTC จาก server) ได้
     const serverProfile = result && typeof result === 'object' ? result : {}
-    savedProfile.value = {
+    savedProfile.value = normalizeProfile({
       ...savedProfile.value,
       displayName: cleanName,
       photoUrl: draftPhotoUrl.value,
+      updatedAt: serverProfile.updatedAt ?? payload.updatedAtUtc,
       ...serverProfile,
-    }
+    })
     draftDisplayName.value = savedProfile.value.displayName
     draftPhotoUrl.value = savedProfile.value.photoUrl || ''
     draftPhotoFile.value = null
-    lastUpdatedAt.value = new Date()
+    lastUpdatedAt.value = serverProfile.updatedAt ?? nowInstant
     showNotice('success', 'profileSavedNotice', { name: savedProfile.value.displayName })
     options.onSaveProfile?.({ ...savedProfile.value })
     return true
@@ -333,10 +400,10 @@ export function useInterpreterSettings(options = {}) {
     selectedLunchSlotId.value = lunchId
 
     const nextHolidays = Array.isArray(next.initialHolidays) ? next.initialHolidays : []
-    holidays.value = nextHolidays.map(item => ({ ...item }))
+    holidays.value = nextHolidays.map(normalizeHolidayRecord)
 
     const nextDelegation = next.initialDelegation ?? null
-    activeDelegation.value = nextDelegation ? { ...nextDelegation } : null
+    activeDelegation.value = normalizeDelegationRecord(nextDelegation)
 
     const nextProfile = normalizeProfile(next.initialProfile)
     savedProfile.value = nextProfile

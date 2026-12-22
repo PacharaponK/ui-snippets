@@ -213,3 +213,74 @@ test('useInterpreterSettings hydrate() syncs API data after Skeleton loading com
   assert.equal(state.draftDisplayName.value, 'Real Manager')
   assert.equal(state.draftPhotoUrl.value, 'https://cdn.example/m.jpg')
 })
+
+test('useInterpreterSettings converts backend UTC (no offset) ↔ Thailand time (+07:00)', async () => {
+  setCustomizeLocale('th')
+  const sent = {}
+  const state = useInterpreterSettings({
+    staffList: [{ id: 'u1', name: 'Ann Lee' }],
+    initialHolidays: [
+      { id: 'h-utc', dateKey: '2026-12-04T17:00:00', name: 'วันพ่อแห่งชาติ' },
+    ],
+    initialDelegation: {
+      id: 'd-utc',
+      staffId: 'u1',
+      startDateKey: '2026-11-30T17:00:00',
+      endDateKey: '2026-12-05T16:59:59',
+      note: 'ไปราชการ',
+    },
+    initialProfile: {
+      displayName: 'Manager Thai',
+      email: 'm@corp.co.th',
+      role: 'Manager',
+      updatedAt: '2026-12-22T05:30:00',
+    },
+    actions: {
+      addHoliday: async payload => {
+        sent.holiday = payload
+        return { id: 'h-new', dateKey: payload.dateUtc }
+      },
+      saveDelegation: async payload => {
+        sent.delegation = payload
+        return { id: 'd-new', startDateKey: payload.startAtUtc, endDateKey: payload.endAtUtc }
+      },
+      saveProfile: async payload => {
+        sent.profile = payload
+        return { updatedAt: '2026-12-22T06:45:00' }
+      },
+    },
+  })
+
+  // รับจากหลังบ้าน (UTC no offset) → แปลงเป็นเวลาไทย +07:00
+  assert.equal(state.holidays.value[0].dateKey, '2026-12-05')
+  assert.equal(state.holidays.value[0].dateThaiIso, '2026-12-05T00:00:00+07:00')
+  assert.equal(state.activeDelegation.value.startDateKey, '2026-12-01')
+  assert.equal(state.activeDelegation.value.endDateKey, '2026-12-05')
+  assert.equal(state.activeDelegation.value.startAtThaiIso, '2026-12-01T00:00:00+07:00')
+  assert.equal(state.activeDelegation.value.endAtThaiIso, '2026-12-05T23:59:59+07:00')
+  assert.equal(state.savedProfile.value.updatedAtThaiIso, '2026-12-22T12:30:00+07:00')
+  assert.match(state.updatedLabel.value, /12:30/)
+
+  // ส่งเข้า server → แปลงเป็น UTC with no offset
+  state.newHolidayDate.value = parseDateKey('2026-12-25')
+  state.newHolidayName.value = 'คริสต์มาส'
+  assert.equal(await state.addHoliday(), true)
+  assert.equal(sent.holiday.dateUtc, '2026-12-24T17:00:00')
+  assert.equal(sent.holiday.dateThaiIso, '2026-12-25T00:00:00+07:00')
+
+  state.delegationStaffId.value = 'u1'
+  state.delegationStartDate.value = parseDateKey('2026-12-10')
+  state.delegationEndDate.value = parseDateKey('2026-12-12')
+  assert.equal(await state.saveDelegation(), true)
+  assert.equal(sent.delegation.startAtUtc, '2026-12-09T17:00:00')
+  assert.equal(sent.delegation.endAtUtc, '2026-12-12T16:59:59')
+  assert.equal(sent.delegation.startAtThaiIso, '2026-12-10T00:00:00+07:00')
+  assert.equal(sent.delegation.endAtThaiIso, '2026-12-12T23:59:59+07:00')
+
+  state.draftDisplayName.value = 'Manager Updated'
+  assert.equal(await state.saveProfile(), true)
+  assert.match(sent.profile.updatedAtUtc, /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/)
+  assert.match(sent.profile.updatedAtThaiIso, /\+07:00$/)
+  assert.equal(state.savedProfile.value.updatedAtThaiIso, '2026-12-22T13:45:00+07:00')
+  assert.match(state.updatedLabel.value, /13:45/)
+})
