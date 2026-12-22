@@ -60,6 +60,7 @@ const entries = [
     previewComponent: InterpreterSchedule,
     ...interpreterScheduleSource,
     widePreview: true,
+    supportsLoading: true,
     fileNotes: {
       'interpreter-schedule/InterpreterSchedule.vue': 'Entry หน้ารวม — เชื่อม KPI Cards, MiniCalendar (v-model), ScheduleFilterPanel (@change) และ AppointmentCalendar เข้าด้วยกัน',
       'appointment-calendar/AppointmentCalendar.vue': 'ตารางนัดหมายหลัก รองรับ Day/Week/Month/Overview, บทบาทผู้จัดการ/ลูกค้า, ลากวาง และปรับสมดุลอัตโนมัติ',
@@ -522,6 +523,7 @@ const entries = [
     previewComponent: InterpreterEvaluation,
     ...interpreterEvaluationSource,
     widePreview: true,
+    supportsLoading: true,
     fileNotes: {
       'interpreter-evaluation/InterpreterEvaluation.vue': 'Entry component เชื่อมรายการคิวประชุมด้านซ้ายเข้ากับแบบฟอร์มประเมินด้านขวา',
       'interpreter-evaluation/MeetingQueuePanel.vue': 'แผงรายการประชุมของลูกค้า แยกแท็บรอประเมิน/ประเมินแล้ว พร้อมช่องค้นหา',
@@ -592,6 +594,7 @@ const entries = [
     previewComponent: InterpreterManagement,
     ...interpreterManagementSource,
     widePreview: true,
+    supportsLoading: true,
     fileNotes: {
       'interpreter-management/InterpreterManagement.vue': 'Entry component จัดการแท็บรายชื่อล่าม / OT & Flex / วันลา และ Dialogs ทั้ง 3 ตัว',
       'interpreter-management/ManagementKpiCards.vue': 'การ์ด KPI 4 ใบ: ล่ามทั้งหมด, Flex (ProgressBar), OT สัปดาห์นี้ และวันลาที่บันทึกเดือนนี้',
@@ -670,6 +673,7 @@ const entries = [
     previewComponent: InterpreterReport,
     ...interpreterReportSource,
     widePreview: true,
+    supportsLoading: true,
     fileNotes: {
       'interpreter-report/InterpreterReport.vue': 'Entry component วาง KPI, Toolbar, DataTable และกราฟ 2 ใบด้วย Bootstrap Grid',
       'interpreter-report/useInterpreterReport.js': 'Composable หลัก: ช่วงรายงาน, เลื่อนวัน, กรองล่าม และส่งออก CSV (UTF-8 BOM)',
@@ -754,6 +758,7 @@ const entries = [
     previewComponent: InterpreterFeedback,
     ...interpreterFeedbackSource,
     widePreview: true,
+    supportsLoading: true,
     fileNotes: {
       'interpreter-feedback/InterpreterFeedback.vue': 'Entry component วาง Toolbar รายเดือน, Legend เกณฑ์คะแนน, ปุ่มส่งออก CSV และกริด 2 คอลัมน์ด้วย Bootstrap',
       'interpreter-feedback/FeedbackTable.vue': 'PrimeVue DataTable สรุปผลประเมินรายบุคคล 4 หัวข้อ พร้อมแถวสรุปเฉลี่ยทั้งทีม (ColumnGroup footer)',

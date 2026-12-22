@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import Card from 'primevue/card'
 import Message from 'primevue/message'
+import Skeleton from 'primevue/skeleton'
 import { createTranslator } from '../shared/customizeLocale.js'
 import InterpreterActionsDrawer from './InterpreterActionsDrawer.vue'
 import ReportChart from './ReportChart.vue'
@@ -17,6 +18,8 @@ import '../shared/tokens.css'
 const props = defineProps({
   /** ช่วงเวลาเริ่มต้นของรายงาน ('daily' | 'weekly' | 'monthly' | 'all') */
   initialPeriod: { type: String, default: 'daily' },
+  /** แสดงโครงร่าง Skeleton ระหว่างรอโหลดข้อมูลรายงานจาก API */
+  loading: { type: Boolean, default: false },
 })
 
 const t = createTranslator('InterpreterReport')
@@ -35,53 +38,122 @@ const barOption = computed(() => {
 </script>
 
 <template>
-  <section class="interpreter-report indigo-theme w-100 d-grid gap-3" :aria-label="t('sectionAria', { suffix: report.titleSuffix })">
-    <ReportKpiCards :kpis="report.kpis" />
-
-    <ReportToolbar
-      v-model:period="period"
-      :range-label="report.rangeLabel"
-      :can-prev="canPrev"
-      :can-next="canNext"
-      :interpreter-options="interpreterOptions"
-      :selected-ids="selectedIds"
-      :legend="report.legend"
-      @update:selected-ids="setSelectedIds"
-      @shift-range="shiftRange"
-      @export="exportCsv"
-      @balance="balanceSchedule"
-    />
-
-    <Message v-if="feedbackMessage" severity="success" closable @close="feedbackMessage = ''">
-      {{ feedbackMessage }}
-    </Message>
-
-    <div class="report-main-grid">
-      <div class="min-w-0">
-        <ReportHoursTable :table="report.table" @manage-person="openDrawer" />
+  <section class="interpreter-report indigo-theme w-100 d-grid gap-3" :aria-label="t('sectionAria', { suffix: report.titleSuffix })" :aria-busy="loading">
+    <template v-if="loading">
+      <div class="report-skeleton-kpis">
+        <div v-for="n in 4" :key="n" class="report-skeleton-card rounded-3 border bg-white p-3 d-flex flex-column gap-2">
+          <div class="d-flex align-items-center justify-content-between">
+            <Skeleton width="7rem" height="0.85rem" border-radius="0.35rem" />
+            <Skeleton width="2rem" height="2rem" border-radius="0.5rem" />
+          </div>
+          <Skeleton width="5.5rem" height="1.65rem" border-radius="0.4rem" />
+          <Skeleton width="72%" height="0.72rem" border-radius="0.3rem" />
+        </div>
       </div>
 
-      <div class="report-side-col d-grid gap-3 align-content-start min-w-0">
-        <Card class="border shadow-none rounded-3" :pt="{ body: { class: 'p-3' } }">
-          <template #content>
-            <h3 class="fs-6 fw-semibold text-body-emphasis mb-1">{{ report.barChart.title }}</h3>
-            <p class="text-body-secondary mb-2" style="font-size: 0.72rem">{{ report.barChart.subtitle }}</p>
-            <ReportChart :build-option="barOption" :aria-label="report.barChart.ariaLabel" height="20.5rem" />
-          </template>
-        </Card>
-
-        <ReportInsightPanel :insight="report.insight" />
+      <div class="report-skeleton-card rounded-3 border bg-white p-2 d-flex align-items-center justify-content-between flex-wrap gap-2">
+        <div class="d-flex align-items-center flex-wrap gap-2">
+          <Skeleton width="13rem" height="2rem" border-radius="0.45rem" />
+          <Skeleton width="11rem" height="2rem" border-radius="0.45rem" />
+          <Skeleton width="9rem" height="2rem" border-radius="0.45rem" />
+        </div>
+        <div class="d-flex align-items-center gap-2">
+          <Skeleton width="6.5rem" height="2rem" border-radius="0.45rem" />
+          <Skeleton width="6rem" height="2rem" border-radius="0.45rem" />
+        </div>
       </div>
-    </div>
 
-    <InterpreterActionsDrawer
-      v-model:visible="drawerVisible"
-      :summary="activePersonSummary"
-      :day-label="report.rangeLabel"
-      :queues="activePersonQueues"
-      @reassign="reassignQueue"
-      @quick-action="handleQuickAction"
-    />
+      <div class="report-main-grid">
+        <div class="report-skeleton-card rounded-3 border bg-white overflow-hidden min-w-0">
+          <div class="p-3 border-bottom d-flex align-items-center justify-content-between">
+            <Skeleton width="11rem" height="1.05rem" border-radius="0.35rem" />
+            <Skeleton width="6rem" height="1.35rem" border-radius="999px" />
+          </div>
+          <div class="p-3 d-flex flex-column gap-3">
+            <div v-for="r in 7" :key="r" class="d-flex align-items-center justify-content-between gap-3">
+              <div class="d-flex align-items-center gap-2 flex-grow-1 min-w-0">
+                <Skeleton shape="circle" size="2rem" class="flex-shrink-0" />
+                <Skeleton width="55%" height="0.85rem" border-radius="0.35rem" />
+              </div>
+              <Skeleton width="3.5rem" height="0.85rem" border-radius="0.3rem" class="flex-shrink-0" />
+              <Skeleton width="4.5rem" height="0.65rem" border-radius="999px" class="flex-shrink-0" />
+              <Skeleton width="4.5rem" height="1.4rem" border-radius="999px" class="flex-shrink-0" />
+              <Skeleton width="3.5rem" height="1.75rem" border-radius="0.4rem" class="flex-shrink-0" />
+            </div>
+          </div>
+        </div>
+
+        <div class="report-side-col d-grid gap-3 align-content-start min-w-0">
+          <div class="report-skeleton-card rounded-3 border bg-white p-3 d-flex flex-column gap-3">
+            <div class="d-flex flex-column gap-2">
+              <Skeleton width="10rem" height="1rem" border-radius="0.35rem" />
+              <Skeleton width="75%" height="0.75rem" border-radius="0.3rem" />
+            </div>
+            <div class="d-flex flex-column gap-3 pt-1">
+              <div v-for="b in 6" :key="b" class="d-flex align-items-center gap-2">
+                <Skeleton width="4rem" height="0.75rem" border-radius="0.3rem" class="flex-shrink-0" />
+                <Skeleton :width="`${92 - b * 9}%`" height="1.25rem" border-radius="0.35rem" />
+              </div>
+            </div>
+          </div>
+
+          <div class="report-skeleton-card rounded-3 border bg-white p-3 d-flex flex-column gap-2">
+            <Skeleton width="9rem" height="1rem" border-radius="0.35rem" />
+            <Skeleton width="100%" height="2.6rem" border-radius="0.5rem" />
+            <Skeleton width="100%" height="2.6rem" border-radius="0.5rem" />
+          </div>
+        </div>
+      </div>
+    </template>
+
+    <template v-else>
+      <ReportKpiCards :kpis="report.kpis" />
+
+      <ReportToolbar
+        v-model:period="period"
+        :range-label="report.rangeLabel"
+        :can-prev="canPrev"
+        :can-next="canNext"
+        :interpreter-options="interpreterOptions"
+        :selected-ids="selectedIds"
+        :legend="report.legend"
+        @update:selected-ids="setSelectedIds"
+        @shift-range="shiftRange"
+        @export="exportCsv"
+        @balance="balanceSchedule"
+      />
+
+      <Message v-if="feedbackMessage" severity="success" closable @close="feedbackMessage = ''">
+        {{ feedbackMessage }}
+      </Message>
+
+      <div class="report-main-grid">
+        <div class="min-w-0">
+          <ReportHoursTable :table="report.table" @manage-person="openDrawer" />
+        </div>
+
+        <div class="report-side-col d-grid gap-3 align-content-start min-w-0">
+          <Card class="border shadow-none rounded-3" :pt="{ body: { class: 'p-3' } }">
+            <template #content>
+              <h3 class="fs-6 fw-semibold text-body-emphasis mb-1">{{ report.barChart.title }}</h3>
+              <p class="text-body-secondary mb-2" style="font-size: 0.72rem">{{ report.barChart.subtitle }}</p>
+              <ReportChart :build-option="barOption" :aria-label="report.barChart.ariaLabel" height="20.5rem" />
+            </template>
+          </Card>
+
+          <ReportInsightPanel :insight="report.insight" />
+        </div>
+      </div>
+
+      <InterpreterActionsDrawer
+        v-model:visible="drawerVisible"
+        :summary="activePersonSummary"
+        :day-label="report.rangeLabel"
+        :queues="activePersonQueues"
+        @reassign="reassignQueue"
+        @quick-action="handleQuickAction"
+      />
+    </template>
   </section>
 </template>
 
@@ -101,6 +173,29 @@ const barOption = computed(() => {
 
 .report-side-col {
   grid-template-columns: minmax(0, 1fr);
+}
+
+.report-skeleton-kpis {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+}
+
+.report-skeleton-card {
+  border-color: var(--cz-border, #e2e8f0) !important;
+  background: var(--cz-bg, #ffffff) !important;
+}
+
+@container (min-width: 560px) {
+  .report-skeleton-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container (min-width: 980px) {
+  .report-skeleton-kpis {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }
 
 @container (min-width: 1020px) {

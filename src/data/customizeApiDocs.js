@@ -41,6 +41,7 @@ export const customizeApiDocs = {
       showKpi: { type: 'boolean' },
       showRoleSwitch: { type: 'boolean' },
       initialSidebarOpen: { type: 'boolean' },
+      loading: { type: 'boolean', defaultLabel: 'false' },
     },
     usageWithProps: `<script setup>
 import InterpreterSchedule from './interpreter-schedule/InterpreterSchedule.vue'
@@ -325,6 +326,7 @@ function handleNavigate(navId) {
     modeNote: 'ส่งรายการประชุมเข้าผ่าน :initial-sessions และรับข้อมูลแบบประเมินที่ผู้ใช้ส่งผ่าน event @submit',
     props: {
       initialSessions: { type: 'EvaluationSession[]', defaultLabel: 'initialEvaluationSessions' },
+      loading: { type: 'boolean', defaultLabel: 'false' },
     },
     emits: {
       submit: {
@@ -384,6 +386,7 @@ async function onSubmit(payload) {
     modeNote: 'กำหนดแท็บเริ่มต้นผ่าน prop :initial-tab — ข้อมูลล่าม OT/Flex และวันลาจัดการใน useInterpreterManagement.js',
     props: {
       initialTab: { type: "'directory' | 'ot-flex' | 'leave'" },
+      loading: { type: 'boolean', defaultLabel: 'false' },
     },
     usageWithProps: `<script setup>
 import InterpreterManagement from './interpreter-management/InterpreterManagement.vue'
@@ -404,6 +407,7 @@ import InterpreterManagement from './interpreter-management/InterpreterManagemen
     modeNote: 'กำหนดช่วงรายงานเริ่มต้นผ่าน prop :initial-period — ตัวเลขชั่วโมงดิบและเกณฑ์ภาระงานอยู่ใน reportSeedData.js',
     props: {
       initialPeriod: { type: "'daily' | 'weekly' | 'monthly' | 'all'" },
+      loading: { type: 'boolean', defaultLabel: 'false' },
     },
     usageWithProps: `<script setup>
 import InterpreterReport from './interpreter-report/InterpreterReport.vue'
@@ -439,6 +443,7 @@ import InterpreterReport from './interpreter-report/InterpreterReport.vue'
     props: {
       months: { type: 'FeedbackMonth[]', defaultLabel: 'feedbackMonths' },
       initialMonthIndex: { type: 'number', defaultLabel: 'defaultFeedbackMonthIndex' },
+      loading: { type: 'boolean', defaultLabel: 'false' },
     },
     usageWithProps: `<script setup>
 import InterpreterFeedback from './interpreter-feedback/InterpreterFeedback.vue'

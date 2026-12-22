@@ -2,6 +2,7 @@
 import { computed, ref, watch } from 'vue'
 import Badge from 'primevue/badge'
 import Button from 'primevue/button'
+import Skeleton from 'primevue/skeleton'
 import AppointmentCalendar from '../appointment-calendar/AppointmentCalendar.vue'
 import MiniCalendar from '../mini-calendar/MiniCalendar.vue'
 import ScheduleFilterPanel from '../schedule-filter-panel/ScheduleFilterPanel.vue'
@@ -23,6 +24,8 @@ const props = defineProps({
   showRoleSwitch: { type: Boolean, default: true },
   /** เปิดแถบปฏิทินและตัวกรองด้านซ้ายตั้งแต่เริ่มต้น */
   initialSidebarOpen: { type: Boolean, default: true },
+  /** แสดงโครงร่าง Skeleton ระหว่างรอโหลดข้อมูลตารางนัดหมายจาก API */
+  loading: { type: Boolean, default: false },
 })
 
 const now = new Date()
@@ -69,89 +72,169 @@ function toggleSidebar() {
 </script>
 
 <template>
-  <section class="interpreter-schedule-page d-grid gap-3 w-100" :aria-label="t('pageAria')">
-    <div v-if="showKpiRow" class="schedule-page-kpi">
-      <ScheduleKpiCards :period="kpiPeriod" :show-period-switch="false" />
-    </div>
-
-    <div
-      class="schedule-page-body"
-      :class="{
-        'is-sidebar-collapsed': !sidebarOpen && !isBalancePreview,
-        'is-balance-preview': isBalancePreview,
-      }"
-    >
-      <div v-show="!sidebarOpen && !isBalancePreview" class="schedule-sidebar-rail">
-        <Button
-          type="button"
-          text
-          size="small"
-          class="schedule-rail-expand-btn"
-          :aria-label="t('showSidebar')"
-          :aria-expanded="sidebarOpen"
-          :title="t('showSidebar')"
-          @click="toggleSidebar"
-        >
-          <span class="position-relative d-inline-flex align-items-center justify-content-center">
-            <i class="bi bi-layout-sidebar" aria-hidden="true"></i>
-            <Badge v-if="activeFilterCount" :value="activeFilterCount" class="schedule-rail-badge" />
-          </span>
-          <span class="schedule-rail-label">{{ t('sidebarLabel') }}</span>
-        </Button>
+  <section class="interpreter-schedule-page d-grid gap-3 w-100" :aria-label="t('pageAria')" :aria-busy="loading">
+    <template v-if="loading">
+      <div v-if="showKpiRow" class="schedule-skeleton-kpis">
+        <div v-for="n in 4" :key="n" class="skeleton-card rounded-3 border bg-white p-3 d-flex flex-column gap-2">
+          <div class="d-flex align-items-center justify-content-between gap-2">
+            <Skeleton width="6.5rem" height="0.85rem" border-radius="0.35rem" />
+            <Skeleton width="2rem" height="2rem" border-radius="0.5rem" />
+          </div>
+          <Skeleton width="5.5rem" height="1.65rem" border-radius="0.4rem" />
+          <Skeleton width="78%" height="0.72rem" border-radius="0.3rem" />
+        </div>
       </div>
 
-      <aside v-show="sidebarOpen && !isBalancePreview" class="schedule-page-sidebar" :aria-label="t('sidebarAria')">
-        <div class="schedule-sidebar-header d-flex align-items-center justify-content-between gap-2 px-2 py-1">
-          <span class="schedule-sidebar-title d-inline-flex align-items-center gap-1">
-            <i class="bi bi-sliders2" aria-hidden="true"></i>
-            <span>{{ t('sidebarLabel') }}</span>
-            <Badge v-if="activeFilterCount" :value="activeFilterCount" severity="contrast" class="schedule-header-badge" />
-          </span>
+      <div class="schedule-page-body" :class="{ 'is-sidebar-collapsed': !sidebarOpen }">
+        <div v-show="!sidebarOpen" class="schedule-sidebar-rail">
+          <Skeleton width="1.75rem" height="5rem" border-radius="0.5rem" />
+        </div>
+
+        <aside v-show="sidebarOpen" class="schedule-page-sidebar">
+          <div class="skeleton-card rounded-3 border bg-white p-3 d-flex flex-column gap-3">
+            <div class="d-flex align-items-center justify-content-between">
+              <Skeleton width="6.5rem" height="0.95rem" border-radius="0.35rem" />
+              <div class="d-flex gap-1">
+                <Skeleton width="1.5rem" height="1.5rem" border-radius="0.35rem" />
+                <Skeleton width="1.5rem" height="1.5rem" border-radius="0.35rem" />
+              </div>
+            </div>
+            <div class="schedule-mini-skeleton-grid">
+              <Skeleton v-for="d in 28" :key="d" width="100%" height="1.5rem" border-radius="0.35rem" />
+            </div>
+          </div>
+
+          <div class="skeleton-card rounded-3 border bg-white p-3 d-flex flex-column gap-3">
+            <Skeleton width="100%" height="2.1rem" border-radius="0.45rem" />
+            <div class="d-flex flex-wrap gap-2">
+              <Skeleton v-for="s in 4" :key="s" width="4.4rem" height="1.5rem" border-radius="999px" />
+            </div>
+            <div class="d-flex flex-column gap-2">
+              <div v-for="p in 5" :key="p" class="d-flex align-items-center gap-2">
+                <Skeleton shape="circle" size="1.75rem" class="flex-shrink-0" />
+                <Skeleton width="68%" height="0.82rem" border-radius="0.35rem" />
+              </div>
+            </div>
+          </div>
+        </aside>
+
+        <div class="schedule-page-main">
+          <div class="skeleton-card rounded-3 border bg-white overflow-hidden w-100">
+            <div class="p-3 border-bottom d-flex align-items-center justify-content-between flex-wrap gap-2">
+              <div class="d-flex align-items-center gap-2">
+                <Skeleton width="7rem" height="2rem" border-radius="0.45rem" />
+                <Skeleton width="9.5rem" height="1.15rem" border-radius="0.35rem" />
+              </div>
+              <div class="d-flex align-items-center gap-2">
+                <Skeleton width="6.5rem" height="2rem" border-radius="0.45rem" />
+                <Skeleton width="5.5rem" height="2rem" border-radius="0.45rem" />
+                <Skeleton width="6.5rem" height="2rem" border-radius="0.45rem" />
+              </div>
+            </div>
+            <div class="px-3 py-2 border-bottom d-flex align-items-center justify-content-between flex-wrap gap-2">
+              <Skeleton width="13rem" height="1.9rem" border-radius="0.45rem" />
+              <Skeleton width="7.5rem" height="1.9rem" border-radius="0.45rem" />
+            </div>
+            <div class="p-3 d-flex flex-column gap-3">
+              <div class="schedule-cols-skeleton">
+                <div v-for="c in 6" :key="c" class="d-flex align-items-center gap-2">
+                  <Skeleton shape="circle" size="1.75rem" class="flex-shrink-0" />
+                  <Skeleton width="65%" height="0.8rem" border-radius="0.3rem" />
+                </div>
+              </div>
+              <div v-for="row in 6" :key="row" class="schedule-cols-skeleton">
+                <Skeleton v-for="col in 6" :key="col" width="100%" :height="(row + col) % 3 === 0 ? '3.4rem' : '2.2rem'" border-radius="0.45rem" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </template>
+
+    <template v-else>
+      <div v-if="showKpiRow" class="schedule-page-kpi">
+        <ScheduleKpiCards :period="kpiPeriod" :show-period-switch="false" />
+      </div>
+
+      <div
+        class="schedule-page-body"
+        :class="{
+          'is-sidebar-collapsed': !sidebarOpen && !isBalancePreview,
+          'is-balance-preview': isBalancePreview,
+        }"
+      >
+        <div v-show="!sidebarOpen && !isBalancePreview" class="schedule-sidebar-rail">
           <Button
             type="button"
             text
-            rounded
             size="small"
-            class="schedule-sidebar-toggle"
-            :aria-label="t('hideSidebarAria')"
+            class="schedule-rail-expand-btn"
+            :aria-label="t('showSidebar')"
             :aria-expanded="sidebarOpen"
-            :title="t('hideSidebarTitle')"
+            :title="t('showSidebar')"
             @click="toggleSidebar"
           >
-            <template #icon><i class="bi bi-layout-sidebar-inset" aria-hidden="true"></i></template>
+            <span class="position-relative d-inline-flex align-items-center justify-content-center">
+              <i class="bi bi-layout-sidebar" aria-hidden="true"></i>
+              <Badge v-if="activeFilterCount" :value="activeFilterCount" class="schedule-rail-badge" />
+            </span>
+            <span class="schedule-rail-label">{{ t('sidebarLabel') }}</span>
           </Button>
         </div>
 
-        <div class="schedule-sidebar-mini">
-          <MiniCalendar
-            v-model="selectedDate"
-            :mode="viewMode === 'month' || viewMode === 'overview' ? 'month' : 'date'"
-            :show-mode-switch="false"
-            :show-footer="false"
-          />
-        </div>
-        <div class="schedule-sidebar-filter">
-          <ScheduleFilterPanel
-            :role="roleMode"
-            :show-role-switch="false"
-            @change="handleFilterChange"
-          />
-        </div>
-      </aside>
+        <aside v-show="sidebarOpen && !isBalancePreview" class="schedule-page-sidebar" :aria-label="t('sidebarAria')">
+          <div class="schedule-sidebar-header d-flex align-items-center justify-content-between gap-2 px-2 py-1">
+            <span class="schedule-sidebar-title d-inline-flex align-items-center gap-1">
+              <i class="bi bi-sliders2" aria-hidden="true"></i>
+              <span>{{ t('sidebarLabel') }}</span>
+              <Badge v-if="activeFilterCount" :value="activeFilterCount" severity="contrast" class="schedule-header-badge" />
+            </span>
+            <Button
+              type="button"
+              text
+              rounded
+              size="small"
+              class="schedule-sidebar-toggle"
+              :aria-label="t('hideSidebarAria')"
+              :aria-expanded="sidebarOpen"
+              :title="t('hideSidebarTitle')"
+              @click="toggleSidebar"
+            >
+              <template #icon><i class="bi bi-layout-sidebar-inset" aria-hidden="true"></i></template>
+            </Button>
+          </div>
 
-      <div class="schedule-page-main">
-        <AppointmentCalendar
-          v-model:date="selectedDate"
-          :initial-role="initialRole"
-          :initial-view="initialView"
-          :show-role-switch="showRoleSwitch"
-          :filters="activeFilters"
-          @update:role="roleMode = $event"
-          @update:view="viewMode = $event"
-          @update:balance-preview="isBalancePreview = $event"
-        />
+          <div class="schedule-sidebar-mini">
+            <MiniCalendar
+              v-model="selectedDate"
+              :mode="viewMode === 'month' || viewMode === 'overview' ? 'month' : 'date'"
+              :show-mode-switch="false"
+              :show-footer="false"
+            />
+          </div>
+          <div class="schedule-sidebar-filter">
+            <ScheduleFilterPanel
+              :role="roleMode"
+              :show-role-switch="false"
+              @change="handleFilterChange"
+            />
+          </div>
+        </aside>
+
+        <div class="schedule-page-main">
+          <AppointmentCalendar
+            v-model:date="selectedDate"
+            :initial-role="initialRole"
+            :initial-view="initialView"
+            :show-role-switch="showRoleSwitch"
+            :filters="activeFilters"
+            @update:role="roleMode = $event"
+            @update:view="viewMode = $event"
+            @update:balance-preview="isBalancePreview = $event"
+          />
+        </div>
       </div>
-    </div>
+    </template>
   </section>
 </template>
 
@@ -161,6 +244,42 @@ function toggleSidebar() {
   min-width: 0;
   container-type: inline-size;
   container-name: schedule-page;
+}
+
+.schedule-skeleton-kpis {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+}
+
+@container schedule-page (min-width: 560px) {
+  .schedule-skeleton-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container schedule-page (min-width: 980px) {
+  .schedule-skeleton-kpis {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.schedule-mini-skeleton-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.3rem;
+}
+
+.schedule-cols-skeleton {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.65rem;
+  align-items: start;
+}
+
+.skeleton-card {
+  border-color: var(--cz-border, #e2e8f0) !important;
+  background: var(--cz-bg, #ffffff) !important;
 }
 
 .schedule-page-body {
