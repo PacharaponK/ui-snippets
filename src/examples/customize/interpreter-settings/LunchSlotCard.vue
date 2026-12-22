@@ -28,56 +28,57 @@ function savedRangeText(savedId) {
 </script>
 
 <template>
-  <section class="settings-card bg-white border rounded-3 overflow-hidden" :aria-label="t('heading')">
-    <div class="p-3 p-sm-4">
-      <div class="d-flex align-items-start align-items-sm-center justify-content-between flex-wrap gap-2 mb-3">
+  <section class="settings-card lunch-slot-card bg-white border rounded-3 overflow-hidden" :aria-label="t('heading')">
+    <div class="lunch-card-body">
+      <div class="d-flex align-items-start justify-content-between flex-wrap gap-2 mb-3">
         <div class="min-w-0">
           <h3 class="settings-card-title fw-bold mb-1">{{ t('heading') }}</h3>
           <p class="settings-card-sub mb-0">{{ t('subtitle') }}</p>
         </div>
         <Tag
           :value="t('activeBadge', { range: savedRangeText(savedId) })"
-          class="status-pill"
+          class="status-pill flex-shrink-0"
           data-tone="primary"
         />
       </div>
 
-      <div class="row row-cols-1 row-cols-md-3 g-3" role="radiogroup" :aria-label="t('heading')">
-        <div v-for="opt in slots" :key="opt.id" class="col">
-          <button
-            type="button"
-            role="radio"
-            :aria-checked="selectedId === opt.id"
-            class="lunch-option-card w-100 h-100 text-start rounded-3 p-3 d-flex flex-column justify-content-between gap-3"
-            :class="{ 'is-selected': selectedId === opt.id }"
-            @click="emit('select', opt.id)"
-          >
-            <div class="d-flex align-items-center justify-content-between gap-2 w-100">
-              <span class="lunch-radio" :class="{ 'is-checked': selectedId === opt.id }" aria-hidden="true">
-                <span v-if="selectedId === opt.id" class="lunch-radio-dot"></span>
-              </span>
-              <span
-                class="lunch-round-pill rounded-pill fw-semibold px-2 py-1"
-                :class="selectedId === opt.id ? 'is-active' : ''"
-              >
-                {{ savedId === opt.id ? t('roundActive', { n: opt.round }) : t('roundLabel', { n: opt.round }) }}
-              </span>
-            </div>
+      <div class="lunch-options-grid" role="radiogroup" :aria-label="t('heading')">
+        <button
+          v-for="opt in slots"
+          :key="opt.id"
+          type="button"
+          role="radio"
+          :aria-checked="selectedId === opt.id"
+          class="lunch-option-card w-100 h-100 text-start rounded-3 p-3 d-flex flex-column justify-content-between gap-3"
+          :class="{ 'is-selected': selectedId === opt.id }"
+          @click="emit('select', opt.id)"
+        >
+          <div class="d-flex align-items-center justify-content-between gap-2 w-100">
+            <span class="lunch-radio" :class="{ 'is-checked': selectedId === opt.id }" aria-hidden="true">
+              <span v-if="selectedId === opt.id" class="lunch-radio-dot"></span>
+            </span>
+            <span
+              class="lunch-round-pill rounded-pill fw-semibold px-2 py-1 text-nowrap"
+              :class="selectedId === opt.id ? 'is-active' : ''"
+            >
+              {{ savedId === opt.id ? t('roundActive', { n: opt.round }) : t('roundLabel', { n: opt.round }) }}
+            </span>
+          </div>
 
-            <div>
-              <div class="lunch-time fw-bold">{{ formatLunchRange(opt) }}</div>
-              <div class="lunch-duration mt-1">{{ t('durationLabel', { mins: opt.minutes }) }}</div>
-            </div>
-          </button>
-        </div>
+          <div class="min-w-0">
+            <div class="lunch-time fw-bold text-nowrap">{{ formatLunchRange(opt) }}</div>
+            <div class="lunch-duration mt-1">{{ t('durationLabel', { mins: opt.minutes }) }}</div>
+          </div>
+        </button>
       </div>
     </div>
 
-    <div class="settings-card-footer border-top px-3 px-sm-4 py-3 d-flex align-items-center justify-content-between flex-wrap gap-2">
-      <span class="settings-footer-note">{{ t('footerNote') }}</span>
+    <div class="settings-card-footer lunch-card-footer border-top d-flex align-items-center justify-content-between flex-wrap gap-2">
+      <span class="settings-footer-note lunch-footer-note min-w-0">{{ t('footerNote') }}</span>
       <Button
         type="button"
         size="small"
+        class="lunch-save-btn flex-shrink-0 ms-auto"
         :label="t('saveBtn')"
         :disabled="!dirty && selectedId === savedId"
         :loading="saving"
@@ -93,6 +94,51 @@ function savedRangeText(savedId) {
 .settings-card {
   border-color: var(--cz-border, #e2e8f0) !important;
   background: var(--cz-bg, #ffffff);
+}
+
+.lunch-slot-card {
+  container-type: inline-size;
+  container-name: lunch-card;
+}
+
+.lunch-card-body {
+  padding: 1rem;
+}
+
+.lunch-card-footer {
+  padding: 0.85rem 1rem;
+}
+
+.lunch-footer-note {
+  flex: 1 1 14rem;
+}
+
+.lunch-options-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+}
+
+@container lunch-card (min-width: 480px) {
+  .lunch-card-body {
+    padding: 1.25rem 1.5rem;
+  }
+
+  .lunch-card-footer {
+    padding: 0.9rem 1.5rem;
+  }
+}
+
+@container lunch-card (min-width: 540px) {
+  .lunch-options-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@container lunch-card (max-width: 440px) {
+  .lunch-save-btn {
+    width: 100%;
+  }
 }
 
 .settings-card-title {

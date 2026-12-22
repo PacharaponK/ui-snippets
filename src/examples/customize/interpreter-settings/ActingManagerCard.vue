@@ -53,11 +53,11 @@ const selectedStaffOption = computed(() =>
 </script>
 
 <template>
-  <section class="settings-card bg-white border rounded-3 overflow-hidden" :aria-label="t('heading')">
-    <div class="p-3 p-sm-4 d-flex flex-column gap-3">
+  <section class="settings-card acting-card bg-white border rounded-3 overflow-hidden" :aria-label="t('heading')">
+    <div class="acting-card-body d-flex flex-column gap-3">
       <!-- หัวข้อการ์ด -->
-      <div class="d-flex align-items-start align-items-sm-center justify-content-between flex-wrap flex-lg-nowrap gap-2">
-        <div class="min-w-0">
+      <div class="d-flex align-items-start justify-content-between flex-wrap gap-2">
+        <div class="acting-header-copy min-w-0">
           <h3 class="settings-card-title fw-bold mb-1">{{ t('heading') }}</h3>
           <p class="settings-card-sub mb-0">{{ t('subtitle') }}</p>
         </div>
@@ -71,9 +71,9 @@ const selectedStaffOption = computed(() =>
       <!-- แถบสถานะผู้จัดการชั่วคราวที่กำลังมีผล -->
       <div
         v-if="activeDelegation && activeStaff"
-        class="active-delegation-banner rounded-3 px-3 py-3 d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between gap-3"
+        class="active-delegation-banner rounded-3 p-3"
       >
-        <div class="d-flex align-items-center gap-3 min-w-0">
+        <div class="d-flex align-items-start gap-3 min-w-0">
           <Avatar
             :label="activeStaff.initials"
             shape="circle"
@@ -116,8 +116,8 @@ const selectedStaffOption = computed(() =>
       </div>
 
       <!-- ฟอร์มกำหนดผู้จัดการชั่วคราว -->
-      <div class="row g-3">
-        <div class="col-12 col-md-6">
+      <div class="acting-form-grid">
+        <div class="acting-field-half min-w-0">
           <label class="form-label settings-field-label" for="acting-staff-select">{{ t('interpreterLabel') }} *</label>
           <Select
             v-model="staffId"
@@ -169,7 +169,7 @@ const selectedStaffOption = computed(() =>
           </Select>
         </div>
 
-        <div class="col-12 col-md-6">
+        <div class="acting-field-half min-w-0">
           <label class="form-label settings-field-label" for="acting-note-input">{{ t('noteLabel') }}</label>
           <InputText
             id="acting-note-input"
@@ -179,7 +179,7 @@ const selectedStaffOption = computed(() =>
           />
         </div>
 
-        <div class="col-12 col-sm-6 col-md-5">
+        <div class="acting-field-date min-w-0">
           <label class="form-label settings-field-label" for="acting-start-date">{{ t('startDateLabel') }} *</label>
           <DatePicker
             v-model="startDate"
@@ -193,7 +193,7 @@ const selectedStaffOption = computed(() =>
           />
         </div>
 
-        <div class="col-12 col-sm-6 col-md-5">
+        <div class="acting-field-date min-w-0">
           <label class="form-label settings-field-label" for="acting-end-date">{{ t('endDateLabel') }} *</label>
           <DatePicker
             v-model="endDate"
@@ -208,10 +208,10 @@ const selectedStaffOption = computed(() =>
           />
         </div>
 
-        <div class="col-12 col-md-2">
+        <div class="acting-field-duration min-w-0">
           <span class="form-label settings-field-label d-block">{{ t('durationLabel') }}</span>
           <div
-            class="duration-readout w-100 rounded-2 d-flex align-items-center justify-content-center gap-1 px-2"
+            class="duration-readout w-100 rounded-2 d-flex align-items-center justify-content-center gap-1 px-2 text-nowrap"
             :class="durationDays > 0 ? 'has-value' : 'is-empty'"
             role="status"
             aria-live="polite"
@@ -223,11 +223,11 @@ const selectedStaffOption = computed(() =>
       </div>
     </div>
 
-    <div class="settings-card-footer border-top px-3 px-sm-4 py-3 d-flex align-items-center justify-content-between flex-wrap flex-lg-nowrap gap-2">
-      <span class="settings-footer-note min-w-0">{{ t('footerNote') }}</span>
-      <div class="d-flex align-items-center gap-2 flex-shrink-0">
+    <div class="settings-card-footer acting-card-footer border-top d-flex align-items-center justify-content-between flex-wrap gap-2">
+      <span class="settings-footer-note acting-footer-note min-w-0">{{ t('footerNote') }}</span>
+      <div class="acting-footer-actions d-flex align-items-center gap-2 flex-shrink-0 ms-auto">
         <Button type="button" size="small" :label="t('clearBtn')" class="btn-plain" @click="emit('reset')" />
-        <Button type="button" size="small" :label="t('saveBtn')" :loading="saving" @click="emit('save')">
+        <Button type="button" size="small" :label="t('saveBtn')" class="acting-save-btn" :loading="saving" @click="emit('save')">
           <template #icon><i class="bi bi-check2 me-1" aria-hidden="true"></i></template>
         </Button>
       </div>
@@ -239,6 +239,94 @@ const selectedStaffOption = computed(() =>
 .settings-card {
   border-color: var(--cz-border, #e2e8f0) !important;
   background: var(--cz-bg, #ffffff);
+}
+
+.acting-card {
+  container-type: inline-size;
+  container-name: acting-card;
+}
+
+.acting-card-body {
+  padding: 1rem;
+}
+
+.acting-header-copy,
+.acting-footer-note {
+  flex: 1 1 15rem;
+}
+
+.acting-card-footer {
+  padding: 0.85rem 1rem;
+}
+
+.active-delegation-banner {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.75rem;
+  border: 1px solid #c7d2fe;
+  background: #f5f7ff;
+}
+
+.acting-form-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.85rem;
+}
+
+.revoke-btn.p-button {
+  min-height: 2.125rem;
+  padding-inline: 0.85rem;
+  width: 100%;
+  box-shadow: 0 1px 2px rgb(15 23 42 / 0.04);
+}
+
+@container acting-card (min-width: 480px) {
+  .acting-card-body {
+    padding: 1.25rem 1.5rem;
+  }
+
+  .acting-card-footer {
+    padding: 0.9rem 1.5rem;
+  }
+}
+
+@container acting-card (min-width: 540px) {
+  .active-delegation-banner {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .revoke-btn.p-button {
+    width: auto;
+  }
+
+  .acting-form-grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+
+  .acting-field-half {
+    grid-column: span 6;
+  }
+
+  .acting-field-date {
+    grid-column: span 5;
+  }
+
+  .acting-field-duration {
+    grid-column: span 2;
+  }
+}
+
+@container acting-card (max-width: 460px) {
+  .acting-footer-actions {
+    width: 100%;
+  }
+
+  .acting-save-btn {
+    flex: 1 1 auto;
+  }
 }
 
 .settings-card-title {
@@ -264,11 +352,6 @@ const selectedStaffOption = computed(() =>
   border-top-color: var(--cz-border, #e2e8f0) !important;
 }
 
-.active-delegation-banner {
-  border: 1px solid #c7d2fe;
-  background: #f5f7ff;
-}
-
 .active-person-name {
   color: var(--cz-text, #0f172a);
   font-size: 0.85rem;
@@ -283,12 +366,6 @@ const selectedStaffOption = computed(() =>
 .active-person-note {
   color: var(--cz-text-muted, #64748b);
   font-size: 0.72rem;
-}
-
-.revoke-btn.p-button {
-  min-height: 2.125rem;
-  padding-inline: 0.85rem;
-  box-shadow: 0 1px 2px rgb(15 23 42 / 0.04);
 }
 
 .duration-readout {

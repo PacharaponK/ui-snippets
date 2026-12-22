@@ -40,21 +40,21 @@ const localizedHolidays = computed(() =>
 </script>
 
 <template>
-  <section class="settings-card bg-white border rounded-3 p-3 p-sm-4" :aria-label="t('heading')">
-    <div class="d-flex align-items-start align-items-sm-center justify-content-between flex-wrap gap-2 mb-3">
+  <section class="settings-card holidays-card bg-white border rounded-3" :aria-label="t('heading')">
+    <div class="d-flex align-items-start justify-content-between flex-wrap gap-2 mb-3">
       <div class="min-w-0">
         <h3 class="settings-card-title fw-bold mb-1">{{ t('heading') }}</h3>
         <p class="settings-card-sub mb-0">{{ t('subtitle') }}</p>
       </div>
       <Tag
         :value="t('countBadge', { year: yearLabel, count: holidays.length })"
-        class="status-pill"
+        class="status-pill flex-shrink-0"
         data-tone="holiday"
       />
     </div>
 
-    <!-- ฟอร์มเพิ่มวันหยุดพิเศษแบบแถวเดียว -->
-    <form class="holiday-add-form d-flex flex-column flex-md-row align-items-stretch align-items-md-center gap-2 mb-3" @submit.prevent="emit('add')">
+    <!-- ฟอร์มเพิ่มวันหยุดพิเศษ (แถวเดียวบนจอกว้าง / ซ้อนแนวตั้งบนจอแคบ) -->
+    <form class="holiday-add-form mb-3" @submit.prevent="emit('add')">
       <DatePicker
         v-model="newDate"
         date-format="dd/mm/yy"
@@ -62,48 +62,50 @@ const localizedHolidays = computed(() =>
         icon-display="input"
         :panel-class="overlayThemeClass()"
         :placeholder="t('datePlaceholder')"
-        class="holiday-date-picker flex-shrink-0"
+        class="holiday-date-picker w-100"
         :aria-label="t('dateAria')"
       />
       <InputText
         v-model="newName"
         :placeholder="t('namePlaceholder')"
-        class="flex-fill min-w-0"
+        class="w-100 min-w-0"
         :aria-label="t('nameAria')"
       />
-      <Button type="submit" size="small" :label="t('addBtn')" :loading="adding" class="holiday-add-btn flex-shrink-0">
+      <Button type="submit" size="small" :label="t('addBtn')" :loading="adding" class="holiday-add-btn">
         <template #icon><i class="bi bi-plus-lg me-1" aria-hidden="true"></i></template>
       </Button>
     </form>
 
-    <!-- รายการวันหยุดพิเศษแบบ 2 คอลัมน์ -->
-    <div v-if="localizedHolidays.length" class="row row-cols-1 row-cols-md-2 g-2">
-      <div v-for="item in localizedHolidays" :key="item.id" class="col">
-        <div class="holiday-item d-flex align-items-center justify-content-between gap-2 rounded-3 px-3 py-2">
-          <div class="d-flex align-items-center gap-2 gap-sm-3 min-w-0">
-            <div class="holiday-date-box d-flex flex-column align-items-center justify-content-center rounded-2 flex-shrink-0">
-              <span class="holiday-day fw-bold lh-1">{{ item.badge.day }}</span>
-              <span class="holiday-month fw-semibold lh-1 mt-1">{{ item.badge.month }}</span>
-            </div>
-            <div class="min-w-0">
-              <div class="holiday-name fw-semibold text-truncate">{{ item.displayName }}</div>
-              <div class="holiday-full-date text-truncate">{{ item.badge.fullDate }}</div>
-            </div>
+    <!-- รายการวันหยุดพิเศษ (2 คอลัมน์บนจอกว้าง / 1 คอลัมน์บนจอแคบ) -->
+    <div v-if="localizedHolidays.length" class="holiday-list-grid">
+      <div
+        v-for="item in localizedHolidays"
+        :key="item.id"
+        class="holiday-item d-flex align-items-center justify-content-between gap-2 rounded-3 px-3 py-2 min-w-0"
+      >
+        <div class="d-flex align-items-center gap-2 gap-sm-3 min-w-0">
+          <div class="holiday-date-box d-flex flex-column align-items-center justify-content-center rounded-2 flex-shrink-0">
+            <span class="holiday-day fw-bold lh-1">{{ item.badge.day }}</span>
+            <span class="holiday-month fw-semibold lh-1 mt-1">{{ item.badge.month }}</span>
           </div>
-
-          <Button
-            type="button"
-            text
-            size="small"
-            class="holiday-del-btn flex-shrink-0"
-            :aria-label="t('deleteAria', { name: item.displayName })"
-            :loading="removingId === item.id"
-            :disabled="Boolean(removingId) && removingId !== item.id"
-            @click="emit('remove', item.id)"
-          >
-            <template #icon><i class="bi bi-trash3" aria-hidden="true"></i></template>
-          </Button>
+          <div class="min-w-0">
+            <div class="holiday-name fw-semibold text-truncate">{{ item.displayName }}</div>
+            <div class="holiday-full-date text-truncate">{{ item.badge.fullDate }}</div>
+          </div>
         </div>
+
+        <Button
+          type="button"
+          text
+          size="small"
+          class="holiday-del-btn flex-shrink-0"
+          :aria-label="t('deleteAria', { name: item.displayName })"
+          :loading="removingId === item.id"
+          :disabled="Boolean(removingId) && removingId !== item.id"
+          @click="emit('remove', item.id)"
+        >
+          <template #icon><i class="bi bi-trash3" aria-hidden="true"></i></template>
+        </Button>
       </div>
     </div>
 
@@ -119,6 +121,12 @@ const localizedHolidays = computed(() =>
   background: var(--cz-bg, #ffffff);
 }
 
+.holidays-card {
+  container-type: inline-size;
+  container-name: holidays-card;
+  padding: 1rem;
+}
+
 .settings-card-title {
   color: var(--cz-text, #0f172a);
   font-size: 0.95rem;
@@ -129,20 +137,46 @@ const localizedHolidays = computed(() =>
   font-size: 0.76rem;
 }
 
-.holiday-date-picker {
-  width: 100%;
+.holiday-add-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.5rem;
 }
 
-@media (min-width: 768px) {
-  .holiday-date-picker {
-    width: 11rem;
-  }
+.holiday-list-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.5rem;
 }
 
 .holiday-add-btn.p-button {
   min-height: 2.375rem;
   padding-inline: 1rem;
   white-space: nowrap;
+  width: 100%;
+}
+
+@container holidays-card (min-width: 480px) {
+  .holidays-card {
+    padding: 1.25rem 1.5rem;
+  }
+}
+
+@container holidays-card (min-width: 540px) {
+  .holiday-list-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container holidays-card (min-width: 560px) {
+  .holiday-add-form {
+    grid-template-columns: 10.5rem minmax(0, 1fr) auto;
+    align-items: center;
+  }
+
+  .holiday-add-btn.p-button {
+    width: auto;
+  }
 }
 
 .holiday-item {

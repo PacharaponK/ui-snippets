@@ -49,107 +49,111 @@ function handleFileChange(event) {
 
 <template>
   <section class="settings-card profile-card bg-white border rounded-3 overflow-hidden d-flex flex-column justify-content-between h-100" :aria-label="t('heading')">
-    <div class="p-3 p-sm-4 d-flex flex-column gap-3">
+    <div class="profile-card-body d-flex flex-column gap-3">
       <!-- หัวข้อการ์ด -->
-      <div class="d-flex align-items-start justify-content-between gap-2 pb-3 border-bottom">
+      <div class="d-flex align-items-start justify-content-between flex-wrap gap-2 pb-3 border-bottom">
         <div class="min-w-0">
           <h3 class="settings-card-title fw-bold mb-1">{{ t('heading') }}</h3>
           <p class="settings-card-sub mb-0">{{ t('subtitle') }}</p>
         </div>
-        <Tag :value="t('primaryRoleBadge')" class="status-pill" data-tone="primary" data-dot="false" />
+        <Tag :value="t('primaryRoleBadge')" class="status-pill flex-shrink-0" data-tone="primary" data-dot="false" />
       </div>
 
-      <!-- กล่องรูปโปรไฟล์ -->
-      <div class="profile-photo-box rounded-3 p-3 d-flex flex-column align-items-center text-center gap-3">
-        <div class="avatar-preview-wrap position-relative">
-          <div class="avatar-preview-circle rounded-circle d-flex align-items-center justify-content-center fw-bold overflow-hidden">
-            <img v-if="photoUrl" :src="photoUrl" :alt="displayName" class="w-100 h-100 object-fit-cover" />
-            <span v-else>{{ initials }}</span>
+      <div class="profile-content-grid">
+        <!-- กล่องรูปโปรไฟล์ -->
+        <div class="profile-photo-box rounded-3 p-3 d-flex flex-column align-items-center justify-content-center text-center gap-3">
+          <div class="avatar-preview-wrap position-relative">
+            <div class="avatar-preview-circle rounded-circle d-flex align-items-center justify-content-center fw-bold overflow-hidden">
+              <img v-if="photoUrl" :src="photoUrl" :alt="displayName" class="w-100 h-100 object-fit-cover" />
+              <span v-else>{{ initials }}</span>
+            </div>
+            <button
+              type="button"
+              class="avatar-camera-btn rounded-circle d-inline-flex align-items-center justify-content-center"
+              :aria-label="t('uploadBtn')"
+              @click="triggerFileDialog"
+            >
+              <i class="bi bi-camera-fill" aria-hidden="true"></i>
+            </button>
           </div>
-          <button
-            type="button"
-            class="avatar-camera-btn rounded-circle d-inline-flex align-items-center justify-content-center"
-            :aria-label="t('uploadBtn')"
-            @click="triggerFileDialog"
-          >
-            <i class="bi bi-camera-fill" aria-hidden="true"></i>
-          </button>
-        </div>
 
-        <div>
-          <div class="profile-photo-title fw-bold">{{ t('photoHeading') }}</div>
-          <div class="profile-photo-hint mt-1">{{ t('photoHint') }}</div>
-        </div>
+          <div>
+            <div class="profile-photo-title fw-bold">{{ t('photoHeading') }}</div>
+            <div class="profile-photo-hint mt-1">{{ t('photoHint') }}</div>
+          </div>
 
-        <input
-          ref="fileInputRef"
-          type="file"
-          accept="image/png,image/jpeg,image/webp"
-          class="d-none"
-          @change="handleFileChange"
-        />
-
-        <div class="d-flex align-items-center justify-content-center flex-wrap gap-2">
-          <Button type="button" size="small" :label="t('uploadBtn')" class="btn-soft-primary" @click="triggerFileDialog">
-            <template #icon><i class="bi bi-upload me-1" aria-hidden="true"></i></template>
-          </Button>
-          <Button
-            type="button"
-            size="small"
-            :label="t('removePhotoBtn')"
-            class="btn-outline-danger-soft"
-            :disabled="!photoUrl"
-            @click="emit('remove-photo')"
-          >
-            <template #icon><i class="bi bi-trash3 me-1" aria-hidden="true"></i></template>
-          </Button>
-        </div>
-      </div>
-
-      <!-- ฟอร์มชื่อที่จะแสดงผล อีเมล และบทบาท -->
-      <div class="d-flex flex-column gap-3">
-        <div>
-          <label class="form-label settings-field-label" for="profile-display-name">{{ t('displayNameLabel') }} *</label>
-          <InputText
-            id="profile-display-name"
-            v-model="displayName"
-            :placeholder="t('displayNamePlaceholder')"
-            class="w-100"
+          <input
+            ref="fileInputRef"
+            type="file"
+            accept="image/png,image/jpeg,image/webp"
+            class="d-none"
+            @change="handleFileChange"
           />
-          <div class="settings-field-helper mt-1">{{ t('displayNameHelper') }}</div>
-        </div>
 
-        <div>
-          <label class="form-label settings-field-label" for="profile-email">{{ t('emailLabel') }}</label>
-          <div id="profile-email" class="readonly-field rounded-3 d-flex align-items-center gap-2 px-3">
-            <i class="bi bi-lock" aria-hidden="true"></i>
-            <span class="text-truncate">{{ profile.email }}</span>
+          <div class="d-flex align-items-center justify-content-center flex-wrap gap-2">
+            <Button type="button" size="small" :label="t('uploadBtn')" class="btn-soft-primary" @click="triggerFileDialog">
+              <template #icon><i class="bi bi-upload me-1" aria-hidden="true"></i></template>
+            </Button>
+            <Button
+              type="button"
+              size="small"
+              :label="t('removePhotoBtn')"
+              class="btn-outline-danger-soft"
+              :disabled="!photoUrl"
+              @click="emit('remove-photo')"
+            >
+              <template #icon><i class="bi bi-trash3 me-1" aria-hidden="true"></i></template>
+            </Button>
           </div>
         </div>
 
-        <div>
-          <label class="form-label settings-field-label" for="profile-role">{{ t('roleLabel') }}</label>
-          <div id="profile-role" class="readonly-field rounded-3 d-flex align-items-center gap-2 px-3">
-            <i class="bi bi-lock" aria-hidden="true"></i>
-            <span class="text-truncate">{{ roleText }}</span>
+        <!-- ฟอร์มชื่อที่จะแสดงผล อีเมล และบทบาท -->
+        <div class="d-flex flex-column gap-3 min-w-0">
+          <div>
+            <label class="form-label settings-field-label" for="profile-display-name">{{ t('displayNameLabel') }} *</label>
+            <InputText
+              id="profile-display-name"
+              v-model="displayName"
+              :placeholder="t('displayNamePlaceholder')"
+              class="w-100"
+            />
+            <div class="settings-field-helper mt-1">{{ t('displayNameHelper') }}</div>
+          </div>
+
+          <div>
+            <label class="form-label settings-field-label" for="profile-email">{{ t('emailLabel') }}</label>
+            <div id="profile-email" class="readonly-field rounded-3 d-flex align-items-center gap-2 px-3">
+              <i class="bi bi-lock flex-shrink-0" aria-hidden="true"></i>
+              <span class="text-truncate">{{ profile.email }}</span>
+            </div>
+          </div>
+
+          <div>
+            <label class="form-label settings-field-label" for="profile-role">{{ t('roleLabel') }}</label>
+            <div id="profile-role" class="readonly-field rounded-3 d-flex align-items-center gap-2 px-3">
+              <i class="bi bi-lock flex-shrink-0" aria-hidden="true"></i>
+              <span class="text-truncate">{{ roleText }}</span>
+            </div>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- ปุ่มบันทึกและยกเลิกเต็มความกว้าง (สไตล์ Inspector Card) -->
-    <div class="settings-card-footer border-top p-3 p-sm-4 d-flex flex-column gap-2">
-      <Button type="button" :label="t('saveBtn')" class="w-100" :loading="saving" @click="emit('save')">
-        <template #icon><i class="bi bi-check2 me-1" aria-hidden="true"></i></template>
-      </Button>
-      <Button
-        type="button"
-        :label="t('cancelBtn')"
-        class="btn-plain w-100"
-        :disabled="!dirty"
-        @click="emit('cancel')"
-      />
-      <div class="profile-updated-note text-center mt-1">
+    <!-- ปุ่มบันทึกและยกเลิก (สไตล์ Inspector Card บนคอลัมน์แคบ / แถวแนวนอนบนการ์ดเต็มความกว้าง) -->
+    <div class="settings-card-footer profile-card-footer border-top">
+      <div class="profile-footer-actions">
+        <Button type="button" :label="t('saveBtn')" class="profile-save-btn" :loading="saving" @click="emit('save')">
+          <template #icon><i class="bi bi-check2 me-1" aria-hidden="true"></i></template>
+        </Button>
+        <Button
+          type="button"
+          :label="t('cancelBtn')"
+          class="btn-plain profile-cancel-btn"
+          :disabled="!dirty"
+          @click="emit('cancel')"
+        />
+      </div>
+      <div class="profile-updated-note">
         {{ t('updatedPrefix', { time: updatedLabel }) }}
       </div>
     </div>
@@ -160,6 +164,77 @@ function handleFileChange(event) {
 .settings-card {
   border-color: var(--cz-border, #e2e8f0) !important;
   background: var(--cz-bg, #ffffff);
+}
+
+.profile-card {
+  container-type: inline-size;
+  container-name: profile-card;
+}
+
+.profile-card-body {
+  padding: 1rem;
+}
+
+.profile-content-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+
+.profile-card-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1rem;
+}
+
+.profile-footer-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.profile-save-btn,
+.profile-cancel-btn {
+  width: 100%;
+}
+
+@container profile-card (min-width: 480px) {
+  .profile-card-body {
+    padding: 1.25rem 1.5rem;
+  }
+
+  .profile-card-footer {
+    padding: 1rem 1.5rem;
+  }
+}
+
+/* เมื่อการ์ดโปรไฟล์ขยายเต็มหน้าบน Tablet/จอกลาง จัดรูปโปรไฟล์กับฟอร์มอยู่คู่กันอย่างสมดุล */
+@container profile-card (min-width: 580px) {
+  .profile-content-grid {
+    grid-template-columns: 15.5rem minmax(0, 1fr);
+    align-items: stretch;
+  }
+
+  .profile-card-footer {
+    flex-direction: row-reverse;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .profile-footer-actions {
+    flex-direction: row-reverse;
+    align-items: center;
+  }
+
+  .profile-save-btn,
+  .profile-cancel-btn {
+    width: auto;
+  }
+
+  .profile-updated-note {
+    text-align: left;
+  }
 }
 
 .settings-card-title {
@@ -238,6 +313,7 @@ function handleFileChange(event) {
 .profile-updated-note {
   color: var(--cz-text-subtle, #94a3b8);
   font-size: 0.7rem;
+  text-align: center;
 }
 
 :global(.customize-dark .avatar-camera-btn) {

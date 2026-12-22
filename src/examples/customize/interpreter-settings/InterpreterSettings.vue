@@ -119,9 +119,9 @@ const {
       {{ noticeText }}
     </Message>
 
-    <!-- กริด 2 คอลัมน์เต็มหน้าตาม Penpot: ซ้าย 3 การ์ดระบบงาน / ขวา การ์ดโปรไฟล์ -->
-    <div class="row g-3 align-items-stretch">
-      <div class="col-12 col-xl-8 min-w-0 d-flex flex-column gap-3">
+    <!-- กริด 2 คอลัมน์เต็มหน้าตาม Penpot: ซ้าย 3 การ์ดระบบงาน / ขวา การ์ดโปรไฟล์ (รองรับ Container Query ทุกขนาด) -->
+    <div class="settings-layout">
+      <div class="settings-main-col min-w-0 d-flex flex-column gap-3">
         <LunchSlotCard
           :selected-id="selectedLunchSlotId"
           :saved-id="savedLunchSlotId"
@@ -159,7 +159,7 @@ const {
         />
       </div>
 
-      <div class="col-12 col-xl-4 min-w-0">
+      <div class="settings-profile-col min-w-0">
         <ProfileSettingsCard
           v-model:display-name="draftDisplayName"
           v-model:photo-url="draftPhotoUrl"
@@ -179,8 +179,30 @@ const {
 
 <style scoped>
 .interpreter-settings {
+  container-type: inline-size;
+  container-name: settings-page;
   grid-template-columns: minmax(0, 1fr);
   min-width: 0;
+}
+
+.settings-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  align-items: stretch;
+  min-width: 0;
+}
+
+@container settings-page (min-width: 980px) {
+  .settings-layout {
+    grid-template-columns: minmax(0, 1.85fr) minmax(18.5rem, 1fr);
+  }
+}
+
+@container settings-page (min-width: 1320px) {
+  .settings-layout {
+    grid-template-columns: minmax(0, 2.2fr) minmax(21rem, 1fr);
+  }
 }
 
 .interpreter-settings :deep(.p-message),
