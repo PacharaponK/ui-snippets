@@ -3,6 +3,29 @@
 
 export const handoffChangelogSpecs = [
   {
+    id: 'confirm-destructive-actions',
+    date: '2026-12-22',
+    title: 'เพิ่ม Dialog ยืนยันก่อนลบหรือดำเนินการที่อันตรายทุกจุด',
+    baseCommit: 'fccaacc',
+    headCommit: '21e88d2',
+    files: [
+      'shared/ConfirmActionDialog.vue',
+      'shared/locales/th.json',
+      'shared/locales/en.json',
+      'shared/locales/ja.json',
+      'interpreter-settings/InterpreterSettings.vue',
+      'appointment-calendar/AppointmentCalendar.vue',
+      'interpreter-management/DeleteInterpreterDialog.vue',
+    ],
+    highlights: [
+      'สร้าง shared/ConfirmActionDialog.vue (PrimeVue Dialog + Button) ใช้ร่วมกัน รองรับ async loading ระหว่างรอ API, โหมดมืด (.customize-dark) และ 3 ภาษา (TH / EN / JA)',
+      'หน้า Settings: เด้งยืนยันก่อนลบวันหยุดพิเศษ, ยกเลิกผู้จัดการชั่วคราว และลบรูปโปรไฟล์ พร้อมแสดงรายละเอียดเป้าหมายที่จะลบ',
+      'หน้า AppointmentCalendar: เด้งยืนยันก่อนยกเลิกการจอง, ลบช่วงไม่ว่าง, ปฏิเสธคำขอจอง และยกเลิกการย้ายคิวที่ยังไม่ได้บันทึก',
+      'ปรับหัวข้อ DeleteInterpreterDialog.vue ให้มีไอคอนเตือนและปุ่มลบที่เป็นมาตรฐานเดียวกัน',
+    ],
+    webChanges: 'ก็อปไฟล์ใหม่ shared/ConfirmActionDialog.vue และวางทับไฟล์ที่เปลี่ยนด้านบน (หน้า Settings เป็น 14 ไฟล์ ไม่ต้องลง plugin เพิ่ม)',
+  },
+  {
     id: 'utc-thai-time',
     date: '2026-12-22',
     title: 'แปลงวันเวลา UTC (no offset) ↔ เวลาไทย (+07:00)',

@@ -5,6 +5,756 @@ path ในรายการเทียบจาก `src/components/` ขอ�
 
 > สร้างอัตโนมัติจาก `src/data/handoffChangelogSpecs.js` + `git diff` ด้วยคำสั่ง `node scripts/sync-changelog-diffs.mjs`
 
+## 2026-12-22: เพิ่ม Dialog ยืนยันก่อนลบหรือดำเนินการที่อันตรายทุกจุด
+
+Commit: `fccaacc..21e88d2` · รวม `+476 / -23` (7 ไฟล์)
+
+**ไฟล์ที่เปลี่ยน (7 ไฟล์)**
+
+- `shared/ConfirmActionDialog.vue` _(ใหม่)_ (`+164 / -0`)
+- `shared/locales/th.json` (`+36 / -2`)
+- `shared/locales/en.json` (`+36 / -2`)
+- `shared/locales/ja.json` (`+36 / -2`)
+- `interpreter-settings/InterpreterSettings.vue` (`+98 / -5`)
+- `appointment-calendar/AppointmentCalendar.vue` (`+95 / -8`)
+- `interpreter-management/DeleteInterpreterDialog.vue` (`+11 / -4`)
+
+**มีอะไรใหม่**
+
+- สร้าง shared/ConfirmActionDialog.vue (PrimeVue Dialog + Button) ใช้ร่วมกัน รองรับ async loading ระหว่างรอ API, โหมดมืด (.customize-dark) และ 3 ภาษา (TH / EN / JA)
+- หน้า Settings: เด้งยืนยันก่อนลบวันหยุดพิเศษ, ยกเลิกผู้จัดการชั่วคราว และลบรูปโปรไฟล์ พร้อมแสดงรายละเอียดเป้าหมายที่จะลบ
+- หน้า AppointmentCalendar: เด้งยืนยันก่อนยกเลิกการจอง, ลบช่วงไม่ว่าง, ปฏิเสธคำขอจอง และยกเลิกการย้ายคิวที่ยังไม่ได้บันทึก
+- ปรับหัวข้อ DeleteInterpreterDialog.vue ให้มีไอคอนเตือนและปุ่มลบที่เป็นมาตรฐานเดียวกัน
+
+**ต้องแก้ฝั่งเว็บ:** ก็อปไฟล์ใหม่ shared/ConfirmActionDialog.vue และวางทับไฟล์ที่เปลี่ยนด้านบน (หน้า Settings เป็น 14 ไฟล์ ไม่ต้องลง plugin เพิ่ม)
+
+<details>
+<summary>ดู Git Diff รายไฟล์ (+476 / -23 · 7 ไฟล์)</summary>
+
+<details>
+<summary><code>shared/ConfirmActionDialog.vue</code> [NEW] (+164 / -0)</summary>
+
+```diff
+diff --git a/src/examples/customize/shared/ConfirmActionDialog.vue b/src/examples/customize/shared/ConfirmActionDialog.vue
+new file mode 100644
+index 0000000..1e9b073
+--- /dev/null
++++ b/src/examples/customize/shared/ConfirmActionDialog.vue
+@@ -0,0 +1,164 @@
++<script setup>
++import Button from 'primevue/button'
++import Dialog from 'primevue/dialog'
++import { createTranslator, overlayThemeClass } from './customizeLocale.js'
++
++const props = defineProps({
++  /** เปิด/ปิด Dialog ยืนยัน */
++  visible: { type: Boolean, required: true },
++  /** หัวข้อหลักของ Dialog */
++  title: { type: String, required: true },
++  /** คำอธิบายย่อยใต้หัวข้อ */
++  subtitle: { type: String, default: '' },
++  /** ชื่อเป้าหมายที่จะลบหรือดำเนินการ (แสดงในกล่องไฮไลต์สีแดง/เหลือง) */
++  targetTitle: { type: String, default: '' },
++  /** รายละเอียดประกอบของเป้าหมาย เช่น วันที่, ช่วงเวลา, รหัสการจอง */
++  targetMeta: { type: String, default: '' },
++  /** ไอคอน Bootstrap Icons ประจำเป้าหมาย */
++  targetIcon: { type: String, default: 'bi-exclamation-triangle' },
++  /** หัวข้อคำเตือน */
++  warningTitle: { type: String, default: '' },
++  /** รายละเอียดผลกระทบหลังยืนยัน */
++  warningDesc: { type: String, default: '' },
++  /** ข้อความปุ่มยืนยัน */
++  confirmLabel: { type: String, default: '' },
++  /** ข้อความปุ่มยกเลิก */
++  cancelLabel: { type: String, default: '' },
++  /** ระดับความอันตราย ('danger' | 'warn') */
++  severity: { type: String, default: 'danger' },
++  /** กำลังรอคำสั่ง async จาก server */
++  loading: { type: Boolean, default: false },
++})
++
++const emit = defineEmits(['update:visible', 'confirm', 'cancel'])
++
++const t = createTranslator('ConfirmActionDialog')
++
++function closeDialog() {
++  if (props.loading) return
++  emit('cancel')
++  emit('update:visible', false)
++}
++
++function handleVisibleChange(next) {
++  if (!next && props.loading) return
++  if (!next) emit('cancel')
++  emit('update:visible', next)
++}
++</script>
++
++<template>
++  <Dialog
++    :visible="visible"
++    modal
++    :closable="!loading"
++    :dismissable-mask="!loading"
++    :close-on-escape="!loading"
++    :class="['sched-dialog', overlayThemeClass()]"
++    :style="{ width: 'min(29rem, 94vw)' }"
++    @update:visible="handleVisibleChange"
++  >
++    <template #header>
++      <div class="d-flex align-items-start gap-2 pe-3">
++        <span
++          class="cz-section-icon mt-1"
++          :data-tone="severity === 'warn' ? 'pending' : 'holiday'"
++          aria-hidden="true"
++        >
++          <i class="bi" :class="severity === 'warn' ? 'bi-exclamation-circle' : 'bi-exclamation-triangle'"></i>
++        </span>
++        <div class="min-w-0">
++          <div class="dialog-title">{{ title }}</div>
++          <div v-if="subtitle" class="dialog-subtitle mt-1">{{ subtitle }}</div>
++        </div>
++      </div>
++    </template>
++
++    <div class="d-grid gap-3">
++      <div
++        v-if="targetTitle"
++        class="confirm-target d-flex align-items-center gap-3 rounded-3 px-3 py-3"
++        :data-severity="severity"
++      >
++        <span
++          class="cz-section-icon cz-section-icon-sm"
++          :data-tone="severity === 'warn' ? 'pending' : 'holiday'"
++          aria-hidden="true"
++        >
++          <i class="bi" :class="targetIcon"></i>
++        </span>
++        <div class="min-w-0">
++          <div class="fw-bold confirm-target-title text-break">{{ targetTitle }}</div>
++          <div v-if="targetMeta" class="confirm-target-meta mt-1">{{ targetMeta }}</div>
++        </div>
++      </div>
++
++      <div v-if="warningTitle || warningDesc" style="font-size: 0.78rem">
++        <div v-if="warningTitle" class="fw-semibold mb-1 confirm-warning-title">{{ warningTitle }}</div>
++        <div v-if="warningDesc" class="confirm-warning-desc">{{ warningDesc }}</div>
++      </div>
++    </div>
++
++    <template #footer>
++      <Button
++        type="button"
++        size="small"
++        class="btn-plain"
++        :label="cancelLabel || t('cancel')"
++        :disabled="loading"
++        @click="closeDialog"
++      />
++      <Button
++        type="button"
++        size="small"
++        class="btn-solid-danger"
++        :label="confirmLabel || t('confirm')"
++        :loading="loading"
++        @click="emit('confirm')"
++      >
++        <template #icon><i class="bi bi-trash3 me-1" aria-hidden="true"></i></template>
++      </Button>
++    </template>
++  </Dialog>
++</template>
++
++<style scoped>
++.confirm-target {
++  border: 1px solid #fecaca;
++  background: #fef2f2;
++}
++
++.confirm-target[data-severity='warn'] {
++  border-color: #fde68a;
++  background: #fffbeb;
++}
++
++.confirm-target-title {
++  color: var(--cz-text, #0f172a);
++  font-size: 0.85rem;
++}
++
++.confirm-target-meta {
++  color: var(--cz-text-body, #475569);
++  font-size: 0.74rem;
++}
++
++.confirm-warning-title {
++  color: var(--cz-text-body, #334155);
++}
++
++.confirm-warning-desc {
++  color: var(--cz-text-muted, #64748b);
++  line-height: 1.5;
++}
++
++:global(.customize-dark .confirm-target) {
++  border-color: rgba(248, 113, 113, 0.3);
++  background: rgba(239, 68, 68, 0.12);
++}
++
++:global(.customize-dark .confirm-target[data-severity='warn']) {
++  border-color: rgba(251, 191, 36, 0.32);
++  background: rgba(245, 158, 11, 0.12);
++}
++</style>
+```
+
+</details>
+
+<details>
+<summary><code>shared/locales/th.json</code> [MOD] (+36 / -2)</summary>
+
+```diff
+diff --git a/src/examples/customize/shared/locales/th.json b/src/examples/customize/shared/locales/th.json
+index 7967c56..b79320c 100644
+--- a/src/examples/customize/shared/locales/th.json
++++ b/src/examples/customize/shared/locales/th.json
+@@ -62,7 +62,27 @@
+     "blockTime": "ปิดช่วงเวลา",
+     "newBooking": "+ จองล่ามใหม่",
+     "undo": "เลิกทำ",
+-    "closeToast": "ปิดการแจ้งเตือน"
++    "closeToast": "ปิดการแจ้งเตือน",
++    "confirmDeleteBookingTitle": "ยืนยันการยกเลิกการจอง",
++    "confirmDeleteBookingSub": "รายการจองจะถูกลบออกจากตารางนัดหมายทันที",
++    "confirmDeleteBookingDesc": "ช่วงเวลาของล่ามจะกลับมาว่างและเปิดรับการจองใหม่ได้",
++    "confirmDeleteBookingBtn": "ยกเลิกการจอง",
++    "confirmDeleteBlockTitle": "ยืนยันการลบช่วงไม่ว่าง",
++    "confirmDeleteBlockSub": "ช่วงเวลาที่ปิดไว้จะถูกนำออกจากตาราง",
++    "confirmDeleteBlockDesc": "ช่วงเวลานี้จะกลับมาพร้อมรับคิวงานตามกะปกติของล่าม",
++    "confirmDeleteBlockBtn": "ลบช่วงไม่ว่าง",
++    "confirmRejectTitle": "ยืนยันการปฏิเสธคำขอจอง",
++    "confirmRejectSub": "คำขอจองนี้จะถูกปฏิเสธและนำออกจากตาราง",
++    "confirmRejectDesc": "ผู้จองจะต้องส่งคำขอเข้ามาใหม่หากยังต้องการใช้บริการล่าม",
++    "confirmRejectBtn": "ปฏิเสธคำขอ",
++    "confirmDiscardTitle": "ยกเลิกการย้ายคิวที่ยังไม่ได้บันทึก",
++    "confirmDiscardSub": "การปรับตารางทั้งหมดที่ยังไม่ได้กดบันทึกจะถูกย้อนกลับ",
++    "confirmDiscardTarget": "มีรายการย้ายคิวรอการบันทึก {count} รายการ",
++    "confirmDiscardDesc": "รายการทั้งหมดจะกลับไปอยู่ตำแหน่งเดิมก่อนเริ่มลากย้าย",
++    "confirmDiscardBtn": "ยกเลิกการเปลี่ยนแปลง"
++  },
++  "ConfirmActionDialog": {
++    "confirm": "ยืนยัน"
+   },
+   "AppointmentDetailsDialog": {
+     "titleBlock": "รายละเอียดช่วงไม่ว่าง",
+@@ -685,7 +705,21 @@
+     "profileNameRequired": "กรุณาระบุชื่อที่จะแสดงผล",
+     "profileSavedNotice": "บันทึกโปรไฟล์ของ {name} เรียบร้อยแล้ว",
+     "updatedJustNow": "วันนี้ {time} น.",
+-    "actionFailedNotice": "บันทึกไม่สำเร็จ กรุณาลองใหม่อีกครั้ง"
++    "actionFailedNotice": "บันทึกไม่สำเร็จ กรุณาลองใหม่อีกครั้ง",
++    "confirmRemoveHolidayTitle": "ยืนยันการลบวันหยุดพิเศษ",
++    "confirmRemoveHolidaySub": "วันหยุดนี้จะถูกลบออกจากรายการและปฏิทินการจอง",
++    "confirmRemoveHolidayDesc": "ระบบจะเปิดรับการจองตามปกติในวันดังกล่าวทันทีหลังยืนยัน",
++    "confirmRemoveHolidayBtn": "ลบวันหยุด",
++    "confirmRevokeTitle": "ยืนยันการยกเลิกผู้จัดการชั่วคราว",
++    "confirmRevokeSub": "สิทธิ์ผู้จัดการชั่วคราวจะถูกเพิกถอนทันที",
++    "confirmRevokeMeta": "{range} ({days} วัน)",
++    "confirmRevokeDesc": "ล่ามที่รับมอบหมายจะกลับมามีสิทธิ์ใช้งานตามบทบาทปกติทันที",
++    "confirmRevokeBtn": "ยกเลิกการมอบหมาย",
++    "confirmRemovePhotoTitle": "ยืนยันการลบรูปโปรไฟล์",
++    "confirmRemovePhotoSub": "รูปโปรไฟล์ปัจจุบันจะถูกนำออก",
++    "confirmRemovePhotoMeta": "จะแสดงอักษรย่อแทนรูปภาพเมื่อกดบันทึกโปรไฟล์",
++    "confirmRemovePhotoDesc": "คุณสามารถอัปโหลดรูปโปรไฟล์ใหม่ได้ทุกเมื่อ หรือกดยกเลิกก่อนบันทึกเพื่อคืนค่ารูปเดิม",
++    "confirmRemovePhotoBtn": "ลบรูปภาพ"
+   },
+   "LunchSlotCard": {
+     "heading": "จัดการเวลาพักกลางวัน",
+```
+
+</details>
+
+<details>
+<summary><code>shared/locales/en.json</code> [MOD] (+36 / -2)</summary>
+
+```diff
+diff --git a/src/examples/customize/shared/locales/en.json b/src/examples/customize/shared/locales/en.json
+index 1873024..f3c46b7 100644
+--- a/src/examples/customize/shared/locales/en.json
++++ b/src/examples/customize/shared/locales/en.json
+@@ -62,7 +62,27 @@
+     "blockTime": "Block Time",
+     "newBooking": "+ New Booking",
+     "undo": "Undo",
+-    "closeToast": "Dismiss notification"
++    "closeToast": "Dismiss notification",
++    "confirmDeleteBookingTitle": "Cancel Booking?",
++    "confirmDeleteBookingSub": "This booking will be removed from the schedule immediately.",
++    "confirmDeleteBookingDesc": "The interpreter's time slot will become available for new bookings.",
++    "confirmDeleteBookingBtn": "Cancel Booking",
++    "confirmDeleteBlockTitle": "Delete Blocked Time?",
++    "confirmDeleteBlockSub": "This unavailable block will be removed from the schedule.",
++    "confirmDeleteBlockDesc": "The interpreter will be open for assignments during this window.",
++    "confirmDeleteBlockBtn": "Delete Block",
++    "confirmRejectTitle": "Reject Booking Request?",
++    "confirmRejectSub": "This pending request will be rejected and removed.",
++    "confirmRejectDesc": "The requester will need to submit a new booking request if still needed.",
++    "confirmRejectBtn": "Reject Request",
++    "confirmDiscardTitle": "Discard Unsaved Schedule Moves?",
++    "confirmDiscardSub": "All unsaved drag-and-drop adjustments will be reverted.",
++    "confirmDiscardTarget": "{count} unsaved booking moves",
++    "confirmDiscardDesc": "Every moved booking will return to its previous slot before editing.",
++    "confirmDiscardBtn": "Discard Changes"
++  },
++  "ConfirmActionDialog": {
++    "confirm": "Confirm"
+   },
+   "AppointmentDetailsDialog": {
+     "titleBlock": "Blocked Time Details",
+@@ -685,7 +705,21 @@
+     "profileNameRequired": "Please enter a display name.",
+     "profileSavedNotice": "Saved profile for {name}.",
+     "updatedJustNow": "Today {time}",
+-    "actionFailedNotice": "Could not save. Please try again."
++    "actionFailedNotice": "Could not save. Please try again.",
++    "confirmRemoveHolidayTitle": "Remove Special Holiday?",
++    "confirmRemoveHolidaySub": "This date will be removed from the special holidays list and calendar.",
++    "confirmRemoveHolidayDesc": "Bookings will reopen for this date immediately once confirmed.",
++    "confirmRemoveHolidayBtn": "Remove Holiday",
++    "confirmRevokeTitle": "Revoke Acting Manager Delegation?",
++    "confirmRevokeSub": "Temporary manager permissions will be revoked immediately.",
++    "confirmRevokeMeta": "{range} ({days} days)",
++    "confirmRevokeDesc": "The assigned interpreter will immediately return to standard interpreter permissions.",
++    "confirmRevokeBtn": "Revoke Delegation",
++    "confirmRemovePhotoTitle": "Remove Profile Photo?",
++    "confirmRemovePhotoSub": "The current profile photo will be cleared.",
++    "confirmRemovePhotoMeta": "Your initials avatar will be displayed after saving the profile.",
++    "confirmRemovePhotoDesc": "You can upload a new photo anytime, or cancel before saving to keep the previous image.",
++    "confirmRemovePhotoBtn": "Remove Photo"
+   },
+   "LunchSlotCard": {
+     "heading": "Lunch Slot",
+```
+
+</details>
+
+<details>
+<summary><code>shared/locales/ja.json</code> [MOD] (+36 / -2)</summary>
+
+```diff
+diff --git a/src/examples/customize/shared/locales/ja.json b/src/examples/customize/shared/locales/ja.json
+index 8e025a9..389f5df 100644
+--- a/src/examples/customize/shared/locales/ja.json
++++ b/src/examples/customize/shared/locales/ja.json
+@@ -62,7 +62,27 @@
+     "blockTime": "時間ブロック",
+     "newBooking": "+ 新規予約",
+     "undo": "元に戻す",
+-    "closeToast": "通知を閉じる"
++    "closeToast": "通知を閉じる",
++    "confirmDeleteBookingTitle": "予約をキャンセルしますか？",
++    "confirmDeleteBookingSub": "この予約はスケジュールから直ちに削除されます。",
++    "confirmDeleteBookingDesc": "通訳者の該当時間帯は再び予約可能になります。",
++    "confirmDeleteBookingBtn": "予約をキャンセル",
++    "confirmDeleteBlockTitle": "ブロック時間を削除しますか？",
++    "confirmDeleteBlockSub": "設定されたブロック時間がスケジュールから解除されます。",
++    "confirmDeleteBlockDesc": "この時間帯は通常シフトとして予約を受け付けられるようになります。",
++    "confirmDeleteBlockBtn": "ブロックを削除",
++    "confirmRejectTitle": "予約リクエストを却下しますか？",
++    "confirmRejectSub": "承認待ちのリクエストが却下され、一覧から削除されます。",
++    "confirmRejectDesc": "必要な場合は依頼者から再度予約リクエストを送信してもらう必要があります。",
++    "confirmRejectBtn": "却下する",
++    "confirmDiscardTitle": "未保存の移動を破棄しますか？",
++    "confirmDiscardSub": "保存されていないドラッグ移動はすべて元に戻されます。",
++    "confirmDiscardTarget": "未保存の移動が {count} 件あります",
++    "confirmDiscardDesc": "移動した予約は編集前の枠へ戻ります。",
++    "confirmDiscardBtn": "変更を破棄"
++  },
++  "ConfirmActionDialog": {
++    "confirm": "確認"
+   },
+   "AppointmentDetailsDialog": {
+     "titleBlock": "ブロック時間の詳細",
+@@ -685,7 +705,21 @@
+     "profileNameRequired": "表示名を入力してください",
+     "profileSavedNotice": "{name} のプロフィールを保存しました",
+     "updatedJustNow": "本日 {time}",
+-    "actionFailedNotice": "保存できませんでした。もう一度お試しください。"
++    "actionFailedNotice": "保存できませんでした。もう一度お試しください。",
++    "confirmRemoveHolidayTitle": "特別休日を削除しますか？",
++    "confirmRemoveHolidaySub": "この日付は特別休日リストとカレンダーから削除されます。",
++    "confirmRemoveHolidayDesc": "確定すると、この日付の通常予約が再び可能になります。",
++    "confirmRemoveHolidayBtn": "特別休日を削除",
++    "confirmRevokeTitle": "一時管理者の委任を取り消しますか？",
++    "confirmRevokeSub": "一時管理者権限は直ちに解除されます。",
++    "confirmRevokeMeta": "{range}（{days}日間）",
++    "confirmRevokeDesc": "委任されていた通訳者は直ちに通常権限へ戻ります。",
++    "confirmRevokeBtn": "委任を取り消す",
++    "confirmRemovePhotoTitle": "プロフィール写真を削除しますか？",
++    "confirmRemovePhotoSub": "現在のプロフィール写真がクリアされます。",
++    "confirmRemovePhotoMeta": "プロフィールを保存するとイニシャルアバターが表示されます。",
++    "confirmRemovePhotoDesc": "いつでも新しい写真をアップロードできます。保存前にキャンセルすれば元の画像に戻せます。",
++    "confirmRemovePhotoBtn": "写真を削除"
+   },
+   "LunchSlotCard": {
+     "heading": "昼休み枠の管理",
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-settings/InterpreterSettings.vue</code> [MOD] (+98 / -5)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-settings/InterpreterSettings.vue b/src/examples/customize/interpreter-settings/InterpreterSettings.vue
+index 4f7e186..d318133 100644
+--- a/src/examples/customize/interpreter-settings/InterpreterSettings.vue
++++ b/src/examples/customize/interpreter-settings/InterpreterSettings.vue
+@@ -1,12 +1,14 @@
+ <script setup>
+-import { toRef, watch } from 'vue'
++import { computed, ref, toRef, watch } from 'vue'
+ import { useToast } from 'primevue/usetoast'
+-import { createTranslator } from '../shared/customizeLocale.js'
++import ConfirmActionDialog from '../shared/ConfirmActionDialog.vue'
++import { createTranslator, customizeLocale } from '../shared/customizeLocale.js'
+ import '../shared/tokens.css'
+ import ActingManagerCard from './ActingManagerCard.vue'
+ import LunchSlotCard from './LunchSlotCard.vue'
+ import ProfileSettingsCard from './ProfileSettingsCard.vue'
+ import SpecialHolidaysCard from './SpecialHolidaysCard.vue'
++import { formatHolidayDateBadge, formatShortDateRange, resolveLocalizedText } from './settingsHelpers.js'
+ import { useInterpreterSettings } from './useInterpreterSettings.js'
+ 
+ const props = defineProps({
+@@ -129,6 +131,84 @@ watch(notice, (next) => {
+   clearNotice()
+ })
+ 
++// === Dialog ยืนยันก่อนดำเนินการที่อันตราย (ลบวันหยุด / ยกเลิกผู้จัดการชั่วคราว / ลบรูปโปรไฟล์) ===
++const pendingConfirm = ref(null) // { kind: 'remove-holiday' | 'revoke-delegation' | 'remove-photo', id?, title, subtitle, targetTitle, targetMeta, targetIcon, warningDesc, confirmLabel }
++const confirmVisible = computed({
++  get: () => Boolean(pendingConfirm.value),
++  set: (value) => {
++    if (!value) pendingConfirm.value = null
++  },
++})
++const confirmLoading = computed(() => {
++  const kind = pendingConfirm.value?.kind
++  if (kind === 'remove-holiday') return Boolean(pending.holidayRemoveId)
++  if (kind === 'revoke-delegation') return pending.delegation
++  return false
++})
++
++function requestRemoveHoliday(id) {
++  const target = sortedHolidays.value.find(item => item.id === id)
++  if (!target) return
++  const badge = formatHolidayDateBadge(target.dateKey, customizeLocale.value)
++  pendingConfirm.value = {
++    kind: 'remove-holiday',
++    id,
++    title: t('confirmRemoveHolidayTitle'),
++    subtitle: t('confirmRemoveHolidaySub'),
++    targetTitle: resolveLocalizedText(target.name, customizeLocale.value),
++    targetMeta: badge.fullDate,
++    targetIcon: 'bi-calendar-event',
++    warningDesc: t('confirmRemoveHolidayDesc'),
++    confirmLabel: t('confirmRemoveHolidayBtn'),
++  }
++}
++
++function requestRevokeDelegation() {
++  if (!activeDelegation.value) return
++  const range = formatShortDateRange(
++    activeDelegation.value.startDateKey,
++    activeDelegation.value.endDateKey,
++    customizeLocale.value,
++  )
++  pendingConfirm.value = {
++    kind: 'revoke-delegation',
++    title: t('confirmRevokeTitle'),
++    subtitle: t('confirmRevokeSub'),
++    targetTitle: activeDelegationStaff.value?.name || activeDelegation.value.staffId,
++    targetMeta: t('confirmRevokeMeta', { range, days: activeDelegationDays.value }),
++    targetIcon: 'bi-person-badge',
++    warningDesc: t('confirmRevokeDesc'),
++    confirmLabel: t('confirmRevokeBtn'),
++  }
++}
++
++function requestRemoveProfilePhoto() {
++  if (!draftPhotoUrl.value) return
++  pendingConfirm.value = {
++    kind: 'remove-photo',
++    title: t('confirmRemovePhotoTitle'),
++    subtitle: t('confirmRemovePhotoSub'),
++    targetTitle: draftDisplayName.value.trim() || savedProfile.value.displayName || t('confirmRemovePhotoTitle'),
++    targetMeta: t('confirmRemovePhotoMeta'),
++    targetIcon: 'bi-person-circle',
++    warningDesc: t('confirmRemovePhotoDesc'),
++    confirmLabel: t('confirmRemovePhotoBtn'),
++  }
++}
++
++async function executePendingConfirm() {
++  const current = pendingConfirm.value
++  if (!current) return
++  if (current.kind === 'remove-holiday') {
++    await removeHoliday(current.id)
++  } else if (current.kind === 'revoke-delegation') {
++    await revokeDelegation()
++  } else if (current.kind === 'remove-photo') {
++    removeProfilePhoto()
++  }
++  pendingConfirm.value = null
++}
++
+ // เมื่อโหลดข้อมูลเสร็จ (loading: true → false) ให้ซิงก์ค่า initial-* ที่เพิ่งได้รับจาก API เข้าสู่ state
+ watch(() => props.loading, (isLoading, wasLoading) => {
+   if (wasLoading && !isLoading) {
+@@ -166,7 +246,7 @@ watch(() => props.loading, (isLoading, wasLoading) => {
+           :removing-id="pending.holidayRemoveId"
+           :loading="loading"
+           @add="addHoliday"
+-          @remove="removeHoliday"
++          @remove="requestRemoveHoliday"
+         />
+ 
+         <ActingManagerCard
+@@ -183,7 +263,7 @@ watch(() => props.loading, (isLoading, wasLoading) => {
+           :loading="loading"
+           @save="saveDelegation"
+           @reset="resetDelegationForm"
+-          @revoke="revokeDelegation"
++          @revoke="requestRevokeDelegation"
+         />
+       </div>
+ 
+@@ -199,10 +279,23 @@ watch(() => props.loading, (isLoading, wasLoading) => {
+           @save="saveProfile"
+           @cancel="cancelProfileDraft"
+           @upload-photo="setProfilePhoto"
+-          @remove-photo="removeProfilePhoto"
++          @remove-photo="requestRemoveProfilePhoto"
+         />
+       </div>
+     </div>
++
++    <ConfirmActionDialog
++      v-model:visible="confirmVisible"
++      :title="pendingConfirm?.title || ''"
++      :subtitle="pendingConfirm?.subtitle || ''"
++      :target-title="pendingConfirm?.targetTitle || ''"
++      :target-meta="pendingConfirm?.targetMeta || ''"
++      :target-icon="pendingConfirm?.targetIcon || 'bi-exclamation-triangle'"
++      :warning-desc="pendingConfirm?.warningDesc || ''"
++      :confirm-label="pendingConfirm?.confirmLabel || ''"
++      :loading="confirmLoading"
++      @confirm="executePendingConfirm"
++    />
+   </section>
+ </template>
+```
+
+</details>
+
+<details>
+<summary><code>appointment-calendar/AppointmentCalendar.vue</code> [MOD] (+95 / -8)</summary>
+
+```diff
+diff --git a/src/examples/customize/appointment-calendar/AppointmentCalendar.vue b/src/examples/customize/appointment-calendar/AppointmentCalendar.vue
+index 08ca84b..7b99d74 100644
+--- a/src/examples/customize/appointment-calendar/AppointmentCalendar.vue
++++ b/src/examples/customize/appointment-calendar/AppointmentCalendar.vue
+@@ -4,7 +4,9 @@ import Button from 'primevue/button'
+ import SelectButton from 'primevue/selectbutton'
+ import Skeleton from 'primevue/skeleton'
+ import { useToast } from 'primevue/usetoast'
++import ConfirmActionDialog from '../shared/ConfirmActionDialog.vue'
+ import { createTranslator } from '../shared/customizeLocale'
++import { formatRange } from '../shared/dateUtils'
+ import '../shared/tokens.css'
+ import AppointmentDetailsDialog from './AppointmentDetailsDialog.vue'
+ import AppointmentEditorDialog from './AppointmentEditorDialog.vue'
+@@ -12,7 +14,7 @@ import CalendarDayView from './CalendarDayView.vue'
+ import CalendarMonthView from './CalendarMonthView.vue'
+ import CalendarOverviewView from './CalendarOverviewView.vue'
+ import CalendarWeekView from './CalendarWeekView.vue'
+-import { effectiveStatus } from './scheduleLayout'
++import { effectiveStatus, localizeCalendarText } from './scheduleLayout'
+ import { useCalendarSchedule } from './useCalendarSchedule'
+ 
+ // === คำแปล 3 ภาษา (TH / EN / JA) ===
+@@ -156,16 +158,88 @@ function approveFromDetails(id) {
+   inspectedEntry.value = null
+ }
+ 
++// === Dialog ยืนยันก่อนดำเนินการที่อันตราย (ยกเลิกการจอง / ลบช่วงไม่ว่าง / ปฏิเสธคำขอ / ยกเลิกการย้ายคิว) ===
++const pendingConfirm = ref(null)
++const confirmVisible = computed({
++  get: () => Boolean(pendingConfirm.value),
++  set: (value) => {
++    if (!value) pendingConfirm.value = null
++  },
++})
++
++function entryConfirmSummary(entry) {
++  const isBlock = entry?.status === 'blocked'
++  const title = localizeCalendarText(isBlock ? entry.name : (entry.service || entry.name))
++  const person = staffMap[entry.staffId]?.name
++  const timeRange = formatRange(entry.start, entry.end)
++  const meta = [person, timeRange, entry.code].filter(Boolean).join(' · ')
++  return { isBlock, title, meta }
++}
++
+ function rejectFromDetails(id) {
+-  rejectEntry(id)
+-  detailsVisible.value = false
+-  inspectedEntry.value = null
++  const entry = inspectedEntry.value?.id === id ? inspectedEntry.value : null
++  const summary = entry ? entryConfirmSummary(entry) : { title: id, meta: '' }
++  pendingConfirm.value = {
++    kind: 'reject',
++    id,
++    severity: 'danger',
++    title: t('confirmRejectTitle'),
++    subtitle: t('confirmRejectSub'),
++    targetTitle: summary.title,
++    targetMeta: summary.meta,
++    targetIcon: 'bi-x-octagon',
++    warningDesc: t('confirmRejectDesc'),
++    confirmLabel: t('confirmRejectBtn'),
++  }
+ }
+ 
+ function deleteFromDetails(id) {
+-  deleteEntry(id)
+-  detailsVisible.value = false
+-  inspectedEntry.value = null
++  const entry = inspectedEntry.value?.id === id ? inspectedEntry.value : null
++  const summary = entry ? entryConfirmSummary(entry) : { isBlock: false, title: id, meta: '' }
++  pendingConfirm.value = {
++    kind: 'delete',
++    id,
++    severity: 'danger',
++    title: summary.isBlock ? t('confirmDeleteBlockTitle') : t('confirmDeleteBookingTitle'),
++    subtitle: summary.isBlock ? t('confirmDeleteBlockSub') : t('confirmDeleteBookingSub'),
++    targetTitle: summary.title,
++    targetMeta: summary.meta,
++    targetIcon: summary.isBlock ? 'bi-slash-circle' : 'bi-calendar-x',
++    warningDesc: summary.isBlock ? t('confirmDeleteBlockDesc') : t('confirmDeleteBookingDesc'),
++    confirmLabel: summary.isBlock ? t('confirmDeleteBlockBtn') : t('confirmDeleteBookingBtn'),
++  }
++}
++
++function requestDiscardDragDraft() {
++  if (!hasPendingDrag.value) return
++  pendingConfirm.value = {
++    kind: 'discard-drag',
++    severity: 'warn',
++    title: t('confirmDiscardTitle'),
++    subtitle: t('confirmDiscardSub'),
++    targetTitle: t('confirmDiscardTarget', { count: pendingDragCount.value }),
++    targetMeta: dateLabel.value,
++    targetIcon: 'bi-arrow-counterclockwise',
++    warningDesc: t('confirmDiscardDesc'),
++    confirmLabel: t('confirmDiscardBtn'),
++  }
++}
++
++function executePendingConfirm() {
++  const current = pendingConfirm.value
++  if (!current) return
++  if (current.kind === 'reject') {
++    rejectEntry(current.id)
++    detailsVisible.value = false
++    inspectedEntry.value = null
++  } else if (current.kind === 'delete') {
++    deleteEntry(current.id)
++    detailsVisible.value = false
++    inspectedEntry.value = null
++  } else if (current.kind === 'discard-drag') {
++    discardDragDraft()
++  }
++  pendingConfirm.value = null
+ }
+ </script>
+ 
+@@ -274,7 +348,7 @@ function deleteFromDetails(id) {
+         <Button class="btn-plain" size="small" :label="t('undo')" @click="undoDragStep">
+           <template #icon><i class="bi bi-arrow-counterclockwise me-1" aria-hidden="true"></i></template>
+         </Button>
+-        <Button class="btn-plain" size="small" :label="t('discard')" @click="discardDragDraft" />
++        <Button class="btn-plain" size="small" :label="t('discard')" @click="requestDiscardDragDraft" />
+         <Button size="small" class="fw-bold px-4" :label="t('saveSchedule')" @click="applyDragDraft" />
+       </div>
+     </div>
+@@ -466,6 +540,19 @@ function deleteFromDetails(id) {
+       :on-save="saveEntry"
+       :role-mode="roleMode"
+     />
++
++    <ConfirmActionDialog
++      v-model:visible="confirmVisible"
++      :title="pendingConfirm?.title || ''"
++      :subtitle="pendingConfirm?.subtitle || ''"
++      :target-title="pendingConfirm?.targetTitle || ''"
++      :target-meta="pendingConfirm?.targetMeta || ''"
++      :target-icon="pendingConfirm?.targetIcon || 'bi-exclamation-triangle'"
++      :warning-desc="pendingConfirm?.warningDesc || ''"
++      :confirm-label="pendingConfirm?.confirmLabel || ''"
++      :severity="pendingConfirm?.severity || 'danger'"
++      @confirm="executePendingConfirm"
++    />
+     </template>
+   </section>
+ </template>
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-management/DeleteInterpreterDialog.vue</code> [MOD] (+11 / -4)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-management/DeleteInterpreterDialog.vue b/src/examples/customize/interpreter-management/DeleteInterpreterDialog.vue
+index 1dbc2d1..ed052f4 100644
+--- a/src/examples/customize/interpreter-management/DeleteInterpreterDialog.vue
++++ b/src/examples/customize/interpreter-management/DeleteInterpreterDialog.vue
+@@ -31,9 +31,14 @@ function confirmDelete() {
+     @update:visible="emit('update:visible', $event)"
+   >
+     <template #header>
+-      <div>
+-        <div class="dialog-title">{{ t('title') }}</div>
+-        <div class="dialog-subtitle mt-1">{{ t('subtitle') }}</div>
++      <div class="d-flex align-items-start gap-2 pe-3">
++        <span class="cz-section-icon mt-1" data-tone="holiday" aria-hidden="true">
++          <i class="bi bi-exclamation-triangle"></i>
++        </span>
++        <div class="min-w-0">
++          <div class="dialog-title">{{ t('title') }}</div>
++          <div class="dialog-subtitle mt-1">{{ t('subtitle') }}</div>
++        </div>
+       </div>
+     </template>
+ 
+@@ -57,7 +62,9 @@ function confirmDelete() {
+ 
+     <template #footer>
+       <Button type="button" size="small" class="btn-plain" :label="t('cancel')" @click="emit('update:visible', false)" />
+-      <Button type="button" size="small" class="btn-solid-danger" :label="t('btnConfirm')" @click="confirmDelete" />
++      <Button type="button" size="small" class="btn-solid-danger" :label="t('btnConfirm')" @click="confirmDelete">
++        <template #icon><i class="bi bi-trash3 me-1" aria-hidden="true"></i></template>
++      </Button>
+     </template>
+   </Dialog>
+ </template>
+```
+
+</details>
+
+</details>
+
 ## 2026-12-22: แปลงวันเวลา UTC (no offset) ↔ เวลาไทย (+07:00)
 
 Commit: `256208b..5c2710a` · รวม `+353 / -31` (5 ไฟล์)

@@ -57,7 +57,12 @@ test('parseUnifiedDiff tracks hunk headers, line numbers, additions, deletions, 
 })
 
 test('collectChangelogDiffs extracts real per-file git diffs for changelog entries', () => {
-  const diffs = collectChangelogDiffs(handoffChangelogSpecs.slice(0, 2))
+  const diffs = collectChangelogDiffs(handoffChangelogSpecs.slice(0, 3))
+  const confirmEntry = diffs['confirm-destructive-actions']
+  assert.ok(confirmEntry, 'Expected confirm-destructive-actions diff map')
+  assert.equal(confirmEntry['shared/ConfirmActionDialog.vue'].status, 'added')
+  assert.ok(confirmEntry['interpreter-settings/InterpreterSettings.vue'].patch.includes('ConfirmActionDialog'))
+
   const utcEntry = diffs['utc-thai-time']
   assert.ok(utcEntry, 'Expected utc-thai-time diff map')
   assert.ok(utcEntry['shared/dateUtils.js'].additions > 100)
