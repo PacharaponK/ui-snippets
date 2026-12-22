@@ -390,8 +390,8 @@
 }
 
 .preview-stage.customize-dark {
-  border-color: rgba(255, 255, 255, 0.08);
-  background: #0a0b0e radial-gradient(circle, rgba(255, 255, 255, 0.055) 0.85px, transparent 0.85px) center / 11px 11px;
+  border-color: rgba(255, 255, 255, 0.09);
+  background: #141519 radial-gradient(circle, rgba(255, 255, 255, 0.06) 0.85px, transparent 0.85px) center / 11px 11px;
   color: #f4f4f5;
 }
 

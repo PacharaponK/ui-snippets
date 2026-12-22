@@ -852,7 +852,7 @@ const footerHint = computed(() => {
 }
 
 :global(.customize-dark .balance-arrow-halo) {
-  stroke: rgba(17, 18, 22, 0.88);
+  stroke: rgba(24, 26, 32, 0.88);
 }
 
 :global(.customize-dark .balance-arrow-line) {
@@ -864,7 +864,7 @@ const footerHint = computed(() => {
 }
 
 :global(.customize-dark .balance-arrow-origin) {
-  fill: #131418;
+  fill: #1b1d23;
   stroke: #818cf8;
 }
 
@@ -878,7 +878,7 @@ const footerHint = computed(() => {
 
 :global(.customize-dark .balance-arrow-badge-bg) {
   fill: #6366f1;
-  stroke: #131418;
+  stroke: #1b1d23;
 }
 
 .move-pill {
