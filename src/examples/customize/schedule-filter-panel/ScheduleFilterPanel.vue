@@ -6,6 +6,7 @@ import IconField from 'primevue/iconfield'
 import InputIcon from 'primevue/inputicon'
 import InputText from 'primevue/inputtext'
 import SelectButton from 'primevue/selectbutton'
+import Skeleton from 'primevue/skeleton'
 import { createTranslator } from '../shared/customizeLocale'
 import { getStatusLabel, staff, statusItems } from '../shared/scheduleData'
 import '../shared/tokens.css'
@@ -23,6 +24,8 @@ const props = defineProps({
   role: { type: String, default: '' },
   /** แสดงตัวสลับบทบาท ผู้จัดการ/ลูกค้า ด้านบน */
   showRoleSwitch: { type: Boolean, default: true },
+  /** แสดงโครงร่าง Skeleton ระหว่างรอโหลดรายชื่อล่าม/ตัวกรองจาก API */
+  loading: { type: Boolean, default: false },
 })
 
 const emit = defineEmits(['change'])
@@ -82,91 +85,134 @@ function resetFilters() {
 </script>
 
 <template>
-  <section class="filter-panel-wrap indigo-theme w-100 mx-auto" style="max-width: 17.5rem" :aria-label="t('sectionAria')">
-    <div v-if="showRoleSwitch" class="d-flex justify-content-center mb-3">
-      <SelectButton
-        v-model="roleMode"
-        :options="roleOptions"
-        option-label="label"
-        option-value="id"
-        :allow-empty="false"
-        size="small"
-        class="view-switch"
-        :aria-label="t('roleSwitchAria')"
-      />
-    </div>
-
-    <div class="filter-card d-grid gap-2 p-3">
-      <div>
-        <label class="filter-heading d-block mb-2" :for="`${uid}-search`">{{ t('searchLabel') }}</label>
-        <IconField class="sidebar-search">
-          <InputIcon class="bi bi-search" />
-          <InputText
-            :id="`${uid}-search`"
-            v-model="searchQuery"
-            type="search"
-            size="small"
-            fluid
-            :placeholder="roleMode === 'customer' ? t('searchCustomer') : t('searchManager')"
-          />
-        </IconField>
+  <section class="filter-panel-wrap indigo-theme w-100 mx-auto" style="max-width: 17.5rem" :aria-label="t('sectionAria')" :aria-busy="loading">
+    <template v-if="loading">
+      <div v-if="showRoleSwitch" class="d-flex justify-content-center mb-3">
+        <Skeleton width="9.5rem" height="2rem" border-radius="0.45rem" />
       </div>
 
-      <hr class="filter-divider" />
-
-      <div>
-        <div class="d-flex align-items-center justify-content-between mb-2">
-          <span class="filter-heading">{{ t('statusHeading') }}</span>
-          <Button text size="small" :label="t('reset')" class="filter-link" @click="resetFilters" />
+      <div class="filter-card d-grid gap-3 p-3">
+        <div class="d-flex flex-column gap-2">
+          <Skeleton width="4.5rem" height="0.75rem" border-radius="0.3rem" />
+          <Skeleton width="100%" height="2.1rem" border-radius="0.45rem" />
         </div>
-        <div class="d-grid gap-2">
-          <div
-            v-for="item in displayedStatusItems"
-            :key="item.key"
-            class="filter-check-row d-flex align-items-center justify-content-between gap-2"
-          >
-            <label :for="`${uid}-status-${item.key}`" class="filter-row-label d-flex align-items-center gap-2 min-w-0 mb-0 fw-medium" :class="{ 'is-strong': item.key === 'blocked' }">
-              <Checkbox v-model="selectedStatuses" :input-id="`${uid}-status-${item.key}`" :value="item.key" size="small" />
-              <span class="filter-dot" :style="{ backgroundColor: item.dot }" aria-hidden="true"></span>
-              <span class="text-truncate">{{ item.label }}</span>
-            </label>
-            <span class="filter-count">{{ item.count }}</span>
+        <hr class="filter-divider" />
+        <div class="d-flex flex-column gap-2">
+          <div class="d-flex justify-content-between">
+            <Skeleton width="4rem" height="0.75rem" border-radius="0.3rem" />
+            <Skeleton width="2.5rem" height="0.75rem" border-radius="0.3rem" />
+          </div>
+          <div v-for="s in 4" :key="s" class="d-flex align-items-center justify-content-between gap-2">
+            <div class="d-flex align-items-center gap-2 flex-grow-1">
+              <Skeleton width="1rem" height="1rem" border-radius="0.25rem" />
+              <Skeleton width="62%" height="0.78rem" border-radius="0.3rem" />
+            </div>
+            <Skeleton width="1.2rem" height="0.7rem" border-radius="0.25rem" />
+          </div>
+        </div>
+        <hr class="filter-divider" />
+        <div class="d-flex flex-column gap-2">
+          <div class="d-flex justify-content-between">
+            <Skeleton width="5rem" height="0.75rem" border-radius="0.3rem" />
+            <Skeleton width="3.5rem" height="0.75rem" border-radius="0.3rem" />
+          </div>
+          <div v-for="p in 5" :key="p" class="d-flex align-items-center justify-content-between gap-2">
+            <div class="d-flex align-items-center gap-2 flex-grow-1">
+              <Skeleton width="1rem" height="1rem" border-radius="0.25rem" />
+              <Skeleton width="68%" height="0.78rem" border-radius="0.3rem" />
+            </div>
+            <Skeleton width="1.2rem" height="0.7rem" border-radius="0.25rem" />
           </div>
         </div>
       </div>
+    </template>
 
-      <hr class="filter-divider" />
+    <template v-else>
+      <div v-if="showRoleSwitch" class="d-flex justify-content-center mb-3">
+        <SelectButton
+          v-model="roleMode"
+          :options="roleOptions"
+          option-label="label"
+          option-value="id"
+          :allow-empty="false"
+          size="small"
+          class="view-switch"
+          :aria-label="t('roleSwitchAria')"
+        />
+      </div>
 
-      <div>
-        <div class="d-flex align-items-center justify-content-between mb-2">
-          <span class="filter-heading">{{ t('staffHeading') }}</span>
-          <Button
-            text
-            size="small"
-            :label="allStaffSelected
-              ? t('staffAll', { total: staffList.length })
-              : t('staffPartial', { selected: selectedStaffIds.length, total: staffList.length })"
-            class="filter-link"
-            @click="toggleAllStaff"
-          />
+      <div class="filter-card d-grid gap-2 p-3">
+        <div>
+          <label class="filter-heading d-block mb-2" :for="`${uid}-search`">{{ t('searchLabel') }}</label>
+          <IconField class="sidebar-search">
+            <InputIcon class="bi bi-search" />
+            <InputText
+              :id="`${uid}-search`"
+              v-model="searchQuery"
+              type="search"
+              size="small"
+              fluid
+              :placeholder="roleMode === 'customer' ? t('searchCustomer') : t('searchManager')"
+            />
+          </IconField>
         </div>
-        <div class="d-grid gap-2">
-          <div
-            v-for="person in visibleStaffList"
-            :key="person.id"
-            class="filter-check-row d-flex align-items-center justify-content-between gap-2"
-          >
-            <label :for="`${uid}-staff-${person.id}`" class="filter-row-label d-flex align-items-center gap-2 min-w-0 mb-0">
-              <Checkbox v-model="selectedStaffIds" :input-id="`${uid}-staff-${person.id}`" :value="person.id" size="small" />
-              <span class="filter-dot" :style="{ backgroundColor: person.dot }" aria-hidden="true"></span>
-              <span class="text-truncate">{{ person.name }}</span>
-            </label>
-            <span class="filter-count">{{ person.count }}</span>
+
+        <hr class="filter-divider" />
+
+        <div>
+          <div class="d-flex align-items-center justify-content-between mb-2">
+            <span class="filter-heading">{{ t('statusHeading') }}</span>
+            <Button text size="small" :label="t('reset')" class="filter-link" @click="resetFilters" />
           </div>
-          <p v-if="!visibleStaffList.length" class="filter-empty mb-0">{{ t('emptyStaff') }}</p>
+          <div class="d-grid gap-2">
+            <div
+              v-for="item in displayedStatusItems"
+              :key="item.key"
+              class="filter-check-row d-flex align-items-center justify-content-between gap-2"
+            >
+              <label :for="`${uid}-status-${item.key}`" class="filter-row-label d-flex align-items-center gap-2 min-w-0 mb-0 fw-medium" :class="{ 'is-strong': item.key === 'blocked' }">
+                <Checkbox v-model="selectedStatuses" :input-id="`${uid}-status-${item.key}`" :value="item.key" size="small" />
+                <span class="filter-dot" :style="{ backgroundColor: item.dot }" aria-hidden="true"></span>
+                <span class="text-truncate">{{ item.label }}</span>
+              </label>
+              <span class="filter-count">{{ item.count }}</span>
+            </div>
+          </div>
+        </div>
+
+        <hr class="filter-divider" />
+
+        <div>
+          <div class="d-flex align-items-center justify-content-between mb-2">
+            <span class="filter-heading">{{ t('staffHeading') }}</span>
+            <Button
+              text
+              size="small"
+              :label="allStaffSelected
+                ? t('staffAll', { total: staffList.length })
+                : t('staffPartial', { selected: selectedStaffIds.length, total: staffList.length })"
+              class="filter-link"
+              @click="toggleAllStaff"
+            />
+          </div>
+          <div class="d-grid gap-2">
+            <div
+              v-for="person in visibleStaffList"
+              :key="person.id"
+              class="filter-check-row d-flex align-items-center justify-content-between gap-2"
+            >
+              <label :for="`${uid}-staff-${person.id}`" class="filter-row-label d-flex align-items-center gap-2 min-w-0 mb-0">
+                <Checkbox v-model="selectedStaffIds" :input-id="`${uid}-staff-${person.id}`" :value="person.id" size="small" />
+                <span class="filter-dot" :style="{ backgroundColor: person.dot }" aria-hidden="true"></span>
+                <span class="text-truncate">{{ person.name }}</span>
+              </label>
+              <span class="filter-count">{{ person.count }}</span>
+            </div>
+            <p v-if="!visibleStaffList.length" class="filter-empty mb-0">{{ t('emptyStaff') }}</p>
+          </div>
         </div>
       </div>
-    </div>
+    </template>
   </section>
 </template>
 

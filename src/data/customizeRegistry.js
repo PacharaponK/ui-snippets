@@ -152,6 +152,7 @@ const entries = [
     previewComponent: AppointmentCalendar,
     ...appointmentCalendarSource,
     widePreview: true,
+    supportsLoading: true,
     fileNotes: {
       'appointment-calendar/AppointmentCalendar.vue': 'Entry component ที่สลับบทบาทผู้จัดการ/ลูกค้า มุมมอง Day/Week/Month/Overview Dialogs และ Toast แจ้งเตือน',
       'appointment-calendar/useCalendarSchedule.js': 'Composable หลักสำหรับจัดการ state ของปฏิทิน 4 มุมมอง บทบาทผู้ใช้ อนุมัติ/ปฏิเสธคำขอ และ Toast',
@@ -262,6 +263,7 @@ const entries = [
     previewComponent: ScheduleKpiCards,
     ...scheduleKpiCardsSource,
     widePreview: true,
+    supportsLoading: true,
     fileNotes: {
       'schedule-kpi-cards/ScheduleKpiCards.vue': 'ไฟล์หลัก แสดงการ์ด KPI 4 ใบและตัวสลับช่วงเวลา',
       'schedule-kpi-cards/kpiSeedData.js': 'ข้อมูลตัวอย่าง defaultKpiPeriods แยกตามช่วงเวลา วัน / สัปดาห์ / เดือน / จัดการล่าม',
@@ -331,6 +333,7 @@ const entries = [
     tags: ['calendar', 'mini', 'datepicker', 'sidebar', 'holiday', 'bootstrap'],
     previewComponent: MiniCalendar,
     ...miniCalendarSource,
+    supportsLoading: true,
     fileNotes: {
       'mini-calendar/MiniCalendar.vue': 'ไฟล์หลัก สลับโหมดเลือกวันที่และเลือกเดือน พ.ศ. พร้อมไฮไลต์วันหยุด',
       'shared/dateUtils.js': 'ชื่อเดือนย่อภาษาไทย, ตัวจัดรูปแบบวันที่, การเรียงวันต้นสัปดาห์ และ helper วันหยุดพิเศษ',
@@ -392,6 +395,7 @@ const entries = [
     tags: ['filter', 'search', 'sidebar', 'checkbox', 'bootstrap'],
     previewComponent: ScheduleFilterPanel,
     ...scheduleFilterPanelSource,
+    supportsLoading: true,
     fileNotes: {
       'schedule-filter-panel/ScheduleFilterPanel.vue': 'Sidebar filter panel รองรับโหมดผู้จัดการ/ลูกค้า แสดงจุดสีสถานะ/ล่ามและจำนวนรายการแบบตัวเลขเรียบ',
       'shared/scheduleData.js': 'รายการล่าม staff พร้อม shiftType และ statusItems พร้อมสีจุดสถานะและตัวเลขจำนวนล่าสุด',
@@ -455,6 +459,7 @@ const entries = [
     previewComponent: WorkspaceAppShell,
     ...workspaceAppShellSource,
     widePreview: true,
+    supportsLoading: true,
     fileNotes: {
       'workspace-app-shell/WorkspaceAppShell.vue': 'Entry component รวม Topbar, Sidebar, พื้นที่แสดงผลหลัก, Footer และ Dialog คีย์ลัด',
       'workspace-app-shell/NotificationPopover.vue': 'PrimeVue Popover แสดงการ์ดแจ้งเตือน (รออนุมัติ = เหลืองอำพัน, วันลา = เทา) พร้อมปุ่มปิด อ่านทั้งหมด และลิงก์ไปหน้าจัดการ',

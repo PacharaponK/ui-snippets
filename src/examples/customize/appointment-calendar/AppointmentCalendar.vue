@@ -2,6 +2,7 @@
 import { computed, ref, watch } from 'vue'
 import Button from 'primevue/button'
 import SelectButton from 'primevue/selectbutton'
+import Skeleton from 'primevue/skeleton'
 import { createTranslator } from '../shared/customizeLocale'
 import '../shared/tokens.css'
 import AppointmentDetailsDialog from './AppointmentDetailsDialog.vue'
@@ -38,6 +39,8 @@ const props = defineProps({
   date: { type: Date, default: null },
   /** ตัวกรองจากภายนอก ({ searchQuery, selectedStatuses, selectedStaffIds }) */
   filters: { type: Object, default: null },
+  /** แสดงโครงร่าง Skeleton ระหว่างรอโหลดตารางนัดหมายจาก API */
+  loading: { type: Boolean, default: false },
 })
 
 const emit = defineEmits(['update:date', 'update:role', 'update:view', 'update:balance-preview'])
@@ -158,7 +161,41 @@ function deleteFromDetails(id) {
   <section
     class="appointment-calendar schedule-theme indigo-theme position-relative border rounded-3 bg-white overflow-hidden w-100"
     :aria-label="t('calendarRegion', { date: dateLabel })"
+    :aria-busy="loading"
   >
+    <template v-if="loading">
+      <div class="schedule-toolbar schedule-toolbar-main border-bottom">
+        <div class="toolbar-row-primary">
+          <div class="d-flex align-items-center gap-2">
+            <Skeleton width="7rem" height="2rem" border-radius="0.45rem" />
+            <Skeleton width="9.5rem" height="1.15rem" border-radius="0.35rem" />
+          </div>
+          <div class="d-flex align-items-center gap-2">
+            <Skeleton width="6.5rem" height="2rem" border-radius="0.45rem" />
+            <Skeleton width="5.5rem" height="2rem" border-radius="0.45rem" />
+            <Skeleton width="6.5rem" height="2rem" border-radius="0.45rem" />
+          </div>
+        </div>
+        <div class="toolbar-row-secondary">
+          <Skeleton width="13.5rem" height="1.9rem" border-radius="0.45rem" />
+          <Skeleton v-if="showRoleSwitch" width="7.5rem" height="1.9rem" border-radius="0.45rem" />
+        </div>
+      </div>
+
+      <div class="p-3 d-flex flex-column gap-3">
+        <div class="calendar-skeleton-cols">
+          <div v-for="c in 6" :key="c" class="d-flex align-items-center gap-2">
+            <Skeleton shape="circle" size="1.75rem" class="flex-shrink-0" />
+            <Skeleton width="65%" height="0.8rem" border-radius="0.3rem" />
+          </div>
+        </div>
+        <div v-for="row in 6" :key="row" class="calendar-skeleton-cols">
+          <Skeleton v-for="col in 6" :key="col" width="100%" :height="(row + col) % 3 === 0 ? '3.4rem' : '2.2rem'" border-radius="0.45rem" />
+        </div>
+      </div>
+    </template>
+
+    <template v-else>
     <!-- Toolbar พรีวิวปรับสมดุลตาราง -->
     <div v-if="balancePreview" class="schedule-toolbar d-flex align-items-center justify-content-between flex-wrap gap-2 px-3 py-2 border-bottom">
       <div class="min-w-0">
@@ -445,10 +482,17 @@ function deleteFromDetails(id) {
         <template #icon><i class="bi bi-x-lg" aria-hidden="true"></i></template>
       </Button>
     </div>
+    </template>
   </section>
 </template>
 
 <style scoped>
+.calendar-skeleton-cols {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.65rem;
+  align-items: start;
+}
 .appointment-calendar {
   container-type: inline-size;
   container-name: calendar;

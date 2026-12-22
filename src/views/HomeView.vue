@@ -37,11 +37,13 @@ const customizeKit = computed(() => summarizeCustomizeKit(customizeEntries.value
 const activeKind = ref('all')
 const activeTag = ref('all')
 const activeSharedFile = ref(null)
+const previewLoading = ref(false)
 
 watch([isCustomizeGallery, activeCustomizeView], () => {
   activeKind.value = 'all'
   activeTag.value = 'all'
   activeSharedFile.value = null
+  previewLoading.value = false
 })
 
 const kindOptions = computed(() => [
@@ -273,6 +275,18 @@ function clearFilters() {
 
         <div class="d-flex flex-wrap align-items-center gap-2">
           <PreviewModeBar compact />
+          <div class="preview-mode-group" role="group" aria-label="จำลองสถานะการโหลด">
+            <button
+              type="button"
+              class="preview-mode-btn"
+              :aria-pressed="previewLoading"
+              title="สลับแสดงโครงร่าง Skeleton ของทุก Component"
+              @click="previewLoading = !previewLoading"
+            >
+              <i class="bi bi-hourglass-split" aria-hidden="true"></i>
+              <span>Skeleton</span>
+            </button>
+          </div>
           <Select
             v-if="sharedFileOptions.length"
             v-model="activeSharedFile"
@@ -298,7 +312,12 @@ function clearFilters() {
       </div>
 
       <div v-if="customizeComponentResults.length" class="gallery-grid gallery-grid-customize">
-        <ComponentCard v-for="example in customizeComponentResults" :key="example.id" :example="example" />
+        <ComponentCard
+          v-for="example in customizeComponentResults"
+          :key="example.id"
+          :example="example"
+          :preview-props="example.supportsLoading ? { loading: previewLoading } : {}"
+        />
       </div>
       <div v-else class="empty-state">
         <span class="empty-icon"><i class="bi bi-search" aria-hidden="true"></i></span>

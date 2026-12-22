@@ -75,6 +75,7 @@ test('collectWorkspaceFiles auto-traces only dependencies used by each customize
     'primevue/message',
     'primevue/select',
     'primevue/selectbutton',
+    'primevue/skeleton',
     'primevue/tag',
     'primevue/textarea',
     'primevue/toggleswitch',
@@ -96,6 +97,7 @@ test('collectWorkspaceFiles auto-traces only dependencies used by each customize
   assert.deepEqual(kpiWs.externalDependencies, [
     'primevue/progressbar',
     'primevue/selectbutton',
+    'primevue/skeleton',
     'primevue/tag',
     'vue',
   ])

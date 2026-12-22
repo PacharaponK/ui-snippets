@@ -74,6 +74,7 @@ import InterpreterSchedule from './interpreter-schedule/InterpreterSchedule.vue'
       showRoleSwitch: { type: 'boolean' },
       date: { type: 'Date | null' },
       filters: { type: '{ searchQuery?, selectedStatuses?, selectedStaffIds? } | null' },
+      loading: { type: 'boolean', defaultLabel: 'false' },
     },
     emits: {
       'update:date': { payload: 'Date', description: 'ส่งเมื่อวันที่ที่เลือกเปลี่ยน' },
@@ -129,6 +130,7 @@ import AppointmentCalendar from './appointment-calendar/AppointmentCalendar.vue'
       initialPeriod: { type: "'day' | 'week' | 'month' | 'management'" },
       period: { type: "'day' | 'week' | 'month' | 'management' | ''" },
       showPeriodSwitch: { type: 'boolean' },
+      loading: { type: 'boolean', defaultLabel: 'false' },
     },
     emits: {
       change: { payload: 'string', description: 'ส่ง id ของช่วงเวลาใหม่เมื่อผู้ใช้สลับ SelectButton' },
@@ -211,6 +213,7 @@ const myPeriods = [
       mode: { type: "'date' | 'month' | ''" },
       showModeSwitch: { type: 'boolean' },
       showFooter: { type: 'boolean' },
+      loading: { type: 'boolean', defaultLabel: 'false' },
     },
     usageWithProps: `<script setup>
 import { ref } from 'vue'
@@ -238,6 +241,7 @@ const pickedDate = ref(new Date())
       statuses: { type: 'StatusOption[]', defaultLabel: 'statusItems' },
       role: { type: "'manager' | 'customer' | ''" },
       showRoleSwitch: { type: 'boolean' },
+      loading: { type: 'boolean', defaultLabel: 'false' },
     },
     emits: {
       change: {
@@ -269,6 +273,7 @@ function onFilterChange(filters) {
     props: {
       initialRole: { type: "'manager' | 'customer'" },
       initialNav: { type: 'string' },
+      loading: { type: 'boolean', defaultLabel: 'false' },
     },
     emits: {
       navigate: { payload: 'string', description: 'ส่ง id ของเมนู Sidebar ที่ผู้ใช้คลิกเลือก' },

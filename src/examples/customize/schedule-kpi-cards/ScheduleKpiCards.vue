@@ -2,6 +2,7 @@
 import { computed, ref, watch } from 'vue'
 import ProgressBar from 'primevue/progressbar'
 import SelectButton from 'primevue/selectbutton'
+import Skeleton from 'primevue/skeleton'
 import Tag from 'primevue/tag'
 import { createTranslator, customizeLocale } from '../shared/customizeLocale'
 import { defaultKpiPeriods, getLocalizedKpiPeriods } from './kpiSeedData'
@@ -19,6 +20,8 @@ const props = defineProps({
   period: { type: String, default: '' },
   /** แสดงแถบหัวข้อและตัวสลับช่วงเวลาด้านบน */
   showPeriodSwitch: { type: Boolean, default: true },
+  /** แสดงโครงร่าง Skeleton ระหว่างรอโหลดตัวชี้วัดจาก API */
+  loading: { type: Boolean, default: false },
 })
 
 const emit = defineEmits(['change'])
@@ -95,49 +98,76 @@ const progressPt = computed(() => (
 </script>
 
 <template>
-  <section class="schedule-kpi-section indigo-theme w-100" :aria-label="t('sectionAria')">
-    <div v-if="showPeriodSwitch" class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
-      <span class="kpi-heading fw-semibold">{{ t('heading') }}</span>
-      <SelectButton
-        v-model="selectedPeriod"
-        :options="localizedPeriods"
-        option-label="label"
-        option-value="id"
-        :allow-empty="false"
-        size="small"
-        class="view-switch"
-        :aria-label="t('periodSwitchAria')"
-      />
-    </div>
+  <section class="schedule-kpi-section indigo-theme w-100" :aria-label="t('sectionAria')" :aria-busy="loading">
+    <template v-if="loading">
+      <div v-if="showPeriodSwitch" class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+        <Skeleton width="9rem" height="0.9rem" border-radius="0.35rem" />
+        <Skeleton width="13rem" height="2rem" border-radius="0.45rem" />
+      </div>
 
-    <div class="row row-cols-1 row-cols-sm-2 row-cols-xl-4 g-3 kpi-grid">
-      <div v-for="card in cards" :key="card.id" class="col">
-        <div class="kpi-card h-100 bg-white rounded-3 px-3 py-3">
-          <div class="d-flex align-items-start justify-content-between gap-2">
-            <div class="min-w-0">
-              <div class="kpi-title">{{ card.title }}</div>
-              <div class="d-flex align-items-center flex-wrap gap-2 mt-2">
-                <span class="kpi-value fw-bold lh-1">{{ card.value }}</span>
-                <Tag :value="card.pill" class="status-pill kpi-pill" data-dot="false" :data-kpi-tone="card.pillTone" />
+      <div class="row row-cols-1 row-cols-sm-2 row-cols-xl-4 g-3 kpi-grid">
+        <div v-for="n in 4" :key="n" class="col">
+          <div class="kpi-card h-100 bg-white rounded-3 px-3 py-3 d-flex flex-column gap-2">
+            <div class="d-flex align-items-start justify-content-between gap-2">
+              <div class="d-flex flex-column gap-2 flex-grow-1 min-w-0">
+                <Skeleton width="6.5rem" height="0.85rem" border-radius="0.35rem" />
+                <div class="d-flex align-items-center gap-2">
+                  <Skeleton width="4.5rem" height="1.5rem" border-radius="0.4rem" />
+                  <Skeleton width="4.2rem" height="1.25rem" border-radius="0.35rem" />
+                </div>
               </div>
+              <Skeleton width="2rem" height="2rem" border-radius="0.5rem" class="flex-shrink-0" />
             </div>
-            <span class="kpi-icon d-inline-flex align-items-center justify-content-center rounded-2 flex-shrink-0" :data-kpi-tone="card.iconTone" aria-hidden="true">
-              <i class="bi" :class="card.icon"></i>
-            </span>
+            <Skeleton width="76%" height="0.72rem" border-radius="0.3rem" class="mt-1" />
           </div>
-          <ProgressBar
-            v-if="card.progress !== undefined"
-            :value="card.progress"
-            :show-value="false"
-            :pt="progressPt"
-            class="kpi-progress mt-3"
-            style="height: 0.44rem"
-            :aria-label="`${card.title} ${card.progress}%`"
-          />
-          <div v-else class="kpi-note mt-2">{{ card.note }}</div>
         </div>
       </div>
-    </div>
+    </template>
+
+    <template v-else>
+      <div v-if="showPeriodSwitch" class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+        <span class="kpi-heading fw-semibold">{{ t('heading') }}</span>
+        <SelectButton
+          v-model="selectedPeriod"
+          :options="localizedPeriods"
+          option-label="label"
+          option-value="id"
+          :allow-empty="false"
+          size="small"
+          class="view-switch"
+          :aria-label="t('periodSwitchAria')"
+        />
+      </div>
+
+      <div class="row row-cols-1 row-cols-sm-2 row-cols-xl-4 g-3 kpi-grid">
+        <div v-for="card in cards" :key="card.id" class="col">
+          <div class="kpi-card h-100 bg-white rounded-3 px-3 py-3">
+            <div class="d-flex align-items-start justify-content-between gap-2">
+              <div class="min-w-0">
+                <div class="kpi-title">{{ card.title }}</div>
+                <div class="d-flex align-items-center flex-wrap gap-2 mt-2">
+                  <span class="kpi-value fw-bold lh-1">{{ card.value }}</span>
+                  <Tag :value="card.pill" class="status-pill kpi-pill" data-dot="false" :data-kpi-tone="card.pillTone" />
+                </div>
+              </div>
+              <span class="kpi-icon d-inline-flex align-items-center justify-content-center rounded-2 flex-shrink-0" :data-kpi-tone="card.iconTone" aria-hidden="true">
+                <i class="bi" :class="card.icon"></i>
+              </span>
+            </div>
+            <ProgressBar
+              v-if="card.progress !== undefined"
+              :value="card.progress"
+              :show-value="false"
+              :pt="progressPt"
+              class="kpi-progress mt-3"
+              style="height: 0.44rem"
+              :aria-label="`${card.title} ${card.progress}%`"
+            />
+            <div v-else class="kpi-note mt-2">{{ card.note }}</div>
+          </div>
+        </div>
+      </div>
+    </template>
   </section>
 </template>
 

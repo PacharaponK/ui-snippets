@@ -10,6 +10,7 @@ import CopyCodeButton from './CopyCodeButton.vue'
 
 const props = defineProps({
   example: { type: Object, required: true },
+  previewProps: { type: Object, default: () => ({}) },
 })
 
 const showSource = ref(false)
@@ -64,7 +65,7 @@ const usedInPages = computed(() => {
     </header>
 
     <div class="card-demo" :class="{ 'is-source': !isWorkspace && showSource }">
-      <ComponentPreview :example="example" :aria-hidden="!isWorkspace && showSource" :inert="!isWorkspace && showSource" />
+      <ComponentPreview :example="example" :preview-props="previewProps" :aria-hidden="!isWorkspace && showSource" :inert="!isWorkspace && showSource" />
       <CodeViewer v-if="!isWorkspace && showSource" :source="example.sourceCode" />
     </div>
 

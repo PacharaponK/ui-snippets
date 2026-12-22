@@ -3,6 +3,7 @@ import { computed, ref, watch } from 'vue'
 import Button from 'primevue/button'
 import Card from 'primevue/card'
 import SelectButton from 'primevue/selectbutton'
+import Skeleton from 'primevue/skeleton'
 import Tag from 'primevue/tag'
 import { createTranslator, customizeLocale } from '../shared/customizeLocale'
 import {
@@ -42,6 +43,8 @@ const props = defineProps({
   showModeSwitch: { type: Boolean, default: true },
   /** แสดงข้อความวันที่ที่เลือกด้านล่าง */
   showFooter: { type: Boolean, default: true },
+  /** แสดงโครงร่าง Skeleton ระหว่างรอโหลดข้อมูลวันหยุดจาก API */
+  loading: { type: Boolean, default: false },
 })
 
 /** วันที่ที่เลือก (รองรับ v-model แบบสองทาง) */
@@ -130,7 +133,29 @@ function selectMonthIndex(monthIndex) {
 </script>
 
 <template>
-  <section class="mini-calendar-wrap indigo-theme w-100 mx-auto" style="max-width: 17rem" :aria-label="t('sectionAria')">
+  <section class="mini-calendar-wrap indigo-theme w-100 mx-auto" style="max-width: 17rem" :aria-label="t('sectionAria')" :aria-busy="loading">
+    <template v-if="loading">
+      <div v-if="showModeSwitch" class="d-flex justify-content-center mb-2">
+        <Skeleton width="9rem" height="2rem" border-radius="0.45rem" />
+      </div>
+      <Card class="mini-card shadow-none" :pt="{ body: { class: 'p-3' } }">
+        <template #content>
+          <div class="d-flex align-items-center justify-content-between mb-3">
+            <Skeleton width="7rem" height="0.95rem" border-radius="0.35rem" />
+            <div class="d-flex gap-1">
+              <Skeleton width="1.5rem" height="1.5rem" border-radius="999px" />
+              <Skeleton width="1.5rem" height="1.5rem" border-radius="999px" />
+            </div>
+          </div>
+          <div class="mini-days-grid">
+            <Skeleton v-for="d in 35" :key="d" width="100%" height="1.55rem" border-radius="0.35rem" />
+          </div>
+          <Skeleton v-if="showFooter" width="80%" height="0.75rem" border-radius="0.3rem" class="mt-3 mx-auto" />
+        </template>
+      </Card>
+    </template>
+
+    <template v-else>
     <div v-if="showModeSwitch" class="d-flex justify-content-center mb-2">
       <SelectButton
         v-model="pickerMode"
@@ -222,6 +247,7 @@ function selectMonthIndex(monthIndex) {
     <div v-if="showFooter" class="mini-footer text-center text-body-secondary mt-2">
       {{ t('selectedPrefix') }} <strong>{{ fullDateFormat.format(selectedDate) }}</strong>
     </div>
+    </template>
   </section>
 </template>
 

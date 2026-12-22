@@ -6,6 +6,7 @@ import Button from 'primevue/button'
 import Card from 'primevue/card'
 import Dialog from 'primevue/dialog'
 import SelectButton from 'primevue/selectbutton'
+import Skeleton from 'primevue/skeleton'
 import Tag from 'primevue/tag'
 import { createTranslator, customizeLocale, overlayThemeClass } from '../shared/customizeLocale'
 import NotificationPopover from './NotificationPopover.vue'
@@ -29,6 +30,8 @@ const props = defineProps({
   initialRole: { type: String, default: 'manager' },
   /** รหัสเมนูเริ่มต้นที่เลือก (เช่น 'schedule', 'manage', 'reports') */
   initialNav: { type: String, default: 'schedule' },
+  /** แสดงโครงร่าง Skeleton ระหว่างรอโหลดข้อมูลผู้ใช้/แจ้งเตือนจาก API */
+  loading: { type: Boolean, default: false },
 })
 
 const emit = defineEmits(['navigate'])
@@ -77,7 +80,7 @@ function openManagementFromNotifications() {
 </script>
 
 <template>
-  <section class="workspace-app-shell indigo-theme border rounded-3 overflow-hidden bg-body-tertiary w-100" :aria-label="t('sectionAria')">
+  <section class="workspace-app-shell indigo-theme border rounded-3 overflow-hidden bg-body-tertiary w-100" :aria-label="t('sectionAria')" :aria-busy="loading">
     <!-- Global Topbar -->
     <header class="shell-topbar d-flex align-items-center justify-content-between gap-2 text-white pe-3" style="background: #0f172a; min-height: 4rem">
       <div class="d-flex align-items-center gap-3 min-w-0">
@@ -87,10 +90,17 @@ function openManagementFromNotifications() {
         >
           AM
         </div>
-        <span class="fw-semibold text-truncate" style="font-size: 1rem">{{ currentNav.breadcrumb }}</span>
+        <Skeleton v-if="loading" width="11rem" height="1.1rem" border-radius="0.35rem" style="background: rgba(148, 163, 184, 0.25)" />
+        <span v-else class="fw-semibold text-truncate" style="font-size: 1rem">{{ currentNav.breadcrumb }}</span>
       </div>
 
-      <div class="d-flex align-items-center flex-wrap gap-2">
+      <div v-if="loading" class="d-flex align-items-center gap-2">
+        <Skeleton width="7.5rem" height="1.9rem" border-radius="0.45rem" style="background: rgba(148, 163, 184, 0.25)" />
+        <Skeleton shape="circle" size="2rem" style="background: rgba(148, 163, 184, 0.25)" />
+        <Skeleton width="6.5rem" height="2rem" border-radius="999px" style="background: rgba(148, 163, 184, 0.25)" />
+      </div>
+
+      <div v-else class="d-flex align-items-center flex-wrap gap-2">
         <SelectButton
           v-model="roleMode"
           :options="roleOptions"
@@ -133,61 +143,89 @@ function openManagementFromNotifications() {
     <!-- Body: App Sidebar + Workspace Canvas -->
     <div class="d-flex" style="min-height: 22rem">
       <nav class="shell-sidebar d-flex flex-column align-items-center gap-2 bg-white py-3 flex-shrink-0" :aria-label="t('mainNavAria')">
-        <button
-          v-for="item in navItems"
-          :key="item.id"
-          type="button"
-          class="rail-item position-relative d-flex flex-column align-items-center justify-content-center gap-1"
-          :class="{ 'is-active': activeNavId === item.id }"
-          :aria-current="activeNavId === item.id ? 'page' : undefined"
-          @click="activeNavId = item.id"
-        >
-          <i class="bi" :class="item.icon" aria-hidden="true"></i>
-          <span class="rail-label">{{ item.label }}</span>
-          <Badge v-if="item.badgeCount" :value="item.badgeCount" class="rail-count" />
-        </button>
+        <template v-if="loading">
+          <Skeleton v-for="n in 5" :key="n" width="2.8rem" height="2.8rem" border-radius="0.55rem" />
+        </template>
+        <template v-else>
+          <button
+            v-for="item in navItems"
+            :key="item.id"
+            type="button"
+            class="rail-item position-relative d-flex flex-column align-items-center justify-content-center gap-1"
+            :class="{ 'is-active': activeNavId === item.id }"
+            :aria-current="activeNavId === item.id ? 'page' : undefined"
+            @click="activeNavId = item.id"
+          >
+            <i class="bi" :class="item.icon" aria-hidden="true"></i>
+            <span class="rail-label">{{ item.label }}</span>
+            <Badge v-if="item.badgeCount" :value="item.badgeCount" class="rail-count" />
+          </button>
+        </template>
       </nav>
 
       <div class="flex-fill min-w-0 p-3 p-md-4">
         <Card class="border shadow-none h-100">
           <template #content>
-            <div class="d-flex align-items-start justify-content-between flex-wrap gap-2 mb-3">
-              <div>
-                <Tag :value="profileUser.role" class="status-pill mb-2 px-3" data-tone="primary" data-variant="soft" data-dot="false" />
-                <h3 class="fs-5 fw-bold mb-1">{{ currentNav.breadcrumb }}</h3>
-                <p class="small text-body-secondary mb-0">
-                  {{ t('canvasDesc') }}
-                </p>
+            <template v-if="loading">
+              <div class="d-flex align-items-start justify-content-between flex-wrap gap-2 mb-3">
+                <div class="d-flex flex-column gap-2 flex-grow-1 min-w-0">
+                  <Skeleton width="6.5rem" height="1.4rem" border-radius="999px" />
+                  <Skeleton width="min(16rem, 75%)" height="1.35rem" border-radius="0.4rem" />
+                  <Skeleton width="min(24rem, 90%)" height="0.85rem" border-radius="0.35rem" />
+                </div>
+                <Skeleton width="7.5rem" height="2rem" border-radius="0.45rem" />
               </div>
-              <Button
-                v-if="unreadCount"
-                outlined
-                size="small"
-                :label="t('unreadBtn', { count: unreadCount })"
-                @click="toggleNotifications"
-              >
-                <template #icon><i class="bi bi-bell me-1" aria-hidden="true"></i></template>
-              </Button>
-            </div>
 
-            <div class="row g-3 mt-1">
-              <div class="col-md-6">
-                <div class="border rounded-3 bg-body-tertiary p-3 h-100">
-                  <div class="small fw-bold mb-1">{{ t('activeRoleHeading') }}</div>
-                  <div class="small text-body-secondary">
-                    {{ profileUser.name }} ({{ roleMode === 'manager' ? t('managerCapabilities') : t('customerCapabilities') }})
+              <div class="row g-3 mt-1">
+                <div v-for="n in 2" :key="n" class="col-md-6">
+                  <div class="border rounded-3 bg-body-tertiary p-3 h-100 d-flex flex-column gap-2">
+                    <Skeleton width="7rem" height="0.9rem" border-radius="0.35rem" />
+                    <Skeleton width="90%" height="0.78rem" border-radius="0.3rem" />
+                    <Skeleton width="65%" height="0.78rem" border-radius="0.3rem" />
                   </div>
                 </div>
               </div>
-              <div class="col-md-6">
-                <div class="border rounded-3 bg-body-tertiary p-3 h-100">
-                  <div class="small fw-bold mb-1">{{ t('selectedMenuHeading') }}</div>
-                  <div class="small text-body-secondary">
-                    {{ t('selectedMenuHint', { label: currentNav.label }) }}
+            </template>
+
+            <template v-else>
+              <div class="d-flex align-items-start justify-content-between flex-wrap gap-2 mb-3">
+                <div>
+                  <Tag :value="profileUser.role" class="status-pill mb-2 px-3" data-tone="primary" data-variant="soft" data-dot="false" />
+                  <h3 class="fs-5 fw-bold mb-1">{{ currentNav.breadcrumb }}</h3>
+                  <p class="small text-body-secondary mb-0">
+                    {{ t('canvasDesc') }}
+                  </p>
+                </div>
+                <Button
+                  v-if="unreadCount"
+                  outlined
+                  size="small"
+                  :label="t('unreadBtn', { count: unreadCount })"
+                  @click="toggleNotifications"
+                >
+                  <template #icon><i class="bi bi-bell me-1" aria-hidden="true"></i></template>
+                </Button>
+              </div>
+
+              <div class="row g-3 mt-1">
+                <div class="col-md-6">
+                  <div class="border rounded-3 bg-body-tertiary p-3 h-100">
+                    <div class="small fw-bold mb-1">{{ t('activeRoleHeading') }}</div>
+                    <div class="small text-body-secondary">
+                      {{ profileUser.name }} ({{ roleMode === 'manager' ? t('managerCapabilities') : t('customerCapabilities') }})
+                    </div>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="border rounded-3 bg-body-tertiary p-3 h-100">
+                    <div class="small fw-bold mb-1">{{ t('selectedMenuHeading') }}</div>
+                    <div class="small text-body-secondary">
+                      {{ t('selectedMenuHint', { label: currentNav.label }) }}
+                    </div>
                   </div>
                 </div>
               </div>
-            </div>
+            </template>
           </template>
         </Card>
       </div>
