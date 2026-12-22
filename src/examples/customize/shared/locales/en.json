@@ -39,6 +39,7 @@
     "viewMonth": "Month",
     "viewOverview": "Overview",
     "previewTitle": "Auto-Balance Preview",
+    "dragDraftTitle": "Unsaved Schedule Moves",
     "unsavedBadge": "Unsaved",
     "previewMeta": "{date} · {count} moved",
     "previewOverloadedPill": "Overloaded {before} → {after}",
@@ -125,6 +126,7 @@
     "busyOt": "Busy (OT)",
     "busy": "Busy",
     "movedFrom": "From {name}",
+    "timeMoved": "Rescheduled",
     "justMoved": "Moved",
     "hoursSummaryAria": "Total working hours today",
     "totalHoursLine1": "Total",
@@ -133,8 +135,9 @@
     "elapsed": "Elapsed",
     "ownQueue": "Your Bookings",
     "hintPreview": "Preview before saving · Hover or click a previous slot or arrow badge to focus",
+    "hintDragDraft": "Keep dragging to adjust · Click “Save Schedule” to apply or “Discard” to revert",
     "hintCustomer": "Click an open slot to book an interpreter · Click your booking to view or edit",
-    "hintManager": "Click an open slot to book · Drag a card to reassign interpreter or time (auto-recalculates hours)"
+    "hintManager": "Click an open slot to book · Drag cards to reassign interpreter or time, then click Save"
   },
   "CalendarMonthView": {
     "gridAria": "Monthly interpreter schedule summary",
@@ -194,6 +197,8 @@
     "toastBalanceSaved": "Balanced schedule saved",
     "toastBalanceMoved": "Moved {count} bookings · Hours recalculated automatically",
     "toastBalanceNone": "No bookings needed to be moved",
+    "toastDragSaved": "Schedule moves saved",
+    "toastDragSavedDetail": "Saved {count} moved bookings · Hours recalculated automatically",
     "toastMovedToStaff": "Moved booking to {name}",
     "toastTimeUpdated": "Booking time updated",
     "toastMoveSubtitle": "{label} ({range}) · Hours recalculated automatically"

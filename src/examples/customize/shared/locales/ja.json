@@ -39,6 +39,7 @@
     "viewMonth": "月",
     "viewOverview": "一覧",
     "previewTitle": "スケジュール自動調整プレビュー",
+    "dragDraftTitle": "未保存の移動があります",
     "unsavedBadge": "未保存",
     "previewMeta": "{date} · {count}件を移動",
     "previewOverloadedPill": "過負荷 {before} → {after}名",
@@ -125,6 +126,7 @@
     "busyOt": "予定あり (OT)",
     "busy": "予定あり",
     "movedFrom": "{name}から",
+    "timeMoved": "時間変更",
     "justMoved": "移動済み",
     "hoursSummaryAria": "本日の合計稼働時間",
     "totalHoursLine1": "合計",
@@ -133,8 +135,9 @@
     "elapsed": "経過時間",
     "ownQueue": "あなたの予約",
     "hintPreview": "保存前プレビュー · 移動前枠または矢印番号をホバー・クリックして個別確認",
+    "hintDragDraft": "続けてドラッグ調整できます · 「スケジュールを保存」で確定、「破棄」で元に戻します",
     "hintCustomer": "空き枠をクリックして予約 · 自分の予約をクリックして詳細確認・編集",
-    "hintManager": "空き枠をクリックして予約 · カードをドラッグして担当者や時間を変更（稼働時間を自動計算）"
+    "hintManager": "空き枠をクリックして予約 · カードをドラッグして担当者や時間を変更し、完了後に保存"
   },
   "CalendarMonthView": {
     "gridAria": "月間通訳スケジュール一覧",
@@ -194,6 +197,8 @@
     "toastBalanceSaved": "最適化スケジュールを保存しました",
     "toastBalanceMoved": "{count}件の予約を移動 · 稼働時間を自動再計算しました",
     "toastBalanceNone": "移動が必要な予約はありませんでした",
+    "toastDragSaved": "スケジュールの移動を保存しました",
+    "toastDragSavedDetail": "{count}件の移動を保存 · 稼働時間を自動再計算しました",
     "toastMovedToStaff": "{name}へ予約を移動しました",
     "toastTimeUpdated": "予約時間を更新しました",
     "toastMoveSubtitle": "{label}（{range}）· 稼働時間を自動再計算しました"

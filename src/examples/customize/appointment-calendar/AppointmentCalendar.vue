@@ -47,7 +47,7 @@ const { state, views, drag, actions } = useCalendarSchedule({
   initialView: props.initialView,
   filters: filtersRef,
 })
-const { selectedDate, viewMode, roleMode, currentCustomerName, todayKey, currentMinute, now, staffMap, toastMessage, lastMove, balancePreview, previewStage } = state
+const { selectedDate, viewMode, roleMode, currentCustomerName, todayKey, currentMinute, now, staffMap, toastMessage, lastMove, balancePreview, previewStage, hasPendingDrag, pendingDragCount } = state
 const { dateLabel, weekDays, visibleStaff, staffSchedule, weekSummary, previewOverlay, monthCells, overviewWeeks, isSpecialHoliday, weekCellData } = views
 const { dragHoverTarget, onDragStart, onDragEnd, onDropSlot } = drag
 const {
@@ -63,6 +63,9 @@ const {
   deleteEntry,
   dismissToast,
   undoLastMove,
+  undoDragStep,
+  discardDragDraft,
+  applyDragDraft,
   startAutoBalance,
   cancelAutoBalance,
   applyAutoBalance,
@@ -194,6 +197,30 @@ function deleteFromDetails(id) {
         />
         <Button class="btn-plain" size="small" :label="t('discard')" @click="cancelAutoBalance" />
         <Button size="small" class="fw-bold px-4" :label="t('saveSchedule')" @click="applyAutoBalance" />
+      </div>
+    </div>
+
+    <!-- Toolbar ยืนยันการย้ายคิวด้วย Drag & Drop (ปรับหลายรายการก่อนแล้วค่อยกดบันทึก) -->
+    <div v-else-if="hasPendingDrag" class="schedule-toolbar d-flex align-items-center justify-content-between flex-wrap gap-2 px-3 py-2 border-bottom">
+      <div class="min-w-0">
+        <div class="d-flex align-items-center flex-wrap gap-2">
+          <h2 class="fw-bold mb-0" style="font-size: 1rem; color: var(--cz-text)">{{ t('dragDraftTitle') }}</h2>
+          <span class="d-inline-flex align-items-center gap-1 fw-semibold" style="font-size: 0.72rem; color: var(--cz-text-muted)">
+            <i class="bi bi-circle-fill" style="font-size: 0.38rem; color: #d97706" aria-hidden="true"></i>
+            {{ t('unsavedBadge') }}
+          </span>
+        </div>
+        <div class="text-body-secondary mt-1" style="font-size: 0.72rem">
+          {{ t('previewMeta', { date: dateLabel, count: pendingDragCount }) }}
+        </div>
+      </div>
+
+      <div class="d-flex align-items-center flex-wrap gap-2 ms-auto">
+        <Button class="btn-plain" size="small" :label="t('undo')" @click="undoDragStep">
+          <template #icon><i class="bi bi-arrow-counterclockwise me-1" aria-hidden="true"></i></template>
+        </Button>
+        <Button class="btn-plain" size="small" :label="t('discard')" @click="discardDragDraft" />
+        <Button size="small" class="fw-bold px-4" :label="t('saveSchedule')" @click="applyDragDraft" />
       </div>
     </div>
 

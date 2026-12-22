@@ -1,5 +1,5 @@
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
-import { createTranslator, customizeLocale } from '../shared/customizeLocale'
+import { computed, getCurrentInstance, onMounted, onUnmounted, ref, watch } from 'vue'
+import { createTranslator, customizeLocale } from '../shared/customizeLocale.js'
 import {
   addDays,
   dateKey,
@@ -12,8 +12,8 @@ import {
   monthTitleFormat,
   parseDateKey,
   startOfWeek,
-} from '../shared/dateUtils'
-import { staff } from '../shared/scheduleData'
+} from '../shared/dateUtils.js'
+import { staff } from '../shared/scheduleData.js'
 import {
   buildInitialEntries,
   defaultSlotDuration,
@@ -21,7 +21,7 @@ import {
   lastMinute,
   lunchEnd,
   lunchStart,
-} from './calendarSeedData'
+} from './calendarSeedData.js'
 import {
   availableWindowsFor,
   buildWeekCellData,
@@ -31,8 +31,8 @@ import {
   planAutoBalance,
   shiftBoundsFor,
   sumBookingHours,
-} from './scheduleLayout'
-import { useScheduleDrag } from './useScheduleDrag'
+} from './scheduleLayout.js'
+import { useScheduleDrag } from './useScheduleDrag.js'
 
 const t = createTranslator('useCalendarSchedule')
 
@@ -83,12 +83,16 @@ export function useCalendarSchedule({ initialRole = 'manager', initialView = 'da
   const todayKey = computed(() => dateKey(now.value))
   const selectedDateKey = computed(() => dateKey(selectedDate.value))
 
-  // === การแจ้งเตือน Toast และสถานะ Undo / Auto-Balance ===
+  // === การแจ้งเตือน Toast และสถานะ Undo / Auto-Balance / Drag Draft ===
   const toastMessage = ref(null)
   const lastMove = ref(null) // { entryId, previous, deltas }
   const balancePreview = ref(null)
   const previewStage = ref('after')
+  const dragDraft = ref(null) // { movesById: { [entryId]: { staffId, start, end } }, history: Array<movesById> }
   let toastTimer = null
+
+  const pendingDragCount = computed(() => Object.keys(dragDraft.value?.movesById ?? {}).length)
+  const hasPendingDrag = computed(() => pendingDragCount.value > 0)
 
   function dismissToast() {
     toastMessage.value = null
@@ -110,24 +114,30 @@ export function useCalendarSchedule({ initialRole = 'manager', initialView = 'da
   watch(roleMode, nextRole => {
     if (nextRole === 'customer') {
       balancePreview.value = null
+      dragDraft.value = null
       if (viewMode.value === 'overview') viewMode.value = 'day'
     }
   })
 
   watch(viewMode, nextMode => {
-    if (nextMode !== 'day') balancePreview.value = null
+    if (nextMode !== 'day') {
+      balancePreview.value = null
+      dragDraft.value = null
+    }
   })
 
   let clock
-  onMounted(() => {
-    clock = setInterval(() => {
-      now.value = new Date()
-    }, 60_000)
-  })
-  onUnmounted(() => {
-    clearInterval(clock)
-    dismissToast()
-  })
+  if (getCurrentInstance()) {
+    onMounted(() => {
+      clock = setInterval(() => {
+        now.value = new Date()
+      }, 60_000)
+    })
+    onUnmounted(() => {
+      clearInterval(clock)
+      dismissToast()
+    })
+  }
 
   const currentMinute = computed(() => {
     if (selectedDateKey.value !== todayKey.value) return null
@@ -161,15 +171,21 @@ export function useCalendarSchedule({ initialRole = 'manager', initialView = 'da
     return staff.filter(person => idSet.has(person.id))
   })
 
-  const filteredEntries = computed(() => {
+  const workingEntries = computed(() => {
+    const moves = dragDraft.value?.movesById
+    if (!moves || !Object.keys(moves).length) return entries.value
+    return entries.value.map(entry => (moves[entry.id] ? { ...entry, ...moves[entry.id] } : entry))
+  })
+
+  function applyEntryFilters(list) {
     const current = filters?.value
-    if (!current) return entries.value
+    if (!current) return list
 
     const staffSet = Array.isArray(current.selectedStaffIds) ? new Set(current.selectedStaffIds) : null
     const statusSet = Array.isArray(current.selectedStatuses) ? new Set(current.selectedStatuses) : null
     const query = (current.searchQuery || '').trim().toLowerCase()
 
-    return entries.value.filter(entry => {
+    return list.filter(entry => {
       if (staffSet && !staffSet.has(entry.staffId)) return false
       if (statusSet) {
         const statusKey = entry.status === 'blocked'
@@ -188,13 +204,19 @@ export function useCalendarSchedule({ initialRole = 'manager', initialView = 'da
       }
       return true
     })
-  })
+  }
 
-  const activeEntries = computed(() => (
-    balancePreview.value && previewStage.value === 'after'
-      ? balancePreview.value.previewEntries
-      : filteredEntries.value
-  ))
+  const filteredEntries = computed(() => applyEntryFilters(entries.value))
+
+  const activeEntries = computed(() => {
+    if (balancePreview.value && previewStage.value === 'after') {
+      return balancePreview.value.previewEntries
+    }
+    if (hasPendingDrag.value) {
+      return applyEntryFilters(workingEntries.value)
+    }
+    return filteredEntries.value
+  })
 
   const dayEntries = computed(() => activeEntries.value.filter(entry => entry.date === selectedDateKey.value))
 
@@ -243,37 +265,96 @@ export function useCalendarSchedule({ initialRole = 'manager', initialView = 'da
   })
 
   const previewOverlay = computed(() => {
-    if (!balancePreview.value || previewStage.value !== 'after') {
-      return { active: false, ghosts: [], moves: [], movedFrom: {}, deltas: lastMove.value?.deltas ?? {} }
-    }
-    const { moves, beforeHours, afterHours } = balancePreview.value
-    const movedFrom = {}
-    const ghosts = moves.map((move, idx) => {
-      const fromFirst = staffMap[move.fromStaffId]?.name.split(' ')[0] ?? move.fromStaffId
-      movedFrom[move.entryId] = fromFirst
-      return {
+    if (balancePreview.value && previewStage.value === 'after') {
+      const { moves, beforeHours, afterHours } = balancePreview.value
+      const movedFrom = {}
+      const ghosts = moves.map((move, idx) => {
+        const fromFirst = staffMap[move.fromStaffId]?.name.split(' ')[0] ?? move.fromStaffId
+        movedFrom[move.entryId] = fromFirst
+        return {
+          entryId: move.entryId,
+          index: idx + 1,
+          staffId: move.fromStaffId,
+          start: move.start,
+          end: move.end,
+          label: `${fromFirst} · ${formatRange(move.start, move.end)}`,
+        }
+      })
+      const arrowMoves = moves.map((move, idx) => ({
         entryId: move.entryId,
         index: idx + 1,
-        staffId: move.fromStaffId,
+        fromStaffId: move.fromStaffId,
+        toStaffId: move.toStaffId,
         start: move.start,
         end: move.end,
-        label: `${fromFirst} · ${formatRange(move.start, move.end)}`,
+      }))
+      const deltas = {}
+      for (const person of staff) {
+        const diff = Math.round(((afterHours[person.id] ?? 0) - (beforeHours[person.id] ?? 0)) * 10) / 10
+        if (diff !== 0) deltas[person.id] = diff
       }
-    })
-    const arrowMoves = moves.map((move, idx) => ({
-      entryId: move.entryId,
-      index: idx + 1,
-      fromStaffId: move.fromStaffId,
-      toStaffId: move.toStaffId,
-      start: move.start,
-      end: move.end,
-    }))
-    const deltas = {}
-    for (const person of staff) {
-      const diff = Math.round(((afterHours[person.id] ?? 0) - (beforeHours[person.id] ?? 0)) * 10) / 10
-      if (diff !== 0) deltas[person.id] = diff
+      return {
+        active: moves.length > 0,
+        mode: moves.length > 0 ? 'balance' : null,
+        ghosts,
+        moves: arrowMoves,
+        movedFrom,
+        movedIds: {},
+        deltas,
+      }
     }
-    return { active: moves.length > 0, ghosts, moves: arrowMoves, movedFrom, deltas }
+
+    if (hasPendingDrag.value) {
+      const moves = dragDraft.value.movesById
+      const dayKey = selectedDateKey.value
+      const dayBase = entries.value.filter(entry => entry.date === dayKey)
+      const dayDraft = workingEntries.value.filter(entry => entry.date === dayKey)
+      const movedIds = {}
+      const movedFrom = {}
+      const ghosts = []
+
+      for (const [idStr, patch] of Object.entries(moves)) {
+        const orig = dayBase.find(entry => entry.id === Number(idStr))
+        if (!orig) continue
+        movedIds[orig.id] = true
+        const fromFirst = staffMap[orig.staffId]?.name.split(' ')[0] ?? orig.staffId
+        if (orig.staffId !== patch.staffId) {
+          movedFrom[orig.id] = fromFirst
+        }
+        const slotOccupied = dayDraft.some(
+          item => item.staffId === orig.staffId && item.start < orig.end && item.end > orig.start,
+        )
+        if (!slotOccupied) {
+          ghosts.push({
+            entryId: orig.id,
+            staffId: orig.staffId,
+            start: orig.start,
+            end: orig.end,
+            label: `${fromFirst} · ${formatRange(orig.start, orig.end)}`,
+          })
+        }
+      }
+
+      const deltas = {}
+      for (const person of staff) {
+        const beforeHrs = sumBookingHours(dayBase.filter(entry => entry.staffId === person.id))
+        const afterHrs = sumBookingHours(dayDraft.filter(entry => entry.staffId === person.id))
+        const diff = Math.round((afterHrs - beforeHrs) * 10) / 10
+        if (diff !== 0) deltas[person.id] = diff
+      }
+
+      return { active: false, mode: 'drag', ghosts, moves: [], movedFrom, movedIds, deltas }
+    }
+
+    return {
+      active: false,
+      mode: null,
+      ghosts: [],
+      moves: [],
+      movedFrom: {},
+      movedIds: {},
+      deltas: lastMove.value?.deltas ?? {},
+    }
   })
 
   const monthCells = computed(() => {
@@ -403,6 +484,7 @@ export function useCalendarSchedule({ initialRole = 'manager', initialView = 'da
   function selectDate(date) {
     if (date instanceof Date) {
       balancePreview.value = null
+      dragDraft.value = null
       lastMove.value = null
       selectedDate.value = new Date(date.getFullYear(), date.getMonth(), date.getDate())
     }
@@ -486,6 +568,7 @@ export function useCalendarSchedule({ initialRole = 'manager', initialView = 'da
     if (entry.id) {
       const index = entries.value.findIndex(existing => existing.id === entry.id)
       entries.value[index] = entry
+      pruneDragDraftEntry(entry.id)
       showToast(t('toastEditSaved'), `${entryTitle} · ${person?.name} (${formatRange(entry.start, entry.end)})`)
     } else {
       const year = parseDateKey(entry.date).getFullYear()
@@ -512,9 +595,19 @@ export function useCalendarSchedule({ initialRole = 'manager', initialView = 'da
     showToast(t('toastApproved'), `${localizeCalendarText(updated.service)} · ${person?.name} (${formatRange(updated.start, updated.end)})`)
   }
 
+  function pruneDragDraftEntry(id) {
+    if (!dragDraft.value?.movesById?.[id]) return
+    const nextMoves = { ...dragDraft.value.movesById }
+    delete nextMoves[id]
+    dragDraft.value = Object.keys(nextMoves).length
+      ? { movesById: nextMoves, history: dragDraft.value.history }
+      : null
+  }
+
   function rejectEntry(id) {
     const target = entries.value.find(entry => entry.id === id)
     entries.value = entries.value.filter(entry => entry.id !== id)
+    pruneDragDraftEntry(id)
     if (target) {
       showToast(t('toastRejected'), `${localizeCalendarText(target.service || target.name)} (${target.code})`)
     }
@@ -523,6 +616,7 @@ export function useCalendarSchedule({ initialRole = 'manager', initialView = 'da
   function deleteEntry(id) {
     const target = entries.value.find(entry => entry.id === id)
     entries.value = entries.value.filter(entry => entry.id !== id)
+    pruneDragDraftEntry(id)
     if (target) {
       showToast(
         target.status === 'blocked' ? t('toastBlockDeleted') : t('toastBookingDeleted'),
@@ -533,6 +627,7 @@ export function useCalendarSchedule({ initialRole = 'manager', initialView = 'da
 
   function startAutoBalance() {
     lastMove.value = null
+    dragDraft.value = null
     const plan = planAutoBalance(entries.value, selectedDateKey.value, todayKey.value, now.value)
     balancePreview.value = plan
     previewStage.value = 'after'
@@ -555,6 +650,50 @@ export function useCalendarSchedule({ initialRole = 'manager', initialView = 'da
     )
   }
 
+  function stageDragMove(moved) {
+    const orig = entries.value.find(entry => entry.id === moved.id)
+    if (!orig) return
+
+    const prevMoves = dragDraft.value?.movesById ?? {}
+    const prevHistory = dragDraft.value?.history ?? []
+    const nextMoves = { ...prevMoves }
+
+    if (moved.staffId === orig.staffId && moved.start === orig.start && moved.end === orig.end) {
+      delete nextMoves[moved.id]
+    } else {
+      nextMoves[moved.id] = { staffId: moved.staffId, start: moved.start, end: moved.end }
+    }
+
+    lastMove.value = null
+    dismissToast()
+    dragDraft.value = Object.keys(nextMoves).length
+      ? { movesById: nextMoves, history: [...prevHistory, { ...prevMoves }] }
+      : null
+  }
+
+  function undoDragStep() {
+    if (!dragDraft.value) return
+    const nextHistory = [...dragDraft.value.history]
+    const prevMoves = nextHistory.pop() ?? {}
+    dragDraft.value = Object.keys(prevMoves).length
+      ? { movesById: prevMoves, history: nextHistory }
+      : null
+  }
+
+  function discardDragDraft() {
+    dragDraft.value = null
+  }
+
+  function applyDragDraft() {
+    if (!hasPendingDrag.value) return
+    const moves = dragDraft.value.movesById
+    const count = Object.keys(moves).length
+    entries.value = entries.value.map(entry => (moves[entry.id] ? { ...entry, ...moves[entry.id] } : entry))
+    dragDraft.value = null
+    lastMove.value = null
+    showToast(t('toastDragSaved'), t('toastDragSavedDetail', { count }))
+  }
+
   function undoLastMove() {
     if (!lastMove.value) return
     const { previous } = lastMove.value
@@ -564,26 +703,10 @@ export function useCalendarSchedule({ initialRole = 'manager', initialView = 'da
     dismissToast()
   }
 
-  const drag = useScheduleDrag(entries, todayKey, (moved, previous) => {
-    const person = staffMap[moved.staffId]
-    const staffChanged = previous && previous.staffId !== moved.staffId
-    const durationHrs = Math.round(((moved.end - moved.start) / 60) * 10) / 10
-    const deltas = {}
-    if (staffChanged && moved.status !== 'blocked') {
-      deltas[previous.staffId] = -durationHrs
-      deltas[moved.staffId] = durationHrs
-    }
-    lastMove.value = { entryId: moved.id, previous, deltas }
-    const label = localizeCalendarText(moved.name || moved.service)
-    showToast(
-      staffChanged ? t('toastMovedToStaff', { name: person?.name }) : t('toastTimeUpdated'),
-      t('toastMoveSubtitle', { label, range: formatRange(moved.start, moved.end) }),
-      { canUndo: true },
-    )
-  })
+  const drag = useScheduleDrag(workingEntries, todayKey, stageDragMove)
 
   return {
-    state: { selectedDate, viewMode, roleMode, currentCustomerName, todayKey, currentMinute, now, staffMap, toastMessage, lastMove, balancePreview, previewStage },
+    state: { selectedDate, viewMode, roleMode, currentCustomerName, todayKey, currentMinute, now, staffMap, toastMessage, lastMove, balancePreview, previewStage, dragDraft, hasPendingDrag, pendingDragCount },
     views: { dateLabel, weekDays, visibleStaff, staffSchedule, weekSummary, previewOverlay, monthCells, overviewWeeks, isSpecialHoliday, weekCellData },
     drag,
     actions: {
@@ -599,6 +722,9 @@ export function useCalendarSchedule({ initialRole = 'manager', initialView = 'da
       deleteEntry,
       dismissToast,
       undoLastMove,
+      undoDragStep,
+      discardDragDraft,
+      applyDragDraft,
       startAutoBalance,
       cancelAutoBalance,
       applyAutoBalance,

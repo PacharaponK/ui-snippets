@@ -178,9 +178,15 @@ function isOwnEntry(entry) {
   return props.roleMode === 'customer' && entry.status !== 'blocked' && entry.name === props.currentCustomerName
 }
 
+const isDragDraft = computed(() => props.previewOverlay.mode === 'drag')
+
+function isDraftMoved(entryId) {
+  return Boolean(isDragDraft.value && props.previewOverlay.movedIds?.[entryId])
+}
+
 function ghostsFor(staffId) {
-  return props.previewOverlay.active
-    ? props.previewOverlay.ghosts.filter(g => g.staffId === staffId)
+  return props.previewOverlay.active || isDragDraft.value
+    ? (props.previewOverlay.ghosts ?? []).filter(g => g.staffId === staffId)
     : []
 }
 
@@ -205,6 +211,7 @@ function percentText(person) {
 
 const footerHint = computed(() => {
   if (props.previewOverlay.active) return t('hintPreview')
+  if (isDragDraft.value) return t('hintDragDraft')
   if (props.roleMode === 'customer') return t('hintCustomer')
   return t('hintManager')
 })
@@ -303,32 +310,42 @@ const footerHint = computed(() => {
             :class="{ 'is-drag-over': dragHoverTarget === `${person.id}-${slotStart}` }"
             :style="{ gridRow: `${rowAt(slotStart)} / ${rowAt(slotStart + slotMinutes)}` }"
             :aria-label="t('bookSlotAria', { name: person.name, time: formatTime(slotStart) })"
-            @click="emit('select-slot', person.id, slotStart)"
+            @click="!isDragDraft && emit('select-slot', person.id, slotStart)"
             @dragover.prevent="roleMode === 'manager' && emit('drag-hover', `${person.id}-${slotStart}`)"
             @dragleave="roleMode === 'manager' && emit('drag-hover', null)"
             @drop.prevent="roleMode === 'manager' && emit('drop-slot', person.id, slotStart)"
           />
         </template>
 
-        <!-- กรอบเส้นประตำแหน่งเดิมระหว่างพรีวิวปรับสมดุล (ชี้หรือคลิกเพื่อโฟกัสลูกศร) -->
-        <button
-          v-for="ghost in ghostsFor(person.id)"
-          :key="`ghost-${ghost.entryId}`"
-          type="button"
-          class="balance-ghost d-flex flex-column align-items-center justify-content-center text-center px-1"
-          :class="{
-            'is-focused': activeMoveId === ghost.entryId,
-            'is-muted': activeMoveId && activeMoveId !== ghost.entryId,
-          }"
-          :style="{ gridRow: `${rowAt(ghost.start)} / ${rowAt(ghost.end)}` }"
-          :aria-pressed="pinnedMoveId === ghost.entryId"
-          @mouseenter="hoveredMoveId = ghost.entryId"
-          @mouseleave="hoveredMoveId = null"
-          @click.stop="togglePinMove(ghost.entryId)"
-        >
-          <span class="fw-semibold" style="font-size: 0.62rem; color: var(--cz-accent-text)">{{ t('previousSlot') }}</span>
-          <span class="text-truncate mw-100" style="font-size: 0.54rem; color: var(--cz-text-muted)">{{ ghost.label }}</span>
-        </button>
+        <!-- กรอบเส้นประตำแหน่งเดิมระหว่างพรีวิวปรับสมดุลหรือย้ายคิวรอกดบันทึก -->
+        <template v-for="ghost in ghostsFor(person.id)" :key="`ghost-${ghost.entryId}`">
+          <div
+            v-if="isDragDraft"
+            class="balance-ghost is-drag-ghost d-flex flex-column align-items-center justify-content-center text-center px-1"
+            :style="{ gridRow: `${rowAt(ghost.start)} / ${rowAt(ghost.end)}` }"
+            aria-hidden="true"
+          >
+            <span class="fw-semibold" style="font-size: 0.62rem; color: var(--cz-accent-text)">{{ t('previousSlot') }}</span>
+            <span class="text-truncate mw-100" style="font-size: 0.54rem; color: var(--cz-text-muted)">{{ ghost.label }}</span>
+          </div>
+          <button
+            v-else
+            type="button"
+            class="balance-ghost d-flex flex-column align-items-center justify-content-center text-center px-1"
+            :class="{
+              'is-focused': activeMoveId === ghost.entryId,
+              'is-muted': activeMoveId && activeMoveId !== ghost.entryId,
+            }"
+            :style="{ gridRow: `${rowAt(ghost.start)} / ${rowAt(ghost.end)}` }"
+            :aria-pressed="pinnedMoveId === ghost.entryId"
+            @mouseenter="hoveredMoveId = ghost.entryId"
+            @mouseleave="hoveredMoveId = null"
+            @click.stop="togglePinMove(ghost.entryId)"
+          >
+            <span class="fw-semibold" style="font-size: 0.62rem; color: var(--cz-accent-text)">{{ t('previousSlot') }}</span>
+            <span class="text-truncate mw-100" style="font-size: 0.54rem; color: var(--cz-text-muted)">{{ ghost.label }}</span>
+          </button>
+        </template>
 
         <button
           v-for="entry in person.entries"
@@ -342,7 +359,8 @@ const footerHint = computed(() => {
             'is-preview-dim': previewOverlay.active && (!previewOverlay.movedFrom[entry.id] || (activeMoveId && activeMoveId !== entry.id)),
             'is-preview-moved': previewOverlay.active && Boolean(previewOverlay.movedFrom[entry.id]),
             'is-preview-focused': previewOverlay.active && activeMoveId === entry.id,
-            'is-just-moved': !previewOverlay.active && entry.id === lastMovedId,
+            'is-draft-moved': isDraftMoved(entry.id),
+            'is-just-moved': !previewOverlay.active && !isDragDraft && entry.id === lastMovedId,
           }"
           :data-status="displayStatus(entry)"
           :data-masked="isMaskedForCustomer(entry) || null"
@@ -392,6 +410,9 @@ const footerHint = computed(() => {
 
             <span v-if="previewOverlay.active && previewOverlay.movedFrom[entry.id]" class="move-pill">
               {{ t('movedFrom', { name: previewOverlay.movedFrom[entry.id] }) }}
+            </span>
+            <span v-else-if="isDraftMoved(entry.id)" class="move-pill is-draft-pill">
+              {{ previewOverlay.movedFrom[entry.id] ? t('movedFrom', { name: previewOverlay.movedFrom[entry.id] }) : t('timeMoved') }}
             </span>
             <span v-else-if="!previewOverlay.active && entry.id === lastMovedId" class="move-pill">
               {{ t('justMoved') }}
@@ -740,7 +761,8 @@ const footerHint = computed(() => {
 .appointment-compact .appointment-customer { display: none !important; }
 
 .appointment-entry.is-preview-dim { opacity: 0.4; }
-.appointment-entry.is-preview-moved { border-color: #4f46e5; border-width: 1.5px; box-shadow: inset 3px 0 0 #4f46e5, 0 2px 8px rgb(79 70 229 / 0.16); z-index: 2; }
+.appointment-entry.is-preview-moved,
+.appointment-entry.is-draft-moved { border-color: #4f46e5; border-width: 1.5px; box-shadow: inset 3px 0 0 #4f46e5, 0 2px 8px rgb(79 70 229 / 0.16); z-index: 2; }
 .appointment-entry.is-preview-focused { border-color: #4338ca; border-width: 2px; box-shadow: inset 3px 0 0 #4338ca, 0 4px 14px rgb(79 70 229 / 0.32); z-index: 3; }
 .appointment-entry.is-just-moved { border-color: #059669; box-shadow: inset 3px 0 0 #059669, 0 2px 6px rgb(5 150 105 / 0.14); }
 
@@ -872,6 +894,18 @@ const footerHint = computed(() => {
   font-weight: 600;
 }
 
+.move-pill.is-draft-pill {
+  border-color: var(--cz-accent-border);
+  background: var(--cz-accent-soft);
+  color: var(--cz-accent-text);
+}
+
+:global(.customize-dark .move-pill.is-draft-pill) {
+  border-color: var(--cz-accent-border) !important;
+  background: var(--cz-accent-soft) !important;
+  color: var(--cz-accent-text) !important;
+}
+
 .balance-ghost {
   grid-column: 1;
   z-index: 2;
@@ -881,6 +915,12 @@ const footerHint = computed(() => {
   background: rgb(238 242 255 / 0.45);
   cursor: pointer;
   transition: opacity 0.16s ease, border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.balance-ghost.is-drag-ghost {
+  z-index: 1;
+  pointer-events: none;
+  cursor: default;
 }
 
 .balance-ghost.is-focused {
