@@ -60,9 +60,12 @@ const selectedStaffOption = computed(() =>
     <template v-if="loading">
       <div class="acting-card-body d-flex flex-column gap-3">
         <div class="d-flex align-items-start justify-content-between flex-wrap gap-2">
-          <div class="acting-header-copy d-flex flex-column gap-2 min-w-0">
-            <Skeleton width="11.5rem" height="1.15rem" border-radius="0.4rem" />
-            <Skeleton width="min(26rem, 92%)" height="0.82rem" border-radius="0.35rem" />
+          <div class="acting-header-copy d-flex align-items-start gap-2 min-w-0">
+            <Skeleton width="2rem" height="2rem" border-radius="0.5rem" class="flex-shrink-0" />
+            <div class="d-flex flex-column gap-2 flex-grow-1 min-w-0">
+              <Skeleton width="11.5rem" height="1.15rem" border-radius="0.4rem" />
+              <Skeleton width="min(26rem, 92%)" height="0.82rem" border-radius="0.35rem" />
+            </div>
           </div>
           <Skeleton width="9rem" height="1.55rem" border-radius="999px" />
         </div>
@@ -115,9 +118,14 @@ const selectedStaffOption = computed(() =>
       <div class="acting-card-body d-flex flex-column gap-3">
         <!-- หัวข้อการ์ด -->
         <div class="d-flex align-items-start justify-content-between flex-wrap gap-2">
-          <div class="acting-header-copy min-w-0">
-            <h3 class="settings-card-title fw-bold mb-1">{{ t('heading') }}</h3>
-            <p class="settings-card-sub mb-0">{{ t('subtitle') }}</p>
+          <div class="acting-header-copy d-flex align-items-start gap-2 min-w-0">
+            <span class="cz-section-icon" data-tone="available" aria-hidden="true">
+              <i class="bi bi-person-badge"></i>
+            </span>
+            <div class="min-w-0">
+              <h3 class="settings-card-title fw-bold mb-1">{{ t('heading') }}</h3>
+              <p class="settings-card-sub mb-0">{{ t('subtitle') }}</p>
+            </div>
           </div>
           <Tag
             :value="activeDelegation ? t('activeCountBadge') : t('noneActiveBadge')"
@@ -282,7 +290,9 @@ const selectedStaffOption = computed(() =>
       </div>
 
       <div class="settings-card-footer acting-card-footer border-top d-flex align-items-center justify-content-between flex-wrap gap-2">
-        <span class="settings-footer-note acting-footer-note min-w-0">{{ t('footerNote') }}</span>
+        <span class="settings-footer-note acting-footer-note min-w-0">
+          <i class="bi bi-info-circle me-1" aria-hidden="true"></i>{{ t('footerNote') }}
+        </span>
         <div class="acting-footer-actions d-flex align-items-center gap-2 flex-shrink-0 ms-auto">
           <Button type="button" size="small" :label="t('clearBtn')" class="btn-plain" @click="emit('reset')" />
           <Button type="button" size="small" :label="t('saveBtn')" class="acting-save-btn" :loading="saving" @click="emit('save')">

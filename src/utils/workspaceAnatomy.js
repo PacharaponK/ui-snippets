@@ -65,6 +65,7 @@ const PRIMEVUE_DISPLAY_NAMES = {
   selectbutton: 'SelectButton',
   textarea: 'Textarea',
   toggleswitch: 'ToggleSwitch',
+  usetoast: 'Toast (useToast)',
 }
 
 function formatPrimeVueName(specifier) {

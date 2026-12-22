@@ -1,6 +1,6 @@
 <script setup>
 import { toRef, watch } from 'vue'
-import Message from 'primevue/message'
+import { useToast } from 'primevue/usetoast'
 import { createTranslator } from '../shared/customizeLocale.js'
 import '../shared/tokens.css'
 import ActingManagerCard from './ActingManagerCard.vue'
@@ -52,6 +52,14 @@ const emit = defineEmits([
 ])
 
 const t = createTranslator('InterpreterSettings')
+const toast = useToast()
+
+function toastSummaryFor(severity) {
+  if (severity === 'error') return t('toastError')
+  if (severity === 'warn') return t('toastWarn')
+  if (severity === 'info') return t('toastInfo')
+  return t('toastSuccess')
+}
 
 const {
   staffOptions,
@@ -109,6 +117,18 @@ const {
   onActionError: payload => emit('action-error', payload),
 })
 
+// แสดงการแจ้งเตือนผ่าน PrimeVue Toast (useToast) ทุกครั้งที่บันทึกหรือเกิดข้อผิดพลาด
+watch(notice, (next) => {
+  if (!next || !noticeText.value) return
+  toast.add({
+    severity: next.severity || 'info',
+    summary: toastSummaryFor(next.severity),
+    detail: noticeText.value,
+    life: next.severity === 'error' ? 4500 : 3200,
+  })
+  clearNotice()
+})
+
 // เมื่อโหลดข้อมูลเสร็จ (loading: true → false) ให้ซิงก์ค่า initial-* ที่เพิ่งได้รับจาก API เข้าสู่ state
 watch(() => props.loading, (isLoading, wasLoading) => {
   if (wasLoading && !isLoading) {
@@ -124,10 +144,6 @@ watch(() => props.loading, (isLoading, wasLoading) => {
 
 <template>
   <section class="interpreter-settings indigo-theme w-100 d-grid gap-3" :aria-label="t('sectionAria')" :aria-busy="loading">
-    <Message v-if="noticeText && !loading" :severity="notice.severity" closable @close="clearNotice">
-      {{ noticeText }}
-    </Message>
-
     <!-- กริด 2 คอลัมน์เต็มหน้าตาม Penpot: ซ้าย 3 การ์ดระบบงาน / ขวา การ์ดโปรไฟล์ (รองรับ Container Query ทุกขนาด) -->
     <div class="settings-layout">
       <div class="settings-main-col min-w-0 d-flex flex-column gap-3">
@@ -226,14 +242,6 @@ section.interpreter-settings {
   .settings-layout {
     grid-template-columns: minmax(0, 2.2fr) minmax(21rem, 1fr);
   }
-}
-
-.interpreter-settings :deep(.p-message),
-.interpreter-settings :deep(.p-message-content),
-.interpreter-settings :deep(.p-message-text) {
-  min-width: 0;
-  max-width: 100%;
-  overflow-wrap: anywhere;
 }
 
 /* ขนาดฟอนต์และความสูงมาตรฐานของ Input / Select / DatePicker ให้สมดุลกับหัวข้อและช่องอ่านอย่างเดียว */

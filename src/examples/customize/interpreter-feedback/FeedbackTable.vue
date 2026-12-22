@@ -21,6 +21,15 @@ const t = createTranslator('FeedbackTable')
 
 const monthLabel = computed(() => localizeFeedbackMonthLabel(props.month))
 
+const sortableRows = computed(() =>
+  props.rows.map(row => ({
+    ...row,
+    staffName: row.person?.name || '',
+    localizedStrength: localizeFeedbackTag(row.topStrength),
+    localizedImprovement: row.topImprovement ? localizeFeedbackTag(row.topImprovement) : '',
+  })),
+)
+
 const centerPt = {
   headerCell: { class: 'text-center' },
   columnHeaderContent: { class: 'justify-content-center' },
@@ -35,11 +44,16 @@ const subScoreClass = (score) => (score < 4.0 ? 'fw-semibold sub-score-low' : 'f
   <Card class="feedback-table-card h-100 border shadow-none rounded-3 overflow-hidden" :pt="{ body: { class: 'p-0 h-100' }, content: { class: 'h-100 d-flex flex-column' } }">
     <template #content>
       <div class="d-flex align-items-start justify-content-between gap-2 px-3 px-sm-4 pt-3 pb-3">
-        <div class="min-w-0">
-          <h3 class="feedback-card-title fw-bold mb-1">{{ t('title', { month: monthLabel }) }}</h3>
-          <p class="feedback-card-sub mb-0">
-            {{ t('subtitle') }}
-          </p>
+        <div class="d-flex align-items-start gap-2 min-w-0">
+          <span class="cz-section-icon cz-section-icon-sm mt-1" data-tone="primary" aria-hidden="true">
+            <i class="bi bi-award"></i>
+          </span>
+          <div class="min-w-0">
+            <h3 class="feedback-card-title fw-bold mb-1">{{ t('title', { month: monthLabel }) }}</h3>
+            <p class="feedback-card-sub mb-0">
+              {{ t('subtitle') }}
+            </p>
+          </div>
         </div>
         <span class="feedback-count-tag border rounded-2 fw-semibold text-nowrap px-2 py-1 flex-shrink-0">
           {{ t('totalEvaluations', { count: month.totalReviews }) }}
@@ -47,13 +61,14 @@ const subScoreClass = (score) => (score < 4.0 ? 'fw-semibold sub-score-low' : 'f
       </div>
 
       <DataTable
-        :value="rows"
+        :value="sortableRows"
         data-key="staffId"
         size="small"
         scrollable
+        removable-sort
         class="feedback-table flex-fill"
       >
-        <Column field="staffId" :header="t('interpreter')">
+        <Column field="staffName" :header="t('interpreter')" sortable>
           <template #body="{ data }">
             <div class="d-flex align-items-center gap-2 text-nowrap">
               <Avatar
@@ -71,7 +86,7 @@ const subScoreClass = (score) => (score < 4.0 ? 'fw-semibold sub-score-low' : 'f
           </template>
         </Column>
 
-        <Column field="avg" :header="t('avgScore')" :pt="centerPt">
+        <Column field="avg" :header="t('avgScore')" sortable :pt="centerPt">
           <template #body="{ data }">
             <span
               class="feedback-score-chip d-inline-flex align-items-center justify-content-center gap-1 border rounded-2 fw-bold text-nowrap py-1"
@@ -83,31 +98,31 @@ const subScoreClass = (score) => (score < 4.0 ? 'fw-semibold sub-score-low' : 'f
           </template>
         </Column>
 
-        <Column field="accuracy" :header="t('accuracy')" :pt="centerPt">
+        <Column field="accuracy" :header="t('accuracy')" sortable :pt="centerPt">
           <template #body="{ data }">
             <span class="feedback-sub-score" :class="subScoreClass(data.accuracy)">{{ data.accuracy.toFixed(1) }}</span>
           </template>
         </Column>
 
-        <Column field="fluency" :header="t('fluency')" :pt="centerPt">
+        <Column field="fluency" :header="t('fluency')" sortable :pt="centerPt">
           <template #body="{ data }">
             <span class="feedback-sub-score" :class="subScoreClass(data.fluency)">{{ data.fluency.toFixed(1) }}</span>
           </template>
         </Column>
 
-        <Column field="terminology" :header="t('colTerminology')" :pt="centerPt">
+        <Column field="terminology" :header="t('colTerminology')" sortable :pt="centerPt">
           <template #body="{ data }">
             <span class="feedback-sub-score" :class="subScoreClass(data.terminology)">{{ data.terminology.toFixed(1) }}</span>
           </template>
         </Column>
 
-        <Column field="punctuality" :header="t('colPunctuality')" :pt="centerPt">
+        <Column field="punctuality" :header="t('colPunctuality')" sortable :pt="centerPt">
           <template #body="{ data }">
             <span class="feedback-sub-score" :class="subScoreClass(data.punctuality)">{{ data.punctuality.toFixed(1) }}</span>
           </template>
         </Column>
 
-        <Column field="topStrength" :header="t('topStrength')">
+        <Column field="localizedStrength" :header="t('topStrength')" sortable>
           <template #body="{ data }">
             <span class="feedback-tag-chip d-inline-block border rounded-2 tone-load-normal fw-semibold text-nowrap px-2 py-1">
               {{ localizeFeedbackTag(data.topStrength) }}
@@ -115,7 +130,7 @@ const subScoreClass = (score) => (score < 4.0 ? 'fw-semibold sub-score-low' : 'f
           </template>
         </Column>
 
-        <Column field="topImprovement" :header="t('colTopImprovement')">
+        <Column field="localizedImprovement" :header="t('colTopImprovement')" sortable>
           <template #body="{ data }">
             <span
               v-if="data.topImprovement"

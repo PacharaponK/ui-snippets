@@ -28,10 +28,17 @@ const scoreColor = (score) => scoreToneMeta[scoreTone(score)].solid
 <template>
   <Card class="feedback-criteria-card border shadow-none rounded-3" :pt="{ body: { class: 'p-3' } }">
     <template #content>
-      <h3 class="fs-6 fw-semibold text-body-emphasis mb-1">{{ t('title') }}</h3>
-      <p class="text-body-secondary mb-3" style="font-size: 0.72rem">
-        {{ t('subtitle', { count: month.totalReviews, month: monthLabel }) }}
-      </p>
+      <div class="d-flex align-items-start gap-2 mb-3">
+        <span class="cz-section-icon cz-section-icon-sm mt-1" data-tone="primary" aria-hidden="true">
+          <i class="bi bi-sliders2"></i>
+        </span>
+        <div class="min-w-0">
+          <h3 class="fs-6 fw-semibold text-body-emphasis mb-1">{{ t('title') }}</h3>
+          <p class="text-body-secondary mb-0" style="font-size: 0.72rem">
+            {{ t('subtitle', { count: month.totalReviews, month: monthLabel }) }}
+          </p>
+        </div>
+      </div>
 
       <div class="d-grid gap-2 pb-3 border-bottom">
         <div v-for="item in month.criteria" :key="item.key" class="d-flex align-items-center gap-3">
@@ -52,7 +59,10 @@ const scoreColor = (score) => scoreToneMeta[scoreTone(score)].solid
 
       <div class="pt-3 d-grid gap-3">
         <div>
-          <div class="fw-semibold mb-2" style="font-size: 0.74rem; color: var(--load-normal-text)">{{ t('topStrengthsTitle') }}</div>
+          <div class="d-flex align-items-center gap-1 fw-semibold mb-2" style="font-size: 0.74rem; color: var(--load-normal-text)">
+            <i class="bi bi-hand-thumbs-up-fill" aria-hidden="true"></i>
+            <span>{{ t('topStrengthsTitle') }}</span>
+          </div>
           <div class="d-flex flex-wrap gap-1">
             <span
               v-for="tag in month.topStrengthTags"
@@ -66,7 +76,10 @@ const scoreColor = (score) => scoreToneMeta[scoreTone(score)].solid
         </div>
 
         <div>
-          <div class="fw-semibold mb-2" style="font-size: 0.74rem; color: var(--load-high-text)">{{ t('topImprovementsTitle') }}</div>
+          <div class="d-flex align-items-center gap-1 fw-semibold mb-2" style="font-size: 0.74rem; color: var(--load-high-text)">
+            <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>
+            <span>{{ t('topImprovementsTitle') }}</span>
+          </div>
           <div class="d-flex flex-wrap gap-1">
             <span
               v-for="tag in month.topImprovementTags"

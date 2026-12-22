@@ -44,9 +44,14 @@ const columnPt = (align) => ({
   <Card class="report-table-card h-100 border shadow-none rounded-3 overflow-hidden" :pt="{ body: { class: 'p-0 h-100' }, content: { class: 'h-100 d-flex flex-column' } }">
     <template #content>
       <div class="report-card-header d-flex align-items-start justify-content-between gap-2 px-3 px-sm-4 pt-3 pb-3">
-        <div class="min-w-0">
-          <h3 class="report-card-title fw-bold mb-1">{{ table.title }}</h3>
-          <p class="report-card-sub mb-0">{{ table.subtitle }}</p>
+        <div class="d-flex align-items-start gap-2 min-w-0">
+          <span class="cz-section-icon cz-section-icon-sm mt-1" data-tone="primary" aria-hidden="true">
+            <i class="bi bi-table"></i>
+          </span>
+          <div class="min-w-0">
+            <h3 class="report-card-title fw-bold mb-1">{{ table.title }}</h3>
+            <p class="report-card-sub mb-0">{{ table.subtitle }}</p>
+          </div>
         </div>
         <span class="report-count-tag border rounded-2 fw-semibold text-nowrap px-2 py-1 flex-shrink-0">
           {{ table.tag }}
@@ -58,12 +63,15 @@ const columnPt = (align) => ({
         data-key="id"
         size="small"
         scrollable
+        removable-sort
         class="report-table flex-fill"
       >
         <Column
           v-for="column in table.columns"
           :key="column.field"
           :field="column.field"
+          :sort-field="`sort.${column.field}`"
+          :sortable="column.sortable !== false"
           :header="column.header"
           :pt="columnPt(column.align)"
         >

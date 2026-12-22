@@ -1092,6 +1092,159 @@
 .customize-dark .kpi-icon[data-kpi-tone='amber'],
 .customize-dark .kpi-icon[data-tone='warn'] { background: rgba(245, 158, 11, 0.12) !important; color: #fbbf24 !important; }
 
+/* === ไอคอนประจำหัวข้อส่วนสำคัญ (.cz-section-icon) === */
+.cz-section-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid var(--cz-icon-border, var(--cz-accent-border, #c7d2fe));
+  border-radius: 0.5rem;
+  background: var(--cz-icon-bg, var(--cz-accent-soft, #eef2ff));
+  color: var(--cz-icon-fg, var(--cz-accent-text, #4338ca));
+  font-size: 0.92rem;
+  line-height: 1;
+}
+
+.cz-section-icon-sm {
+  width: 1.6rem;
+  height: 1.6rem;
+  border-radius: 0.42rem;
+  font-size: 0.78rem;
+}
+
+.cz-section-icon[data-tone='primary'] {
+  --cz-icon-bg: #eef2ff;
+  --cz-icon-border: #c7d2fe;
+  --cz-icon-fg: #4338ca;
+}
+
+.cz-section-icon[data-tone='info'] {
+  --cz-icon-bg: #f0f9ff;
+  --cz-icon-border: #bae6fd;
+  --cz-icon-fg: #0369a1;
+}
+
+.cz-section-icon[data-tone='ot'] {
+  --cz-icon-bg: var(--ot-fill, #f0fdfa);
+  --cz-icon-border: var(--ot-border, #99f6e4);
+  --cz-icon-fg: var(--ot-text, #0f766e);
+}
+
+.cz-section-icon[data-tone='holiday'] {
+  --cz-icon-bg: #fef2f2;
+  --cz-icon-border: #fecaca;
+  --cz-icon-fg: #dc2626;
+}
+
+.cz-section-icon[data-tone='pending'] {
+  --cz-icon-bg: #fffbeb;
+  --cz-icon-border: #fde68a;
+  --cz-icon-fg: #d97706;
+}
+
+.cz-section-icon[data-tone='available'] {
+  --cz-icon-bg: #ecfdf5;
+  --cz-icon-border: #a7f3d0;
+  --cz-icon-fg: #059669;
+}
+
+.cz-section-icon[data-tone='neutral'] {
+  --cz-icon-bg: var(--cz-bg-muted, #f1f5f9);
+  --cz-icon-border: var(--cz-border, #e2e8f0);
+  --cz-icon-fg: var(--cz-text-body, #475569);
+}
+
+.customize-dark .cz-section-icon[data-tone='primary'] {
+  --cz-icon-bg: rgba(99, 102, 241, 0.16);
+  --cz-icon-border: rgba(129, 140, 248, 0.34);
+  --cz-icon-fg: #a5b4fc;
+}
+
+.customize-dark .cz-section-icon[data-tone='info'] {
+  --cz-icon-bg: rgba(14, 165, 233, 0.14);
+  --cz-icon-border: rgba(56, 189, 248, 0.3);
+  --cz-icon-fg: #7dd3fc;
+}
+
+.customize-dark .cz-section-icon[data-tone='ot'] {
+  --cz-icon-bg: rgba(20, 184, 166, 0.14);
+  --cz-icon-border: rgba(45, 212, 191, 0.32);
+  --cz-icon-fg: #5eead4;
+}
+
+.customize-dark .cz-section-icon[data-tone='holiday'] {
+  --cz-icon-bg: rgba(239, 68, 68, 0.14);
+  --cz-icon-border: rgba(248, 113, 113, 0.3);
+  --cz-icon-fg: #fca5a5;
+}
+
+.customize-dark .cz-section-icon[data-tone='pending'] {
+  --cz-icon-bg: rgba(245, 158, 11, 0.14);
+  --cz-icon-border: rgba(251, 191, 36, 0.3);
+  --cz-icon-fg: #fcd34d;
+}
+
+.customize-dark .cz-section-icon[data-tone='available'] {
+  --cz-icon-bg: rgba(16, 185, 129, 0.14);
+  --cz-icon-border: rgba(52, 211, 153, 0.3);
+  --cz-icon-fg: #6ee7b7;
+}
+
+.customize-dark .cz-section-icon[data-tone='neutral'] {
+  --cz-icon-bg: rgba(255, 255, 255, 0.06);
+  --cz-icon-border: rgba(255, 255, 255, 0.12);
+  --cz-icon-fg: #d4d4d8;
+}
+
+/* === สไตล์หัวคอลัมน์ DataTable ที่รองรับการ Sort === */
+.p-datatable .p-datatable-thead > tr > th.p-datatable-sortable-column {
+  cursor: pointer;
+  user-select: none;
+  transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+.p-datatable .p-datatable-thead > tr > th.p-datatable-sortable-column:hover {
+  background: var(--cz-bg-muted, #f1f5f9);
+  color: var(--cz-text, #0f172a);
+}
+
+.p-datatable .p-datatable-thead > tr > th.p-datatable-column-sorted {
+  background: var(--cz-accent-soft, #eef2ff);
+  color: var(--cz-accent-text, #4338ca);
+}
+
+.p-datatable .p-datatable-column-header-content {
+  gap: 0.3rem;
+}
+
+.p-datatable .p-datatable-sort-icon {
+  width: 0.72rem;
+  height: 0.72rem;
+  opacity: 0.6;
+}
+
+.p-datatable .p-datatable-column-sorted .p-datatable-sort-icon {
+  color: var(--cz-accent-text, #4338ca);
+  opacity: 1;
+}
+
+.customize-dark .p-datatable .p-datatable-thead > tr > th.p-datatable-sortable-column:hover {
+  background: #2a2d37 !important;
+  color: #f4f4f5 !important;
+}
+
+.customize-dark .p-datatable .p-datatable-thead > tr > th.p-datatable-column-sorted {
+  background: rgba(99, 102, 241, 0.16) !important;
+  color: #c7d2fe !important;
+}
+
+.customize-dark .p-datatable .p-datatable-column-sorted .p-datatable-sort-icon {
+  color: #a5b4fc !important;
+}
+
 /* Inline hardcoded slate text fallback inside dark previews */
 .customize-dark [style*='color: #0f172a'] { color: var(--cz-text) !important; }
 .customize-dark [style*='color: #334155'] { color: var(--cz-text-body) !important; }

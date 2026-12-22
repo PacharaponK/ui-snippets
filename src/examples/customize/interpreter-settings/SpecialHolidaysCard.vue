@@ -46,9 +46,12 @@ const localizedHolidays = computed(() =>
   <section class="settings-card holidays-card bg-white border rounded-3" :aria-label="t('heading')" :aria-busy="loading">
     <template v-if="loading">
       <div class="d-flex align-items-start justify-content-between flex-wrap gap-2 mb-3">
-        <div class="d-flex flex-column gap-2 flex-grow-1 min-w-0">
-          <Skeleton width="9.5rem" height="1.15rem" border-radius="0.4rem" />
-          <Skeleton width="min(23rem, 90%)" height="0.82rem" border-radius="0.35rem" />
+        <div class="d-flex align-items-start gap-2 flex-grow-1 min-w-0">
+          <Skeleton width="2rem" height="2rem" border-radius="0.5rem" class="flex-shrink-0" />
+          <div class="d-flex flex-column gap-2 flex-grow-1 min-w-0">
+            <Skeleton width="9.5rem" height="1.15rem" border-radius="0.4rem" />
+            <Skeleton width="min(23rem, 90%)" height="0.82rem" border-radius="0.35rem" />
+          </div>
         </div>
         <Skeleton width="7.5rem" height="1.55rem" border-radius="999px" />
       </div>
@@ -79,9 +82,14 @@ const localizedHolidays = computed(() =>
 
     <template v-else>
       <div class="d-flex align-items-start justify-content-between flex-wrap gap-2 mb-3">
-        <div class="min-w-0">
-          <h3 class="settings-card-title fw-bold mb-1">{{ t('heading') }}</h3>
-          <p class="settings-card-sub mb-0">{{ t('subtitle') }}</p>
+        <div class="d-flex align-items-start gap-2 min-w-0">
+          <span class="cz-section-icon" data-tone="holiday" aria-hidden="true">
+            <i class="bi bi-calendar-event"></i>
+          </span>
+          <div class="min-w-0">
+            <h3 class="settings-card-title fw-bold mb-1">{{ t('heading') }}</h3>
+            <p class="settings-card-sub mb-0">{{ t('subtitle') }}</p>
+          </div>
         </div>
         <Tag
           :value="t('countBadge', { year: yearLabel, count: holidays.length })"

@@ -143,7 +143,10 @@ function resetFilters() {
 
       <div class="filter-card d-grid gap-2 p-3">
         <div>
-          <label class="filter-heading d-block mb-2" :for="`${uid}-search`">{{ t('searchLabel') }}</label>
+          <label class="filter-heading d-flex align-items-center gap-1 mb-2" :for="`${uid}-search`">
+            <i class="bi bi-search" aria-hidden="true"></i>
+            <span>{{ t('searchLabel') }}</span>
+          </label>
           <IconField class="sidebar-search">
             <InputIcon class="bi bi-search" />
             <InputText
@@ -161,7 +164,10 @@ function resetFilters() {
 
         <div>
           <div class="d-flex align-items-center justify-content-between mb-2">
-            <span class="filter-heading">{{ t('statusHeading') }}</span>
+            <span class="filter-heading d-inline-flex align-items-center gap-1">
+              <i class="bi bi-funnel" aria-hidden="true"></i>
+              <span>{{ t('statusHeading') }}</span>
+            </span>
             <Button text size="small" :label="t('reset')" class="filter-link" @click="resetFilters" />
           </div>
           <div class="d-grid gap-2">
@@ -184,7 +190,10 @@ function resetFilters() {
 
         <div>
           <div class="d-flex align-items-center justify-content-between mb-2">
-            <span class="filter-heading">{{ t('staffHeading') }}</span>
+            <span class="filter-heading d-inline-flex align-items-center gap-1">
+              <i class="bi bi-people" aria-hidden="true"></i>
+              <span>{{ t('staffHeading') }}</span>
+            </span>
             <Button
               text
               size="small"

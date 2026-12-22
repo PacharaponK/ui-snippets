@@ -3,6 +3,7 @@ import { computed, ref, watch } from 'vue'
 import Button from 'primevue/button'
 import SelectButton from 'primevue/selectbutton'
 import Skeleton from 'primevue/skeleton'
+import { useToast } from 'primevue/usetoast'
 import { createTranslator } from '../shared/customizeLocale'
 import '../shared/tokens.css'
 import AppointmentDetailsDialog from './AppointmentDetailsDialog.vue'
@@ -16,6 +17,7 @@ import { useCalendarSchedule } from './useCalendarSchedule'
 
 // === คำแปล 3 ภาษา (TH / EN / JA) ===
 const t = createTranslator('AppointmentCalendar')
+const toast = useToast()
 
 // === สถานะและข้อมูลจาก Composable ===
 const roleOptions = computed(() => [
@@ -67,7 +69,6 @@ const {
   rejectEntry,
   deleteEntry,
   dismissToast,
-  undoLastMove,
   undoDragStep,
   discardDragDraft,
   applyDragDraft,
@@ -75,6 +76,17 @@ const {
   cancelAutoBalance,
   applyAutoBalance,
 } = actions
+
+watch(toastMessage, (next) => {
+  if (!next) return
+  toast.add({
+    severity: 'success',
+    summary: next.title,
+    detail: next.subtitle,
+    life: 3500,
+  })
+  dismissToast()
+})
 
 watch(() => props.initialRole, next => {
   if (next && next !== roleMode.value) roleMode.value = next
@@ -454,34 +466,6 @@ function deleteFromDetails(id) {
       :on-save="saveEntry"
       :role-mode="roleMode"
     />
-
-    <!-- Dark Slate Toast Notification -->
-    <div
-      v-if="toastMessage"
-      role="status"
-      aria-live="polite"
-      class="position-fixed bottom-0 end-0 m-3 d-flex align-items-center gap-3 rounded-3 bg-dark text-white px-3 py-2 shadow-lg border border-secondary-subtle"
-      style="z-index: 1080; max-width: 26rem"
-    >
-      <span class="d-inline-flex align-items-center justify-content-center rounded-circle bg-success text-white flex-shrink-0" style="width: 1.5rem; height: 1.5rem">
-        <i class="bi bi-check2" aria-hidden="true"></i>
-      </span>
-      <div class="min-w-0 flex-fill">
-        <div class="fw-semibold" style="font-size: 0.82rem">{{ toastMessage.title }}</div>
-        <div class="text-white-50 text-truncate" style="font-size: 0.72rem">{{ toastMessage.subtitle }}</div>
-      </div>
-      <Button
-        v-if="toastMessage.canUndo"
-        size="small"
-        severity="secondary"
-        class="fw-semibold px-2 py-1 text-nowrap"
-        :label="t('undo')"
-        @click="undoLastMove"
-      />
-      <Button text rounded size="small" class="text-white-50 p-1" :aria-label="t('closeToast')" @click="dismissToast">
-        <template #icon><i class="bi bi-x-lg" aria-hidden="true"></i></template>
-      </Button>
-    </div>
     </template>
   </section>
 </template>

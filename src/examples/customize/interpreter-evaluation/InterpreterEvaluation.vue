@@ -1,7 +1,7 @@
 <script setup>
 import { computed, ref } from 'vue'
-import Message from 'primevue/message'
 import Skeleton from 'primevue/skeleton'
+import { useToast } from 'primevue/usetoast'
 import { createTranslator } from '../shared/customizeLocale.js'
 import { getLocalizedMeetingService } from '../shared/scheduleData.js'
 import '../shared/tokens.css'
@@ -19,22 +19,13 @@ const props = defineProps({
 const emit = defineEmits(['submit'])
 
 const t = createTranslator('InterpreterEvaluation')
+const toast = useToast()
 
 // === สถานะรายการประชุมและการส่งผลประเมิน ===
 const sessions = ref(props.initialSessions.map(item => ({ ...item, scores: { ...item.scores } })))
 const activeTab = ref('pending')
 const searchQuery = ref('')
 const selectedId = ref(sessions.value[0].id)
-const lastSubmitted = ref(null)
-
-const feedbackBanner = computed(() => (
-  lastSubmitted.value
-    ? t('submittedBanner', {
-        service: getLocalizedMeetingService(lastSubmitted.value.service),
-        staff: lastSubmitted.value.staffName,
-      })
-    : ''
-))
 
 const pendingCount = computed(() => sessions.value.filter(item => !item.evaluated).length)
 const evaluatedCount = computed(() => sessions.value.filter(item => item.evaluated).length)
@@ -84,7 +75,15 @@ function submitEvaluation(payload) {
   }
   const target = sessions.value[index]
   emit('submit', payload)
-  lastSubmitted.value = { service: target.service, staffName: target.staff.name }
+  toast.add({
+    severity: 'success',
+    summary: t('toastSuccess'),
+    detail: t('submittedBanner', {
+      service: getLocalizedMeetingService(target.service),
+      staff: target.staff.name,
+    }),
+    life: 3500,
+  })
 
   const nextPending = sessions.value.find(item => !item.evaluated)
   if (nextPending) {
@@ -178,10 +177,6 @@ function skipToNext() {
     </template>
 
     <template v-else>
-      <Message v-if="feedbackBanner" severity="success" class="mb-3" closable @close="lastSubmitted = null">
-        {{ feedbackBanner }}
-      </Message>
-
       <div class="eval-layout">
         <div class="min-w-0">
           <MeetingQueuePanel

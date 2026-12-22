@@ -1,8 +1,8 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, watch } from 'vue'
 import Card from 'primevue/card'
-import Message from 'primevue/message'
 import Skeleton from 'primevue/skeleton'
+import { useToast } from 'primevue/usetoast'
 import { createTranslator } from '../shared/customizeLocale.js'
 import InterpreterActionsDrawer from './InterpreterActionsDrawer.vue'
 import ReportChart from './ReportChart.vue'
@@ -23,12 +23,25 @@ const props = defineProps({
 })
 
 const t = createTranslator('InterpreterReport')
+const toast = useToast()
 
 // === สถานะและตัวควบคุมจาก Composable ===
 const { state, views, actions } = useInterpreterReport({ initialPeriod: props.initialPeriod })
 const { period, selectedIds, feedbackMessage, drawerVisible } = state
 const { report, canPrev, canNext, interpreterOptions, activePersonSummary, activePersonQueues } = views
 const { shiftRange, setSelectedIds, openDrawer, reassignQueue, balanceSchedule, handleQuickAction, exportCsv } = actions
+
+// แจ้งเตือนผลการทำงานของรายงานผ่าน PrimeVue Toast
+watch(feedbackMessage, (message) => {
+  if (!message) return
+  toast.add({
+    severity: 'success',
+    summary: t('toastSuccess'),
+    detail: message,
+    life: 3200,
+  })
+  feedbackMessage.value = ''
+})
 
 // สร้างฟังก์ชันใหม่ทุกครั้งที่รายงานเปลี่ยน เพื่อให้ ReportChart วาดกราฟใหม่
 const barOption = computed(() => {
@@ -123,10 +136,6 @@ const barOption = computed(() => {
         @balance="balanceSchedule"
       />
 
-      <Message v-if="feedbackMessage" severity="success" closable @close="feedbackMessage = ''">
-        {{ feedbackMessage }}
-      </Message>
-
       <div class="report-main-grid">
         <div class="min-w-0">
           <ReportHoursTable :table="report.table" @manage-person="openDrawer" />
@@ -135,8 +144,15 @@ const barOption = computed(() => {
         <div class="report-side-col d-grid gap-3 align-content-start min-w-0">
           <Card class="border shadow-none rounded-3" :pt="{ body: { class: 'p-3' } }">
             <template #content>
-              <h3 class="fs-6 fw-semibold text-body-emphasis mb-1">{{ report.barChart.title }}</h3>
-              <p class="text-body-secondary mb-2" style="font-size: 0.72rem">{{ report.barChart.subtitle }}</p>
+              <div class="d-flex align-items-start gap-2 mb-2">
+                <span class="cz-section-icon cz-section-icon-sm mt-1" data-tone="primary" aria-hidden="true">
+                  <i class="bi bi-bar-chart-line"></i>
+                </span>
+                <div class="min-w-0">
+                  <h3 class="fs-6 fw-semibold text-body-emphasis mb-1">{{ report.barChart.title }}</h3>
+                  <p class="text-body-secondary mb-0" style="font-size: 0.72rem">{{ report.barChart.subtitle }}</p>
+                </div>
+              </div>
               <ReportChart :build-option="barOption" :aria-label="report.barChart.ariaLabel" height="20.5rem" />
             </template>
           </Card>

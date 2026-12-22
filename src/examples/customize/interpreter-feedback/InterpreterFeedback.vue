@@ -1,8 +1,8 @@
 <script setup>
 import { computed, ref } from 'vue'
 import Button from 'primevue/button'
-import Message from 'primevue/message'
 import Skeleton from 'primevue/skeleton'
+import { useToast } from 'primevue/usetoast'
 import { createTranslator, pickLocale } from '../shared/customizeLocale.js'
 import { staff } from '../shared/scheduleData.js'
 import '../shared/tokens.css'
@@ -27,20 +27,16 @@ const props = defineProps({
 })
 
 const t = createTranslator('InterpreterFeedback')
+const toast = useToast()
 
-// === สถานะเดือนที่เลือกและข้อความแจ้งเตือน ===
+// === สถานะเดือนที่เลือกและข้อมูลล่าม ===
 const staffById = Object.fromEntries(staff.map(person => [person.id, person]))
 const monthIndex = ref(props.initialMonthIndex)
-const lastExport = ref(null)
 
 const currentMonth = computed(() => props.months[monthIndex.value] ?? props.months[0] ?? feedbackMonths[defaultFeedbackMonthIndex])
 const currentMonthLabel = computed(() => localizeFeedbackMonthLabel(currentMonth.value))
 const canPrev = computed(() => monthIndex.value > 0)
 const canNext = computed(() => monthIndex.value < props.months.length - 1)
-
-const noticeMessage = computed(() => (
-  lastExport.value ? t('exportNotice', lastExport.value) : ''
-))
 
 const enrichedRows = computed(() =>
   currentMonth.value.rows
@@ -67,7 +63,12 @@ function exportCsv() {
   link.download = fileName
   link.click()
   URL.revokeObjectURL(url)
-  lastExport.value = { fileName, count: enrichedRows.value.length }
+  toast.add({
+    severity: 'success',
+    summary: t('toastSuccess'),
+    detail: t('exportNotice', { fileName, count: enrichedRows.value.length }),
+    life: 3200,
+  })
 }
 </script>
 
@@ -181,10 +182,6 @@ function exportCsv() {
           <template #icon><i class="bi bi-download me-1" aria-hidden="true"></i></template>
         </Button>
       </div>
-
-      <Message v-if="noticeMessage" severity="success" closable @close="lastExport = null">
-        {{ noticeMessage }}
-      </Message>
 
       <!-- ตารางสรุปรายบุคคล + แผงคะแนนรายด้านและความคิดเห็นล่าสุด -->
       <div class="feedback-main-grid">

@@ -130,20 +130,30 @@ function submitForm() {
     <!-- Evaluation Form Card -->
     <form class="evaluation-form-card eval-card d-grid gap-3 p-3 p-xl-4" @submit.prevent="submitForm">
       <div class="eval-divider d-flex align-items-start justify-content-between flex-wrap gap-2 pb-3 border-bottom">
-        <div>
-          <h3 class="eval-heading fw-bold mb-1" style="font-size: 1rem">{{ t('formTitle') }}</h3>
-          <p class="eval-muted mb-0" style="font-size: 0.75rem">
-            {{ t('formSubtitle') }}
-          </p>
+        <div class="d-flex align-items-start gap-2 min-w-0">
+          <span class="cz-section-icon" data-tone="pending" aria-hidden="true">
+            <i class="bi bi-star-half"></i>
+          </span>
+          <div class="min-w-0">
+            <h3 class="eval-heading fw-bold mb-1" style="font-size: 1rem">{{ t('formTitle') }}</h3>
+            <p class="eval-muted mb-0" style="font-size: 0.75rem">
+              {{ t('formSubtitle') }}
+            </p>
+          </div>
         </div>
         <Tag v-if="session.evaluated" :value="t('submittedTag')" class="status-pill px-3" data-tone="available" data-variant="soft" data-dot="false" />
       </div>
 
       <!-- ความพึงพอใจโดยรวม (คำนวณอัตโนมัติ) -->
       <div class="soft-box d-flex align-items-center justify-content-between flex-wrap gap-3 rounded-3 px-3 px-sm-4 py-3">
-        <div>
-          <div class="eval-heading fw-bold" style="font-size: 0.875rem">{{ t('overallTitle') }}</div>
-          <div class="eval-muted mt-1" style="font-size: 0.75rem">{{ t('overallSubtitle') }}</div>
+        <div class="d-flex align-items-start gap-2">
+          <span class="cz-section-icon cz-section-icon-sm mt-1" data-tone="pending" aria-hidden="true">
+            <i class="bi bi-award"></i>
+          </span>
+          <div>
+            <div class="eval-heading fw-bold" style="font-size: 0.875rem">{{ t('overallTitle') }}</div>
+            <div class="eval-muted mt-1" style="font-size: 0.75rem">{{ t('overallSubtitle') }}</div>
+          </div>
         </div>
         <div class="d-flex flex-wrap align-items-center gap-3">
           <Rating :model-value="Math.round(overallScore)" readonly class="star-rating star-rating-lg" :aria-label="t('overallAria')">
@@ -156,7 +166,10 @@ function submitForm() {
 
       <!-- ประเมินรายด้าน 4 หัวข้อ -->
       <div>
-        <div class="section-label mb-2">{{ t('criteriaHeading') }}</div>
+        <div class="section-label d-flex align-items-center gap-2 mb-2">
+          <i class="bi bi-ui-checks-grid text-primary" aria-hidden="true"></i>
+          <span>{{ t('criteriaHeading') }}</span>
+        </div>
         <div class="row g-3">
           <div v-for="criterion in evaluationCriteria" :key="criterion.key" class="col-12 col-md-6">
             <div class="criterion-card h-100 rounded-3 px-3 py-3">
@@ -176,7 +189,10 @@ function submitForm() {
 
       <!-- จุดเด่นที่ประทับใจ -->
       <div>
-        <div class="section-label mb-2">{{ t('strengthsHeading') }}</div>
+        <div class="section-label d-flex align-items-center gap-2 mb-2">
+          <i class="bi bi-hand-thumbs-up" style="color: var(--load-normal-solid)" aria-hidden="true"></i>
+          <span>{{ t('strengthsHeading') }}</span>
+        </div>
         <div class="d-flex flex-wrap gap-2">
           <Button
             v-for="tag in strengthTags"
@@ -194,7 +210,10 @@ function submitForm() {
 
       <!-- สิ่งที่ควรปรับปรุง -->
       <div>
-        <div class="section-label mb-2">{{ t('improvementsHeading') }}</div>
+        <div class="section-label d-flex align-items-center gap-2 mb-2">
+          <i class="bi bi-lightbulb" style="color: var(--load-low-solid)" aria-hidden="true"></i>
+          <span>{{ t('improvementsHeading') }}</span>
+        </div>
         <div class="d-flex flex-wrap gap-2">
           <Button
             v-for="tag in improvementTags"
@@ -212,8 +231,9 @@ function submitForm() {
 
       <!-- ความคิดเห็นเพิ่มเติม (ตัวนับอักษรอยู่มุมขวาล่างของช่อง) -->
       <div>
-        <label class="section-label d-block mb-2" :for="`${uid}-comment`">
-          {{ t('commentHeading') }}
+        <label class="section-label d-flex align-items-center gap-2 mb-2" :for="`${uid}-comment`">
+          <i class="bi bi-chat-left-text text-primary" aria-hidden="true"></i>
+          <span>{{ t('commentHeading') }}</span>
         </label>
         <div class="position-relative">
           <Textarea

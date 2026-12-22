@@ -1,7 +1,7 @@
 <script setup>
-import { computed, ref } from 'vue'
-import Message from 'primevue/message'
+import { computed, ref, watch } from 'vue'
 import Skeleton from 'primevue/skeleton'
+import { useToast } from 'primevue/usetoast'
 import { createTranslator } from '../shared/customizeLocale'
 import DeleteInterpreterDialog from './DeleteInterpreterDialog.vue'
 import DirectoryTabPanel from './DirectoryTabPanel.vue'
@@ -15,6 +15,7 @@ import { useInterpreterManagement } from './useInterpreterManagement'
 import '../shared/tokens.css'
 
 const t = createTranslator('InterpreterManagement')
+const toast = useToast()
 
 const props = defineProps({
   /** แท็บเริ่มต้น ('directory' | 'ot-flex' | 'leave') */
@@ -50,6 +51,18 @@ const {
   deleteInterpreter,
   saveShiftOrLeave,
 } = actions
+
+// แจ้งเตือนผลการจัดการล่ามผ่าน PrimeVue Toast
+watch(feedbackMessage, (message) => {
+  if (!message) return
+  toast.add({
+    severity: 'success',
+    summary: t('toastSuccess'),
+    detail: message,
+    life: 3200,
+  })
+  feedbackMessage.value = ''
+})
 
 // === แท็บหัวการ์ด (รายชื่อล่าม / OT & Flex / วันลา) ===
 const tabs = computed(() => [
@@ -166,10 +179,6 @@ function openDeleteDialog(person) {
         :approved-leaves="approvedLeaves"
         :ot-hours-approved="otHoursApproved"
       />
-
-      <Message v-if="feedbackMessage" severity="success" class="mb-3" closable @close="feedbackMessage = ''">
-        {{ feedbackMessage }}
-      </Message>
 
       <DirectoryTabPanel
         v-if="activeTab === 'directory'"

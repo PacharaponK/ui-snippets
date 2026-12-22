@@ -39,9 +39,14 @@ function averageScoreFor(session) {
 
 <template>
   <div class="evaluation-queue-panel queue-panel h-100 d-flex flex-column gap-3 p-3 p-xl-4">
-    <div>
-      <h2 class="queue-heading fw-bold mb-1" style="font-size: 1rem">{{ t('title') }}</h2>
-      <p class="queue-muted mb-0" style="font-size: 0.75rem">{{ t('subtitle') }}</p>
+    <div class="d-flex align-items-start gap-2">
+      <span class="cz-section-icon cz-section-icon-sm mt-1" data-tone="primary" aria-hidden="true">
+        <i class="bi bi-clipboard2-check"></i>
+      </span>
+      <div class="min-w-0">
+        <h2 class="queue-heading fw-bold mb-1" style="font-size: 1rem">{{ t('title') }}</h2>
+        <p class="queue-muted mb-0" style="font-size: 0.75rem">{{ t('subtitle') }}</p>
+      </div>
     </div>
 
     <SelectButton

@@ -2,6 +2,8 @@
 import { computed, useId } from 'vue'
 import Avatar from 'primevue/avatar'
 import Button from 'primevue/button'
+import Column from 'primevue/column'
+import DataTable from 'primevue/datatable'
 import IconField from 'primevue/iconfield'
 import InputIcon from 'primevue/inputicon'
 import InputText from 'primevue/inputtext'
@@ -15,7 +17,7 @@ import { getShiftFilterOptions, getStatusFilterOptions, resolveText } from './ma
 const t = createTranslator('DirectoryTabPanel')
 
 // === Props & Events ===
-defineProps({
+const props = defineProps({
   interpreters: { type: Array, required: true },
   totalCount: { type: Number, required: true },
   searchQuery: { type: String, required: true },
@@ -39,6 +41,26 @@ const uid = useId()
 
 const shiftOptions = computed(() => getShiftFilterOptions(customizeLocale.value))
 const statusOptions = computed(() => getStatusFilterOptions(customizeLocale.value))
+
+const sortableInterpreters = computed(() =>
+  props.interpreters.map(person => ({
+    ...person,
+    shiftSortKey: `${person.shiftLabel || ''} ${person.shiftType || ''}`,
+    statusSortRank: person.status === 'leave' ? 0 : 1,
+    hoursSort: Number(person.hoursToday || 0),
+  })),
+)
+
+function rowClass(person) {
+  return {
+    'is-selected': props.selectedInterpreter?.id === person.id,
+    'is-leave': person.status === 'leave',
+  }
+}
+
+function onRowClick(event) {
+  if (event?.data?.id) emit('select', event.data.id)
+}
 
 function otRangeCompact(otInfo) {
   const start = formatTime(otInfo?.start ?? 1020)
@@ -135,75 +157,79 @@ function queueDot(queue) {
           <span class="fw-medium count-label">{{ t('showingCount', { shown: interpreters.length, total: totalCount }) }}</span>
         </div>
 
-        <div class="table-responsive flex-fill">
-          <table class="directory-table w-100 mb-0">
-            <thead>
-              <tr>
-                <th>{{ t('interpreterColumn') }}</th>
-                <th>{{ t('colShift') }}</th>
-                <th>{{ t('colStatus') }}</th>
-                <th>{{ t('colWorkload') }}</th>
-                <th class="position-relative" style="width: 2.5rem"><span class="visually-hidden">{{ t('colDetails') }}</span></th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr
-                v-for="person in interpreters"
-                :key="person.id"
-                :class="{ 'is-selected': selectedInterpreter?.id === person.id, 'is-leave': person.status === 'leave' }"
-                :aria-selected="selectedInterpreter?.id === person.id"
-                tabindex="0"
-                @click="emit('select', person.id)"
-                @keydown.enter="emit('select', person.id)"
-              >
-                <td>
-                  <div class="d-flex align-items-center gap-3">
-                    <Avatar :label="person.initials" shape="circle" class="staff-avatar" :style="staffAvatarStyle(person, '2.125rem', '0.69rem')" />
-                    <span class="person-name">{{ person.name }}</span>
-                  </div>
-                </td>
-                <td>
-                  <div class="d-flex align-items-center flex-wrap gap-3">
-                    <span class="fw-medium shift-time-text">{{ person.shiftLabel }}</span>
-                    <Tag
-                      v-if="shiftTagFor(person)"
-                      :value="shiftTagFor(person).label"
-                      class="status-pill status-pill-xs px-3"
-                      :data-tone="shiftTagFor(person).tone"
-                      data-dot="false"
-                    />
-                    <span v-else class="regular-shift-note">{{ t('regularShiftDot') }}</span>
-                  </div>
-                </td>
-                <td>
-                  <Tag
-                    :value="getStatusLabel(person.status === 'leave' ? 'leave' : 'available')"
-                    class="status-pill px-3 py-1"
-                    :data-tone="person.status === 'leave' ? 'leave' : 'available'"
-                    data-variant="soft"
-                  />
-                </td>
-                <td>
-                  <div class="fw-medium" :class="person.status === 'leave' ? 'workload-muted' : 'workload-active'">
-                    {{ t('workloadCell', { queues: person.count, hours: hoursLabel(person.hoursToday) }) }}
-                  </div>
-                  <div class="workload-track mt-1" aria-hidden="true">
-                    <span :style="{ width: `${workloadPct(person)}%` }"></span>
-                  </div>
-                </td>
-                <td class="text-end">
-                  <span class="row-chevron" aria-hidden="true">›</span>
-                </td>
-              </tr>
-              <tr v-if="!interpreters.length">
-                <td colspan="5" class="text-center py-4 empty-cell">{{ t('emptyRows') }}</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+        <DataTable
+          :value="sortableInterpreters"
+          data-key="id"
+          size="small"
+          scrollable
+          removable-sort
+          :row-class="rowClass"
+          class="directory-table flex-fill"
+          @row-click="onRowClick"
+        >
+          <Column field="name" :header="t('interpreterColumn')" sortable>
+            <template #body="{ data: person }">
+              <div class="d-flex align-items-center gap-3">
+                <Avatar :label="person.initials" shape="circle" class="staff-avatar" :style="staffAvatarStyle(person, '2.125rem', '0.69rem')" />
+                <span class="person-name">{{ person.name }}</span>
+              </div>
+            </template>
+          </Column>
+
+          <Column field="shiftSortKey" :header="t('colShift')" sortable>
+            <template #body="{ data: person }">
+              <div class="d-flex align-items-center flex-wrap gap-3">
+                <span class="fw-medium shift-time-text">{{ person.shiftLabel }}</span>
+                <Tag
+                  v-if="shiftTagFor(person)"
+                  :value="shiftTagFor(person).label"
+                  class="status-pill status-pill-xs px-3"
+                  :data-tone="shiftTagFor(person).tone"
+                  data-dot="false"
+                />
+                <span v-else class="regular-shift-note">{{ t('regularShiftDot') }}</span>
+              </div>
+            </template>
+          </Column>
+
+          <Column field="statusSortRank" :header="t('colStatus')" sortable>
+            <template #body="{ data: person }">
+              <Tag
+                :value="getStatusLabel(person.status === 'leave' ? 'leave' : 'available')"
+                class="status-pill px-3 py-1"
+                :data-tone="person.status === 'leave' ? 'leave' : 'available'"
+                data-variant="soft"
+              />
+            </template>
+          </Column>
+
+          <Column field="hoursSort" :header="t('colWorkload')" sortable>
+            <template #body="{ data: person }">
+              <div class="fw-medium" :class="person.status === 'leave' ? 'workload-muted' : 'workload-active'">
+                {{ t('workloadCell', { queues: person.count, hours: hoursLabel(person.hoursToday) }) }}
+              </div>
+              <div class="workload-track mt-1" aria-hidden="true">
+                <span :style="{ width: `${workloadPct(person)}%` }"></span>
+              </div>
+            </template>
+          </Column>
+
+          <Column :pt="{ headerCell: { style: 'width: 2.5rem' }, bodyCell: { class: 'text-end' } }">
+            <template #header>
+              <span class="visually-hidden">{{ t('colDetails') }}</span>
+            </template>
+            <template #body>
+              <span class="row-chevron" aria-hidden="true">›</span>
+            </template>
+          </Column>
+
+          <template #empty>
+            <div class="text-center py-4 empty-cell">{{ t('emptyRows') }}</div>
+          </template>
+        </DataTable>
 
         <div class="panel-footer d-flex align-items-center justify-content-between flex-wrap gap-2 px-3 py-2">
-          <span>{{ t('footerHint') }}</span>
+          <span><i class="bi bi-info-circle me-1" aria-hidden="true"></i>{{ t('footerHint') }}</span>
           <span class="fw-semibold footer-link">{{ t('viewFullSchedule') }}</span>
         </div>
       </div>
@@ -213,7 +239,12 @@ function queueDot(queue) {
     <div class="col-12 col-xl-4">
       <div v-if="selectedInterpreter" class="inspector-card panel-card h-100">
         <div class="panel-header d-flex align-items-center justify-content-between px-3">
-          <h3 class="fw-bold mb-0 panel-heading">{{ t('inspectorTitle') }}</h3>
+          <h3 class="fw-bold mb-0 panel-heading d-flex align-items-center gap-2">
+            <span class="cz-section-icon cz-section-icon-sm" data-tone="primary" aria-hidden="true">
+              <i class="bi bi-person-vcard"></i>
+            </span>
+            <span>{{ t('inspectorTitle') }}</span>
+          </h3>
           <Tag :value="selectedInterpreter.code" class="status-pill" data-tone="primary" data-dot="false" />
         </div>
 
@@ -260,7 +291,10 @@ function queueDot(queue) {
           </div>
 
           <div>
-            <div class="section-title mb-1">{{ t('shiftSectionTitle') }}</div>
+            <div class="section-title d-flex align-items-center gap-2 mb-1">
+              <i class="bi bi-clock text-primary" aria-hidden="true"></i>
+              <span>{{ t('shiftSectionTitle') }}</span>
+            </div>
             <div class="mb-2 shift-detail-line">
               {{
                 t('standardShiftLine', {
@@ -283,7 +317,10 @@ function queueDot(queue) {
           </div>
 
           <div v-if="selectedInterpreter.annualLeave && selectedInterpreter.personalLeave" class="border-top pt-3">
-            <div class="section-title mb-2">{{ t('leaveQuotaTitle') }}</div>
+            <div class="section-title d-flex align-items-center gap-2 mb-2">
+              <i class="bi bi-calendar2-check text-primary" aria-hidden="true"></i>
+              <span>{{ t('leaveQuotaTitle') }}</span>
+            </div>
             <div class="row g-2">
               <div class="col-6">
                 <div class="stat-box rounded-2 px-3 py-2 d-flex align-items-center justify-content-between gap-2">
@@ -305,7 +342,10 @@ function queueDot(queue) {
           </div>
 
           <div class="border-top pt-3">
-            <div class="section-title mb-2">{{ t('todayQueuesTitle') }}</div>
+            <div class="section-title d-flex align-items-center gap-2 mb-2">
+              <i class="bi bi-list-task text-primary" aria-hidden="true"></i>
+              <span>{{ t('todayQueuesTitle') }}</span>
+            </div>
             <div v-if="selectedQueues.length" class="d-grid gap-2">
               <div
                 v-for="(queue, idx) in selectedQueues"
@@ -321,9 +361,15 @@ function queueDot(queue) {
           </div>
 
           <div class="d-grid gap-2 border-top pt-3">
-            <Button class="inspector-action" style="min-height: 2.5rem" :label="t('btnManageShift')" @click="emit('open-shift', selectedInterpreter.id)" />
-            <Button size="small" class="btn-plain inspector-action" style="min-height: 2.375rem" :label="t('editInterpreter')" @click="emit('open-edit', selectedInterpreter)" />
-            <Button size="small" class="btn-outline-danger-soft inspector-action is-minor" style="min-height: 2.25rem" :label="t('btnDelete')" @click="emit('open-delete', selectedInterpreter)" />
+            <Button class="inspector-action" style="min-height: 2.5rem" :label="t('btnManageShift')" @click="emit('open-shift', selectedInterpreter.id)">
+              <template #icon><i class="bi bi-sliders me-1" aria-hidden="true"></i></template>
+            </Button>
+            <Button size="small" class="btn-plain inspector-action" style="min-height: 2.375rem" :label="t('editInterpreter')" @click="emit('open-edit', selectedInterpreter)">
+              <template #icon><i class="bi bi-pencil me-1" aria-hidden="true"></i></template>
+            </Button>
+            <Button size="small" class="btn-outline-danger-soft inspector-action is-minor" style="min-height: 2.25rem" :label="t('btnDelete')" @click="emit('open-delete', selectedInterpreter)">
+              <template #icon><i class="bi bi-trash3 me-1" aria-hidden="true"></i></template>
+            </Button>
           </div>
         </div>
       </div>
@@ -358,24 +404,35 @@ function queueDot(queue) {
 .filter-chip { min-width: 8.25rem; }
 .count-label { color: var(--cz-text-muted, #64748b); font-size: 0.69rem; }
 
-/* ตารางรายชื่อล่าม */
-.directory-table { border-collapse: collapse; font-size: 0.75rem; }
-.directory-table th {
+/* ตารางรายชื่อล่าม (PrimeVue DataTable) */
+.directory-table {
+  display: flex;
+  flex-direction: column;
+  font-size: 0.75rem;
+}
+.directory-table :deep(.p-datatable-table) { width: 100%; border-collapse: collapse; }
+.directory-table :deep(.p-datatable-thead > tr > th) {
   padding: 0.7rem 1.25rem;
   border-block: 1px solid var(--cz-border, #e2e8f0);
   background: var(--cz-bg-muted, #f1f5f9);
   color: var(--cz-text-muted, #64748b);
+  font-size: 0.75rem;
   font-weight: 600;
   white-space: nowrap;
 }
-.directory-table td { height: 3.75rem; padding: 0.5rem 1.25rem; border-bottom: 1px solid var(--cz-bg-muted, #f1f5f9); }
-.directory-table tbody tr { cursor: pointer; }
-.directory-table tbody tr:hover { background: var(--cz-bg-hover, #f8fafc); }
-.directory-table tbody tr.is-leave { background: var(--cz-bg-subtle, #f8fafc); }
-.directory-table tbody tr.is-selected { box-shadow: inset 3px 0 0 var(--bs-primary, #4f46e5); background: #f5f7ff; }
-.directory-table tbody tr:focus-visible { outline: 2px solid var(--bs-primary, #4f46e5); outline-offset: -2px; }
+.directory-table :deep(.p-datatable-tbody > tr > td) {
+  height: 3.75rem;
+  padding: 0.5rem 1.25rem;
+  border-bottom: 1px solid var(--cz-bg-muted, #f1f5f9);
+  vertical-align: middle;
+}
+.directory-table :deep(.p-datatable-tbody > tr) { cursor: pointer; }
+.directory-table :deep(.p-datatable-tbody > tr:hover) { background: var(--cz-bg-hover, #f8fafc); }
+.directory-table :deep(.p-datatable-tbody > tr.is-leave) { background: var(--cz-bg-subtle, #f8fafc); }
+.directory-table :deep(.p-datatable-tbody > tr.is-selected) { box-shadow: inset 3px 0 0 var(--bs-primary, #4f46e5); background: #f5f7ff; }
+.directory-table :deep(.p-datatable-tbody > tr:focus-visible) { outline: 2px solid var(--bs-primary, #4f46e5); outline-offset: -2px; }
 .person-name { color: var(--cz-text, #0f172a); font-size: 0.8rem; font-weight: 600; }
-.is-selected .person-name { color: #312e81; font-weight: 700; }
+.directory-table :deep(tr.is-selected) .person-name { color: #312e81; font-weight: 700; }
 :global(.customize-dark .directory-table tbody tr.is-selected .person-name) { color: #e0e7ff !important; }
 .shift-time-text { color: var(--cz-text, #0f172a); }
 .regular-shift-note { color: var(--cz-text-subtle, #94a3b8); font-size: 0.69rem; }

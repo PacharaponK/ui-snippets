@@ -1,6 +1,7 @@
 <script setup>
 import { computed, onMounted, onUnmounted, ref, useTemplateRef, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import Toast from 'primevue/toast'
 import AppHeader from './components/layout/AppHeader.vue'
 import AppSidebar from './components/layout/AppSidebar.vue'
 import { categories, componentRegistry } from './data/componentRegistry'
@@ -104,4 +105,5 @@ watch(signedIn, value => {
       <RouterView />
     </main>
   </div>
+  <Toast position="top-right" />
 </template>

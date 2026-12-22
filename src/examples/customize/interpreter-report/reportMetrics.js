@@ -226,13 +226,22 @@ function buildDailyReport(people, { dayIndex, adjustments = {}, locale }) {
     { field: 'hours', header: isDefaultDay ? t('colHoursToday', null, locale) : t('colHoursWork', null, locale), align: 'center' },
     { field: 'ratio', header: t('colRatio8h', null, locale) },
     { field: 'status', header: t('colStatus', null, locale) },
-    { field: 'action', header: t('manage', null, locale), align: 'center', exportable: false },
+    { field: 'action', header: t('manage', null, locale), align: 'center', exportable: false, sortable: false },
   ]
 
   const tableRows = rows.map((row) => {
     const ratio = Math.round(workloadPercent(row.hours, thresholds.hoursPerDay))
+    const statusRank = row.onLeave ? -1 : row.tone === 'high' ? 3 : row.tone === 'normal' ? 2 : 1
     return {
       id: row.id,
+      sort: {
+        person: row.person.name,
+        shift: row.shift.text,
+        queues: row.queues,
+        hours: row.hours,
+        ratio,
+        status: statusRank,
+      },
       cells: {
         person: personCell(row.person),
         shift: { kind: 'tag', text: row.shift.text, className: row.shift.className },
@@ -387,14 +396,16 @@ function buildWeeklyReport(people, { locale }) {
 
   const tableRows = rows.map((row) => {
     const cells = { person: personCell(row.person) }
+    const sort = { person: row.person.name, total: row.total, wl: row.wl }
     row.days.forEach((hours, index) => {
+      sort[`d${index}`] = hours == null ? -1 : hours
       cells[`d${index}`] = hours == null
         ? { kind: 'chip', text: t('leaveShort', null, locale), tone: 'low', compact: true }
         : { kind: 'chip', text: formatNumber(hours), tone: dailyTone(hours), compact: true }
     })
     cells.total = { kind: 'strong', text: formatHours(row.total, 1, locale) }
     cells.wl = { kind: 'chip', text: formatPercent(row.wl), tone: row.tone, wide: true }
-    return { id: row.id, cells }
+    return { id: row.id, sort, cells }
   })
 
   const footerCells = {}
@@ -484,13 +495,15 @@ function periodTable(rows, { partHeaders, totalHeader, digits, footerLabel, work
 
   const tableRows = rows.map((row) => {
     const cells = { person: personCell(row.person) }
+    const sort = { person: row.person.name, total: row.total, avg: row.avgPerDay, wl: row.wl }
     row.parts.forEach((hours, index) => {
+      sort[`p${index}`] = hours
       cells[`p${index}`] = { kind: 'text', text: formatNumber(hours, digits) }
     })
     cells.total = { kind: 'strong', text: formatHours(row.total, digits, locale) }
     cells.avg = { kind: 'chip', text: formatHours(row.avgPerDay, 2, locale), tone: dailyTone(row.avgPerDay) }
     cells.wl = { kind: 'chip', text: formatPercent(row.wl), tone: wlTone(row.wl) }
-    return { id: row.id, cells }
+    return { id: row.id, sort, cells }
   })
 
   const footerCells = {}

@@ -27,8 +27,15 @@ const segments = computed(() => (props.insight.groups || []).filter((group) => g
 <template>
   <Card class="h-100 border shadow-none rounded-3" :pt="{ body: { class: 'p-3 h-100' } }">
     <template #content>
-      <h3 class="fs-6 fw-semibold text-body-emphasis mb-1">{{ insight.title }}</h3>
-      <p class="text-body-secondary mb-2" style="font-size: 0.72rem">{{ insight.subtitle }}</p>
+      <div class="d-flex align-items-start gap-2 mb-2">
+        <span class="cz-section-icon cz-section-icon-sm mt-1" data-tone="info" aria-hidden="true">
+          <i class="bi bi-pie-chart"></i>
+        </span>
+        <div class="min-w-0">
+          <h3 class="fs-6 fw-semibold text-body-emphasis mb-1">{{ insight.title }}</h3>
+          <p class="text-body-secondary mb-0" style="font-size: 0.72rem">{{ insight.subtitle }}</p>
+        </div>
+      </div>
       <ReportMarkLegend v-if="insight.chart?.ref" :marks="[insight.chart.ref]" />
 
       <!-- รายวัน: แถบสัดส่วน 3 ระดับ + การ์ดสรุป -->

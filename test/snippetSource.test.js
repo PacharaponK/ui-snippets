@@ -79,6 +79,7 @@ test('collectWorkspaceFiles auto-traces only dependencies used by each customize
     'primevue/tag',
     'primevue/textarea',
     'primevue/toggleswitch',
+    'primevue/usetoast',
     'vue',
   ])
 
@@ -127,6 +128,8 @@ test('collectWorkspaceFiles auto-traces only dependencies used by each customize
   assert.ok(mgmtWs.workspaceFiles.map(file => file.path).includes('interpreter-management/LeaveTabPanel.vue'))
   assert.ok(mgmtWs.workspaceFiles.map(file => file.path).includes('interpreter-management/ManagementKpiCards.vue'))
   assert.ok(mgmtWs.workspaceFiles.map(file => file.path).includes('interpreter-management/ManagementTabs.vue'))
+  assert.ok(mgmtWs.externalDependencies.includes('primevue/datatable'))
+  assert.ok(mgmtWs.externalDependencies.includes('primevue/usetoast'))
 
   const reportPath = fileURLToPath(new URL('../src/examples/customize/interpreter-report/InterpreterReport.vue', import.meta.url))
   const reportWs = await collectWorkspaceFiles(reportPath)

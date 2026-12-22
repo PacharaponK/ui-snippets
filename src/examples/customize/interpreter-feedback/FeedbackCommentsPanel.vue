@@ -21,11 +21,16 @@ const scoreClass = (score) => scoreToneMeta[scoreTone(score)].className
   <Card class="feedback-comments-card border shadow-none rounded-3" :pt="{ body: { class: 'p-3' } }">
     <template #content>
       <div class="d-flex align-items-start justify-content-between gap-2 mb-3">
-        <div>
-          <h3 class="fs-6 fw-semibold text-body-emphasis mb-1">{{ t('title') }}</h3>
-          <p class="text-body-secondary mb-0" style="font-size: 0.72rem">
-            {{ t('subtitle') }}
-          </p>
+        <div class="d-flex align-items-start gap-2 min-w-0">
+          <span class="cz-section-icon cz-section-icon-sm mt-1" data-tone="info" aria-hidden="true">
+            <i class="bi bi-chat-quote"></i>
+          </span>
+          <div class="min-w-0">
+            <h3 class="fs-6 fw-semibold text-body-emphasis mb-1">{{ t('title') }}</h3>
+            <p class="text-body-secondary mb-0" style="font-size: 0.72rem">
+              {{ t('subtitle') }}
+            </p>
+          </div>
         </div>
         <span class="border rounded-2 tone-primary fw-semibold text-nowrap px-2 py-1" style="font-size: 0.7rem">
           {{ t('latestBadge', { shown: comments.length, total: totalReviews }) }}

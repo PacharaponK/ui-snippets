@@ -71,3 +71,22 @@ test('interpreter filter narrows rows and CSV keeps Thai text with a BOM', () =>
   assert.ok(csv.startsWith('﻿ล่าม,จ. 23'))
   assert.match(csv, /Zara Singh,4\.0,ลา,5\.5/)
 })
+
+test('every report period exposes primitive sort values for sortable columns', () => {
+  for (const period of ['daily', 'weekly', 'monthly', 'all']) {
+    const report = buildReport(period, { staffById, selectedIds: allIds })
+    const sortableCols = report.table.columns.filter(col => col.sortable !== false)
+    assert.ok(sortableCols.length >= 5, `${period} should have sortable columns`)
+    for (const row of report.table.rows) {
+      for (const col of sortableCols) {
+        const value = row.sort?.[col.field]
+        assert.ok(
+          typeof value === 'number' || typeof value === 'string',
+          `${period}.${col.field} sort value should be string or number, got ${typeof value}`,
+        )
+      }
+    }
+  }
+  const daily = buildReport('daily', { staffById, selectedIds: allIds })
+  assert.equal(daily.table.columns.find(col => col.field === 'action')?.sortable, false)
+})

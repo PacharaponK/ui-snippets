@@ -55,9 +55,12 @@ function handleFileChange(event) {
     <template v-if="loading">
       <div class="profile-card-body d-flex flex-column gap-3">
         <div class="d-flex align-items-start justify-content-between flex-wrap gap-2 pb-3 border-bottom">
-          <div class="d-flex flex-column gap-2 flex-grow-1 min-w-0">
-            <Skeleton width="8.5rem" height="1.15rem" border-radius="0.4rem" />
-            <Skeleton width="min(14rem, 90%)" height="0.8rem" border-radius="0.35rem" />
+          <div class="d-flex align-items-start gap-2 flex-grow-1 min-w-0">
+            <Skeleton width="2rem" height="2rem" border-radius="0.5rem" class="flex-shrink-0" />
+            <div class="d-flex flex-column gap-2 flex-grow-1 min-w-0">
+              <Skeleton width="8.5rem" height="1.15rem" border-radius="0.4rem" />
+              <Skeleton width="min(14rem, 90%)" height="0.8rem" border-radius="0.35rem" />
+            </div>
           </div>
           <Skeleton width="5.5rem" height="1.5rem" border-radius="999px" />
         </div>
@@ -97,9 +100,14 @@ function handleFileChange(event) {
       <div class="profile-card-body d-flex flex-column gap-3">
         <!-- หัวข้อการ์ด -->
         <div class="d-flex align-items-start justify-content-between flex-wrap gap-2 pb-3 border-bottom">
-          <div class="min-w-0">
-            <h3 class="settings-card-title fw-bold mb-1">{{ t('heading') }}</h3>
-            <p class="settings-card-sub mb-0">{{ t('subtitle') }}</p>
+          <div class="d-flex align-items-start gap-2 min-w-0">
+            <span class="cz-section-icon" data-tone="primary" aria-hidden="true">
+              <i class="bi bi-person-circle"></i>
+            </span>
+            <div class="min-w-0">
+              <h3 class="settings-card-title fw-bold mb-1">{{ t('heading') }}</h3>
+              <p class="settings-card-sub mb-0">{{ t('subtitle') }}</p>
+            </div>
           </div>
           <Tag :value="t('primaryRoleBadge')" class="status-pill flex-shrink-0" data-tone="primary" data-dot="false" />
         </div>
@@ -199,7 +207,7 @@ function handleFileChange(event) {
           />
         </div>
         <div v-if="updatedLabel" class="profile-updated-note">
-          {{ t('updatedPrefix', { time: updatedLabel }) }}
+          <i class="bi bi-clock me-1" aria-hidden="true"></i>{{ t('updatedPrefix', { time: updatedLabel }) }}
         </div>
       </div>
     </template>

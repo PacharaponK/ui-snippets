@@ -1,6 +1,9 @@
 <script setup>
+import { computed } from 'vue'
 import Avatar from 'primevue/avatar'
 import Button from 'primevue/button'
+import Column from 'primevue/column'
+import DataTable from 'primevue/datatable'
 import Tag from 'primevue/tag'
 import { createTranslator } from '../shared/customizeLocale'
 import { staffAvatarStyle } from '../shared/scheduleData'
@@ -8,13 +11,21 @@ import { staffAvatarStyle } from '../shared/scheduleData'
 const t = createTranslator('LeaveTabPanel')
 
 // === Props & Events ===
-defineProps({
+const props = defineProps({
   interpreterMap: { type: Object, required: true },
   approvedLeaves: { type: Array, required: true },
   totalStaffCount: { type: Number, required: true },
 })
 
 const emit = defineEmits(['open-shift'])
+
+const sortableLeaves = computed(() =>
+  props.approvedLeaves.map(item => ({
+    ...item,
+    staffName: props.interpreterMap[item.staffId]?.name || '',
+    sortDate: item.dateKey || item.dateLabel || '',
+  })),
+)
 </script>
 
 <template>
@@ -24,57 +35,73 @@ const emit = defineEmits(['open-shift'])
       <div class="panel-card h-100 d-flex flex-column">
         <slot name="tabs" />
 
-        <h3 class="fw-bold mb-0 px-3 py-3 panel-heading">
-          {{ t('heading', { count: approvedLeaves.length }) }}
+        <h3 class="fw-bold mb-0 px-3 py-3 panel-heading d-flex align-items-center gap-2">
+          <span class="cz-section-icon cz-section-icon-sm" data-tone="holiday" aria-hidden="true">
+            <i class="bi bi-calendar-x"></i>
+          </span>
+          <span>{{ t('heading', { count: approvedLeaves.length }) }}</span>
         </h3>
 
-        <div class="table-responsive flex-fill">
-          <table class="panel-table w-100 mb-0">
-            <thead>
-              <tr>
-                <th>{{ t('interpreterColumn') }}</th>
-                <th>{{ t('colLeaveType') }}</th>
-                <th>{{ t('colDate') }}</th>
-                <th>{{ t('colScheduleStatus') }}</th>
-                <th>{{ t('colNote') }}</th>
-                <th>{{ t('action') }}</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="item in approvedLeaves" :key="item.id">
-                <td>
-                  <div class="d-flex align-items-center gap-3">
-                    <Avatar
-                      v-if="interpreterMap[item.staffId]"
-                      :label="interpreterMap[item.staffId].initials"
-                      shape="circle"
-                      class="staff-avatar"
-                      :style="staffAvatarStyle(interpreterMap[item.staffId], '2.125rem', '0.69rem')"
-                    />
-                    <span class="fw-semibold person-name">{{ interpreterMap[item.staffId]?.name }}</span>
-                  </div>
-                </td>
-                <td>
-                  <Tag :value="item.leaveType" class="status-pill status-pill-xs px-3" data-tone="leave" data-dot="false" />
-                </td>
-                <td class="fw-medium cell-body">{{ item.dateLabel }}</td>
-                <td>
-                  <Tag :value="`● ${item.scheduleStatus}`" class="status-pill px-3" data-tone="neutral" data-variant="soft" data-dot="false" />
-                </td>
-                <td class="cell-wrap cell-body">{{ item.note }}</td>
-                <td>
-                  <Button size="small" class="btn-soft-primary table-action" :label="t('btnEdit')" @click="emit('open-shift', item.staffId)" />
-                </td>
-              </tr>
-              <tr v-if="!approvedLeaves.length">
-                <td colspan="6" class="text-center py-4 empty-cell">{{ t('emptyRows') }}</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+        <DataTable
+          :value="sortableLeaves"
+          data-key="id"
+          size="small"
+          scrollable
+          removable-sort
+          class="panel-table flex-fill"
+        >
+          <Column field="staffName" :header="t('interpreterColumn')" sortable>
+            <template #body="{ data: item }">
+              <div class="d-flex align-items-center gap-3">
+                <Avatar
+                  v-if="interpreterMap[item.staffId]"
+                  :label="interpreterMap[item.staffId].initials"
+                  shape="circle"
+                  class="staff-avatar"
+                  :style="staffAvatarStyle(interpreterMap[item.staffId], '2.125rem', '0.69rem')"
+                />
+                <span class="fw-semibold person-name">{{ item.staffName }}</span>
+              </div>
+            </template>
+          </Column>
+
+          <Column field="leaveType" :header="t('colLeaveType')" sortable>
+            <template #body="{ data: item }">
+              <Tag :value="item.leaveType" class="status-pill status-pill-xs px-3" data-tone="leave" data-dot="false" />
+            </template>
+          </Column>
+
+          <Column field="sortDate" :header="t('colDate')" sortable>
+            <template #body="{ data: item }">
+              <span class="fw-medium cell-body">{{ item.dateLabel }}</span>
+            </template>
+          </Column>
+
+          <Column field="scheduleStatus" :header="t('colScheduleStatus')" sortable>
+            <template #body="{ data: item }">
+              <Tag :value="`● ${item.scheduleStatus}`" class="status-pill px-3" data-tone="neutral" data-variant="soft" data-dot="false" />
+            </template>
+          </Column>
+
+          <Column field="note" :header="t('colNote')" sortable :pt="{ bodyCell: { class: 'cell-wrap cell-body' } }">
+            <template #body="{ data: item }">
+              {{ item.note }}
+            </template>
+          </Column>
+
+          <Column :header="t('action')">
+            <template #body="{ data: item }">
+              <Button size="small" class="btn-soft-primary table-action" :label="t('btnEdit')" @click="emit('open-shift', item.staffId)" />
+            </template>
+          </Column>
+
+          <template #empty>
+            <div class="text-center py-4 empty-cell">{{ t('emptyRows') }}</div>
+          </template>
+        </DataTable>
 
         <div class="panel-footer d-flex align-items-center justify-content-between flex-wrap gap-2 px-3 py-2">
-          <span>{{ t('footerHint') }}</span>
+          <span><i class="bi bi-info-circle me-1" aria-hidden="true"></i>{{ t('footerHint') }}</span>
           <span class="fw-semibold footer-link">{{ t('viewFullSchedule') }}</span>
         </div>
       </div>
@@ -84,7 +111,12 @@ const emit = defineEmits(['open-shift'])
     <div class="col-12 col-xl-4">
       <div class="panel-card h-100">
         <div class="panel-header d-flex align-items-center px-3">
-          <h3 class="fw-bold mb-0 panel-heading">{{ t('overviewTitle') }}</h3>
+          <h3 class="fw-bold mb-0 panel-heading d-flex align-items-center gap-2">
+            <span class="cz-section-icon cz-section-icon-sm" data-tone="holiday" aria-hidden="true">
+              <i class="bi bi-calendar2-week"></i>
+            </span>
+            <span>{{ t('overviewTitle') }}</span>
+          </h3>
         </div>
 
         <div class="d-grid gap-3 p-3">
@@ -116,7 +148,10 @@ const emit = defineEmits(['open-shift'])
           </div>
 
           <div class="soft-box rounded-3 p-3">
-            <div class="fw-bold mb-2 sync-heading">{{ t('syncTitle') }}</div>
+            <div class="fw-bold mb-2 sync-heading d-flex align-items-center gap-2">
+              <i class="bi bi-arrow-repeat text-primary" aria-hidden="true"></i>
+              <span>{{ t('syncTitle') }}</span>
+            </div>
             <ul class="list-unstyled d-grid gap-2 mb-3 sync-list">
               <li>{{ t('syncBullet1') }}</li>
               <li>{{ t('syncBullet2') }}</li>
@@ -137,11 +172,17 @@ const emit = defineEmits(['open-shift'])
 .footer-link { color: var(--bs-primary, #4f46e5); font-size: 0.75rem; }
 .soft-box { border: 1px solid var(--cz-border, #e2e8f0); background: var(--cz-bg-subtle, #f8fafc); }
 
-.panel-table { border-collapse: collapse; font-size: 0.75rem; }
-.panel-table th { padding: 0.7rem 0.875rem; border-block: 1px solid var(--cz-border, #e2e8f0); background: var(--cz-bg-muted, #f1f5f9); color: var(--cz-text-muted, #64748b); font-weight: 600; white-space: nowrap; }
-.panel-table td { height: 4.25rem; padding: 0.5rem 0.875rem; border-bottom: 1px solid var(--cz-bg-muted, #f1f5f9); white-space: nowrap; }
-.panel-table td.cell-wrap { min-width: 9rem; white-space: normal; }
-.panel-table :is(th, td):first-child { padding-left: 1.25rem; }
+.panel-table {
+  display: flex;
+  flex-direction: column;
+  font-size: 0.75rem;
+}
+.panel-table :deep(.p-datatable-table) { width: 100%; border-collapse: collapse; }
+.panel-table :deep(.p-datatable-thead > tr > th) { padding: 0.7rem 0.875rem; border-block: 1px solid var(--cz-border, #e2e8f0); background: var(--cz-bg-muted, #f1f5f9); color: var(--cz-text-muted, #64748b); font-size: 0.75rem; font-weight: 600; white-space: nowrap; }
+.panel-table :deep(.p-datatable-tbody > tr > td) { height: 4.25rem; padding: 0.5rem 0.875rem; border-bottom: 1px solid var(--cz-bg-muted, #f1f5f9); white-space: nowrap; vertical-align: middle; }
+.panel-table :deep(.p-datatable-tbody > tr > td.cell-wrap) { min-width: 9rem; white-space: normal; }
+.panel-table :deep(.p-datatable-thead > tr > th:first-child),
+.panel-table :deep(.p-datatable-tbody > tr > td:first-child) { padding-left: 1.25rem; }
 .table-action.p-button { padding: 0.35rem 1rem; border-radius: 0.375rem; font-size: 0.69rem; font-weight: 600; }
 
 .person-name { color: var(--cz-text, #0f172a); font-size: 0.8rem; }

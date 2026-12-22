@@ -14,6 +14,12 @@ defineProps({
 })
 
 const emit = defineEmits(['update:activeTab', 'open-shift', 'open-add'])
+
+const tabIcons = {
+  directory: 'bi-people',
+  'ot-flex': 'bi-clock-history',
+  leave: 'bi-calendar-x',
+}
 </script>
 
 <template>
@@ -21,13 +27,22 @@ const emit = defineEmits(['update:activeTab', 'open-shift', 'open-add'])
   <div class="management-toolbar management-tabs d-flex align-items-center justify-content-between flex-wrap gap-2">
     <Tabs :value="activeTab" class="management-tablist-wrap min-w-0" @update:value="emit('update:activeTab', $event)">
       <TabList :aria-label="t('tabsAria')">
-        <Tab v-for="tab in tabs" :key="tab.value" :value="tab.value">{{ tab.label }} {{ tab.count }}</Tab>
+        <Tab v-for="tab in tabs" :key="tab.value" :value="tab.value">
+          <span class="d-inline-flex align-items-center gap-2">
+            <i v-if="tabIcons[tab.value]" class="bi" :class="tabIcons[tab.value]" aria-hidden="true"></i>
+            <span>{{ tab.label }} {{ tab.count }}</span>
+          </span>
+        </Tab>
       </TabList>
     </Tabs>
 
     <div class="d-flex flex-wrap align-items-center gap-2 px-3 py-2">
-      <Button size="small" class="btn-plain px-3 px-sm-4" :label="t('btnShift')" @click="emit('open-shift')" />
-      <Button size="small" class="px-3 px-sm-4" :label="t('btnAdd')" @click="emit('open-add')" />
+      <Button size="small" class="btn-plain px-3 px-sm-4" :label="t('btnShift')" @click="emit('open-shift')">
+        <template #icon><i class="bi bi-sliders me-1" aria-hidden="true"></i></template>
+      </Button>
+      <Button size="small" class="px-3 px-sm-4" :label="t('btnAdd')" @click="emit('open-add')">
+        <template #icon><i class="bi bi-person-plus me-1" aria-hidden="true"></i></template>
+      </Button>
     </div>
   </div>
 </template>
