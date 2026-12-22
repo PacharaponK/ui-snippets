@@ -3,6 +3,26 @@
 รายการใหม่อยู่บนสุด ก็อปทุกไฟล์ในรายการที่ใหม่กว่าวันที่คุณก็อปครั้งล่าสุด (วางทับทั้งไฟล์)
 path ในรายการเทียบจาก `src/components/` ของเว็บ
 
+## 2026-12-22: ปรับปรุง UI หน้า Settings (ช่องระยะเวลา, ปุ่มยกเลิก, ขนาดฟอนต์ input)
+
+**ไฟล์ที่เปลี่ยน (7 ไฟล์)**
+
+- `interpreter-settings/InterpreterSettings.vue`
+- `interpreter-settings/ActingManagerCard.vue`
+- `interpreter-settings/SpecialHolidaysCard.vue`
+- `interpreter-settings/ProfileSettingsCard.vue`
+- `shared/locales/th.json`
+- `shared/locales/en.json`
+- `shared/locales/ja.json`
+
+**มีอะไรใหม่**
+
+- เปลี่ยนช่อง "ระบุช่วงวันที่" เป็นช่องแสดงผลแบบอ่านอย่างเดียว ("ระยะเวลา" / "ยังไม่ระบุ" / "5 วัน")
+- ปรับปุ่ม "ยกเลิกการมอบหมาย" และ "ลบรูปภาพ" เป็นแบบมีขอบชัดเจนไม่ลอย
+- ปรับขนาดฟอนต์ Input / Select / DatePicker ทั้งหน้าตั้งค่าเป็น `0.82rem` (~13px) สูง `38px`
+
+**ต้องแก้ฝั่งเว็บ:** ไม่ต้องแก้โค้ดฝั่งเว็บ (ถ้าเพิ่งเริ่มก็อปครั้งแรก ให้ก็อปครบ 14 ไฟล์ตาม [pages/settings.md](pages/settings.md) ได้เลย)
+
 ## 2026-12-21: หน้า Settings พร้อมย้าย + ตั้งค่าครั้งแรก
 
 **ก็อปครั้งแรก (ทั้งหมด 14 ไฟล์)**

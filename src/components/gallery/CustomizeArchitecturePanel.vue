@@ -33,6 +33,12 @@ watch(() => props.example.id, () => {
 
 const anatomy = computed(() => summarizeWorkspaceAnatomy(props.example))
 const apiDocs = computed(() => props.example.apiDocs || {})
+const handoff = computed(() => props.example.handoff || null)
+const checkedChecklist = ref({})
+
+watch(() => props.example.id, () => {
+  checkedChecklist.value = {}
+})
 const setup = computed(() => buildWorkspaceSetup({
   entryPath: anatomy.value.entryPath,
   files: props.example.workspaceFiles || [],
@@ -195,6 +201,277 @@ function nodeStateClass(node) {
 
 <template>
   <section class="setup-guide" aria-label="Setup and customization guide">
+    <!-- คู่มือย้ายไปเว็บจริง (แสดงเมื่อหน้านั้นพร้อมย้ายแล้ว) -->
+    <div v-if="handoff" class="setup-card handoff-card">
+      <div class="setup-card-head">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+          <div class="d-flex flex-wrap align-items-center gap-2">
+            <h2 class="setup-title">คู่มือย้ายไปเว็บจริง (Copy-Paste Handoff)</h2>
+            <span class="handoff-ready-badge">
+              <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
+              <span>พร้อมย้าย · อัปเดต {{ handoff.updatedAt }}</span>
+            </span>
+          </div>
+          <span class="handoff-file-pill">{{ handoff.files.length }} ไฟล์ที่ต้องก็อป</span>
+        </div>
+        <p class="setup-lead">{{ handoff.summary }}</p>
+      </div>
+
+      <Accordion :value="['files']" multiple class="setup-nested-accordion">
+        <!-- 1. รายการไฟล์ที่ต้องก็อป -->
+        <AccordionPanel value="files">
+          <AccordionHeader>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+              <i class="bi bi-files text-primary" aria-hidden="true"></i>
+              <span class="fw-semibold">1. ไฟล์ที่ต้องก็อปทั้งหมด ({{ handoff.files.length }} ไฟล์)</span>
+              <span class="shape-summary">คลิก "เปิดโค้ด" เพื่อกระโดดไปก็อปทีละไฟล์</span>
+            </div>
+          </AccordionHeader>
+          <AccordionContent>
+            <div class="table-responsive">
+              <table class="setup-api-table handoff-files-table">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>ปลายทางในโปรเจกต์เว็บ</th>
+                    <th class="text-end">โค้ดต้นฉบับ</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr
+                    v-for="(item, idx) in handoff.files"
+                    :key="item.sourcePath"
+                    @click="inspect(item.sourcePath)"
+                  >
+                    <td class="text-muted text-nowrap">{{ idx + 1 }}</td>
+                    <td><code>{{ item.destPath }}</code></td>
+                    <td class="text-end text-nowrap">
+                      <button
+                        type="button"
+                        class="setup-file-btn"
+                        @click.stop="inspect(item.sourcePath)"
+                      >
+                        <span>เปิดโค้ด</span>
+                        <i class="bi bi-arrow-right-short" aria-hidden="true"></i>
+                      </button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </AccordionContent>
+        </AccordionPanel>
+
+        <!-- 2. ตั้งค่าครั้งแรกฝั่งเว็บ -->
+        <AccordionPanel value="first-time">
+          <AccordionHeader>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+              <i class="bi bi-gear text-primary" aria-hidden="true"></i>
+              <span class="fw-semibold">2. ตั้งค่าครั้งแรกฝั่งเว็บ (ทำครั้งเดียว)</span>
+              <span class="shape-summary">แพ็กเกจ, primevue.js, main.js, ซิงก์ภาษา/ธีมใน App.vue และกติกาการก็อป</span>
+            </div>
+          </AccordionHeader>
+          <AccordionContent>
+            <div class="d-grid gap-3">
+              <div>
+                <div class="api-subsection-title">แพ็กเกจที่ต้องติดตั้ง</div>
+                <div class="table-responsive">
+                  <table class="setup-api-table handoff-static-table">
+                    <thead>
+                      <tr>
+                        <th>แพ็กเกจ</th>
+                        <th>เวอร์ชัน</th>
+                        <th>หมายเหตุ</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr v-for="pkg in handoff.firstTimeSetup.packages" :key="pkg.name">
+                        <td><code>{{ pkg.name }}</code></td>
+                        <td class="text-nowrap"><code>{{ pkg.version }}</code></td>
+                        <td>{{ pkg.note || '—' }}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div v-for="snip in handoff.firstTimeSetup.snippets" :key="snip.id">
+                <div class="d-flex flex-wrap align-items-baseline gap-2 mb-1">
+                  <code class="shape-name">{{ snip.title }}</code>
+                  <span class="shape-summary">{{ snip.summary }}</span>
+                </div>
+                <div class="setup-snippet">
+                  <pre><code>{{ snip.code }}</code></pre>
+                  <button
+                    type="button"
+                    class="setup-copy-btn"
+                    :class="{ 'is-copied': copiedKey === `handoff-${snip.id}` }"
+                    @click="copyText(`handoff-${snip.id}`, snip.code)"
+                  >
+                    <i class="bi" :class="copiedKey === `handoff-${snip.id}` ? 'bi-check2' : 'bi-copy'" aria-hidden="true"></i>
+                    <span>{{ copiedKey === `handoff-${snip.id}` ? 'Copied' : 'Copy' }}</span>
+                  </button>
+                </div>
+              </div>
+
+              <div>
+                <div class="api-subsection-title">กติกาการก็อป</div>
+                <ul class="api-notes-list mb-0">
+                  <li v-for="(rule, rIdx) in handoff.firstTimeSetup.copyRules" :key="rIdx">{{ rule }}</li>
+                </ul>
+              </div>
+            </div>
+          </AccordionContent>
+        </AccordionPanel>
+
+        <!-- 3. การเชื่อม actions (บันทึกผ่าน API) -->
+        <AccordionPanel v-if="handoff.actions?.length" value="actions">
+          <AccordionHeader>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+              <i class="bi bi-cloud-upload text-primary" aria-hidden="true"></i>
+              <span class="fw-semibold">3. การเชื่อมต่อ actions (บันทึกผ่าน API แบบ async)</span>
+              <span class="shape-summary">{{ handoff.actions.length }} ฟังก์ชัน พร้อม loading และ error handling</span>
+            </div>
+          </AccordionHeader>
+          <AccordionContent>
+            <div class="table-responsive">
+              <table class="setup-api-table handoff-static-table">
+                <thead>
+                  <tr>
+                    <th>ฟังก์ชันใน prop actions</th>
+                    <th>ได้รับ (Payload)</th>
+                    <th>ควรคืนค่า</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="act in handoff.actions" :key="act.name">
+                    <td class="text-nowrap"><code>{{ act.name }}</code></td>
+                    <td><code class="api-type-code">{{ act.receives }}</code></td>
+                    <td>{{ act.returns }}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <ul v-if="handoff.actionNotes?.length" class="api-notes-list mt-3 mb-0">
+              <li v-for="(note, nIdx) in handoff.actionNotes" :key="nIdx">{{ note }}</li>
+            </ul>
+          </AccordionContent>
+        </AccordionPanel>
+
+        <!-- 4. ตัวอย่างโค้ดฝั่งเว็บ -->
+        <AccordionPanel v-if="handoff.webExamples?.length" value="examples">
+          <AccordionHeader>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+              <i class="bi bi-code-square text-primary" aria-hidden="true"></i>
+              <span class="fw-semibold">4. ตัวอย่างโค้ดฝั่งเว็บ (Mapper / Service / View / Router)</span>
+              <span class="shape-summary">ก็อปไปแก้ชื่อ endpoint และฟิลด์ให้ตรงกับ API จริง</span>
+            </div>
+          </AccordionHeader>
+          <AccordionContent>
+            <div class="d-grid gap-3">
+              <div v-for="ex in handoff.webExamples" :key="ex.id">
+                <div class="d-flex flex-wrap align-items-baseline gap-2 mb-1">
+                  <code class="shape-name">{{ ex.title }}</code>
+                  <span class="shape-summary">{{ ex.summary }}</span>
+                </div>
+                <div class="setup-snippet">
+                  <pre><code>{{ ex.code }}</code></pre>
+                  <button
+                    type="button"
+                    class="setup-copy-btn"
+                    :class="{ 'is-copied': copiedKey === `ex-${ex.id}` }"
+                    @click="copyText(`ex-${ex.id}`, ex.code)"
+                  >
+                    <i class="bi" :class="copiedKey === `ex-${ex.id}` ? 'bi-check2' : 'bi-copy'" aria-hidden="true"></i>
+                    <span>{{ copiedKey === `ex-${ex.id}` ? 'Copied' : 'Copy' }}</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </AccordionContent>
+        </AccordionPanel>
+
+        <!-- 5. เช็กลิสต์หลังก็อป & Changelog -->
+        <AccordionPanel value="checklist">
+          <AccordionHeader>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+              <i class="bi bi-list-check text-primary" aria-hidden="true"></i>
+              <span class="fw-semibold">5. เช็กลิสต์หลังก็อป · Changelog · สถานะทุกหน้า</span>
+              <span class="shape-summary">อัปเดตล่าสุด {{ handoff.changelog?.[0]?.date }}</span>
+            </div>
+          </AccordionHeader>
+          <AccordionContent>
+            <div class="d-grid gap-3">
+              <div v-if="handoff.checklist?.length">
+                <div class="api-subsection-title">เช็กลิสต์หลังก็อปไปวางในเว็บ</div>
+                <div class="d-grid gap-2">
+                  <label
+                    v-for="(item, idx) in handoff.checklist"
+                    :key="idx"
+                    class="handoff-check-row d-flex align-items-start gap-2 mb-0"
+                  >
+                    <input
+                      v-model="checkedChecklist[idx]"
+                      type="checkbox"
+                      class="form-check-input mt-1 flex-shrink-0"
+                    />
+                    <span :class="{ 'text-decoration-line-through text-muted': checkedChecklist[idx] }">{{ item }}</span>
+                  </label>
+                </div>
+              </div>
+
+              <div v-if="handoff.changelog?.length">
+                <div class="api-subsection-title">Changelog (ไฟล์ที่เปลี่ยนล่าสุด)</div>
+                <div class="d-grid gap-2">
+                  <div v-for="entry in handoff.changelog" :key="entry.date" class="handoff-log-box">
+                    <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                      <code class="shape-name">{{ entry.date }}</code>
+                      <span class="fw-semibold" style="font-size: 0.78rem">{{ entry.title }}</span>
+                    </div>
+                    <ul class="api-notes-list mb-2">
+                      <li v-for="(hl, hIdx) in entry.highlights" :key="hIdx">{{ hl }}</li>
+                    </ul>
+                    <div class="d-flex flex-wrap gap-1 mb-2">
+                      <code v-for="f in entry.files" :key="f" class="handoff-log-file">{{ f }}</code>
+                    </div>
+                    <div class="setup-note mt-0 mb-0"><strong>ต้องแก้ฝั่งเว็บ:</strong> {{ entry.webChanges }}</div>
+                  </div>
+                </div>
+              </div>
+
+              <div v-if="handoff.pageStatus?.length">
+                <div class="api-subsection-title">ลำดับความพร้อมของแต่ละหน้า</div>
+                <div class="table-responsive">
+                  <table class="setup-api-table handoff-static-table">
+                    <thead>
+                      <tr>
+                        <th>ลำดับ</th>
+                        <th>หน้า</th>
+                        <th>โฟลเดอร์</th>
+                        <th>สถานะ</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr v-for="row in handoff.pageStatus" :key="row.name">
+                        <td class="text-nowrap">{{ row.order }}</td>
+                        <td class="fw-semibold text-nowrap">{{ row.name }}</td>
+                        <td><code>{{ row.folder }}</code></td>
+                        <td>
+                          <span :class="row.ready ? 'text-success fw-semibold' : 'text-muted'">
+                            {{ row.ready ? '✅ ' : '⏳ ' }}{{ row.note }}
+                          </span>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </AccordionContent>
+        </AccordionPanel>
+      </Accordion>
+    </div>
+
     <div class="setup-card">
       <div class="setup-card-head">
         <h2 class="setup-title">Quick Start</h2>
@@ -1289,5 +1566,63 @@ function nodeStateClass(node) {
   color: var(--subtle);
   font-size: 0.68rem;
   font-weight: 600;
+}
+
+.handoff-card {
+  border-color: #c7d2fe;
+  box-shadow: 0 2px 12px rgb(79 70 229 / 0.06);
+}
+
+.handoff-ready-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.14rem 0.55rem;
+  border: 1px solid #a7f3d0;
+  border-radius: 999px;
+  background: #ecfdf5;
+  color: #047857;
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+
+.handoff-file-pill {
+  padding: 0.14rem 0.55rem;
+  border: 1px solid #c7d2fe;
+  border-radius: 999px;
+  background: #eef2ff;
+  color: #4338ca;
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+
+.handoff-static-table tbody tr {
+  cursor: default;
+}
+
+.handoff-static-table tbody tr:hover {
+  background: transparent;
+}
+
+.handoff-check-row {
+  color: var(--ink);
+  font-size: 0.78rem;
+  line-height: 1.45;
+  cursor: pointer;
+}
+
+.handoff-log-box {
+  padding: 0.75rem 0.85rem;
+  border: 1px solid var(--line);
+  border-radius: 0.55rem;
+  background: var(--surface, #f8fafc);
+}
+
+.handoff-log-file {
+  padding: 0.12rem 0.42rem;
+  border: 1px solid var(--line);
+  border-radius: 0.35rem;
+  background: var(--white);
+  font-size: 0.68rem;
 }
 </style>

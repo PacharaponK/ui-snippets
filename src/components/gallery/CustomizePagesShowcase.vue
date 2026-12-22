@@ -226,6 +226,15 @@ function resetAll() {
             <span v-if="activePage.workspaceFiles?.length" class="card-file-count">
               {{ activePage.workspaceFiles.length }} ไฟล์
             </span>
+            <RouterLink
+              v-if="activePage.handoff?.status === 'ready'"
+              class="handoff-ready-link"
+              :to="{ name: 'component', params: { id: activePage.id }, query: { tab: 'setup' } }"
+              title="เปิดคู่มือย้ายไปเว็บจริง (แท็บ Setup)"
+            >
+              <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
+              <span>พร้อมย้าย · คู่มือ</span>
+            </RouterLink>
           </div>
 
           <div class="customize-canvas-actions d-flex flex-wrap align-items-center gap-1 min-w-0">
@@ -329,3 +338,26 @@ function resetAll() {
     </div>
   </section>
 </template>
+
+<style scoped>
+.handoff-ready-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.14rem 0.55rem;
+  border: 1px solid #a7f3d0;
+  border-radius: 999px;
+  background: #ecfdf5;
+  color: #047857;
+  font-size: 0.7rem;
+  font-weight: 650;
+  text-decoration: none;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.handoff-ready-link:hover {
+  border-color: #6ee7b7;
+  background: #d1fae5;
+  color: #065f46;
+}
+</style>

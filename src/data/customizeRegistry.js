@@ -22,6 +22,12 @@ import InterpreterSettings from '../examples/customize/interpreter-settings/Inte
 import interpreterSettingsSource from '../examples/customize/interpreter-settings/InterpreterSettings.vue?snippet-workspace'
 import { customizeApiDocs } from './customizeApiDocs'
 import {
+  customizeHandoffDocs,
+  handoffChangelog,
+  handoffFirstTimeSetup,
+  handoffPageStatus,
+} from './customizeHandoffDocs'
+import {
   appointmentCalendarId,
   customizeCategoryId,
   interpreterEvaluationId,
@@ -902,4 +908,12 @@ const entries = [
 export default entries.map(entry => ({
   ...entry,
   apiDocs: customizeApiDocs[entry.id] ?? null,
+  handoff: customizeHandoffDocs[entry.id]
+    ? {
+        ...customizeHandoffDocs[entry.id],
+        firstTimeSetup: handoffFirstTimeSetup,
+        pageStatus: handoffPageStatus,
+        changelog: handoffChangelog,
+      }
+    : null,
 }))
