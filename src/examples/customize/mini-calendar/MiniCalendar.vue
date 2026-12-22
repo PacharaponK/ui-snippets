@@ -252,6 +252,11 @@ function selectMonthIndex(monthIndex) {
 </template>
 
 <style scoped>
+section.mini-calendar-wrap {
+  display: block;
+  min-width: 0;
+}
+
 /* === การ์ดปฏิทิน: ขอบ #e2e8f0 มุม 12px === */
 .mini-card.p-card {
   border: 1px solid var(--cz-border, #e2e8f0);

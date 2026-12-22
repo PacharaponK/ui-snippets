@@ -493,7 +493,9 @@ function deleteFromDetails(id) {
   gap: 0.65rem;
   align-items: start;
 }
-.appointment-calendar {
+section.appointment-calendar {
+  display: block;
+  min-width: 0;
   container-type: inline-size;
   container-name: calendar;
 }

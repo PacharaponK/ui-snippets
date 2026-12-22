@@ -210,7 +210,9 @@ function skipToNext() {
 </template>
 
 <style scoped>
-.interpreter-evaluation {
+section.interpreter-evaluation {
+  display: block;
+  min-width: 0;
   container-type: inline-size;
   container-name: eval-page;
 }

@@ -242,7 +242,9 @@ function openDeleteDialog(person) {
 </template>
 
 <style scoped>
-.interpreter-management {
+section.interpreter-management {
+  display: block;
+  min-width: 0;
   container-type: inline-size;
   container-name: mgmt-page;
 }

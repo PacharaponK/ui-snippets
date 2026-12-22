@@ -172,6 +172,10 @@ const progressPt = computed(() => (
 </template>
 
 <style scoped>
+section.schedule-kpi-section {
+  display: block;
+  min-width: 0;
+}
 .kpi-card { border: 1px solid var(--cz-border, #e2e8f0); background: var(--cz-bg, #fff); }
 .kpi-heading { color: var(--cz-text-muted, #64748b); font-size: 0.75rem; }
 .kpi-title { color: var(--cz-text-muted, #64748b); font-size: 0.75rem; font-weight: 500; }

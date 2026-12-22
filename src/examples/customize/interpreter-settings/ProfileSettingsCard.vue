@@ -207,7 +207,12 @@ function handleFileChange(event) {
 </template>
 
 <style scoped>
-.settings-card {
+section.settings-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 100%;
+  min-width: 0;
   border-color: var(--cz-border, #e2e8f0) !important;
   background: var(--cz-bg, #ffffff);
 }

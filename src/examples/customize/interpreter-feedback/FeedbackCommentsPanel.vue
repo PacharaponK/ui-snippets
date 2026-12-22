@@ -100,7 +100,8 @@ const scoreClass = (score) => scoreToneMeta[scoreTone(score)].className
 .feedback-comments-list {
   grid-template-columns: minmax(0, 1fr);
 }
-.feedback-comment-item {
+article.feedback-comment-item {
+  display: block;
   min-width: 0;
   border-color: var(--cz-border) !important;
   background: var(--cz-bg-subtle);

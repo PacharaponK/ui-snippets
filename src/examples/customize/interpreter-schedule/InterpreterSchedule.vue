@@ -239,7 +239,8 @@ function toggleSidebar() {
 </template>
 
 <style scoped>
-.interpreter-schedule-page {
+section.interpreter-schedule-page {
+  display: grid;
   grid-template-columns: minmax(0, 1fr);
   min-width: 0;
   container-type: inline-size;

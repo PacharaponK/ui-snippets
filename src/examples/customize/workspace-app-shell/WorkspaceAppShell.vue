@@ -279,6 +279,11 @@ function openManagementFromNotifications() {
 </template>
 
 <style scoped>
+section.workspace-app-shell {
+  display: block;
+  min-width: 0;
+}
+
 /* === Topbar: ปุ่มไอคอน 36px พื้น #1e293b ขอบ #cbd5e1 === */
 .topbar-icon-button.p-button {
   width: 2.25rem;

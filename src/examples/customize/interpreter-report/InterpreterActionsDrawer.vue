@@ -265,7 +265,7 @@ function projectedTone(hours) {
 </template>
 
 <style scoped>
-.queue-card { border-color: var(--cz-border, #e2e8f0); border-left-width: 3px; }
+article.queue-card { display: block; border-color: var(--cz-border, #e2e8f0); border-left-width: 3px; }
 .queue-card.is-confirmed { border-left-color: var(--load-normal-solid, #059669); }
 .queue-card.is-pending { border-left-color: var(--load-low-solid, #d97706); }
 .queue-card.is-expanded { border-color: var(--cz-accent-border, #c7d2fe); border-left-color: var(--load-normal-solid, #059669); }

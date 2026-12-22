@@ -217,6 +217,10 @@ function resetFilters() {
 </template>
 
 <style scoped>
+section.filter-panel-wrap {
+  display: block;
+  min-width: 0;
+}
 .filter-card {
   border: 1px solid var(--cz-border, #e2e8f0);
   border-radius: 0.75rem;

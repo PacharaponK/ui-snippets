@@ -158,7 +158,8 @@ const barOption = computed(() => {
 </template>
 
 <style scoped>
-.interpreter-report {
+section.interpreter-report {
+  display: grid;
   container-type: inline-size;
   grid-template-columns: minmax(0, 1fr);
   min-width: 0;

@@ -309,8 +309,15 @@ function daySummaryText(day) {
   gap: 1rem;
 }
 
+section.overview-week {
+  display: block;
+  min-width: 0;
+}
+
 /* === การ์ดตารางรายวันแต่ละวัน === */
-.overview-day-card {
+article.overview-day-card {
+  display: flex;
+  flex-direction: column;
   border: 1px solid var(--cz-border);
   border-radius: 0.625rem;
   background: var(--cz-bg);

@@ -191,7 +191,8 @@ watch(() => props.loading, (isLoading, wasLoading) => {
 </template>
 
 <style scoped>
-.interpreter-settings {
+section.interpreter-settings {
+  display: grid;
   container-type: inline-size;
   container-name: settings-page;
   grid-template-columns: minmax(0, 1fr);

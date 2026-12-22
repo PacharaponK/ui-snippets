@@ -201,7 +201,8 @@ function exportCsv() {
 </template>
 
 <style scoped>
-.interpreter-feedback {
+section.interpreter-feedback {
+  display: grid;
   container-type: inline-size;
   grid-template-columns: minmax(0, 1fr);
   min-width: 0;
