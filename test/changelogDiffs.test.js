@@ -57,7 +57,7 @@ test('parseUnifiedDiff tracks hunk headers, line numbers, additions, deletions, 
 })
 
 test('collectChangelogDiffs extracts real per-file git diffs for changelog entries', () => {
-  const diffs = collectChangelogDiffs(handoffChangelogSpecs.slice(0, 3))
+  const diffs = collectChangelogDiffs(handoffChangelogSpecs.slice(0, 8))
   const confirmEntry = diffs['confirm-destructive-actions']
   assert.ok(confirmEntry, 'Expected confirm-destructive-actions diff map')
   assert.equal(confirmEntry['shared/ConfirmActionDialog.vue'].status, 'added')
@@ -69,15 +69,22 @@ test('collectChangelogDiffs extracts real per-file git diffs for changelog entri
   assert.ok(utcEntry['shared/dateUtils.js'].patch.includes('fromServerUtcToThaiIso'))
   assert.ok(utcEntry['interpreter-settings/useInterpreterSettings.js'].additions > 30)
 
-  const uxEntry = diffs['toast-icons-sort-css-dark']
-  assert.equal(Object.keys(uxEntry).length, 35)
-  assert.ok(uxEntry['interpreter-settings/InterpreterSettings.vue'].patch.includes('useToast'))
-  assert.ok(uxEntry['appointment-calendar/AppointmentCalendar.vue'].patch.includes('useToast'))
-  assert.ok(uxEntry['interpreter-management/DirectoryTabPanel.vue'].patch.includes('DataTable'))
-  assert.ok(uxEntry['shared/tokens.css'].patch.includes('.cz-section-icon'))
+  // ตรวจรายการที่ซอยย่อยจาก e7e650c..256208b ทั้ง 6 ส่วน
+  assert.equal(Object.keys(diffs['toast-icons-settings']).length, 9)
+  assert.ok(diffs['toast-icons-settings']['interpreter-settings/InterpreterSettings.vue'].patch.includes('useToast'))
+  assert.ok(diffs['toast-icons-settings']['shared/tokens.css'].patch.includes('.cz-section-icon'))
+
+  assert.equal(Object.keys(diffs['toast-icons-sort-management']).length, 5)
+  assert.ok(diffs['toast-icons-sort-management']['interpreter-management/DirectoryTabPanel.vue'].patch.includes('DataTable'))
+
+  assert.equal(Object.keys(diffs['toast-icons-sort-report-feedback']).length, 8)
+  assert.equal(Object.keys(diffs['toast-icons-eval-schedule']).length, 5)
+  assert.equal(Object.keys(diffs['harden-css-containers']).length, 18)
+  assert.equal(Object.keys(diffs['dark-theme-graphite']).length, 4)
 
   // จำลองการ build บน Vercel ที่ไม่มี git history เก่า (shallow clone) → ต้อง fallback ใช้ snapshot JSON ได้ครบ
   const shallowDiffs = collectChangelogDiffs(handoffChangelogSpecs, { repoRoot: '/tmp' })
-  assert.equal(Object.keys(shallowDiffs['toast-icons-sort-css-dark']).length, 35)
-  assert.ok(shallowDiffs['toast-icons-sort-css-dark']['shared/tokens.css'].patch.includes('.cz-section-icon'))
+  assert.equal(Object.keys(shallowDiffs['toast-icons-settings']).length, 9)
+  assert.equal(Object.keys(shallowDiffs['dark-theme-graphite']).length, 4)
+  assert.ok(shallowDiffs['harden-css-containers']['interpreter-settings/LunchSlotCard.vue'].patch.includes('section.settings-card'))
 })

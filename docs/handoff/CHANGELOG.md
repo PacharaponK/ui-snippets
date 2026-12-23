@@ -1405,871 +1405,45 @@ index 25e47d5..00caf15 100644
 
 </details>
 
-## 2026-12-22: แจ้งเตือนด้วย useToast(), เพิ่มไอคอนหัวข้อ, ตาราง Sort ได้ทุกตาราง, ป้องกัน CSS ชน และปรับ Dark Theme
+## 2026-12-22: หน้า Settings & Shared: แจ้งเตือนด้วย useToast(), เพิ่มไอคอนหัวข้อ และสไตล์หัวตาราง Sort
 
-Commit: `e7e650c..256208b` · รวม `+1192 / -616` (35 ไฟล์)
+Commit: `763a858..256208b` · รวม `+249 / -40` (9 ไฟล์)
 
-**ไฟล์ที่เปลี่ยน (35 ไฟล์)**
+**ไฟล์ที่เปลี่ยน (9 ไฟล์)**
 
-- `shared/tokens.css` (`+436 / -226`)
+- `shared/tokens.css` (`+153 / -0`)
 - `shared/locales/th.json` (`+4 / -0`)
 - `shared/locales/en.json` (`+4 / -0`)
 - `shared/locales/ja.json` (`+4 / -0`)
-- `interpreter-settings/InterpreterSettings.vue` (`+23 / -14`)
-- `interpreter-settings/LunchSlotCard.vue` (`+22 / -8`)
-- `interpreter-settings/SpecialHolidaysCard.vue` (`+19 / -7`)
-- `interpreter-settings/ActingManagerCard.vue` (`+22 / -8`)
-- `interpreter-settings/ProfileSettingsCard.vue` (`+21 / -8`)
-- `appointment-calendar/AppointmentCalendar.vue` (`+16 / -30`)
-- `appointment-calendar/CalendarDayView.vue` (`+3 / -3`)
-- `appointment-calendar/CalendarOverviewView.vue` (`+8 / -1`)
-- `interpreter-schedule/InterpreterSchedule.vue` (`+2 / -1`)
-- `mini-calendar/MiniCalendar.vue` (`+5 / -0`)
-- `schedule-filter-panel/ScheduleFilterPanel.vue` (`+16 / -3`)
-- `schedule-kpi-cards/ScheduleKpiCards.vue` (`+13 / -9`)
-- `interpreter-management/InterpreterManagement.vue` (`+18 / -7`)
-- `interpreter-management/ManagementKpiCards.vue` (`+4 / -4`)
-- `interpreter-management/ManagementTabs.vue` (`+18 / -3`)
-- `interpreter-management/DirectoryTabPanel.vue` (`+142 / -85`)
-- `interpreter-management/OtFlexTabPanel.vue` (`+102 / -54`)
-- `interpreter-management/LeaveTabPanel.vue` (`+96 / -55`)
-- `interpreter-evaluation/InterpreterEvaluation.vue` (`+14 / -17`)
-- `interpreter-evaluation/MeetingQueuePanel.vue` (`+8 / -3`)
-- `interpreter-evaluation/EvaluationFormCard.vue` (`+33 / -13`)
-- `interpreter-report/InterpreterReport.vue` (`+26 / -9`)
-- `interpreter-report/ReportHoursTable.vue` (`+11 / -3`)
-- `interpreter-report/ReportInsightPanel.vue` (`+9 / -2`)
-- `interpreter-report/InterpreterActionsDrawer.vue` (`+1 / -1`)
-- `interpreter-report/reportMetrics.js` (`+16 / -3`)
-- `interpreter-feedback/InterpreterFeedback.vue` (`+11 / -13`)
-- `interpreter-feedback/FeedbackTable.vue` (`+29 / -14`)
-- `interpreter-feedback/FeedbackCriteriaPanel.vue` (`+19 / -6`)
-- `interpreter-feedback/FeedbackCommentsPanel.vue` (`+12 / -6`)
-- `workspace-app-shell/WorkspaceAppShell.vue` (`+5 / -0`)
+- `interpreter-settings/InterpreterSettings.vue` (`+21 / -13`)
+- `interpreter-settings/LunchSlotCard.vue` (`+17 / -7`)
+- `interpreter-settings/SpecialHolidaysCard.vue` (`+14 / -6`)
+- `interpreter-settings/ActingManagerCard.vue` (`+17 / -7`)
+- `interpreter-settings/ProfileSettingsCard.vue` (`+15 / -7`)
 
 **มีอะไรใหม่**
 
-- เปลี่ยนการแจ้งเตือนของทั้ง 6 หน้ามาใช้ useToast() ของ PrimeVue พร้อมหัวข้อ 3 ภาษา (toastSuccess / toastWarn / toastError / toastInfo)
-- เพิ่มไอคอนหัวข้อ (.cz-section-icon) ในการ์ดตั้งค่าและส่วนสำคัญทุกหน้า (รวมถึง Skeleton)
-- อัปเกรดตารางทั้งหมด 5 ตาราง (ReportHoursTable, FeedbackTable, DirectoryTabPanel, OtFlexTabPanel, LeaveTabPanel) เป็น PrimeVue DataTable รองรับ Sort ครบทุกคอลัมน์พร้อม removable-sort
-- ล็อก display / flex-direction บน <section> และ <article> ใน <style scoped> ป้องกัน global CSS จากเว็บปลายทางชนเลย์เอาต์ และปรับ Dark Theme เป็น Neutral Graphite
+- เปลี่ยนการแจ้งเตือนหน้า Settings จาก <Message> เป็น useToast() จาก primevue/usetoast พร้อมหัวข้อ 3 ภาษา (toastSuccess / toastWarn / toastError / toastInfo)
+- เพิ่ม token ไอคอนหัวข้อ (.cz-section-icon) และสไตล์หัวคอลัมน์ DataTable แบบ Sort ทั้ง Light & Dark ใน shared/tokens.css
+- ใส่ไอคอนหัวข้อและไอคอนช่วยอ่านครบทั้ง 4 การ์ดหน้า Settings (รวมถึงโครงร่าง Skeleton)
 
 **ต้องแก้ฝั่งเว็บ:** ลงทะเบียน ToastService ใน src/plugin/primevue.js และวาง <Toast position="top-right" /> ใน src/App.vue (ถ้ายังไม่มี)
 
 <details>
-<summary>ดู Git Diff รายไฟล์ (+1192 / -616 · 35 ไฟล์)</summary>
+<summary>ดู Git Diff รายไฟล์ (+249 / -40 · 9 ไฟล์)</summary>
 
 <details>
-<summary><code>shared/tokens.css</code> [MOD] (+436 / -226)</summary>
+<summary><code>shared/tokens.css</code> [MOD] (+153 / -0)</summary>
 
 ```diff
 diff --git a/src/examples/customize/shared/tokens.css b/src/examples/customize/shared/tokens.css
-index 4e1d94d..e7c7860 100644
+index 52d0df8..e7c7860 100644
 --- a/src/examples/customize/shared/tokens.css
 +++ b/src/examples/customize/shared/tokens.css
-@@ -465,82 +465,95 @@
- 
- .customize-dark {
-   color-scheme: dark;
--  --cz-bg: #161d2f;
--  --cz-bg-subtle: #111726;
--  --cz-bg-muted: #1e293b;
--  --cz-bg-hover: #243247;
--  --cz-border: #2a374d;
--  --cz-border-strong: #3b4c68;
--  --cz-text: #f1f5f9;
--  --cz-text-body: #cbd5e1;
--  --cz-text-muted: #94a3b8;
--  --cz-text-subtle: #64748b;
--  --cz-accent-soft: #262b52;
--  --cz-accent-border: #434c8c;
-+  /* Neutral Graphite surface ladder (Canvas #141519 → Card #1b1d23 → Subtle #22252d → Muted #2a2d37) */
-+  --cz-bg: #1b1d23;
-+  --cz-bg-subtle: #22252d;
-+  --cz-bg-muted: #2a2d37;
-+  --cz-bg-hover: #313542;
-+  --cz-border: rgba(255, 255, 255, 0.09);
-+  --cz-border-strong: rgba(255, 255, 255, 0.16);
-+  --cz-text: #f4f4f5;
-+  --cz-text-body: #d4d4d8;
-+  --cz-text-muted: #a1a1aa;
-+  --cz-text-subtle: #7e8290;
-+  --cz-accent-soft: rgba(99, 102, 241, 0.16);
-+  --cz-accent-border: rgba(129, 140, 248, 0.36);
-   --cz-accent-text: #a5b4fc;
--  --cz-chart-grid: #2a374d;
--  --cz-chart-axis: #94a3b8;
--  --cz-chart-label: #e2e8f0;
--  --cz-chart-backing: rgba(22, 29, 47, 0.92);
--  --cz-chart-neutral-fill: #1e293b;
--  --cz-chart-neutral-bar: #475569;
--  --cz-chart-neutral-solid: #64748b;
--  --cz-chart-neutral-text: #94a3b8;
-+  --cz-chart-grid: rgba(255, 255, 255, 0.09);
-+  --cz-chart-axis: #a1a1aa;
-+  --cz-chart-label: #e4e4e7;
-+  --cz-chart-backing: rgba(27, 29, 35, 0.94);
-+  --cz-chart-neutral-fill: #2a2d37;
-+  --cz-chart-neutral-bar: #4b5060;
-+  --cz-chart-neutral-solid: #828796;
-+  --cz-chart-neutral-text: #a1a1aa;
- 
-   /* Bootstrap dark variables scoped to component preview */
--  --bs-body-bg: #0f1624;
--  --bs-body-color: #e2e8f0;
--  --bs-emphasis-color: #f8fafc;
--  --bs-secondary-color: #94a3b8;
--  --bs-tertiary-bg: #111726;
--  --bs-secondary-bg: #1e293b;
--  --bs-border-color: #2a374d;
--  --bs-card-bg: #161d2f;
--  --bs-card-border-color: #2a374d;
--
--  /* OT & Workload tones for dark contrast */
-+  --bs-body-bg: #141519;
-+  --bs-body-color: #e4e4e7;
-+  --bs-emphasis-color: #fafafa;
-+  --bs-secondary-color: #a1a1aa;
-+  --bs-tertiary-bg: #22252d;
-+  --bs-secondary-bg: #2a2d37;
-+  --bs-border-color: rgba(255, 255, 255, 0.09);
-+  --bs-card-bg: #1b1d23;
-+  --bs-card-border-color: rgba(255, 255, 255, 0.09);
-+
-+  /* OT & Workload tones — balanced translucent tints on neutral graphite */
-   --ot-solid: #2dd4bf;
--  --ot-fill: #0f2c2c;
--  --ot-border: #1d5755;
--  --ot-border-strong: #237470;
-+  --ot-fill: rgba(20, 184, 166, 0.14);
-+  --ot-border: rgba(45, 212, 191, 0.3);
-+  --ot-border-strong: rgba(45, 212, 191, 0.44);
-   --ot-text: #5eead4;
-   --ot-title: #99f6e4;
- 
--  --load-high-fill: #351923;
--  --load-high-border: #6c2838;
-+  --load-high-fill: rgba(239, 68, 68, 0.14);
-+  --load-high-border: rgba(248, 113, 113, 0.3);
-   --load-high-bar: #ef4444;
-   --load-high-solid: #f87171;
-   --load-high-text: #fca5a5;
--  --load-normal-fill: #112d25;
--  --load-normal-border: #1e5746;
-+  --load-normal-fill: rgba(16, 185, 129, 0.14);
-+  --load-normal-border: rgba(52, 211, 153, 0.3);
-   --load-normal-bar: #34d399;
-   --load-normal-solid: #34d399;
-   --load-normal-text: #6ee7b7;
--  --load-low-fill: #322714;
--  --load-low-border: #684f1d;
-+  --load-low-fill: rgba(245, 158, 11, 0.14);
-+  --load-low-border: rgba(251, 191, 36, 0.3);
-   --load-low-bar: #f59e0b;
-   --load-low-solid: #fbbf24;
-   --load-low-text: #fcd34d;
- 
--  /* PrimeVue dark tokens overrides for crisp slate harmony */
--  --p-surface-0: #161d2f;
--  --p-surface-50: #111726;
--  --p-surface-100: #1e293b;
--  --p-surface-200: #2a374d;
--  --p-surface-300: #3b4c68;
--  --p-content-background: #161d2f;
--  --p-content-border-color: #2a374d;
--  --p-text-color: #e2e8f0;
--  --p-text-muted-color: #94a3b8;
--  --p-form-field-background: #111726;
--  --p-form-field-border-color: #334155;
--  --p-form-field-color: #f1f5f9;
--  --p-form-field-placeholder-color: #64748b;
--  --p-primary-50: #262b52;
--  --p-primary-100: #2e3566;
--  --p-primary-200: #434c8c;
--  --p-primary-600: #6366f1;
--  --p-primary-700: #a5b4fc;
-+  /* PrimeVue dark tokens — Neutral Graphite + vivid Indigo primary button with white text */
-+  --p-surface-0: #1b1d23;
-+  --p-surface-50: #22252d;
-+  --p-surface-100: #2a2d37;
-+  --p-surface-200: #333744;
-+  --p-surface-300: #434858;
-+  --p-content-background: #1b1d23;
-+  --p-content-border-color: rgba(255, 255, 255, 0.09);
-+  --p-text-color: #f4f4f5;
-+  --p-text-muted-color: #a1a1aa;
-+  --p-form-field-background: #15171d;
-+  --p-form-field-border-color: rgba(255, 255, 255, 0.14);
-+  --p-form-field-hover-border-color: rgba(255, 255, 255, 0.24);
-+  --p-form-field-focus-border-color: #6366f1;
-+  --p-form-field-color: #f4f4f5;
-+  --p-form-field-placeholder-color: #7e8290;
-+  --p-primary-50: rgba(99, 102, 241, 0.14);
-+  --p-primary-100: rgba(99, 102, 241, 0.22);
-+  --p-primary-200: rgba(129, 140, 248, 0.34);
-+  --p-primary-500: #6366f1;
-+  --p-primary-600: #4f46e5;
-+  --p-primary-700: #4338ca;
-+  --p-button-primary-background: #6366f1;
-+  --p-button-primary-hover-background: #4f46e5;
-+  --p-button-primary-active-background: #4338ca;
-+  --p-button-primary-border-color: #6366f1;
-+  --p-button-primary-hover-border-color: #4f46e5;
-+  --p-button-primary-active-border-color: #4338ca;
-+  --p-button-primary-color: #ffffff;
-+  --p-button-primary-hover-color: #ffffff;
-+  --p-button-primary-active-color: #ffffff;
- }
- 
- .customize-dark .indigo-theme,
-@@ -548,111 +561,129 @@
- .customize-dark .sched-dialog {
-   --bs-primary: #818cf8;
-   --bs-primary-text-emphasis: #c7d2fe;
--  --bs-primary-bg-subtle: #262b52;
--  --bs-primary-border-subtle: #434c8c;
-+  --bs-primary-bg-subtle: rgba(99, 102, 241, 0.14);
-+  --bs-primary-border-subtle: rgba(129, 140, 248, 0.34);
-   --bs-link-color: #a5b4fc;
-   --bs-link-hover-color: #c7d2fe;
- }
- 
-+/* Primary button crisp Indigo + white text in dark mode */
-+.customize-dark .p-button:not(.p-button-secondary):not(.p-button-danger):not(.p-button-success):not(.p-button-warn):not(.p-button-info):not(.p-button-contrast):not(.p-button-text):not(.p-button-outlined):not(.p-button-link):not(.btn-plain):not(.btn-soft-primary):not(.btn-soft-danger):not(.btn-outline-danger-soft):not(.eval-chip):not(.topbar-icon-button):not(.schedule-rail-expand-btn) {
-+  background: #6366f1;
-+  border-color: #6366f1;
-+  color: #ffffff;
-+}
-+.customize-dark .p-button:not(.p-button-secondary):not(.p-button-danger):not(.p-button-success):not(.p-button-warn):not(.p-button-info):not(.p-button-contrast):not(.p-button-text):not(.p-button-outlined):not(.p-button-link):not(.btn-plain):not(.btn-soft-primary):not(.btn-soft-danger):not(.btn-outline-danger-soft):not(.eval-chip):not(.topbar-icon-button):not(.schedule-rail-expand-btn):not(:disabled):hover {
-+  background: #4f46e5;
-+  border-color: #4f46e5;
-+  color: #ffffff;
-+}
-+
-+/* Soften bright light-mode pastel staff avatars so they harmonize on dark surfaces */
-+.customize-dark .staff-avatar.p-avatar {
-+  filter: saturate(0.72) brightness(0.84);
-+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
-+}
-+
- /* Schedule theme tokens in dark mode */
- .customize-dark .schedule-theme {
-   --sched-accent: #818cf8;
--  --sched-hour-line: rgb(148 163 184 / 0.16);
--  --sched-elapsed-fill: #1b2436;
--  --sched-elapsed-border: #334155;
--  --sched-elapsed-accent: #64748b;
-+  --sched-hour-line: rgba(255, 255, 255, 0.08);
-+  --sched-elapsed-fill: rgba(255, 255, 255, 0.04);
-+  --sched-elapsed-border: rgba(255, 255, 255, 0.1);
-+  --sched-elapsed-accent: #71717a;
- }
- 
- .customize-dark .schedule-theme [data-status='confirmed'] {
-   --status-dot: #34d399;
--  --status-fill: #112d25;
--  --status-border: #1e5746;
-+  --status-fill: rgba(16, 185, 129, 0.14);
-+  --status-border: rgba(52, 211, 153, 0.3);
-   --status-title: #a7f3d0;
- }
- 
- .customize-dark .schedule-theme [data-status='pending'] {
-   --status-dot: #fbbf24;
--  --status-fill: #322714;
--  --status-border: #684f1d;
-+  --status-fill: rgba(245, 158, 11, 0.14);
-+  --status-border: rgba(251, 191, 36, 0.3);
-   --status-title: #fde68a;
- }
- 
- .customize-dark .schedule-theme [data-status='completed'],
- .customize-dark .schedule-theme .appointment-entry.is-elapsed-full {
--  --status-dot: #64748b;
--  --status-fill: #1c2537;
--  --status-border: #334155;
--  --status-title: #cbd5e1;
-+  --status-dot: #828796;
-+  --status-fill: rgba(255, 255, 255, 0.05);
-+  --status-border: rgba(255, 255, 255, 0.12);
-+  --status-title: #d4d4d8;
- }
- 
- .customize-dark .schedule-theme [data-status='blocked'] {
--  --status-dot: #94a3b8;
--  --status-fill: repeating-linear-gradient(135deg, #1e293b 0 6px, rgb(148 163 184 / 0.14) 6px 7px);
--  --status-border: #475569;
--  --status-title: #e2e8f0;
-+  --status-dot: #a1a1aa;
-+  --status-fill: repeating-linear-gradient(135deg, #242730 0 6px, rgba(255, 255, 255, 0.07) 6px 7px);
-+  --status-border: rgba(255, 255, 255, 0.18);
-+  --status-title: #e4e4e7;
- }
- 
- .customize-dark .schedule-theme [data-status='leave'] {
-   --status-dot: #f87171;
--  --status-fill: #351923;
--  --status-border: #6c2838;
-+  --status-fill: rgba(239, 68, 68, 0.14);
-+  --status-border: rgba(248, 113, 113, 0.3);
-   --status-title: #fecaca;
- }
- 
- .customize-dark .schedule-theme [data-status='masked'] {
--  --status-dot: #64748b;
--  --status-fill: #172033;
--  --status-border: #334155;
--  --status-title: #94a3b8;
-+  --status-dot: #828796;
-+  --status-fill: #20232b;
-+  --status-border: rgba(255, 255, 255, 0.12);
-+  --status-title: #a1a1aa;
- }
- 
- .customize-dark .schedule-theme .appointment-entry[data-own]:not(.is-elapsed-full):not([data-status='completed']) {
-   --status-dot: #818cf8;
--  --status-fill: #232852;
--  --status-border: #6366f1;
-+  --status-fill: rgba(99, 102, 241, 0.16);
-+  --status-border: rgba(129, 140, 248, 0.45);
-   --status-title: #e0e7ff;
- }
- 
- /* Status pills & tones in dark mode */
- .customize-dark .tone-primary {
--  --bs-border-color: #434c8c;
--  background-color: #262b52 !important;
-+  --bs-border-color: rgba(129, 140, 248, 0.32);
-+  background-color: rgba(99, 102, 241, 0.14) !important;
-   color: #c7d2fe !important;
- }
- 
- .customize-dark .tone-info {
--  --bs-border-color: #1c4e6b;
--  background-color: #102a3d !important;
-+  --bs-border-color: rgba(56, 189, 248, 0.3);
-+  background-color: rgba(14, 165, 233, 0.12) !important;
-   color: #7dd3fc !important;
- }
- 
- .customize-dark .status-pill[data-tone='confirmed'],
--.customize-dark .status-pill[data-tone='available'] { --pill-fill: #112d25; --pill-border: #1e5746; --pill-dot: #34d399; --pill-text: #6ee7b7; }
--.customize-dark .status-pill[data-tone='pending'] { --pill-fill: #322714; --pill-border: #684f1d; --pill-dot: #fbbf24; --pill-text: #fcd34d; }
-+.customize-dark .status-pill[data-tone='available'] { --pill-fill: rgba(16, 185, 129, 0.12); --pill-border: rgba(52, 211, 153, 0.28); --pill-dot: #34d399; --pill-text: #6ee7b7; }
-+.customize-dark .status-pill[data-tone='pending'] { --pill-fill: rgba(245, 158, 11, 0.12); --pill-border: rgba(251, 191, 36, 0.28); --pill-dot: #fbbf24; --pill-text: #fcd34d; }
- .customize-dark .status-pill[data-tone='completed'],
--.customize-dark .status-pill[data-tone='neutral'] { --pill-fill: #1e293b; --pill-border: #334155; --pill-dot: #94a3b8; --pill-text: #cbd5e1; }
--.customize-dark .status-pill[data-tone='blocked'] { --pill-fill: #273449; --pill-border: #475569; --pill-dot: #94a3b8; --pill-text: #f1f5f9; }
-+.customize-dark .status-pill[data-tone='neutral'] { --pill-fill: rgba(255, 255, 255, 0.06); --pill-border: rgba(255, 255, 255, 0.12); --pill-dot: #a1a1aa; --pill-text: #d4d4d8; }
-+.customize-dark .status-pill[data-tone='blocked'] { --pill-fill: rgba(255, 255, 255, 0.08); --pill-border: rgba(255, 255, 255, 0.16); --pill-dot: #a1a1aa; --pill-text: #f4f4f5; }
- .customize-dark .status-pill[data-tone='leave'],
--.customize-dark .status-pill[data-tone='holiday'] { --pill-fill: #351923; --pill-border: #6c2838; --pill-dot: #f87171; --pill-text: #fca5a5; }
--.customize-dark .status-pill[data-tone='flex'] { --pill-fill: #102d38; --pill-border: #1e5c70; --pill-dot: #22d3ee; --pill-text: #67e8f9; }
--.customize-dark .status-pill[data-tone='primary'] { --pill-fill: #262b52; --pill-border: #434c8c; --pill-dot: #818cf8; --pill-text: #c7d2fe; }
-+.customize-dark .status-pill[data-tone='holiday'] { --pill-fill: rgba(239, 68, 68, 0.12); --pill-border: rgba(248, 113, 113, 0.28); --pill-dot: #f87171; --pill-text: #fca5a5; }
-+.customize-dark .status-pill[data-tone='flex'] { --pill-fill: rgba(14, 165, 233, 0.12); --pill-border: rgba(56, 189, 248, 0.28); --pill-dot: #38bdf8; --pill-text: #7dd3fc; }
-+.customize-dark .status-pill[data-tone='primary'] { --pill-fill: rgba(99, 102, 241, 0.14); --pill-border: rgba(129, 140, 248, 0.32); --pill-dot: #818cf8; --pill-text: #c7d2fe; }
- 
- /* Buttons & switches in dark mode */
--.customize-dark .btn-plain.p-button { border-color: #334155; background: #1e293b; color: #e2e8f0; }
--.customize-dark .btn-plain.p-button:not(:disabled):hover { border-color: #475569; background: #29364d; color: #ffffff; }
--.customize-dark .btn-soft-primary.p-button { border-color: #434c8c; background: #262b52; color: #c7d2fe; }
--.customize-dark .btn-soft-primary.p-button:not(:disabled):hover { background: #31386b; color: #ffffff; }
--.customize-dark .btn-soft-danger.p-button { border-color: #5b2231; background: #351923; color: #fca5a5; }
--.customize-dark .btn-soft-danger.p-button:not(:disabled):hover { border-color: #7f2e42; background: #47202d; }
--.customize-dark .btn-outline-danger-soft.p-button { border-color: #6c2838; background: #161d2f; color: #fca5a5; }
--.customize-dark .btn-outline-danger-soft.p-button:not(:disabled):hover { background: #351923; }
--
--.customize-dark .schedule-theme .schedule-toolbar { background: #111726; border-color: #2a374d !important; }
-+.customize-dark .btn-plain.p-button { border-color: rgba(255, 255, 255, 0.14); background: #262933; color: #e4e4e7; }
-+.customize-dark .btn-plain.p-button:not(:disabled):hover { border-color: rgba(255, 255, 255, 0.24); background: #313542; color: #ffffff; }
-+.customize-dark .btn-soft-primary.p-button { border-color: rgba(129, 140, 248, 0.36); background: rgba(99, 102, 241, 0.18); color: #c7d2fe; }
-+.customize-dark .btn-soft-primary.p-button:not(:disabled):hover { background: rgba(99, 102, 241, 0.28); color: #ffffff; }
-+.customize-dark .btn-soft-danger.p-button { border-color: rgba(248, 113, 113, 0.32); background: rgba(239, 68, 68, 0.14); color: #fca5a5; }
-+.customize-dark .btn-soft-danger.p-button:not(:disabled):hover { border-color: rgba(248, 113, 113, 0.48); background: rgba(239, 68, 68, 0.22); }
-+.customize-dark .btn-outline-danger-soft.p-button { border-color: rgba(248, 113, 113, 0.34); background: transparent; color: #fca5a5; }
-+.customize-dark .btn-outline-danger-soft.p-button:not(:disabled):hover { background: rgba(239, 68, 68, 0.16); }
-+
-+.customize-dark .schedule-theme .schedule-toolbar { background: #1f222a; border-color: var(--cz-border) !important; }
- .customize-dark .schedule-theme .nav-icon-button .bi { color: #a5b4fc; }
--.customize-dark .view-switch.p-selectbutton { border-color: #2a374d; background: #111726; }
--.customize-dark .view-switch .p-togglebutton { color: #94a3b8; }
--.customize-dark .view-switch .p-togglebutton-checked { color: #c7d2fe; }
--.customize-dark .choice-pills .p-togglebutton { border-color: #334155 !important; background: #161d2f; color: #cbd5e1; }
-+.customize-dark .view-switch.p-selectbutton { border-color: rgba(255, 255, 255, 0.11); background: #15171d; }
-+.customize-dark .view-switch .p-togglebutton { color: #a1a1aa; }
-+.customize-dark .view-switch .p-togglebutton-checked { color: #e0e7ff; }
-+.customize-dark .choice-pills .p-togglebutton { border-color: rgba(255, 255, 255, 0.14) !important; background: #22252d; color: #d4d4d8; }
- 
- /* Scoped Bootstrap utility & card surfaces in dark mode */
- .customize-dark .bg-white { background-color: var(--cz-bg) !important; color: var(--cz-text); }
-@@ -699,8 +730,27 @@
- }
- 
- .customize-dark .queue-card.is-selected {
--  background: #232852 !important;
-+  background: rgba(99, 102, 241, 0.14) !important;
-+  border-color: rgba(129, 140, 248, 0.5) !important;
-+}
-+
-+/* Harmonize Settings holiday/delegation/lunch translucent cards on neutral graphite */
-+.customize-dark .holiday-item {
-+  border-color: rgba(248, 113, 113, 0.26) !important;
-+  background: rgba(239, 68, 68, 0.11) !important;
-+}
-+.customize-dark .holiday-date-box,
-+.customize-dark .holiday-del-btn.p-button {
-+  border-color: rgba(248, 113, 113, 0.28) !important;
-+  background: #1b1d23 !important;
-+}
-+.customize-dark .active-delegation-banner {
-+  border-color: rgba(129, 140, 248, 0.3) !important;
-+  background: rgba(99, 102, 241, 0.12) !important;
-+}
-+.customize-dark .lunch-option-card.is-selected {
-   border-color: #6366f1 !important;
-+  background: rgba(99, 102, 241, 0.15) !important;
- }
- 
- .customize-dark .schedule-sidebar-title,
-@@ -720,23 +770,23 @@
- 
- .customize-dark .filter-divider { border-color: var(--cz-border) !important; }
- .customize-dark .filter-link.p-button { color: #a5b4fc; }
--.customize-dark .mini-day-btn { color: #cbd5e1; }
--.customize-dark .mini-day-btn:hover .mini-day-mark { background: #243247; }
-+.customize-dark .mini-day-btn { color: #d4d4d8; }
-+.customize-dark .mini-day-btn:hover .mini-day-mark { background: #262933; }
- .customize-dark .mini-day-btn.is-weekend { color: #f87171; }
--.customize-dark .mini-day-btn.is-holiday .mini-day-mark { border-color: #6c2838; background: #351923; color: #fca5a5; }
-+.customize-dark .mini-day-btn.is-holiday .mini-day-mark { border-color: rgba(248, 113, 113, 0.3); background: rgba(239, 68, 68, 0.14); color: #fca5a5; }
- .customize-dark .mini-day-btn.is-selected .mini-day-mark { border-color: #6366f1; background: #6366f1; color: #ffffff; }
--.customize-dark .mini-nav.p-button.p-button-text { color: #94a3b8; }
-+.customize-dark .mini-nav.p-button.p-button-text { color: #a1a1aa; }
- 
--/* Calendar grid dark mode */
-+/* Calendar grid dark mode — comfortable neutral graphite lines */
- .customize-dark .staff-lane {
-   background:
--    repeating-linear-gradient(to bottom, #263348 0 1px, transparent 1px calc(4 * var(--sched-slot-height))),
--    repeating-linear-gradient(to bottom, #1c2638 0 1px, transparent 1px var(--sched-slot-height)),
--    #141b2b !important;
-+    repeating-linear-gradient(to bottom, rgba(255, 255, 255, 0.08) 0 1px, transparent 1px calc(4 * var(--sched-slot-height))),
-+    repeating-linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 0 1px, transparent 1px var(--sched-slot-height)),
-+    #181a20 !important;
-   border-right-color: var(--cz-border) !important;
- }
- .customize-dark .staff-lane::after,
--.customize-dark .off-shift-band { background: rgba(11, 16, 28, 0.72) !important; }
-+.customize-dark .off-shift-band { background: rgba(10, 11, 14, 0.42) !important; }
- .customize-dark .schedule-corner,
- .customize-dark .staff-heading,
- .customize-dark .time-rail,
-@@ -745,101 +795,103 @@
-   border-color: var(--cz-border) !important;
- }
- .customize-dark .hours-summary-corner { background: var(--cz-bg-subtle) !important; color: var(--cz-text-muted) !important; }
--.customize-dark .hours-bar-track { background: #263348 !important; }
-+.customize-dark .hours-bar-track { background: rgba(255, 255, 255, 0.1) !important; }
- .customize-dark .time-label { border-top-color: var(--cz-border) !important; color: var(--cz-text-muted) !important; }
- .customize-dark .open-slot-target:hover,
--.customize-dark .open-slot-target.is-drag-over { background: rgb(99 102 241 / 0.2) !important; }
--.customize-dark .leave-full-band { border-color: #3b4c68 !important; background: rgb(17 23 38 / 0.94) !important; }
--.customize-dark .leave-full-band.is-customer { border-color: #6c2838 !important; background: rgb(53 25 35 / 0.92) !important; }
--.customize-dark .leave-badge { border-color: #3b4c68 !important; background: #1e293b !important; color: #cbd5e1 !important; }
--.customize-dark .leave-badge-customer { border-color: #7f2e42 !important; background: #2c1520 !important; }
-+.customize-dark .open-slot-target.is-drag-over { background: rgba(99, 102, 241, 0.18) !important; }
-+.customize-dark .leave-full-band { border-color: rgba(255, 255, 255, 0.14) !important; background: rgba(22, 24, 30, 0.92) !important; }
-+.customize-dark .leave-full-band.is-customer { border-color: rgba(248, 113, 113, 0.3) !important; background: rgba(239, 68, 68, 0.12) !important; }
-+.customize-dark .leave-badge { border-color: rgba(255, 255, 255, 0.16) !important; background: #2a2d37 !important; color: #e4e4e7 !important; }
-+.customize-dark .leave-badge-customer { border-color: rgba(248, 113, 113, 0.36) !important; background: rgba(239, 68, 68, 0.18) !important; }
- .customize-dark .lunch-break-band {
--  border-block-color: #475569 !important;
--  border-left-color: #64748b !important;
--  background: repeating-linear-gradient(135deg, #1b2436 0 6px, rgb(148 163 184 / 0.14) 6px 7px) !important;
-+  border-block-color: rgba(255, 255, 255, 0.15) !important;
-+  border-left-color: rgba(255, 255, 255, 0.26) !important;
-+  background: repeating-linear-gradient(135deg, #20232b 0 6px, rgba(255, 255, 255, 0.06) 6px 7px) !important;
- }
--.customize-dark .balance-ghost { border-color: #818cf8 !important; background: rgb(99 102 241 / 0.18) !important; }
--.customize-dark .move-pill { border-color: #3b4c68 !important; background: #1e293b !important; color: #e2e8f0 !important; }
-+.customize-dark .balance-ghost { border-color: #818cf8 !important; background: rgba(99, 102, 241, 0.16) !important; }
-+.customize-dark .move-pill { border-color: rgba(255, 255, 255, 0.16) !important; background: #2a2d37 !important; color: #e4e4e7 !important; }
- 
- /* Tables in Management / Report / Feedback */
- .customize-dark .directory-table th,
- .customize-dark .panel-table th {
-   border-block-color: var(--cz-border) !important;
--  background: #111726 !important;
--  color: #94a3b8 !important;
-+  background: #22252d !important;
-+  color: #a1a1aa !important;
- }
- .customize-dark .directory-table td,
- .customize-dark .panel-table td {
--  border-bottom-color: #1f2a3e !important;
--  color: #e2e8f0;
-+  border-bottom-color: rgba(255, 255, 255, 0.07) !important;
-+  color: #e4e4e7;
- }
- .customize-dark .directory-table tbody tr:hover,
--.customize-dark .directory-table tbody tr.is-leave { background: #1b2436 !important; }
--.customize-dark .directory-table tbody tr.is-selected { background: #232852 !important; box-shadow: inset 3px 0 0 #818cf8; }
--.customize-dark .workload-track { background: #263348 !important; }
--.customize-dark .leave-card { border-color: #6c2838 !important; background: #351923 !important; }
--.customize-dark .leave-date { border-color: #6c2838 !important; background: #161d2f !important; }
-+.customize-dark .directory-table tbody tr.is-leave { background: #252832 !important; }
-+.customize-dark .directory-table tbody tr.is-selected { background: rgba(99, 102, 241, 0.16) !important; box-shadow: inset 3px 0 0 #818cf8; }
-+.customize-dark .workload-track { background: rgba(255, 255, 255, 0.1) !important; }
-+.customize-dark .leave-card { border-color: rgba(248, 113, 113, 0.28) !important; background: rgba(239, 68, 68, 0.12) !important; }
-+.customize-dark .leave-date { border-color: rgba(248, 113, 113, 0.28) !important; background: #1b1d23 !important; }
- .customize-dark .management-tabs { border-bottom-color: var(--cz-border) !important; }
--.customize-dark .management-tabs .p-tab { color: #94a3b8; }
-+.customize-dark .management-tabs .p-tab { color: #a1a1aa; }
- .customize-dark .management-tabs .p-tab-active { color: #a5b4fc; }
- .customize-dark .management-tabs .p-tablist-active-bar { background: #818cf8; }
- 
- /* Evaluation chips & stars */
--.customize-dark .eval-chip.p-button { border-color: #334155; background: #161d2f; color: #cbd5e1; }
--.customize-dark .eval-chip.p-button:not(:disabled):hover { border-color: #475569; background: #1e293b; color: #f8fafc; }
--.customize-dark .eval-chip[data-tone='primary'][data-selected='true'].p-button { border-color: #4f46e5; background: #262b52; color: #c7d2fe; }
--.customize-dark .eval-chip[data-tone='warn'][data-selected='true'].p-button { border-color: #b45309; background: #322714; color: #fcd34d; }
--.customize-dark .star-off { color: #334155; }
--
--/* WorkspaceAppShell sidebar */
--.customize-dark .shell-sidebar { background: #111726 !important; border-right-color: var(--cz-border) !important; }
--.customize-dark .rail-item { color: #94a3b8; }
--.customize-dark .rail-item:hover { background: #1e293b; color: #f1f5f9; }
--.customize-dark .rail-item.is-active { background: #262b52; color: #a5b4fc; }
-+.customize-dark .eval-chip.p-button { border-color: rgba(255, 255, 255, 0.14); background: #22252d; color: #d4d4d8; }
-+.customize-dark .eval-chip.p-button:not(:disabled):hover { border-color: rgba(255, 255, 255, 0.24); background: #2c303b; color: #fafafa; }
-+.customize-dark .eval-chip[data-tone='primary'][data-selected='true'].p-button { border-color: rgba(129, 140, 248, 0.5); background: rgba(99, 102, 241, 0.2); color: #c7d2fe; }
-+.customize-dark .eval-chip[data-tone='warn'][data-selected='true'].p-button { border-color: rgba(251, 191, 36, 0.45); background: rgba(245, 158, 11, 0.18); color: #fcd34d; }
-+.customize-dark .star-off { color: #4b5060; }
-+
-+/* WorkspaceAppShell sidebar & obsidian bar */
-+.customize-dark .shell-topbar,
-+.customize-dark .shell-footer { background: #141519 !important; }
-+.customize-dark .shell-sidebar { background: #1b1d23 !important; border-right-color: var(--cz-border) !important; }
-+.customize-dark .rail-item { color: #a1a1aa; }
-+.customize-dark .rail-item:hover { background: #2a2d37; color: #f4f4f5; }
-+.customize-dark .rail-item.is-active { background: rgba(99, 102, 241, 0.18); color: #a5b4fc; }
- 
- /* Dialogs in dark mode (when teleported with .customize-dark class) */
- .customize-dark.sched-dialog.p-dialog,
- .customize-dark .sched-dialog.p-dialog {
--  border-color: #334155;
--  background: #161d2f;
--  color: #e2e8f0;
--  box-shadow: 0 18px 42px rgb(2 6 23 / 0.65);
-+  border-color: rgba(255, 255, 255, 0.14);
-+  background: #1d1f26;
-+  color: #e4e4e7;
-+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.65);
- }
- .customize-dark.sched-dialog .p-dialog-header,
- .customize-dark.sched-dialog .p-dialog-footer,
- .customize-dark .sched-dialog .p-dialog-header,
- .customize-dark .sched-dialog .p-dialog-footer {
--  border-color: #2a374d;
--  background: #111726;
-+  border-color: rgba(255, 255, 255, 0.09);
-+  background: #22252d;
- }
- .customize-dark.sched-dialog .p-dialog-close-button.p-button,
- .customize-dark .sched-dialog .p-dialog-close-button.p-button {
--  border-color: #334155;
--  background: #1e293b;
--  color: #94a3b8;
-+  border-color: rgba(255, 255, 255, 0.14);
-+  background: #2a2d37;
-+  color: #a1a1aa;
- }
- .customize-dark.sched-dialog .dialog-title,
--.customize-dark .sched-dialog .dialog-title { color: #f1f5f9; }
-+.customize-dark .sched-dialog .dialog-title { color: #f4f4f5; }
- .customize-dark.sched-dialog .dialog-subtitle,
--.customize-dark .sched-dialog .dialog-subtitle { color: #94a3b8; }
-+.customize-dark .sched-dialog .dialog-subtitle { color: #a1a1aa; }
- .customize-dark.sched-dialog .form-label,
--.customize-dark .sched-dialog .form-label { color: #cbd5e1; }
-+.customize-dark .sched-dialog .form-label { color: #d4d4d8; }
- .customize-dark.sched-dialog .p-inputtext,
- .customize-dark.sched-dialog .p-select,
- .customize-dark.sched-dialog .p-textarea,
- .customize-dark .sched-dialog .p-inputtext,
- .customize-dark .sched-dialog .p-select,
- .customize-dark .sched-dialog .p-textarea {
--  border-color: #334155;
--  background: #0f172a;
--  color: #f1f5f9;
-+  border-color: rgba(255, 255, 255, 0.14);
-+  background: #15171d;
-+  color: #f4f4f5;
- }
- 
--/* PrimeVue controls & overlays inside .customize-dark (Aura darkModeSelector targets :root, so we map component tokens directly) */
-+/* PrimeVue controls & overlays inside .customize-dark */
- .customize-dark .p-datatable-header-cell,
- .customize-dark .p-datatable-footer-cell {
--  background: #111726 !important;
--  color: #94a3b8 !important;
-+  background: #22252d !important;
-+  color: #a1a1aa !important;
-   border-color: var(--cz-border) !important;
- }
- .customize-dark .p-datatable-tbody > tr {
-@@ -847,68 +899,68 @@
-   color: var(--cz-text) !important;
- }
- .customize-dark .p-datatable-tbody > tr:hover {
--  background: var(--cz-bg-hover) !important;
-+  background: #252832 !important;
- }
- .customize-dark .p-datatable-tbody > tr > td {
--  border-color: #1f2a3e !important;
-+  border-color: rgba(255, 255, 255, 0.07) !important;
-   color: var(--cz-text) !important;
- }
- .customize-dark .p-datatable-thead > tr > th.p-datatable-frozen-column,
- .customize-dark .p-datatable-tfoot > tr > td.p-datatable-frozen-column {
--  background: #111726 !important;
-+  background: #22252d !important;
- }
- .customize-dark .p-datatable-tbody > tr > td.p-datatable-frozen-column {
-   background: var(--cz-bg) !important;
- }
- .customize-dark .p-datatable-tbody > tr.p-row-odd > td.p-datatable-frozen-column {
--  background: #131b2c !important;
-+  background: #1f222a !important;
- }
- 
- .customize-dark .p-inputtext,
- .customize-dark .p-select,
- .customize-dark .p-multiselect,
- .customize-dark .p-textarea {
--  background: #0f172a !important;
--  border-color: #334155 !important;
--  color: #f1f5f9 !important;
-+  background: #15171d !important;
-+  border-color: rgba(255, 255, 255, 0.14) !important;
-+  color: #f4f4f5 !important;
- }
- .customize-dark .p-inputtext::placeholder,
- .customize-dark .p-textarea::placeholder {
--  color: #64748b !important;
-+  color: #7e8290 !important;
- }
- .customize-dark .p-select-label,
- .customize-dark .p-multiselect-label {
--  color: #f1f5f9 !important;
-+  color: #f4f4f5 !important;
- }
- .customize-dark .p-select-dropdown,
- .customize-dark .p-multiselect-dropdown {
--  color: #94a3b8 !important;
-+  color: #a1a1aa !important;
- }
- .customize-dark.p-select-overlay,
- .customize-dark.p-multiselect-overlay,
- .customize-dark .p-select-overlay,
- .customize-dark .p-multiselect-overlay {
--  background: #161d2f !important;
--  border-color: #334155 !important;
--  color: #f1f5f9 !important;
-+  background: #22252d !important;
-+  border-color: rgba(255, 255, 255, 0.14) !important;
-+  color: #f4f4f5 !important;
- }
- .customize-dark.p-select-overlay .p-select-option,
- .customize-dark.p-multiselect-overlay .p-multiselect-option,
- .customize-dark .p-select-overlay .p-select-option,
- .customize-dark .p-multiselect-overlay .p-multiselect-option {
--  color: #e2e8f0 !important;
-+  color: #e4e4e7 !important;
- }
- .customize-dark.p-select-overlay .p-select-option:hover,
- .customize-dark.p-select-overlay .p-select-option.p-select-option-selected,
- .customize-dark.p-multiselect-overlay .p-multiselect-option:hover,
- .customize-dark.p-multiselect-overlay .p-multiselect-option.p-multiselect-option-selected {
--  background: #262b52 !important;
-+  background: rgba(99, 102, 241, 0.22) !important;
-   color: #ffffff !important;
- }
- .customize-dark.p-multiselect-overlay .p-multiselect-header {
--  background: #111726 !important;
--  border-bottom-color: #2a374d !important;
--  color: #e2e8f0 !important;
-+  background: #1b1d23 !important;
-+  border-bottom-color: rgba(255, 255, 255, 0.09) !important;
-+  color: #e4e4e7 !important;
- }
- 
- .customize-dark .p-tablist,
-@@ -916,17 +968,17 @@
- .customize-dark .p-tab {
-   background: transparent !important;
- }
--.customize-dark .p-tab { color: #94a3b8 !important; }
-+.customize-dark .p-tab { color: #a1a1aa !important; }
- .customize-dark .p-tab-active { color: #a5b4fc !important; }
- 
- .customize-dark .p-selectbutton:not(.choice-pills) {
--  background: #0f172a !important;
--  border-color: #2a374d !important;
-+  background: #15171d !important;
-+  border-color: rgba(255, 255, 255, 0.11) !important;
- }
- .customize-dark .p-selectbutton:not(.choice-pills) .p-togglebutton {
-   background: transparent !important;
-   border-color: transparent !important;
--  color: #94a3b8 !important;
-+  color: #a1a1aa !important;
- }
- .customize-dark .p-selectbutton:not(.choice-pills) .p-togglebutton-content {
-   background: transparent !important;
-@@ -936,34 +988,34 @@
-   color: #ffffff !important;
- }
- .customize-dark .p-selectbutton:not(.choice-pills) .p-togglebutton-checked .p-togglebutton-content {
--  background: #262b52 !important;
--  color: #e0e7ff !important;
--  box-shadow: 0 1px 2px rgb(0 0 0 / 0.35) !important;
-+  background: #2f3340 !important;
-+  color: #f4f4f5 !important;
-+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35) !important;
- }
- 
- .customize-dark .p-progressbar {
--  background: #1e293b !important;
-+  background: rgba(255, 255, 255, 0.1) !important;
- }
- .customize-dark .p-checkbox-box {
--  background: #0f172a;
--  border-color: #475569;
-+  background: #15171d;
-+  border-color: rgba(255, 255, 255, 0.22);
- }
- 
- /* PrimeVue DatePicker & Message in dark mode */
- .customize-dark .p-datepicker-input-icon-container {
--  color: #a5b4fc !important;
-+  color: #a1a1aa !important;
- }
- .customize-dark.p-datepicker-panel,
- .customize-dark .p-datepicker-panel {
--  background: #161d2f !important;
--  border-color: #334155 !important;
--  color: #f1f5f9 !important;
-+  background: #22252d !important;
-+  border-color: rgba(255, 255, 255, 0.14) !important;
-+  color: #f4f4f5 !important;
- }
- .customize-dark.p-datepicker-panel .p-datepicker-header,
- .customize-dark .p-datepicker-panel .p-datepicker-header {
--  background: #111726 !important;
--  border-bottom-color: #2a374d !important;
--  color: #f1f5f9 !important;
-+  background: #1b1d23 !important;
-+  border-bottom-color: rgba(255, 255, 255, 0.09) !important;
-+  color: #f4f4f5 !important;
- }
- .customize-dark.p-datepicker-panel .p-datepicker-title button,
- .customize-dark.p-datepicker-panel .p-datepicker-prev-button,
-@@ -971,69 +1023,227 @@
- .customize-dark .p-datepicker-panel .p-datepicker-title button,
- .customize-dark .p-datepicker-panel .p-datepicker-prev-button,
- .customize-dark .p-datepicker-panel .p-datepicker-next-button {
--  color: #e2e8f0 !important;
-+  color: #e4e4e7 !important;
- }
- .customize-dark.p-datepicker-panel .p-datepicker-weekday,
- .customize-dark .p-datepicker-panel .p-datepicker-weekday {
--  color: #94a3b8 !important;
-+  color: #a1a1aa !important;
- }
- .customize-dark.p-datepicker-panel .p-datepicker-day,
- .customize-dark .p-datepicker-panel .p-datepicker-day {
--  color: #e2e8f0 !important;
-+  color: #e4e4e7 !important;
- }
- .customize-dark.p-datepicker-panel .p-datepicker-day:hover,
- .customize-dark .p-datepicker-panel .p-datepicker-day:hover {
--  background: #243247 !important;
-+  background: #313542 !important;
-   color: #ffffff !important;
- }
- .customize-dark.p-datepicker-panel .p-datepicker-day-selected,
- .customize-dark .p-datepicker-panel .p-datepicker-day-selected {
--  background: #4f46e5 !important;
-+  background: #6366f1 !important;
-   color: #ffffff !important;
- }
- .customize-dark .p-message-success {
--  background: #112d25 !important;
--  border-color: #1e5746 !important;
-+  background: rgba(16, 185, 129, 0.14) !important;
-+  border-color: rgba(52, 211, 153, 0.3) !important;
-   color: #a7f3d0 !important;
- }
- .customize-dark .p-message-warn {
--  background: #322714 !important;
--  border-color: #684f1d !important;
-+  background: rgba(245, 158, 11, 0.14) !important;
-+  border-color: rgba(251, 191, 36, 0.3) !important;
-   color: #fde68a !important;
- }
- .customize-dark .p-message-info {
--  background: #102a3d !important;
--  border-color: #1c4e6b !important;
-+  background: rgba(14, 165, 233, 0.14) !important;
-+  border-color: rgba(56, 189, 248, 0.3) !important;
-   color: #bae6fd !important;
- }
-+.customize-dark .p-message-error {
-+  background: rgba(239, 68, 68, 0.14) !important;
-+  border-color: rgba(248, 113, 113, 0.3) !important;
-+  color: #fecaca !important;
-+}
- 
- /* PrimeVue Skeleton in light & dark mode */
- .p-skeleton {
-   background: #e2e8f0;
- }
- .customize-dark .p-skeleton {
--  background: #1e293b !important;
-+  background: #2a2d37 !important;
- }
- .customize-dark .p-skeleton::after {
--  background: linear-gradient(90deg, transparent, rgba(148, 163, 184, 0.16), transparent) !important;
-+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.08), transparent) !important;
- }
- 
- /* KPI icon badges & pills in dark mode */
--.customize-dark .kpi-pill[data-kpi-tone='green'] { --pill-fill: #112d25; --pill-text: #6ee7b7; }
--.customize-dark .kpi-pill[data-kpi-tone='neutral'] { --pill-fill: #1e293b; --pill-text: #cbd5e1; }
--.customize-dark .kpi-pill[data-kpi-tone='indigo'] { --pill-fill: #262b52; --pill-text: #c7d2fe; }
--.customize-dark .kpi-pill[data-kpi-tone='amber'] { --pill-fill: #322714; --pill-text: #fcd34d; }
-+.customize-dark .kpi-pill[data-kpi-tone='green'] { --pill-fill: rgba(16, 185, 129, 0.12); --pill-text: #6ee7b7; }
-+.customize-dark .kpi-pill[data-kpi-tone='neutral'] { --pill-fill: rgba(255, 255, 255, 0.06); --pill-text: #d4d4d8; }
-+.customize-dark .kpi-pill[data-kpi-tone='indigo'] { --pill-fill: rgba(99, 102, 241, 0.14); --pill-text: #c7d2fe; }
-+.customize-dark .kpi-pill[data-kpi-tone='amber'] { --pill-fill: rgba(245, 158, 11, 0.12); --pill-text: #fcd34d; }
- .customize-dark .kpi-icon[data-kpi-tone='primary'],
- .customize-dark .kpi-icon[data-kpi-tone='indigo'],
--.customize-dark .kpi-icon[data-tone='primary'] { background: #262b52 !important; color: #a5b4fc !important; }
-+.customize-dark .kpi-icon[data-tone='primary'] { background: rgba(99, 102, 241, 0.14) !important; color: #a5b4fc !important; }
- .customize-dark .kpi-icon[data-kpi-tone='success'],
- .customize-dark .kpi-icon[data-kpi-tone='green'],
--.customize-dark .kpi-icon[data-tone='success'] { background: #112d25 !important; color: #34d399 !important; }
-+.customize-dark .kpi-icon[data-tone='success'] { background: rgba(16, 185, 129, 0.12) !important; color: #34d399 !important; }
- .customize-dark .kpi-icon[data-kpi-tone='neutral'],
--.customize-dark .kpi-icon[data-tone='neutral'] { background: #1e293b !important; color: #cbd5e1 !important; }
-+.customize-dark .kpi-icon[data-tone='neutral'] { background: rgba(255, 255, 255, 0.06) !important; color: #d4d4d8 !important; }
- .customize-dark .kpi-icon[data-kpi-tone='warn'],
+@@ -1092,6 +1092,159 @@
  .customize-dark .kpi-icon[data-kpi-tone='amber'],
--.customize-dark .kpi-icon[data-tone='warn'] { background: #322714 !important; color: #fbbf24 !important; }
-+.customize-dark .kpi-icon[data-tone='warn'] { background: rgba(245, 158, 11, 0.12) !important; color: #fbbf24 !important; }
-+
+ .customize-dark .kpi-icon[data-tone='warn'] { background: rgba(245, 158, 11, 0.12) !important; color: #fbbf24 !important; }
+ 
 +/* === ไอคอนประจำหัวข้อส่วนสำคัญ (.cz-section-icon) === */
 +.cz-section-icon {
 +  display: inline-flex;
@@ -2422,9 +1596,10 @@ index 4e1d94d..e7c7860 100644
 +.customize-dark .p-datatable .p-datatable-column-sorted .p-datatable-sort-icon {
 +  color: #a5b4fc !important;
 +}
- 
++
  /* Inline hardcoded slate text fallback inside dark previews */
  .customize-dark [style*='color: #0f172a'] { color: var(--cz-text) !important; }
+ .customize-dark [style*='color: #334155'] { color: var(--cz-text-body) !important; }
 ```
 
 </details>
@@ -2499,11 +1674,11 @@ index 35bbe05..8e025a9 100644
 </details>
 
 <details>
-<summary><code>interpreter-settings/InterpreterSettings.vue</code> [MOD] (+23 / -14)</summary>
+<summary><code>interpreter-settings/InterpreterSettings.vue</code> [MOD] (+21 / -13)</summary>
 
 ```diff
 diff --git a/src/examples/customize/interpreter-settings/InterpreterSettings.vue b/src/examples/customize/interpreter-settings/InterpreterSettings.vue
-index a5baed9..4f7e186 100644
+index eb1bbc9..4f7e186 100644
 --- a/src/examples/customize/interpreter-settings/InterpreterSettings.vue
 +++ b/src/examples/customize/interpreter-settings/InterpreterSettings.vue
 @@ -1,6 +1,6 @@
@@ -2559,17 +1734,7 @@ index a5baed9..4f7e186 100644
      <!-- กริด 2 คอลัมน์เต็มหน้าตาม Penpot: ซ้าย 3 การ์ดระบบงาน / ขวา การ์ดโปรไฟล์ (รองรับ Container Query ทุกขนาด) -->
      <div class="settings-layout">
        <div class="settings-main-col min-w-0 d-flex flex-column gap-3">
-@@ -191,7 +207,8 @@ watch(() => props.loading, (isLoading, wasLoading) => {
- </template>
- 
- <style scoped>
--.interpreter-settings {
-+section.interpreter-settings {
-+  display: grid;
-   container-type: inline-size;
-   container-name: settings-page;
-   grid-template-columns: minmax(0, 1fr);
-@@ -227,14 +244,6 @@ watch(() => props.loading, (isLoading, wasLoading) => {
+@@ -228,14 +244,6 @@ section.interpreter-settings {
    }
  }
  
@@ -2589,11 +1754,11 @@ index a5baed9..4f7e186 100644
 </details>
 
 <details>
-<summary><code>interpreter-settings/LunchSlotCard.vue</code> [MOD] (+22 / -8)</summary>
+<summary><code>interpreter-settings/LunchSlotCard.vue</code> [MOD] (+17 / -7)</summary>
 
 ```diff
 diff --git a/src/examples/customize/interpreter-settings/LunchSlotCard.vue b/src/examples/customize/interpreter-settings/LunchSlotCard.vue
-index acb7005..4b2ba10 100644
+index 176b0a6..4b2ba10 100644
 --- a/src/examples/customize/interpreter-settings/LunchSlotCard.vue
 +++ b/src/examples/customize/interpreter-settings/LunchSlotCard.vue
 @@ -35,9 +35,12 @@ function savedRangeText(savedId) {
@@ -2641,29 +1806,16 @@ index acb7005..4b2ba10 100644
          <Button
            type="button"
            size="small"
-@@ -127,7 +137,11 @@ function savedRangeText(savedId) {
- </template>
- 
- <style scoped>
--.settings-card {
-+section.settings-card {
-+  display: flex;
-+  flex-direction: column;
-+  width: 100%;
-+  min-width: 0;
-   border-color: var(--cz-border, #e2e8f0) !important;
-   background: var(--cz-bg, #ffffff);
- }
 ```
 
 </details>
 
 <details>
-<summary><code>interpreter-settings/SpecialHolidaysCard.vue</code> [MOD] (+19 / -7)</summary>
+<summary><code>interpreter-settings/SpecialHolidaysCard.vue</code> [MOD] (+14 / -6)</summary>
 
 ```diff
 diff --git a/src/examples/customize/interpreter-settings/SpecialHolidaysCard.vue b/src/examples/customize/interpreter-settings/SpecialHolidaysCard.vue
-index ea51f3c..6fa9a17 100644
+index 0956d02..6fa9a17 100644
 --- a/src/examples/customize/interpreter-settings/SpecialHolidaysCard.vue
 +++ b/src/examples/customize/interpreter-settings/SpecialHolidaysCard.vue
 @@ -46,9 +46,12 @@ const localizedHolidays = computed(() =>
@@ -2700,29 +1852,16 @@ index ea51f3c..6fa9a17 100644
          </div>
          <Tag
            :value="t('countBadge', { year: yearLabel, count: holidays.length })"
-@@ -154,7 +162,11 @@ const localizedHolidays = computed(() =>
- </template>
- 
- <style scoped>
--.settings-card {
-+section.settings-card {
-+  display: flex;
-+  flex-direction: column;
-+  width: 100%;
-+  min-width: 0;
-   border-color: var(--cz-border, #e2e8f0) !important;
-   background: var(--cz-bg, #ffffff);
- }
 ```
 
 </details>
 
 <details>
-<summary><code>interpreter-settings/ActingManagerCard.vue</code> [MOD] (+22 / -8)</summary>
+<summary><code>interpreter-settings/ActingManagerCard.vue</code> [MOD] (+17 / -7)</summary>
 
 ```diff
 diff --git a/src/examples/customize/interpreter-settings/ActingManagerCard.vue b/src/examples/customize/interpreter-settings/ActingManagerCard.vue
-index 44c8161..e6d11a0 100644
+index b951fa7..e6d11a0 100644
 --- a/src/examples/customize/interpreter-settings/ActingManagerCard.vue
 +++ b/src/examples/customize/interpreter-settings/ActingManagerCard.vue
 @@ -60,9 +60,12 @@ const selectedStaffOption = computed(() =>
@@ -2770,29 +1909,16 @@ index 44c8161..e6d11a0 100644
          <div class="acting-footer-actions d-flex align-items-center gap-2 flex-shrink-0 ms-auto">
            <Button type="button" size="small" :label="t('clearBtn')" class="btn-plain" @click="emit('reset')" />
            <Button type="button" size="small" :label="t('saveBtn')" class="acting-save-btn" :loading="saving" @click="emit('save')">
-@@ -295,7 +305,11 @@ const selectedStaffOption = computed(() =>
- </template>
- 
- <style scoped>
--.settings-card {
-+section.settings-card {
-+  display: flex;
-+  flex-direction: column;
-+  width: 100%;
-+  min-width: 0;
-   border-color: var(--cz-border, #e2e8f0) !important;
-   background: var(--cz-bg, #ffffff);
- }
 ```
 
 </details>
 
 <details>
-<summary><code>interpreter-settings/ProfileSettingsCard.vue</code> [MOD] (+21 / -8)</summary>
+<summary><code>interpreter-settings/ProfileSettingsCard.vue</code> [MOD] (+15 / -7)</summary>
 
 ```diff
 diff --git a/src/examples/customize/interpreter-settings/ProfileSettingsCard.vue b/src/examples/customize/interpreter-settings/ProfileSettingsCard.vue
-index 800206b..282e6a7 100644
+index 814ec9c..282e6a7 100644
 --- a/src/examples/customize/interpreter-settings/ProfileSettingsCard.vue
 +++ b/src/examples/customize/interpreter-settings/ProfileSettingsCard.vue
 @@ -55,9 +55,12 @@ function handleFileChange(event) {
@@ -2838,349 +1964,41 @@ index 800206b..282e6a7 100644
          </div>
        </div>
      </template>
-@@ -207,7 +215,12 @@ function handleFileChange(event) {
- </template>
- 
- <style scoped>
--.settings-card {
-+section.settings-card {
-+  display: flex;
-+  flex-direction: column;
-+  justify-content: space-between;
-+  width: 100%;
-+  min-width: 0;
-   border-color: var(--cz-border, #e2e8f0) !important;
-   background: var(--cz-bg, #ffffff);
- }
 ```
 
 </details>
 
-<details>
-<summary><code>appointment-calendar/AppointmentCalendar.vue</code> [MOD] (+16 / -30)</summary>
-
-```diff
-diff --git a/src/examples/customize/appointment-calendar/AppointmentCalendar.vue b/src/examples/customize/appointment-calendar/AppointmentCalendar.vue
-index 0f183fa..08ca84b 100644
---- a/src/examples/customize/appointment-calendar/AppointmentCalendar.vue
-+++ b/src/examples/customize/appointment-calendar/AppointmentCalendar.vue
-@@ -3,6 +3,7 @@ import { computed, ref, watch } from 'vue'
- import Button from 'primevue/button'
- import SelectButton from 'primevue/selectbutton'
- import Skeleton from 'primevue/skeleton'
-+import { useToast } from 'primevue/usetoast'
- import { createTranslator } from '../shared/customizeLocale'
- import '../shared/tokens.css'
- import AppointmentDetailsDialog from './AppointmentDetailsDialog.vue'
-@@ -16,6 +17,7 @@ import { useCalendarSchedule } from './useCalendarSchedule'
- 
- // === คำแปล 3 ภาษา (TH / EN / JA) ===
- const t = createTranslator('AppointmentCalendar')
-+const toast = useToast()
- 
- // === สถานะและข้อมูลจาก Composable ===
- const roleOptions = computed(() => [
-@@ -67,7 +69,6 @@ const {
-   rejectEntry,
-   deleteEntry,
-   dismissToast,
--  undoLastMove,
-   undoDragStep,
-   discardDragDraft,
-   applyDragDraft,
-@@ -76,6 +77,17 @@ const {
-   applyAutoBalance,
- } = actions
- 
-+watch(toastMessage, (next) => {
-+  if (!next) return
-+  toast.add({
-+    severity: 'success',
-+    summary: next.title,
-+    detail: next.subtitle,
-+    life: 3500,
-+  })
-+  dismissToast()
-+})
-+
- watch(() => props.initialRole, next => {
-   if (next && next !== roleMode.value) roleMode.value = next
- })
-@@ -454,34 +466,6 @@ function deleteFromDetails(id) {
-       :on-save="saveEntry"
-       :role-mode="roleMode"
-     />
--
--    <!-- Dark Slate Toast Notification -->
--    <div
--      v-if="toastMessage"
--      role="status"
--      aria-live="polite"
--      class="position-fixed bottom-0 end-0 m-3 d-flex align-items-center gap-3 rounded-3 bg-dark text-white px-3 py-2 shadow-lg border border-secondary-subtle"
--      style="z-index: 1080; max-width: 26rem"
--    >
--      <span class="d-inline-flex align-items-center justify-content-center rounded-circle bg-success text-white flex-shrink-0" style="width: 1.5rem; height: 1.5rem">
--        <i class="bi bi-check2" aria-hidden="true"></i>
--      </span>
--      <div class="min-w-0 flex-fill">
--        <div class="fw-semibold" style="font-size: 0.82rem">{{ toastMessage.title }}</div>
--        <div class="text-white-50 text-truncate" style="font-size: 0.72rem">{{ toastMessage.subtitle }}</div>
--      </div>
--      <Button
--        v-if="toastMessage.canUndo"
--        size="small"
--        severity="secondary"
--        class="fw-semibold px-2 py-1 text-nowrap"
--        :label="t('undo')"
--        @click="undoLastMove"
--      />
--      <Button text rounded size="small" class="text-white-50 p-1" :aria-label="t('closeToast')" @click="dismissToast">
--        <template #icon><i class="bi bi-x-lg" aria-hidden="true"></i></template>
--      </Button>
--    </div>
-     </template>
-   </section>
- </template>
-@@ -493,7 +477,9 @@ function deleteFromDetails(id) {
-   gap: 0.65rem;
-   align-items: start;
- }
--.appointment-calendar {
-+section.appointment-calendar {
-+  display: block;
-+  min-width: 0;
-   container-type: inline-size;
-   container-name: calendar;
- }
-```
-
 </details>
 
-<details>
-<summary><code>appointment-calendar/CalendarDayView.vue</code> [MOD] (+3 / -3)</summary>
+## 2026-12-22: หน้า Management: อัปเกรดตารางทั้ง 3 แท็บเป็น DataTable รองรับ Sort, เพิ่มไอคอน และใช้ useToast()
 
-```diff
-diff --git a/src/examples/customize/appointment-calendar/CalendarDayView.vue b/src/examples/customize/appointment-calendar/CalendarDayView.vue
-index a7036c9..a11003d 100644
---- a/src/examples/customize/appointment-calendar/CalendarDayView.vue
-+++ b/src/examples/customize/appointment-calendar/CalendarDayView.vue
-@@ -852,7 +852,7 @@ const footerHint = computed(() => {
- }
- 
- :global(.customize-dark .balance-arrow-halo) {
--  stroke: rgb(15 22 36 / 0.85);
-+  stroke: rgba(24, 26, 32, 0.88);
- }
- 
- :global(.customize-dark .balance-arrow-line) {
-@@ -864,7 +864,7 @@ const footerHint = computed(() => {
- }
- 
- :global(.customize-dark .balance-arrow-origin) {
--  fill: #161d2f;
-+  fill: #1b1d23;
-   stroke: #818cf8;
- }
- 
-@@ -878,7 +878,7 @@ const footerHint = computed(() => {
- 
- :global(.customize-dark .balance-arrow-badge-bg) {
-   fill: #6366f1;
--  stroke: #161d2f;
-+  stroke: #1b1d23;
- }
- 
- .move-pill {
-```
+Commit: `763a858..256208b` · รวม `+373 / -203` (5 ไฟล์)
 
-</details>
+**ไฟล์ที่เปลี่ยน (5 ไฟล์)**
+
+- `interpreter-management/InterpreterManagement.vue` (`+15 / -6`)
+- `interpreter-management/ManagementTabs.vue` (`+18 / -3`)
+- `interpreter-management/DirectoryTabPanel.vue` (`+142 / -85`)
+- `interpreter-management/OtFlexTabPanel.vue` (`+102 / -54`)
+- `interpreter-management/LeaveTabPanel.vue` (`+96 / -55`)
+
+**มีอะไรใหม่**
+
+- เปลี่ยนตารางทั้ง 3 แท็บ (รายชื่อล่าม, OT & Flex, วันลา) จาก <table> ธรรมดาเป็น PrimeVue DataTable รองรับ Sort ครบทุกคอลัมน์พร้อม removable-sort
+- เพิ่มไอคอนบนแท็บ, ปุ่ม action, หัวข้อ Inspector และหัวข้อย่อยกะงาน/วันลา/คิวงานวันนี้
+- เปลี่ยนข้อความแจ้งเตือนผลการทำงานใน InterpreterManagement.vue เป็น useToast()
+
+**ต้องแก้ฝั่งเว็บ:** ไม่ต้องตั้งค่าเพิ่ม (ใช้ primevue/datatable และ ToastService ที่มีอยู่แล้ว)
 
 <details>
-<summary><code>appointment-calendar/CalendarOverviewView.vue</code> [MOD] (+8 / -1)</summary>
-
-```diff
-diff --git a/src/examples/customize/appointment-calendar/CalendarOverviewView.vue b/src/examples/customize/appointment-calendar/CalendarOverviewView.vue
-index cbd4356..e2106e6 100644
---- a/src/examples/customize/appointment-calendar/CalendarOverviewView.vue
-+++ b/src/examples/customize/appointment-calendar/CalendarOverviewView.vue
-@@ -309,8 +309,15 @@ function daySummaryText(day) {
-   gap: 1rem;
- }
- 
-+section.overview-week {
-+  display: block;
-+  min-width: 0;
-+}
-+
- /* === การ์ดตารางรายวันแต่ละวัน === */
--.overview-day-card {
-+article.overview-day-card {
-+  display: flex;
-+  flex-direction: column;
-   border: 1px solid var(--cz-border);
-   border-radius: 0.625rem;
-   background: var(--cz-bg);
-```
-
-</details>
+<summary>ดู Git Diff รายไฟล์ (+373 / -203 · 5 ไฟล์)</summary>
 
 <details>
-<summary><code>interpreter-schedule/InterpreterSchedule.vue</code> [MOD] (+2 / -1)</summary>
-
-```diff
-diff --git a/src/examples/customize/interpreter-schedule/InterpreterSchedule.vue b/src/examples/customize/interpreter-schedule/InterpreterSchedule.vue
-index 17e86b8..332235a 100644
---- a/src/examples/customize/interpreter-schedule/InterpreterSchedule.vue
-+++ b/src/examples/customize/interpreter-schedule/InterpreterSchedule.vue
-@@ -239,7 +239,8 @@ function toggleSidebar() {
- </template>
- 
- <style scoped>
--.interpreter-schedule-page {
-+section.interpreter-schedule-page {
-+  display: grid;
-   grid-template-columns: minmax(0, 1fr);
-   min-width: 0;
-   container-type: inline-size;
-```
-
-</details>
-
-<details>
-<summary><code>mini-calendar/MiniCalendar.vue</code> [MOD] (+5 / -0)</summary>
-
-```diff
-diff --git a/src/examples/customize/mini-calendar/MiniCalendar.vue b/src/examples/customize/mini-calendar/MiniCalendar.vue
-index 4d49512..25e47d5 100644
---- a/src/examples/customize/mini-calendar/MiniCalendar.vue
-+++ b/src/examples/customize/mini-calendar/MiniCalendar.vue
-@@ -252,6 +252,11 @@ function selectMonthIndex(monthIndex) {
- </template>
- 
- <style scoped>
-+section.mini-calendar-wrap {
-+  display: block;
-+  min-width: 0;
-+}
-+
- /* === การ์ดปฏิทิน: ขอบ #e2e8f0 มุม 12px === */
- .mini-card.p-card {
-   border: 1px solid var(--cz-border, #e2e8f0);
-```
-
-</details>
-
-<details>
-<summary><code>schedule-filter-panel/ScheduleFilterPanel.vue</code> [MOD] (+16 / -3)</summary>
-
-```diff
-diff --git a/src/examples/customize/schedule-filter-panel/ScheduleFilterPanel.vue b/src/examples/customize/schedule-filter-panel/ScheduleFilterPanel.vue
-index 1545923..1d5fced 100644
---- a/src/examples/customize/schedule-filter-panel/ScheduleFilterPanel.vue
-+++ b/src/examples/customize/schedule-filter-panel/ScheduleFilterPanel.vue
-@@ -143,7 +143,10 @@ function resetFilters() {
- 
-       <div class="filter-card d-grid gap-2 p-3">
-         <div>
--          <label class="filter-heading d-block mb-2" :for="`${uid}-search`">{{ t('searchLabel') }}</label>
-+          <label class="filter-heading d-flex align-items-center gap-1 mb-2" :for="`${uid}-search`">
-+            <i class="bi bi-search" aria-hidden="true"></i>
-+            <span>{{ t('searchLabel') }}</span>
-+          </label>
-           <IconField class="sidebar-search">
-             <InputIcon class="bi bi-search" />
-             <InputText
-@@ -161,7 +164,10 @@ function resetFilters() {
- 
-         <div>
-           <div class="d-flex align-items-center justify-content-between mb-2">
--            <span class="filter-heading">{{ t('statusHeading') }}</span>
-+            <span class="filter-heading d-inline-flex align-items-center gap-1">
-+              <i class="bi bi-funnel" aria-hidden="true"></i>
-+              <span>{{ t('statusHeading') }}</span>
-+            </span>
-             <Button text size="small" :label="t('reset')" class="filter-link" @click="resetFilters" />
-           </div>
-           <div class="d-grid gap-2">
-@@ -184,7 +190,10 @@ function resetFilters() {
- 
-         <div>
-           <div class="d-flex align-items-center justify-content-between mb-2">
--            <span class="filter-heading">{{ t('staffHeading') }}</span>
-+            <span class="filter-heading d-inline-flex align-items-center gap-1">
-+              <i class="bi bi-people" aria-hidden="true"></i>
-+              <span>{{ t('staffHeading') }}</span>
-+            </span>
-             <Button
-               text
-               size="small"
-@@ -217,6 +226,10 @@ function resetFilters() {
- </template>
- 
- <style scoped>
-+section.filter-panel-wrap {
-+  display: block;
-+  min-width: 0;
-+}
- .filter-card {
-   border: 1px solid var(--cz-border, #e2e8f0);
-   border-radius: 0.75rem;
-```
-
-</details>
-
-<details>
-<summary><code>schedule-kpi-cards/ScheduleKpiCards.vue</code> [MOD] (+13 / -9)</summary>
-
-```diff
-diff --git a/src/examples/customize/schedule-kpi-cards/ScheduleKpiCards.vue b/src/examples/customize/schedule-kpi-cards/ScheduleKpiCards.vue
-index 2c70b17..2e66af7 100644
---- a/src/examples/customize/schedule-kpi-cards/ScheduleKpiCards.vue
-+++ b/src/examples/customize/schedule-kpi-cards/ScheduleKpiCards.vue
-@@ -172,6 +172,10 @@ const progressPt = computed(() => (
- </template>
- 
- <style scoped>
-+section.schedule-kpi-section {
-+  display: block;
-+  min-width: 0;
-+}
- .kpi-card { border: 1px solid var(--cz-border, #e2e8f0); background: var(--cz-bg, #fff); }
- .kpi-heading { color: var(--cz-text-muted, #64748b); font-size: 0.75rem; }
- .kpi-title { color: var(--cz-text-muted, #64748b); font-size: 0.75rem; font-weight: 500; }
-@@ -191,13 +195,13 @@ const progressPt = computed(() => (
- .kpi-icon[data-kpi-tone='amber'] { background: #fffbeb; color: #d97706; }
- 
- /* โทนสี pill และกล่องไอคอน (โหมดมืด .customize-dark) */
--:global(.customize-dark .kpi-pill[data-kpi-tone='green']) { --pill-fill: #112d25; --pill-text: #6ee7b7; }
--:global(.customize-dark .kpi-pill[data-kpi-tone='neutral']) { --pill-fill: #1e293b; --pill-text: #cbd5e1; }
--:global(.customize-dark .kpi-pill[data-kpi-tone='indigo']) { --pill-fill: #262b52; --pill-text: #c7d2fe; }
--:global(.customize-dark .kpi-pill[data-kpi-tone='amber']) { --pill-fill: #322714; --pill-text: #fcd34d; }
--:global(.customize-dark .kpi-icon[data-kpi-tone='indigo']) { background: #262b52; color: #a5b4fc; }
--:global(.customize-dark .kpi-icon[data-kpi-tone='green']) { background: #112d25; color: #34d399; }
--:global(.customize-dark .kpi-icon[data-kpi-tone='neutral']) { background: #1e293b; color: #94a3b8; }
--:global(.customize-dark .kpi-icon[data-kpi-tone='amber']) { background: #322714; color: #fbbf24; }
--:global(.customize-dark .kpi-progress) { background: #263348; }
-+:global(.customize-dark .kpi-pill[data-kpi-tone='green']) { --pill-fill: rgba(16, 185, 129, 0.12); --pill-text: #6ee7b7; }
-+:global(.customize-dark .kpi-pill[data-kpi-tone='neutral']) { --pill-fill: rgba(255, 255, 255, 0.06); --pill-text: #d4d4d8; }
-+:global(.customize-dark .kpi-pill[data-kpi-tone='indigo']) { --pill-fill: rgba(99, 102, 241, 0.14); --pill-text: #c7d2fe; }
-+:global(.customize-dark .kpi-pill[data-kpi-tone='amber']) { --pill-fill: rgba(245, 158, 11, 0.12); --pill-text: #fcd34d; }
-+:global(.customize-dark .kpi-icon[data-kpi-tone='indigo']) { background: rgba(99, 102, 241, 0.14); color: #a5b4fc; }
-+:global(.customize-dark .kpi-icon[data-kpi-tone='green']) { background: rgba(16, 185, 129, 0.12); color: #34d399; }
-+:global(.customize-dark .kpi-icon[data-kpi-tone='neutral']) { background: rgba(255, 255, 255, 0.06); color: #a1a1aa; }
-+:global(.customize-dark .kpi-icon[data-kpi-tone='amber']) { background: rgba(245, 158, 11, 0.12); color: #fbbf24; }
-+:global(.customize-dark .kpi-progress) { background: rgba(255, 255, 255, 0.08); }
- </style>
-```
-
-</details>
-
-<details>
-<summary><code>interpreter-management/InterpreterManagement.vue</code> [MOD] (+18 / -7)</summary>
+<summary><code>interpreter-management/InterpreterManagement.vue</code> [MOD] (+15 / -6)</summary>
 
 ```diff
 diff --git a/src/examples/customize/interpreter-management/InterpreterManagement.vue b/src/examples/customize/interpreter-management/InterpreterManagement.vue
-index 92bb22f..3144afc 100644
+index 32e79f0..3144afc 100644
 --- a/src/examples/customize/interpreter-management/InterpreterManagement.vue
 +++ b/src/examples/customize/interpreter-management/InterpreterManagement.vue
 @@ -1,7 +1,7 @@
@@ -3231,44 +2049,6 @@ index 92bb22f..3144afc 100644
        <DirectoryTabPanel
          v-if="activeTab === 'directory'"
          :interpreters="filteredInterpreters"
-@@ -242,7 +251,9 @@ function openDeleteDialog(person) {
- </template>
- 
- <style scoped>
--.interpreter-management {
-+section.interpreter-management {
-+  display: block;
-+  min-width: 0;
-   container-type: inline-size;
-   container-name: mgmt-page;
- }
-```
-
-</details>
-
-<details>
-<summary><code>interpreter-management/ManagementKpiCards.vue</code> [MOD] (+4 / -4)</summary>
-
-```diff
-diff --git a/src/examples/customize/interpreter-management/ManagementKpiCards.vue b/src/examples/customize/interpreter-management/ManagementKpiCards.vue
-index b85ecfe..b8359e2 100644
---- a/src/examples/customize/interpreter-management/ManagementKpiCards.vue
-+++ b/src/examples/customize/interpreter-management/ManagementKpiCards.vue
-@@ -153,10 +153,10 @@ const cards = computed(() => {
- .kpi-icon[data-tone='neutral'] { background: #f1f5f9; color: #475569; }
- .kpi-icon[data-tone='warn'] { background: #fffbeb; color: #d97706; }
- 
--:global(.customize-dark .kpi-icon[data-tone='primary']) { background: #262b52; color: #a5b4fc; }
--:global(.customize-dark .kpi-icon[data-tone='success']) { background: #112d25; color: #34d399; }
--:global(.customize-dark .kpi-icon[data-tone='neutral']) { background: #1e293b; color: #cbd5e1; }
--:global(.customize-dark .kpi-icon[data-tone='warn']) { background: #322714; color: #fbbf24; }
-+:global(.customize-dark .kpi-icon[data-tone='primary']) { background: rgba(99, 102, 241, 0.14); color: #a5b4fc; }
-+:global(.customize-dark .kpi-icon[data-tone='success']) { background: rgba(16, 185, 129, 0.12); color: #34d399; }
-+:global(.customize-dark .kpi-icon[data-tone='neutral']) { background: rgba(255, 255, 255, 0.06); color: #d4d4d8; }
-+:global(.customize-dark .kpi-icon[data-tone='warn']) { background: rgba(245, 158, 11, 0.12); color: #fbbf24; }
- 
- .kpi-pill.p-tag { border-radius: 0.375rem; }
- </style>
 ```
 
 </details>
@@ -4084,225 +2864,40 @@ index e0f3441..72091e0 100644
 
 </details>
 
-<details>
-<summary><code>interpreter-evaluation/InterpreterEvaluation.vue</code> [MOD] (+14 / -17)</summary>
-
-```diff
-diff --git a/src/examples/customize/interpreter-evaluation/InterpreterEvaluation.vue b/src/examples/customize/interpreter-evaluation/InterpreterEvaluation.vue
-index bbae529..e3279a0 100644
---- a/src/examples/customize/interpreter-evaluation/InterpreterEvaluation.vue
-+++ b/src/examples/customize/interpreter-evaluation/InterpreterEvaluation.vue
-@@ -1,7 +1,7 @@
- <script setup>
- import { computed, ref } from 'vue'
--import Message from 'primevue/message'
- import Skeleton from 'primevue/skeleton'
-+import { useToast } from 'primevue/usetoast'
- import { createTranslator } from '../shared/customizeLocale.js'
- import { getLocalizedMeetingService } from '../shared/scheduleData.js'
- import '../shared/tokens.css'
-@@ -19,22 +19,13 @@ const props = defineProps({
- const emit = defineEmits(['submit'])
- 
- const t = createTranslator('InterpreterEvaluation')
-+const toast = useToast()
- 
- // === สถานะรายการประชุมและการส่งผลประเมิน ===
- const sessions = ref(props.initialSessions.map(item => ({ ...item, scores: { ...item.scores } })))
- const activeTab = ref('pending')
- const searchQuery = ref('')
- const selectedId = ref(sessions.value[0].id)
--const lastSubmitted = ref(null)
--
--const feedbackBanner = computed(() => (
--  lastSubmitted.value
--    ? t('submittedBanner', {
--        service: getLocalizedMeetingService(lastSubmitted.value.service),
--        staff: lastSubmitted.value.staffName,
--      })
--    : ''
--))
- 
- const pendingCount = computed(() => sessions.value.filter(item => !item.evaluated).length)
- const evaluatedCount = computed(() => sessions.value.filter(item => item.evaluated).length)
-@@ -84,7 +75,15 @@ function submitEvaluation(payload) {
-   }
-   const target = sessions.value[index]
-   emit('submit', payload)
--  lastSubmitted.value = { service: target.service, staffName: target.staff.name }
-+  toast.add({
-+    severity: 'success',
-+    summary: t('toastSuccess'),
-+    detail: t('submittedBanner', {
-+      service: getLocalizedMeetingService(target.service),
-+      staff: target.staff.name,
-+    }),
-+    life: 3500,
-+  })
- 
-   const nextPending = sessions.value.find(item => !item.evaluated)
-   if (nextPending) {
-@@ -178,10 +177,6 @@ function skipToNext() {
-     </template>
- 
-     <template v-else>
--      <Message v-if="feedbackBanner" severity="success" class="mb-3" closable @close="lastSubmitted = null">
--        {{ feedbackBanner }}
--      </Message>
--
-       <div class="eval-layout">
-         <div class="min-w-0">
-           <MeetingQueuePanel
-@@ -210,7 +205,9 @@ function skipToNext() {
- </template>
- 
- <style scoped>
--.interpreter-evaluation {
-+section.interpreter-evaluation {
-+  display: block;
-+  min-width: 0;
-   container-type: inline-size;
-   container-name: eval-page;
- }
-```
-
 </details>
 
-<details>
-<summary><code>interpreter-evaluation/MeetingQueuePanel.vue</code> [MOD] (+8 / -3)</summary>
+## 2026-12-22: หน้า Report & Feedback: เปิด Sort ครบทุกคอลัมน์, เพิ่มไอคอนหัวข้อ และใช้ useToast()
 
-```diff
-diff --git a/src/examples/customize/interpreter-evaluation/MeetingQueuePanel.vue b/src/examples/customize/interpreter-evaluation/MeetingQueuePanel.vue
-index ae27e19..2d69897 100644
---- a/src/examples/customize/interpreter-evaluation/MeetingQueuePanel.vue
-+++ b/src/examples/customize/interpreter-evaluation/MeetingQueuePanel.vue
-@@ -39,9 +39,14 @@ function averageScoreFor(session) {
- 
- <template>
-   <div class="evaluation-queue-panel queue-panel h-100 d-flex flex-column gap-3 p-3 p-xl-4">
--    <div>
--      <h2 class="queue-heading fw-bold mb-1" style="font-size: 1rem">{{ t('title') }}</h2>
--      <p class="queue-muted mb-0" style="font-size: 0.75rem">{{ t('subtitle') }}</p>
-+    <div class="d-flex align-items-start gap-2">
-+      <span class="cz-section-icon cz-section-icon-sm mt-1" data-tone="primary" aria-hidden="true">
-+        <i class="bi bi-clipboard2-check"></i>
-+      </span>
-+      <div class="min-w-0">
-+        <h2 class="queue-heading fw-bold mb-1" style="font-size: 1rem">{{ t('title') }}</h2>
-+        <p class="queue-muted mb-0" style="font-size: 0.75rem">{{ t('subtitle') }}</p>
-+      </div>
-     </div>
- 
-     <SelectButton
-```
+Commit: `763a858..256208b` · รวม `+127 / -53` (8 ไฟล์)
 
-</details>
+**ไฟล์ที่เปลี่ยน (8 ไฟล์)**
+
+- `interpreter-report/InterpreterReport.vue` (`+24 / -8`)
+- `interpreter-report/ReportHoursTable.vue` (`+11 / -3`)
+- `interpreter-report/ReportInsightPanel.vue` (`+9 / -2`)
+- `interpreter-report/reportMetrics.js` (`+16 / -3`)
+- `interpreter-feedback/InterpreterFeedback.vue` (`+9 / -12`)
+- `interpreter-feedback/FeedbackTable.vue` (`+29 / -14`)
+- `interpreter-feedback/FeedbackCriteriaPanel.vue` (`+19 / -6`)
+- `interpreter-feedback/FeedbackCommentsPanel.vue` (`+10 / -5`)
+
+**มีอะไรใหม่**
+
+- เพิ่มค่า sort เชิงตัวเลข/ข้อความใน reportMetrics.js ครบทั้ง 4 ช่วงเวลา (รายวัน, รายสัปดาห์, รายเดือน, ทั้งหมด) และเปิด sortable + removable-sort ใน ReportHoursTable และ FeedbackTable
+- เพิ่มไอคอนหัวข้อ (.cz-section-icon) ให้การ์ดตาราง, กราฟแท่ง, แผงสรุป, คะแนนรายด้าน และความคิดเห็นล่าสุด
+- เปลี่ยนการแจ้งเตือนหลังส่งออก CSV / ย้ายคิว เป็น useToast()
+
+**ต้องแก้ฝั่งเว็บ:** ไม่ต้องแก้ฝั่งเว็บ
 
 <details>
-<summary><code>interpreter-evaluation/EvaluationFormCard.vue</code> [MOD] (+33 / -13)</summary>
-
-```diff
-diff --git a/src/examples/customize/interpreter-evaluation/EvaluationFormCard.vue b/src/examples/customize/interpreter-evaluation/EvaluationFormCard.vue
-index 48cec96..3c9b44e 100644
---- a/src/examples/customize/interpreter-evaluation/EvaluationFormCard.vue
-+++ b/src/examples/customize/interpreter-evaluation/EvaluationFormCard.vue
-@@ -130,20 +130,30 @@ function submitForm() {
-     <!-- Evaluation Form Card -->
-     <form class="evaluation-form-card eval-card d-grid gap-3 p-3 p-xl-4" @submit.prevent="submitForm">
-       <div class="eval-divider d-flex align-items-start justify-content-between flex-wrap gap-2 pb-3 border-bottom">
--        <div>
--          <h3 class="eval-heading fw-bold mb-1" style="font-size: 1rem">{{ t('formTitle') }}</h3>
--          <p class="eval-muted mb-0" style="font-size: 0.75rem">
--            {{ t('formSubtitle') }}
--          </p>
-+        <div class="d-flex align-items-start gap-2 min-w-0">
-+          <span class="cz-section-icon" data-tone="pending" aria-hidden="true">
-+            <i class="bi bi-star-half"></i>
-+          </span>
-+          <div class="min-w-0">
-+            <h3 class="eval-heading fw-bold mb-1" style="font-size: 1rem">{{ t('formTitle') }}</h3>
-+            <p class="eval-muted mb-0" style="font-size: 0.75rem">
-+              {{ t('formSubtitle') }}
-+            </p>
-+          </div>
-         </div>
-         <Tag v-if="session.evaluated" :value="t('submittedTag')" class="status-pill px-3" data-tone="available" data-variant="soft" data-dot="false" />
-       </div>
- 
-       <!-- ความพึงพอใจโดยรวม (คำนวณอัตโนมัติ) -->
-       <div class="soft-box d-flex align-items-center justify-content-between flex-wrap gap-3 rounded-3 px-3 px-sm-4 py-3">
--        <div>
--          <div class="eval-heading fw-bold" style="font-size: 0.875rem">{{ t('overallTitle') }}</div>
--          <div class="eval-muted mt-1" style="font-size: 0.75rem">{{ t('overallSubtitle') }}</div>
-+        <div class="d-flex align-items-start gap-2">
-+          <span class="cz-section-icon cz-section-icon-sm mt-1" data-tone="pending" aria-hidden="true">
-+            <i class="bi bi-award"></i>
-+          </span>
-+          <div>
-+            <div class="eval-heading fw-bold" style="font-size: 0.875rem">{{ t('overallTitle') }}</div>
-+            <div class="eval-muted mt-1" style="font-size: 0.75rem">{{ t('overallSubtitle') }}</div>
-+          </div>
-         </div>
-         <div class="d-flex flex-wrap align-items-center gap-3">
-           <Rating :model-value="Math.round(overallScore)" readonly class="star-rating star-rating-lg" :aria-label="t('overallAria')">
-@@ -156,7 +166,10 @@ function submitForm() {
- 
-       <!-- ประเมินรายด้าน 4 หัวข้อ -->
-       <div>
--        <div class="section-label mb-2">{{ t('criteriaHeading') }}</div>
-+        <div class="section-label d-flex align-items-center gap-2 mb-2">
-+          <i class="bi bi-ui-checks-grid text-primary" aria-hidden="true"></i>
-+          <span>{{ t('criteriaHeading') }}</span>
-+        </div>
-         <div class="row g-3">
-           <div v-for="criterion in evaluationCriteria" :key="criterion.key" class="col-12 col-md-6">
-             <div class="criterion-card h-100 rounded-3 px-3 py-3">
-@@ -176,7 +189,10 @@ function submitForm() {
- 
-       <!-- จุดเด่นที่ประทับใจ -->
-       <div>
--        <div class="section-label mb-2">{{ t('strengthsHeading') }}</div>
-+        <div class="section-label d-flex align-items-center gap-2 mb-2">
-+          <i class="bi bi-hand-thumbs-up" style="color: var(--load-normal-solid)" aria-hidden="true"></i>
-+          <span>{{ t('strengthsHeading') }}</span>
-+        </div>
-         <div class="d-flex flex-wrap gap-2">
-           <Button
-             v-for="tag in strengthTags"
-@@ -194,7 +210,10 @@ function submitForm() {
- 
-       <!-- สิ่งที่ควรปรับปรุง -->
-       <div>
--        <div class="section-label mb-2">{{ t('improvementsHeading') }}</div>
-+        <div class="section-label d-flex align-items-center gap-2 mb-2">
-+          <i class="bi bi-lightbulb" style="color: var(--load-low-solid)" aria-hidden="true"></i>
-+          <span>{{ t('improvementsHeading') }}</span>
-+        </div>
-         <div class="d-flex flex-wrap gap-2">
-           <Button
-             v-for="tag in improvementTags"
-@@ -212,8 +231,9 @@ function submitForm() {
- 
-       <!-- ความคิดเห็นเพิ่มเติม (ตัวนับอักษรอยู่มุมขวาล่างของช่อง) -->
-       <div>
--        <label class="section-label d-block mb-2" :for="`${uid}-comment`">
--          {{ t('commentHeading') }}
-+        <label class="section-label d-flex align-items-center gap-2 mb-2" :for="`${uid}-comment`">
-+          <i class="bi bi-chat-left-text text-primary" aria-hidden="true"></i>
-+          <span>{{ t('commentHeading') }}</span>
-         </label>
-         <div class="position-relative">
-           <Textarea
-```
-
-</details>
+<summary>ดู Git Diff รายไฟล์ (+127 / -53 · 8 ไฟล์)</summary>
 
 <details>
-<summary><code>interpreter-report/InterpreterReport.vue</code> [MOD] (+26 / -9)</summary>
+<summary><code>interpreter-report/InterpreterReport.vue</code> [MOD] (+24 / -8)</summary>
 
 ```diff
 diff --git a/src/examples/customize/interpreter-report/InterpreterReport.vue b/src/examples/customize/interpreter-report/InterpreterReport.vue
-index 1da28b5..b3e4b6f 100644
+index f4c1b6d..b3e4b6f 100644
 --- a/src/examples/customize/interpreter-report/InterpreterReport.vue
 +++ b/src/examples/customize/interpreter-report/InterpreterReport.vue
 @@ -1,8 +1,8 @@
@@ -4372,16 +2967,6 @@ index 1da28b5..b3e4b6f 100644
                <ReportChart :build-option="barOption" :aria-label="report.barChart.ariaLabel" height="20.5rem" />
              </template>
            </Card>
-@@ -158,7 +174,8 @@ const barOption = computed(() => {
- </template>
- 
- <style scoped>
--.interpreter-report {
-+section.interpreter-report {
-+  display: grid;
-   container-type: inline-size;
-   grid-template-columns: minmax(0, 1fr);
-   min-width: 0;
 ```
 
 </details>
@@ -4463,27 +3048,6 @@ index 9769829..c6ccf13 100644
 </details>
 
 <details>
-<summary><code>interpreter-report/InterpreterActionsDrawer.vue</code> [MOD] (+1 / -1)</summary>
-
-```diff
-diff --git a/src/examples/customize/interpreter-report/InterpreterActionsDrawer.vue b/src/examples/customize/interpreter-report/InterpreterActionsDrawer.vue
-index 2715c2b..c699daf 100644
---- a/src/examples/customize/interpreter-report/InterpreterActionsDrawer.vue
-+++ b/src/examples/customize/interpreter-report/InterpreterActionsDrawer.vue
-@@ -265,7 +265,7 @@ function projectedTone(hours) {
- </template>
- 
- <style scoped>
--.queue-card { border-color: var(--cz-border, #e2e8f0); border-left-width: 3px; }
-+article.queue-card { display: block; border-color: var(--cz-border, #e2e8f0); border-left-width: 3px; }
- .queue-card.is-confirmed { border-left-color: var(--load-normal-solid, #059669); }
- .queue-card.is-pending { border-left-color: var(--load-low-solid, #d97706); }
- .queue-card.is-expanded { border-color: var(--cz-accent-border, #c7d2fe); border-left-color: var(--load-normal-solid, #059669); }
-```
-
-</details>
-
-<details>
 <summary><code>interpreter-report/reportMetrics.js</code> [MOD] (+16 / -3)</summary>
 
 ```diff
@@ -4555,11 +3119,11 @@ index 3f88fcb..f8e5a3d 100644
 </details>
 
 <details>
-<summary><code>interpreter-feedback/InterpreterFeedback.vue</code> [MOD] (+11 / -13)</summary>
+<summary><code>interpreter-feedback/InterpreterFeedback.vue</code> [MOD] (+9 / -12)</summary>
 
 ```diff
 diff --git a/src/examples/customize/interpreter-feedback/InterpreterFeedback.vue b/src/examples/customize/interpreter-feedback/InterpreterFeedback.vue
-index af197bf..362d62e 100644
+index d33cf24..362d62e 100644
 --- a/src/examples/customize/interpreter-feedback/InterpreterFeedback.vue
 +++ b/src/examples/customize/interpreter-feedback/InterpreterFeedback.vue
 @@ -1,8 +1,8 @@
@@ -4621,16 +3185,6 @@ index af197bf..362d62e 100644
        <!-- ตารางสรุปรายบุคคล + แผงคะแนนรายด้านและความคิดเห็นล่าสุด -->
        <div class="feedback-main-grid">
          <div class="min-w-0">
-@@ -201,7 +198,8 @@ function exportCsv() {
- </template>
- 
- <style scoped>
--.interpreter-feedback {
-+section.interpreter-feedback {
-+  display: grid;
-   container-type: inline-size;
-   grid-template-columns: minmax(0, 1fr);
-   min-width: 0;
 ```
 
 </details>
@@ -4816,11 +3370,11 @@ index 9f3cc7d..99ba1c6 100644
 </details>
 
 <details>
-<summary><code>interpreter-feedback/FeedbackCommentsPanel.vue</code> [MOD] (+12 / -6)</summary>
+<summary><code>interpreter-feedback/FeedbackCommentsPanel.vue</code> [MOD] (+10 / -5)</summary>
 
 ```diff
 diff --git a/src/examples/customize/interpreter-feedback/FeedbackCommentsPanel.vue b/src/examples/customize/interpreter-feedback/FeedbackCommentsPanel.vue
-index 98c3270..61f7d19 100644
+index 2fac312..61f7d19 100644
 --- a/src/examples/customize/interpreter-feedback/FeedbackCommentsPanel.vue
 +++ b/src/examples/customize/interpreter-feedback/FeedbackCommentsPanel.vue
 @@ -21,11 +21,16 @@ const scoreClass = (score) => scoreToneMeta[scoreTone(score)].className
@@ -4845,7 +3399,797 @@ index 98c3270..61f7d19 100644
          </div>
          <span class="border rounded-2 tone-primary fw-semibold text-nowrap px-2 py-1" style="font-size: 0.7rem">
            {{ t('latestBadge', { shown: comments.length, total: totalReviews }) }}
-@@ -100,7 +105,8 @@ const scoreClass = (score) => scoreToneMeta[scoreTone(score)].className
+```
+
+</details>
+
+</details>
+
+## 2026-12-22: หน้า Evaluation & Schedule: ใช้ useToast() และเพิ่มไอคอนหัวข้อ/ตัวกรอง
+
+Commit: `763a858..256208b` · รวม `+77 / -64` (5 ไฟล์)
+
+**ไฟล์ที่เปลี่ยน (5 ไฟล์)**
+
+- `interpreter-evaluation/InterpreterEvaluation.vue` (`+11 / -16`)
+- `interpreter-evaluation/MeetingQueuePanel.vue` (`+8 / -3`)
+- `interpreter-evaluation/EvaluationFormCard.vue` (`+33 / -13`)
+- `appointment-calendar/AppointmentCalendar.vue` (`+13 / -29`)
+- `schedule-filter-panel/ScheduleFilterPanel.vue` (`+12 / -3`)
+
+**มีอะไรใหม่**
+
+- เปลี่ยนแจ้งเตือนการส่งผลประเมินใน InterpreterEvaluation และเปลี่ยน custom toast ใน AppointmentCalendar มาใช้ PrimeVue useToast()
+- เพิ่มไอคอนหัวข้อในคิวประเมิน, ฟอร์มประเมิน 4 ด้าน และแถบตัวกรอง ScheduleFilterPanel
+
+**ต้องแก้ฝั่งเว็บ:** ไม่ต้องแก้ฝั่งเว็บ
+
+<details>
+<summary>ดู Git Diff รายไฟล์ (+77 / -64 · 5 ไฟล์)</summary>
+
+<details>
+<summary><code>interpreter-evaluation/InterpreterEvaluation.vue</code> [MOD] (+11 / -16)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-evaluation/InterpreterEvaluation.vue b/src/examples/customize/interpreter-evaluation/InterpreterEvaluation.vue
+index 1e01bdd..e3279a0 100644
+--- a/src/examples/customize/interpreter-evaluation/InterpreterEvaluation.vue
++++ b/src/examples/customize/interpreter-evaluation/InterpreterEvaluation.vue
+@@ -1,7 +1,7 @@
+ <script setup>
+ import { computed, ref } from 'vue'
+-import Message from 'primevue/message'
+ import Skeleton from 'primevue/skeleton'
++import { useToast } from 'primevue/usetoast'
+ import { createTranslator } from '../shared/customizeLocale.js'
+ import { getLocalizedMeetingService } from '../shared/scheduleData.js'
+ import '../shared/tokens.css'
+@@ -19,22 +19,13 @@ const props = defineProps({
+ const emit = defineEmits(['submit'])
+ 
+ const t = createTranslator('InterpreterEvaluation')
++const toast = useToast()
+ 
+ // === สถานะรายการประชุมและการส่งผลประเมิน ===
+ const sessions = ref(props.initialSessions.map(item => ({ ...item, scores: { ...item.scores } })))
+ const activeTab = ref('pending')
+ const searchQuery = ref('')
+ const selectedId = ref(sessions.value[0].id)
+-const lastSubmitted = ref(null)
+-
+-const feedbackBanner = computed(() => (
+-  lastSubmitted.value
+-    ? t('submittedBanner', {
+-        service: getLocalizedMeetingService(lastSubmitted.value.service),
+-        staff: lastSubmitted.value.staffName,
+-      })
+-    : ''
+-))
+ 
+ const pendingCount = computed(() => sessions.value.filter(item => !item.evaluated).length)
+ const evaluatedCount = computed(() => sessions.value.filter(item => item.evaluated).length)
+@@ -84,7 +75,15 @@ function submitEvaluation(payload) {
+   }
+   const target = sessions.value[index]
+   emit('submit', payload)
+-  lastSubmitted.value = { service: target.service, staffName: target.staff.name }
++  toast.add({
++    severity: 'success',
++    summary: t('toastSuccess'),
++    detail: t('submittedBanner', {
++      service: getLocalizedMeetingService(target.service),
++      staff: target.staff.name,
++    }),
++    life: 3500,
++  })
+ 
+   const nextPending = sessions.value.find(item => !item.evaluated)
+   if (nextPending) {
+@@ -178,10 +177,6 @@ function skipToNext() {
+     </template>
+ 
+     <template v-else>
+-      <Message v-if="feedbackBanner" severity="success" class="mb-3" closable @close="lastSubmitted = null">
+-        {{ feedbackBanner }}
+-      </Message>
+-
+       <div class="eval-layout">
+         <div class="min-w-0">
+           <MeetingQueuePanel
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-evaluation/MeetingQueuePanel.vue</code> [MOD] (+8 / -3)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-evaluation/MeetingQueuePanel.vue b/src/examples/customize/interpreter-evaluation/MeetingQueuePanel.vue
+index ae27e19..2d69897 100644
+--- a/src/examples/customize/interpreter-evaluation/MeetingQueuePanel.vue
++++ b/src/examples/customize/interpreter-evaluation/MeetingQueuePanel.vue
+@@ -39,9 +39,14 @@ function averageScoreFor(session) {
+ 
+ <template>
+   <div class="evaluation-queue-panel queue-panel h-100 d-flex flex-column gap-3 p-3 p-xl-4">
+-    <div>
+-      <h2 class="queue-heading fw-bold mb-1" style="font-size: 1rem">{{ t('title') }}</h2>
+-      <p class="queue-muted mb-0" style="font-size: 0.75rem">{{ t('subtitle') }}</p>
++    <div class="d-flex align-items-start gap-2">
++      <span class="cz-section-icon cz-section-icon-sm mt-1" data-tone="primary" aria-hidden="true">
++        <i class="bi bi-clipboard2-check"></i>
++      </span>
++      <div class="min-w-0">
++        <h2 class="queue-heading fw-bold mb-1" style="font-size: 1rem">{{ t('title') }}</h2>
++        <p class="queue-muted mb-0" style="font-size: 0.75rem">{{ t('subtitle') }}</p>
++      </div>
+     </div>
+ 
+     <SelectButton
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-evaluation/EvaluationFormCard.vue</code> [MOD] (+33 / -13)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-evaluation/EvaluationFormCard.vue b/src/examples/customize/interpreter-evaluation/EvaluationFormCard.vue
+index 48cec96..3c9b44e 100644
+--- a/src/examples/customize/interpreter-evaluation/EvaluationFormCard.vue
++++ b/src/examples/customize/interpreter-evaluation/EvaluationFormCard.vue
+@@ -130,20 +130,30 @@ function submitForm() {
+     <!-- Evaluation Form Card -->
+     <form class="evaluation-form-card eval-card d-grid gap-3 p-3 p-xl-4" @submit.prevent="submitForm">
+       <div class="eval-divider d-flex align-items-start justify-content-between flex-wrap gap-2 pb-3 border-bottom">
+-        <div>
+-          <h3 class="eval-heading fw-bold mb-1" style="font-size: 1rem">{{ t('formTitle') }}</h3>
+-          <p class="eval-muted mb-0" style="font-size: 0.75rem">
+-            {{ t('formSubtitle') }}
+-          </p>
++        <div class="d-flex align-items-start gap-2 min-w-0">
++          <span class="cz-section-icon" data-tone="pending" aria-hidden="true">
++            <i class="bi bi-star-half"></i>
++          </span>
++          <div class="min-w-0">
++            <h3 class="eval-heading fw-bold mb-1" style="font-size: 1rem">{{ t('formTitle') }}</h3>
++            <p class="eval-muted mb-0" style="font-size: 0.75rem">
++              {{ t('formSubtitle') }}
++            </p>
++          </div>
+         </div>
+         <Tag v-if="session.evaluated" :value="t('submittedTag')" class="status-pill px-3" data-tone="available" data-variant="soft" data-dot="false" />
+       </div>
+ 
+       <!-- ความพึงพอใจโดยรวม (คำนวณอัตโนมัติ) -->
+       <div class="soft-box d-flex align-items-center justify-content-between flex-wrap gap-3 rounded-3 px-3 px-sm-4 py-3">
+-        <div>
+-          <div class="eval-heading fw-bold" style="font-size: 0.875rem">{{ t('overallTitle') }}</div>
+-          <div class="eval-muted mt-1" style="font-size: 0.75rem">{{ t('overallSubtitle') }}</div>
++        <div class="d-flex align-items-start gap-2">
++          <span class="cz-section-icon cz-section-icon-sm mt-1" data-tone="pending" aria-hidden="true">
++            <i class="bi bi-award"></i>
++          </span>
++          <div>
++            <div class="eval-heading fw-bold" style="font-size: 0.875rem">{{ t('overallTitle') }}</div>
++            <div class="eval-muted mt-1" style="font-size: 0.75rem">{{ t('overallSubtitle') }}</div>
++          </div>
+         </div>
+         <div class="d-flex flex-wrap align-items-center gap-3">
+           <Rating :model-value="Math.round(overallScore)" readonly class="star-rating star-rating-lg" :aria-label="t('overallAria')">
+@@ -156,7 +166,10 @@ function submitForm() {
+ 
+       <!-- ประเมินรายด้าน 4 หัวข้อ -->
+       <div>
+-        <div class="section-label mb-2">{{ t('criteriaHeading') }}</div>
++        <div class="section-label d-flex align-items-center gap-2 mb-2">
++          <i class="bi bi-ui-checks-grid text-primary" aria-hidden="true"></i>
++          <span>{{ t('criteriaHeading') }}</span>
++        </div>
+         <div class="row g-3">
+           <div v-for="criterion in evaluationCriteria" :key="criterion.key" class="col-12 col-md-6">
+             <div class="criterion-card h-100 rounded-3 px-3 py-3">
+@@ -176,7 +189,10 @@ function submitForm() {
+ 
+       <!-- จุดเด่นที่ประทับใจ -->
+       <div>
+-        <div class="section-label mb-2">{{ t('strengthsHeading') }}</div>
++        <div class="section-label d-flex align-items-center gap-2 mb-2">
++          <i class="bi bi-hand-thumbs-up" style="color: var(--load-normal-solid)" aria-hidden="true"></i>
++          <span>{{ t('strengthsHeading') }}</span>
++        </div>
+         <div class="d-flex flex-wrap gap-2">
+           <Button
+             v-for="tag in strengthTags"
+@@ -194,7 +210,10 @@ function submitForm() {
+ 
+       <!-- สิ่งที่ควรปรับปรุง -->
+       <div>
+-        <div class="section-label mb-2">{{ t('improvementsHeading') }}</div>
++        <div class="section-label d-flex align-items-center gap-2 mb-2">
++          <i class="bi bi-lightbulb" style="color: var(--load-low-solid)" aria-hidden="true"></i>
++          <span>{{ t('improvementsHeading') }}</span>
++        </div>
+         <div class="d-flex flex-wrap gap-2">
+           <Button
+             v-for="tag in improvementTags"
+@@ -212,8 +231,9 @@ function submitForm() {
+ 
+       <!-- ความคิดเห็นเพิ่มเติม (ตัวนับอักษรอยู่มุมขวาล่างของช่อง) -->
+       <div>
+-        <label class="section-label d-block mb-2" :for="`${uid}-comment`">
+-          {{ t('commentHeading') }}
++        <label class="section-label d-flex align-items-center gap-2 mb-2" :for="`${uid}-comment`">
++          <i class="bi bi-chat-left-text text-primary" aria-hidden="true"></i>
++          <span>{{ t('commentHeading') }}</span>
+         </label>
+         <div class="position-relative">
+           <Textarea
+```
+
+</details>
+
+<details>
+<summary><code>appointment-calendar/AppointmentCalendar.vue</code> [MOD] (+13 / -29)</summary>
+
+```diff
+diff --git a/src/examples/customize/appointment-calendar/AppointmentCalendar.vue b/src/examples/customize/appointment-calendar/AppointmentCalendar.vue
+index 94ee993..08ca84b 100644
+--- a/src/examples/customize/appointment-calendar/AppointmentCalendar.vue
++++ b/src/examples/customize/appointment-calendar/AppointmentCalendar.vue
+@@ -3,6 +3,7 @@ import { computed, ref, watch } from 'vue'
+ import Button from 'primevue/button'
+ import SelectButton from 'primevue/selectbutton'
+ import Skeleton from 'primevue/skeleton'
++import { useToast } from 'primevue/usetoast'
+ import { createTranslator } from '../shared/customizeLocale'
+ import '../shared/tokens.css'
+ import AppointmentDetailsDialog from './AppointmentDetailsDialog.vue'
+@@ -16,6 +17,7 @@ import { useCalendarSchedule } from './useCalendarSchedule'
+ 
+ // === คำแปล 3 ภาษา (TH / EN / JA) ===
+ const t = createTranslator('AppointmentCalendar')
++const toast = useToast()
+ 
+ // === สถานะและข้อมูลจาก Composable ===
+ const roleOptions = computed(() => [
+@@ -67,7 +69,6 @@ const {
+   rejectEntry,
+   deleteEntry,
+   dismissToast,
+-  undoLastMove,
+   undoDragStep,
+   discardDragDraft,
+   applyDragDraft,
+@@ -76,6 +77,17 @@ const {
+   applyAutoBalance,
+ } = actions
+ 
++watch(toastMessage, (next) => {
++  if (!next) return
++  toast.add({
++    severity: 'success',
++    summary: next.title,
++    detail: next.subtitle,
++    life: 3500,
++  })
++  dismissToast()
++})
++
+ watch(() => props.initialRole, next => {
+   if (next && next !== roleMode.value) roleMode.value = next
+ })
+@@ -454,34 +466,6 @@ function deleteFromDetails(id) {
+       :on-save="saveEntry"
+       :role-mode="roleMode"
+     />
+-
+-    <!-- Dark Slate Toast Notification -->
+-    <div
+-      v-if="toastMessage"
+-      role="status"
+-      aria-live="polite"
+-      class="position-fixed bottom-0 end-0 m-3 d-flex align-items-center gap-3 rounded-3 bg-dark text-white px-3 py-2 shadow-lg border border-secondary-subtle"
+-      style="z-index: 1080; max-width: 26rem"
+-    >
+-      <span class="d-inline-flex align-items-center justify-content-center rounded-circle bg-success text-white flex-shrink-0" style="width: 1.5rem; height: 1.5rem">
+-        <i class="bi bi-check2" aria-hidden="true"></i>
+-      </span>
+-      <div class="min-w-0 flex-fill">
+-        <div class="fw-semibold" style="font-size: 0.82rem">{{ toastMessage.title }}</div>
+-        <div class="text-white-50 text-truncate" style="font-size: 0.72rem">{{ toastMessage.subtitle }}</div>
+-      </div>
+-      <Button
+-        v-if="toastMessage.canUndo"
+-        size="small"
+-        severity="secondary"
+-        class="fw-semibold px-2 py-1 text-nowrap"
+-        :label="t('undo')"
+-        @click="undoLastMove"
+-      />
+-      <Button text rounded size="small" class="text-white-50 p-1" :aria-label="t('closeToast')" @click="dismissToast">
+-        <template #icon><i class="bi bi-x-lg" aria-hidden="true"></i></template>
+-      </Button>
+-    </div>
+     </template>
+   </section>
+ </template>
+```
+
+</details>
+
+<details>
+<summary><code>schedule-filter-panel/ScheduleFilterPanel.vue</code> [MOD] (+12 / -3)</summary>
+
+```diff
+diff --git a/src/examples/customize/schedule-filter-panel/ScheduleFilterPanel.vue b/src/examples/customize/schedule-filter-panel/ScheduleFilterPanel.vue
+index fbb0fb3..1d5fced 100644
+--- a/src/examples/customize/schedule-filter-panel/ScheduleFilterPanel.vue
++++ b/src/examples/customize/schedule-filter-panel/ScheduleFilterPanel.vue
+@@ -143,7 +143,10 @@ function resetFilters() {
+ 
+       <div class="filter-card d-grid gap-2 p-3">
+         <div>
+-          <label class="filter-heading d-block mb-2" :for="`${uid}-search`">{{ t('searchLabel') }}</label>
++          <label class="filter-heading d-flex align-items-center gap-1 mb-2" :for="`${uid}-search`">
++            <i class="bi bi-search" aria-hidden="true"></i>
++            <span>{{ t('searchLabel') }}</span>
++          </label>
+           <IconField class="sidebar-search">
+             <InputIcon class="bi bi-search" />
+             <InputText
+@@ -161,7 +164,10 @@ function resetFilters() {
+ 
+         <div>
+           <div class="d-flex align-items-center justify-content-between mb-2">
+-            <span class="filter-heading">{{ t('statusHeading') }}</span>
++            <span class="filter-heading d-inline-flex align-items-center gap-1">
++              <i class="bi bi-funnel" aria-hidden="true"></i>
++              <span>{{ t('statusHeading') }}</span>
++            </span>
+             <Button text size="small" :label="t('reset')" class="filter-link" @click="resetFilters" />
+           </div>
+           <div class="d-grid gap-2">
+@@ -184,7 +190,10 @@ function resetFilters() {
+ 
+         <div>
+           <div class="d-flex align-items-center justify-content-between mb-2">
+-            <span class="filter-heading">{{ t('staffHeading') }}</span>
++            <span class="filter-heading d-inline-flex align-items-center gap-1">
++              <i class="bi bi-people" aria-hidden="true"></i>
++              <span>{{ t('staffHeading') }}</span>
++            </span>
+             <Button
+               text
+               size="small"
+```
+
+</details>
+
+</details>
+
+## 2026-12-22: ป้องกัน CSS จากเว็บปลายทางชนเลย์เอาต์การ์ด (section / article scoped lock)
+
+Commit: `7e71b88..763a858` · รวม `+67 / -14` (18 ไฟล์)
+
+**ไฟล์ที่เปลี่ยน (18 ไฟล์)**
+
+- `interpreter-settings/InterpreterSettings.vue` (`+2 / -1`)
+- `interpreter-settings/LunchSlotCard.vue` (`+5 / -1`)
+- `interpreter-settings/SpecialHolidaysCard.vue` (`+5 / -1`)
+- `interpreter-settings/ActingManagerCard.vue` (`+5 / -1`)
+- `interpreter-settings/ProfileSettingsCard.vue` (`+6 / -1`)
+- `appointment-calendar/AppointmentCalendar.vue` (`+3 / -1`)
+- `appointment-calendar/CalendarOverviewView.vue` (`+8 / -1`)
+- `interpreter-schedule/InterpreterSchedule.vue` (`+2 / -1`)
+- `mini-calendar/MiniCalendar.vue` (`+5 / -0`)
+- `schedule-filter-panel/ScheduleFilterPanel.vue` (`+4 / -0`)
+- `schedule-kpi-cards/ScheduleKpiCards.vue` (`+4 / -0`)
+- `interpreter-management/InterpreterManagement.vue` (`+3 / -1`)
+- `interpreter-evaluation/InterpreterEvaluation.vue` (`+3 / -1`)
+- `interpreter-report/InterpreterReport.vue` (`+2 / -1`)
+- `interpreter-report/InterpreterActionsDrawer.vue` (`+1 / -1`)
+- `interpreter-feedback/InterpreterFeedback.vue` (`+2 / -1`)
+- `interpreter-feedback/FeedbackCommentsPanel.vue` (`+2 / -1`)
+- `workspace-app-shell/WorkspaceAppShell.vue` (`+5 / -0`)
+
+**มีอะไรใหม่**
+
+- ล็อก display (flex column / grid / block) และ min-width: 0 ด้วย selector แบบเจาะจง (section.settings-card[data-v-...]) ครบทั้ง 18 ไฟล์
+- ป้องกันปัญหา global CSS ของเว็บปลายทาง (เช่น section { display: flex; }) ทำให้ส่วนเนื้อหาและปุ่มบันทึกไปยืนคู่กันในบรรทัดเดียว
+
+**ต้องแก้ฝั่งเว็บ:** ไม่ต้องแก้ฝั่งเว็บ (ช่วยป้องกันซ้อน 2 ชั้นคู่กับการเคลียร์ global CSS ในโปรเจกต์ปลายทาง)
+
+<details>
+<summary>ดู Git Diff รายไฟล์ (+67 / -14 · 18 ไฟล์)</summary>
+
+<details>
+<summary><code>interpreter-settings/InterpreterSettings.vue</code> [MOD] (+2 / -1)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-settings/InterpreterSettings.vue b/src/examples/customize/interpreter-settings/InterpreterSettings.vue
+index a5baed9..eb1bbc9 100644
+--- a/src/examples/customize/interpreter-settings/InterpreterSettings.vue
++++ b/src/examples/customize/interpreter-settings/InterpreterSettings.vue
+@@ -191,7 +191,8 @@ watch(() => props.loading, (isLoading, wasLoading) => {
+ </template>
+ 
+ <style scoped>
+-.interpreter-settings {
++section.interpreter-settings {
++  display: grid;
+   container-type: inline-size;
+   container-name: settings-page;
+   grid-template-columns: minmax(0, 1fr);
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-settings/LunchSlotCard.vue</code> [MOD] (+5 / -1)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-settings/LunchSlotCard.vue b/src/examples/customize/interpreter-settings/LunchSlotCard.vue
+index acb7005..176b0a6 100644
+--- a/src/examples/customize/interpreter-settings/LunchSlotCard.vue
++++ b/src/examples/customize/interpreter-settings/LunchSlotCard.vue
+@@ -127,7 +127,11 @@ function savedRangeText(savedId) {
+ </template>
+ 
+ <style scoped>
+-.settings-card {
++section.settings-card {
++  display: flex;
++  flex-direction: column;
++  width: 100%;
++  min-width: 0;
+   border-color: var(--cz-border, #e2e8f0) !important;
+   background: var(--cz-bg, #ffffff);
+ }
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-settings/SpecialHolidaysCard.vue</code> [MOD] (+5 / -1)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-settings/SpecialHolidaysCard.vue b/src/examples/customize/interpreter-settings/SpecialHolidaysCard.vue
+index ea51f3c..0956d02 100644
+--- a/src/examples/customize/interpreter-settings/SpecialHolidaysCard.vue
++++ b/src/examples/customize/interpreter-settings/SpecialHolidaysCard.vue
+@@ -154,7 +154,11 @@ const localizedHolidays = computed(() =>
+ </template>
+ 
+ <style scoped>
+-.settings-card {
++section.settings-card {
++  display: flex;
++  flex-direction: column;
++  width: 100%;
++  min-width: 0;
+   border-color: var(--cz-border, #e2e8f0) !important;
+   background: var(--cz-bg, #ffffff);
+ }
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-settings/ActingManagerCard.vue</code> [MOD] (+5 / -1)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-settings/ActingManagerCard.vue b/src/examples/customize/interpreter-settings/ActingManagerCard.vue
+index 44c8161..b951fa7 100644
+--- a/src/examples/customize/interpreter-settings/ActingManagerCard.vue
++++ b/src/examples/customize/interpreter-settings/ActingManagerCard.vue
+@@ -295,7 +295,11 @@ const selectedStaffOption = computed(() =>
+ </template>
+ 
+ <style scoped>
+-.settings-card {
++section.settings-card {
++  display: flex;
++  flex-direction: column;
++  width: 100%;
++  min-width: 0;
+   border-color: var(--cz-border, #e2e8f0) !important;
+   background: var(--cz-bg, #ffffff);
+ }
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-settings/ProfileSettingsCard.vue</code> [MOD] (+6 / -1)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-settings/ProfileSettingsCard.vue b/src/examples/customize/interpreter-settings/ProfileSettingsCard.vue
+index 800206b..814ec9c 100644
+--- a/src/examples/customize/interpreter-settings/ProfileSettingsCard.vue
++++ b/src/examples/customize/interpreter-settings/ProfileSettingsCard.vue
+@@ -207,7 +207,12 @@ function handleFileChange(event) {
+ </template>
+ 
+ <style scoped>
+-.settings-card {
++section.settings-card {
++  display: flex;
++  flex-direction: column;
++  justify-content: space-between;
++  width: 100%;
++  min-width: 0;
+   border-color: var(--cz-border, #e2e8f0) !important;
+   background: var(--cz-bg, #ffffff);
+ }
+```
+
+</details>
+
+<details>
+<summary><code>appointment-calendar/AppointmentCalendar.vue</code> [MOD] (+3 / -1)</summary>
+
+```diff
+diff --git a/src/examples/customize/appointment-calendar/AppointmentCalendar.vue b/src/examples/customize/appointment-calendar/AppointmentCalendar.vue
+index 0f183fa..94ee993 100644
+--- a/src/examples/customize/appointment-calendar/AppointmentCalendar.vue
++++ b/src/examples/customize/appointment-calendar/AppointmentCalendar.vue
+@@ -493,7 +493,9 @@ function deleteFromDetails(id) {
+   gap: 0.65rem;
+   align-items: start;
+ }
+-.appointment-calendar {
++section.appointment-calendar {
++  display: block;
++  min-width: 0;
+   container-type: inline-size;
+   container-name: calendar;
+ }
+```
+
+</details>
+
+<details>
+<summary><code>appointment-calendar/CalendarOverviewView.vue</code> [MOD] (+8 / -1)</summary>
+
+```diff
+diff --git a/src/examples/customize/appointment-calendar/CalendarOverviewView.vue b/src/examples/customize/appointment-calendar/CalendarOverviewView.vue
+index cbd4356..e2106e6 100644
+--- a/src/examples/customize/appointment-calendar/CalendarOverviewView.vue
++++ b/src/examples/customize/appointment-calendar/CalendarOverviewView.vue
+@@ -309,8 +309,15 @@ function daySummaryText(day) {
+   gap: 1rem;
+ }
+ 
++section.overview-week {
++  display: block;
++  min-width: 0;
++}
++
+ /* === การ์ดตารางรายวันแต่ละวัน === */
+-.overview-day-card {
++article.overview-day-card {
++  display: flex;
++  flex-direction: column;
+   border: 1px solid var(--cz-border);
+   border-radius: 0.625rem;
+   background: var(--cz-bg);
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-schedule/InterpreterSchedule.vue</code> [MOD] (+2 / -1)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-schedule/InterpreterSchedule.vue b/src/examples/customize/interpreter-schedule/InterpreterSchedule.vue
+index 17e86b8..332235a 100644
+--- a/src/examples/customize/interpreter-schedule/InterpreterSchedule.vue
++++ b/src/examples/customize/interpreter-schedule/InterpreterSchedule.vue
+@@ -239,7 +239,8 @@ function toggleSidebar() {
+ </template>
+ 
+ <style scoped>
+-.interpreter-schedule-page {
++section.interpreter-schedule-page {
++  display: grid;
+   grid-template-columns: minmax(0, 1fr);
+   min-width: 0;
+   container-type: inline-size;
+```
+
+</details>
+
+<details>
+<summary><code>mini-calendar/MiniCalendar.vue</code> [MOD] (+5 / -0)</summary>
+
+```diff
+diff --git a/src/examples/customize/mini-calendar/MiniCalendar.vue b/src/examples/customize/mini-calendar/MiniCalendar.vue
+index 4d49512..25e47d5 100644
+--- a/src/examples/customize/mini-calendar/MiniCalendar.vue
++++ b/src/examples/customize/mini-calendar/MiniCalendar.vue
+@@ -252,6 +252,11 @@ function selectMonthIndex(monthIndex) {
+ </template>
+ 
+ <style scoped>
++section.mini-calendar-wrap {
++  display: block;
++  min-width: 0;
++}
++
+ /* === การ์ดปฏิทิน: ขอบ #e2e8f0 มุม 12px === */
+ .mini-card.p-card {
+   border: 1px solid var(--cz-border, #e2e8f0);
+```
+
+</details>
+
+<details>
+<summary><code>schedule-filter-panel/ScheduleFilterPanel.vue</code> [MOD] (+4 / -0)</summary>
+
+```diff
+diff --git a/src/examples/customize/schedule-filter-panel/ScheduleFilterPanel.vue b/src/examples/customize/schedule-filter-panel/ScheduleFilterPanel.vue
+index 1545923..fbb0fb3 100644
+--- a/src/examples/customize/schedule-filter-panel/ScheduleFilterPanel.vue
++++ b/src/examples/customize/schedule-filter-panel/ScheduleFilterPanel.vue
+@@ -217,6 +217,10 @@ function resetFilters() {
+ </template>
+ 
+ <style scoped>
++section.filter-panel-wrap {
++  display: block;
++  min-width: 0;
++}
+ .filter-card {
+   border: 1px solid var(--cz-border, #e2e8f0);
+   border-radius: 0.75rem;
+```
+
+</details>
+
+<details>
+<summary><code>schedule-kpi-cards/ScheduleKpiCards.vue</code> [MOD] (+4 / -0)</summary>
+
+```diff
+diff --git a/src/examples/customize/schedule-kpi-cards/ScheduleKpiCards.vue b/src/examples/customize/schedule-kpi-cards/ScheduleKpiCards.vue
+index 6e958d8..2e66af7 100644
+--- a/src/examples/customize/schedule-kpi-cards/ScheduleKpiCards.vue
++++ b/src/examples/customize/schedule-kpi-cards/ScheduleKpiCards.vue
+@@ -172,6 +172,10 @@ const progressPt = computed(() => (
+ </template>
+ 
+ <style scoped>
++section.schedule-kpi-section {
++  display: block;
++  min-width: 0;
++}
+ .kpi-card { border: 1px solid var(--cz-border, #e2e8f0); background: var(--cz-bg, #fff); }
+ .kpi-heading { color: var(--cz-text-muted, #64748b); font-size: 0.75rem; }
+ .kpi-title { color: var(--cz-text-muted, #64748b); font-size: 0.75rem; font-weight: 500; }
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-management/InterpreterManagement.vue</code> [MOD] (+3 / -1)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-management/InterpreterManagement.vue b/src/examples/customize/interpreter-management/InterpreterManagement.vue
+index 92bb22f..32e79f0 100644
+--- a/src/examples/customize/interpreter-management/InterpreterManagement.vue
++++ b/src/examples/customize/interpreter-management/InterpreterManagement.vue
+@@ -242,7 +242,9 @@ function openDeleteDialog(person) {
+ </template>
+ 
+ <style scoped>
+-.interpreter-management {
++section.interpreter-management {
++  display: block;
++  min-width: 0;
+   container-type: inline-size;
+   container-name: mgmt-page;
+ }
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-evaluation/InterpreterEvaluation.vue</code> [MOD] (+3 / -1)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-evaluation/InterpreterEvaluation.vue b/src/examples/customize/interpreter-evaluation/InterpreterEvaluation.vue
+index bbae529..1e01bdd 100644
+--- a/src/examples/customize/interpreter-evaluation/InterpreterEvaluation.vue
++++ b/src/examples/customize/interpreter-evaluation/InterpreterEvaluation.vue
+@@ -210,7 +210,9 @@ function skipToNext() {
+ </template>
+ 
+ <style scoped>
+-.interpreter-evaluation {
++section.interpreter-evaluation {
++  display: block;
++  min-width: 0;
+   container-type: inline-size;
+   container-name: eval-page;
+ }
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-report/InterpreterReport.vue</code> [MOD] (+2 / -1)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-report/InterpreterReport.vue b/src/examples/customize/interpreter-report/InterpreterReport.vue
+index 1da28b5..f4c1b6d 100644
+--- a/src/examples/customize/interpreter-report/InterpreterReport.vue
++++ b/src/examples/customize/interpreter-report/InterpreterReport.vue
+@@ -158,7 +158,8 @@ const barOption = computed(() => {
+ </template>
+ 
+ <style scoped>
+-.interpreter-report {
++section.interpreter-report {
++  display: grid;
+   container-type: inline-size;
+   grid-template-columns: minmax(0, 1fr);
+   min-width: 0;
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-report/InterpreterActionsDrawer.vue</code> [MOD] (+1 / -1)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-report/InterpreterActionsDrawer.vue b/src/examples/customize/interpreter-report/InterpreterActionsDrawer.vue
+index 2715c2b..c699daf 100644
+--- a/src/examples/customize/interpreter-report/InterpreterActionsDrawer.vue
++++ b/src/examples/customize/interpreter-report/InterpreterActionsDrawer.vue
+@@ -265,7 +265,7 @@ function projectedTone(hours) {
+ </template>
+ 
+ <style scoped>
+-.queue-card { border-color: var(--cz-border, #e2e8f0); border-left-width: 3px; }
++article.queue-card { display: block; border-color: var(--cz-border, #e2e8f0); border-left-width: 3px; }
+ .queue-card.is-confirmed { border-left-color: var(--load-normal-solid, #059669); }
+ .queue-card.is-pending { border-left-color: var(--load-low-solid, #d97706); }
+ .queue-card.is-expanded { border-color: var(--cz-accent-border, #c7d2fe); border-left-color: var(--load-normal-solid, #059669); }
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-feedback/InterpreterFeedback.vue</code> [MOD] (+2 / -1)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-feedback/InterpreterFeedback.vue b/src/examples/customize/interpreter-feedback/InterpreterFeedback.vue
+index af197bf..d33cf24 100644
+--- a/src/examples/customize/interpreter-feedback/InterpreterFeedback.vue
++++ b/src/examples/customize/interpreter-feedback/InterpreterFeedback.vue
+@@ -201,7 +201,8 @@ function exportCsv() {
+ </template>
+ 
+ <style scoped>
+-.interpreter-feedback {
++section.interpreter-feedback {
++  display: grid;
+   container-type: inline-size;
+   grid-template-columns: minmax(0, 1fr);
+   min-width: 0;
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-feedback/FeedbackCommentsPanel.vue</code> [MOD] (+2 / -1)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-feedback/FeedbackCommentsPanel.vue b/src/examples/customize/interpreter-feedback/FeedbackCommentsPanel.vue
+index 98c3270..2fac312 100644
+--- a/src/examples/customize/interpreter-feedback/FeedbackCommentsPanel.vue
++++ b/src/examples/customize/interpreter-feedback/FeedbackCommentsPanel.vue
+@@ -100,7 +100,8 @@ const scoreClass = (score) => scoreToneMeta[scoreTone(score)].className
  .feedback-comments-list {
    grid-template-columns: minmax(0, 1fr);
  }
@@ -4879,6 +4223,948 @@ index b42ca48..e7ee991 100644
  /* === Topbar: ปุ่มไอคอน 36px พื้น #1e293b ขอบ #cbd5e1 === */
  .topbar-icon-button.p-button {
    width: 2.25rem;
+```
+
+</details>
+
+</details>
+
+## 2026-12-22: ปรับโทน Dark Theme เป็น Neutral Graphite (สบายตาและคอนทราสต์คมชัดขึ้น)
+
+Commit: `e7e650c..7e71b88` · รวม `+299 / -242` (4 ไฟล์)
+
+**ไฟล์ที่เปลี่ยน (4 ไฟล์)**
+
+- `shared/tokens.css` (`+283 / -226`)
+- `appointment-calendar/CalendarDayView.vue` (`+3 / -3`)
+- `interpreter-management/ManagementKpiCards.vue` (`+4 / -4`)
+- `schedule-kpi-cards/ScheduleKpiCards.vue` (`+9 / -9`)
+
+**มีอะไรใหม่**
+
+- เปลี่ยนพาเลตต์ .customize-dark จากโทนน้ำเงินเข้ม (Navy) เป็น Neutral Graphite (Canvas #141519 → Card #1b1d23 → Subtle #22252d → Muted #2a2d37)
+- ปรับปุ่ม Primary ในโหมดมืดเป็น Indigo #6366f1 ตัวอักษรขาวคมชัด, ปรับสีสถานะเป็น RGBA โปร่งแสง และลดความแสบตาของอวาตาร์สีพาสเทล
+- ปรับเส้นตาราง, KPI badges และฮาโลของลูกศร Auto-Balance ให้กลืนกับพื้นหลังโหมดมืด
+
+**ต้องแก้ฝั่งเว็บ:** ไม่ต้องแก้ฝั่งเว็บ — แค่ก็อป shared/tokens.css (และไฟล์ KPI/Calendar ถ้าใช้งาน) วางทับ
+
+<details>
+<summary>ดู Git Diff รายไฟล์ (+299 / -242 · 4 ไฟล์)</summary>
+
+<details>
+<summary><code>shared/tokens.css</code> [MOD] (+283 / -226)</summary>
+
+```diff
+diff --git a/src/examples/customize/shared/tokens.css b/src/examples/customize/shared/tokens.css
+index 4e1d94d..52d0df8 100644
+--- a/src/examples/customize/shared/tokens.css
++++ b/src/examples/customize/shared/tokens.css
+@@ -465,82 +465,95 @@
+ 
+ .customize-dark {
+   color-scheme: dark;
+-  --cz-bg: #161d2f;
+-  --cz-bg-subtle: #111726;
+-  --cz-bg-muted: #1e293b;
+-  --cz-bg-hover: #243247;
+-  --cz-border: #2a374d;
+-  --cz-border-strong: #3b4c68;
+-  --cz-text: #f1f5f9;
+-  --cz-text-body: #cbd5e1;
+-  --cz-text-muted: #94a3b8;
+-  --cz-text-subtle: #64748b;
+-  --cz-accent-soft: #262b52;
+-  --cz-accent-border: #434c8c;
++  /* Neutral Graphite surface ladder (Canvas #141519 → Card #1b1d23 → Subtle #22252d → Muted #2a2d37) */
++  --cz-bg: #1b1d23;
++  --cz-bg-subtle: #22252d;
++  --cz-bg-muted: #2a2d37;
++  --cz-bg-hover: #313542;
++  --cz-border: rgba(255, 255, 255, 0.09);
++  --cz-border-strong: rgba(255, 255, 255, 0.16);
++  --cz-text: #f4f4f5;
++  --cz-text-body: #d4d4d8;
++  --cz-text-muted: #a1a1aa;
++  --cz-text-subtle: #7e8290;
++  --cz-accent-soft: rgba(99, 102, 241, 0.16);
++  --cz-accent-border: rgba(129, 140, 248, 0.36);
+   --cz-accent-text: #a5b4fc;
+-  --cz-chart-grid: #2a374d;
+-  --cz-chart-axis: #94a3b8;
+-  --cz-chart-label: #e2e8f0;
+-  --cz-chart-backing: rgba(22, 29, 47, 0.92);
+-  --cz-chart-neutral-fill: #1e293b;
+-  --cz-chart-neutral-bar: #475569;
+-  --cz-chart-neutral-solid: #64748b;
+-  --cz-chart-neutral-text: #94a3b8;
++  --cz-chart-grid: rgba(255, 255, 255, 0.09);
++  --cz-chart-axis: #a1a1aa;
++  --cz-chart-label: #e4e4e7;
++  --cz-chart-backing: rgba(27, 29, 35, 0.94);
++  --cz-chart-neutral-fill: #2a2d37;
++  --cz-chart-neutral-bar: #4b5060;
++  --cz-chart-neutral-solid: #828796;
++  --cz-chart-neutral-text: #a1a1aa;
+ 
+   /* Bootstrap dark variables scoped to component preview */
+-  --bs-body-bg: #0f1624;
+-  --bs-body-color: #e2e8f0;
+-  --bs-emphasis-color: #f8fafc;
+-  --bs-secondary-color: #94a3b8;
+-  --bs-tertiary-bg: #111726;
+-  --bs-secondary-bg: #1e293b;
+-  --bs-border-color: #2a374d;
+-  --bs-card-bg: #161d2f;
+-  --bs-card-border-color: #2a374d;
+-
+-  /* OT & Workload tones for dark contrast */
++  --bs-body-bg: #141519;
++  --bs-body-color: #e4e4e7;
++  --bs-emphasis-color: #fafafa;
++  --bs-secondary-color: #a1a1aa;
++  --bs-tertiary-bg: #22252d;
++  --bs-secondary-bg: #2a2d37;
++  --bs-border-color: rgba(255, 255, 255, 0.09);
++  --bs-card-bg: #1b1d23;
++  --bs-card-border-color: rgba(255, 255, 255, 0.09);
++
++  /* OT & Workload tones — balanced translucent tints on neutral graphite */
+   --ot-solid: #2dd4bf;
+-  --ot-fill: #0f2c2c;
+-  --ot-border: #1d5755;
+-  --ot-border-strong: #237470;
++  --ot-fill: rgba(20, 184, 166, 0.14);
++  --ot-border: rgba(45, 212, 191, 0.3);
++  --ot-border-strong: rgba(45, 212, 191, 0.44);
+   --ot-text: #5eead4;
+   --ot-title: #99f6e4;
+ 
+-  --load-high-fill: #351923;
+-  --load-high-border: #6c2838;
++  --load-high-fill: rgba(239, 68, 68, 0.14);
++  --load-high-border: rgba(248, 113, 113, 0.3);
+   --load-high-bar: #ef4444;
+   --load-high-solid: #f87171;
+   --load-high-text: #fca5a5;
+-  --load-normal-fill: #112d25;
+-  --load-normal-border: #1e5746;
++  --load-normal-fill: rgba(16, 185, 129, 0.14);
++  --load-normal-border: rgba(52, 211, 153, 0.3);
+   --load-normal-bar: #34d399;
+   --load-normal-solid: #34d399;
+   --load-normal-text: #6ee7b7;
+-  --load-low-fill: #322714;
+-  --load-low-border: #684f1d;
++  --load-low-fill: rgba(245, 158, 11, 0.14);
++  --load-low-border: rgba(251, 191, 36, 0.3);
+   --load-low-bar: #f59e0b;
+   --load-low-solid: #fbbf24;
+   --load-low-text: #fcd34d;
+ 
+-  /* PrimeVue dark tokens overrides for crisp slate harmony */
+-  --p-surface-0: #161d2f;
+-  --p-surface-50: #111726;
+-  --p-surface-100: #1e293b;
+-  --p-surface-200: #2a374d;
+-  --p-surface-300: #3b4c68;
+-  --p-content-background: #161d2f;
+-  --p-content-border-color: #2a374d;
+-  --p-text-color: #e2e8f0;
+-  --p-text-muted-color: #94a3b8;
+-  --p-form-field-background: #111726;
+-  --p-form-field-border-color: #334155;
+-  --p-form-field-color: #f1f5f9;
+-  --p-form-field-placeholder-color: #64748b;
+-  --p-primary-50: #262b52;
+-  --p-primary-100: #2e3566;
+-  --p-primary-200: #434c8c;
+-  --p-primary-600: #6366f1;
+-  --p-primary-700: #a5b4fc;
++  /* PrimeVue dark tokens — Neutral Graphite + vivid Indigo primary button with white text */
++  --p-surface-0: #1b1d23;
++  --p-surface-50: #22252d;
++  --p-surface-100: #2a2d37;
++  --p-surface-200: #333744;
++  --p-surface-300: #434858;
++  --p-content-background: #1b1d23;
++  --p-content-border-color: rgba(255, 255, 255, 0.09);
++  --p-text-color: #f4f4f5;
++  --p-text-muted-color: #a1a1aa;
++  --p-form-field-background: #15171d;
++  --p-form-field-border-color: rgba(255, 255, 255, 0.14);
++  --p-form-field-hover-border-color: rgba(255, 255, 255, 0.24);
++  --p-form-field-focus-border-color: #6366f1;
++  --p-form-field-color: #f4f4f5;
++  --p-form-field-placeholder-color: #7e8290;
++  --p-primary-50: rgba(99, 102, 241, 0.14);
++  --p-primary-100: rgba(99, 102, 241, 0.22);
++  --p-primary-200: rgba(129, 140, 248, 0.34);
++  --p-primary-500: #6366f1;
++  --p-primary-600: #4f46e5;
++  --p-primary-700: #4338ca;
++  --p-button-primary-background: #6366f1;
++  --p-button-primary-hover-background: #4f46e5;
++  --p-button-primary-active-background: #4338ca;
++  --p-button-primary-border-color: #6366f1;
++  --p-button-primary-hover-border-color: #4f46e5;
++  --p-button-primary-active-border-color: #4338ca;
++  --p-button-primary-color: #ffffff;
++  --p-button-primary-hover-color: #ffffff;
++  --p-button-primary-active-color: #ffffff;
+ }
+ 
+ .customize-dark .indigo-theme,
+@@ -548,111 +561,129 @@
+ .customize-dark .sched-dialog {
+   --bs-primary: #818cf8;
+   --bs-primary-text-emphasis: #c7d2fe;
+-  --bs-primary-bg-subtle: #262b52;
+-  --bs-primary-border-subtle: #434c8c;
++  --bs-primary-bg-subtle: rgba(99, 102, 241, 0.14);
++  --bs-primary-border-subtle: rgba(129, 140, 248, 0.34);
+   --bs-link-color: #a5b4fc;
+   --bs-link-hover-color: #c7d2fe;
+ }
+ 
++/* Primary button crisp Indigo + white text in dark mode */
++.customize-dark .p-button:not(.p-button-secondary):not(.p-button-danger):not(.p-button-success):not(.p-button-warn):not(.p-button-info):not(.p-button-contrast):not(.p-button-text):not(.p-button-outlined):not(.p-button-link):not(.btn-plain):not(.btn-soft-primary):not(.btn-soft-danger):not(.btn-outline-danger-soft):not(.eval-chip):not(.topbar-icon-button):not(.schedule-rail-expand-btn) {
++  background: #6366f1;
++  border-color: #6366f1;
++  color: #ffffff;
++}
++.customize-dark .p-button:not(.p-button-secondary):not(.p-button-danger):not(.p-button-success):not(.p-button-warn):not(.p-button-info):not(.p-button-contrast):not(.p-button-text):not(.p-button-outlined):not(.p-button-link):not(.btn-plain):not(.btn-soft-primary):not(.btn-soft-danger):not(.btn-outline-danger-soft):not(.eval-chip):not(.topbar-icon-button):not(.schedule-rail-expand-btn):not(:disabled):hover {
++  background: #4f46e5;
++  border-color: #4f46e5;
++  color: #ffffff;
++}
++
++/* Soften bright light-mode pastel staff avatars so they harmonize on dark surfaces */
++.customize-dark .staff-avatar.p-avatar {
++  filter: saturate(0.72) brightness(0.84);
++  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
++}
++
+ /* Schedule theme tokens in dark mode */
+ .customize-dark .schedule-theme {
+   --sched-accent: #818cf8;
+-  --sched-hour-line: rgb(148 163 184 / 0.16);
+-  --sched-elapsed-fill: #1b2436;
+-  --sched-elapsed-border: #334155;
+-  --sched-elapsed-accent: #64748b;
++  --sched-hour-line: rgba(255, 255, 255, 0.08);
++  --sched-elapsed-fill: rgba(255, 255, 255, 0.04);
++  --sched-elapsed-border: rgba(255, 255, 255, 0.1);
++  --sched-elapsed-accent: #71717a;
+ }
+ 
+ .customize-dark .schedule-theme [data-status='confirmed'] {
+   --status-dot: #34d399;
+-  --status-fill: #112d25;
+-  --status-border: #1e5746;
++  --status-fill: rgba(16, 185, 129, 0.14);
++  --status-border: rgba(52, 211, 153, 0.3);
+   --status-title: #a7f3d0;
+ }
+ 
+ .customize-dark .schedule-theme [data-status='pending'] {
+   --status-dot: #fbbf24;
+-  --status-fill: #322714;
+-  --status-border: #684f1d;
++  --status-fill: rgba(245, 158, 11, 0.14);
++  --status-border: rgba(251, 191, 36, 0.3);
+   --status-title: #fde68a;
+ }
+ 
+ .customize-dark .schedule-theme [data-status='completed'],
+ .customize-dark .schedule-theme .appointment-entry.is-elapsed-full {
+-  --status-dot: #64748b;
+-  --status-fill: #1c2537;
+-  --status-border: #334155;
+-  --status-title: #cbd5e1;
++  --status-dot: #828796;
++  --status-fill: rgba(255, 255, 255, 0.05);
++  --status-border: rgba(255, 255, 255, 0.12);
++  --status-title: #d4d4d8;
+ }
+ 
+ .customize-dark .schedule-theme [data-status='blocked'] {
+-  --status-dot: #94a3b8;
+-  --status-fill: repeating-linear-gradient(135deg, #1e293b 0 6px, rgb(148 163 184 / 0.14) 6px 7px);
+-  --status-border: #475569;
+-  --status-title: #e2e8f0;
++  --status-dot: #a1a1aa;
++  --status-fill: repeating-linear-gradient(135deg, #242730 0 6px, rgba(255, 255, 255, 0.07) 6px 7px);
++  --status-border: rgba(255, 255, 255, 0.18);
++  --status-title: #e4e4e7;
+ }
+ 
+ .customize-dark .schedule-theme [data-status='leave'] {
+   --status-dot: #f87171;
+-  --status-fill: #351923;
+-  --status-border: #6c2838;
++  --status-fill: rgba(239, 68, 68, 0.14);
++  --status-border: rgba(248, 113, 113, 0.3);
+   --status-title: #fecaca;
+ }
+ 
+ .customize-dark .schedule-theme [data-status='masked'] {
+-  --status-dot: #64748b;
+-  --status-fill: #172033;
+-  --status-border: #334155;
+-  --status-title: #94a3b8;
++  --status-dot: #828796;
++  --status-fill: #20232b;
++  --status-border: rgba(255, 255, 255, 0.12);
++  --status-title: #a1a1aa;
+ }
+ 
+ .customize-dark .schedule-theme .appointment-entry[data-own]:not(.is-elapsed-full):not([data-status='completed']) {
+   --status-dot: #818cf8;
+-  --status-fill: #232852;
+-  --status-border: #6366f1;
++  --status-fill: rgba(99, 102, 241, 0.16);
++  --status-border: rgba(129, 140, 248, 0.45);
+   --status-title: #e0e7ff;
+ }
+ 
+ /* Status pills & tones in dark mode */
+ .customize-dark .tone-primary {
+-  --bs-border-color: #434c8c;
+-  background-color: #262b52 !important;
++  --bs-border-color: rgba(129, 140, 248, 0.32);
++  background-color: rgba(99, 102, 241, 0.14) !important;
+   color: #c7d2fe !important;
+ }
+ 
+ .customize-dark .tone-info {
+-  --bs-border-color: #1c4e6b;
+-  background-color: #102a3d !important;
++  --bs-border-color: rgba(56, 189, 248, 0.3);
++  background-color: rgba(14, 165, 233, 0.12) !important;
+   color: #7dd3fc !important;
+ }
+ 
+ .customize-dark .status-pill[data-tone='confirmed'],
+-.customize-dark .status-pill[data-tone='available'] { --pill-fill: #112d25; --pill-border: #1e5746; --pill-dot: #34d399; --pill-text: #6ee7b7; }
+-.customize-dark .status-pill[data-tone='pending'] { --pill-fill: #322714; --pill-border: #684f1d; --pill-dot: #fbbf24; --pill-text: #fcd34d; }
++.customize-dark .status-pill[data-tone='available'] { --pill-fill: rgba(16, 185, 129, 0.12); --pill-border: rgba(52, 211, 153, 0.28); --pill-dot: #34d399; --pill-text: #6ee7b7; }
++.customize-dark .status-pill[data-tone='pending'] { --pill-fill: rgba(245, 158, 11, 0.12); --pill-border: rgba(251, 191, 36, 0.28); --pill-dot: #fbbf24; --pill-text: #fcd34d; }
+ .customize-dark .status-pill[data-tone='completed'],
+-.customize-dark .status-pill[data-tone='neutral'] { --pill-fill: #1e293b; --pill-border: #334155; --pill-dot: #94a3b8; --pill-text: #cbd5e1; }
+-.customize-dark .status-pill[data-tone='blocked'] { --pill-fill: #273449; --pill-border: #475569; --pill-dot: #94a3b8; --pill-text: #f1f5f9; }
++.customize-dark .status-pill[data-tone='neutral'] { --pill-fill: rgba(255, 255, 255, 0.06); --pill-border: rgba(255, 255, 255, 0.12); --pill-dot: #a1a1aa; --pill-text: #d4d4d8; }
++.customize-dark .status-pill[data-tone='blocked'] { --pill-fill: rgba(255, 255, 255, 0.08); --pill-border: rgba(255, 255, 255, 0.16); --pill-dot: #a1a1aa; --pill-text: #f4f4f5; }
+ .customize-dark .status-pill[data-tone='leave'],
+-.customize-dark .status-pill[data-tone='holiday'] { --pill-fill: #351923; --pill-border: #6c2838; --pill-dot: #f87171; --pill-text: #fca5a5; }
+-.customize-dark .status-pill[data-tone='flex'] { --pill-fill: #102d38; --pill-border: #1e5c70; --pill-dot: #22d3ee; --pill-text: #67e8f9; }
+-.customize-dark .status-pill[data-tone='primary'] { --pill-fill: #262b52; --pill-border: #434c8c; --pill-dot: #818cf8; --pill-text: #c7d2fe; }
++.customize-dark .status-pill[data-tone='holiday'] { --pill-fill: rgba(239, 68, 68, 0.12); --pill-border: rgba(248, 113, 113, 0.28); --pill-dot: #f87171; --pill-text: #fca5a5; }
++.customize-dark .status-pill[data-tone='flex'] { --pill-fill: rgba(14, 165, 233, 0.12); --pill-border: rgba(56, 189, 248, 0.28); --pill-dot: #38bdf8; --pill-text: #7dd3fc; }
++.customize-dark .status-pill[data-tone='primary'] { --pill-fill: rgba(99, 102, 241, 0.14); --pill-border: rgba(129, 140, 248, 0.32); --pill-dot: #818cf8; --pill-text: #c7d2fe; }
+ 
+ /* Buttons & switches in dark mode */
+-.customize-dark .btn-plain.p-button { border-color: #334155; background: #1e293b; color: #e2e8f0; }
+-.customize-dark .btn-plain.p-button:not(:disabled):hover { border-color: #475569; background: #29364d; color: #ffffff; }
+-.customize-dark .btn-soft-primary.p-button { border-color: #434c8c; background: #262b52; color: #c7d2fe; }
+-.customize-dark .btn-soft-primary.p-button:not(:disabled):hover { background: #31386b; color: #ffffff; }
+-.customize-dark .btn-soft-danger.p-button { border-color: #5b2231; background: #351923; color: #fca5a5; }
+-.customize-dark .btn-soft-danger.p-button:not(:disabled):hover { border-color: #7f2e42; background: #47202d; }
+-.customize-dark .btn-outline-danger-soft.p-button { border-color: #6c2838; background: #161d2f; color: #fca5a5; }
+-.customize-dark .btn-outline-danger-soft.p-button:not(:disabled):hover { background: #351923; }
+-
+-.customize-dark .schedule-theme .schedule-toolbar { background: #111726; border-color: #2a374d !important; }
++.customize-dark .btn-plain.p-button { border-color: rgba(255, 255, 255, 0.14); background: #262933; color: #e4e4e7; }
++.customize-dark .btn-plain.p-button:not(:disabled):hover { border-color: rgba(255, 255, 255, 0.24); background: #313542; color: #ffffff; }
++.customize-dark .btn-soft-primary.p-button { border-color: rgba(129, 140, 248, 0.36); background: rgba(99, 102, 241, 0.18); color: #c7d2fe; }
++.customize-dark .btn-soft-primary.p-button:not(:disabled):hover { background: rgba(99, 102, 241, 0.28); color: #ffffff; }
++.customize-dark .btn-soft-danger.p-button { border-color: rgba(248, 113, 113, 0.32); background: rgba(239, 68, 68, 0.14); color: #fca5a5; }
++.customize-dark .btn-soft-danger.p-button:not(:disabled):hover { border-color: rgba(248, 113, 113, 0.48); background: rgba(239, 68, 68, 0.22); }
++.customize-dark .btn-outline-danger-soft.p-button { border-color: rgba(248, 113, 113, 0.34); background: transparent; color: #fca5a5; }
++.customize-dark .btn-outline-danger-soft.p-button:not(:disabled):hover { background: rgba(239, 68, 68, 0.16); }
++
++.customize-dark .schedule-theme .schedule-toolbar { background: #1f222a; border-color: var(--cz-border) !important; }
+ .customize-dark .schedule-theme .nav-icon-button .bi { color: #a5b4fc; }
+-.customize-dark .view-switch.p-selectbutton { border-color: #2a374d; background: #111726; }
+-.customize-dark .view-switch .p-togglebutton { color: #94a3b8; }
+-.customize-dark .view-switch .p-togglebutton-checked { color: #c7d2fe; }
+-.customize-dark .choice-pills .p-togglebutton { border-color: #334155 !important; background: #161d2f; color: #cbd5e1; }
++.customize-dark .view-switch.p-selectbutton { border-color: rgba(255, 255, 255, 0.11); background: #15171d; }
++.customize-dark .view-switch .p-togglebutton { color: #a1a1aa; }
++.customize-dark .view-switch .p-togglebutton-checked { color: #e0e7ff; }
++.customize-dark .choice-pills .p-togglebutton { border-color: rgba(255, 255, 255, 0.14) !important; background: #22252d; color: #d4d4d8; }
+ 
+ /* Scoped Bootstrap utility & card surfaces in dark mode */
+ .customize-dark .bg-white { background-color: var(--cz-bg) !important; color: var(--cz-text); }
+@@ -699,8 +730,27 @@
+ }
+ 
+ .customize-dark .queue-card.is-selected {
+-  background: #232852 !important;
++  background: rgba(99, 102, 241, 0.14) !important;
++  border-color: rgba(129, 140, 248, 0.5) !important;
++}
++
++/* Harmonize Settings holiday/delegation/lunch translucent cards on neutral graphite */
++.customize-dark .holiday-item {
++  border-color: rgba(248, 113, 113, 0.26) !important;
++  background: rgba(239, 68, 68, 0.11) !important;
++}
++.customize-dark .holiday-date-box,
++.customize-dark .holiday-del-btn.p-button {
++  border-color: rgba(248, 113, 113, 0.28) !important;
++  background: #1b1d23 !important;
++}
++.customize-dark .active-delegation-banner {
++  border-color: rgba(129, 140, 248, 0.3) !important;
++  background: rgba(99, 102, 241, 0.12) !important;
++}
++.customize-dark .lunch-option-card.is-selected {
+   border-color: #6366f1 !important;
++  background: rgba(99, 102, 241, 0.15) !important;
+ }
+ 
+ .customize-dark .schedule-sidebar-title,
+@@ -720,23 +770,23 @@
+ 
+ .customize-dark .filter-divider { border-color: var(--cz-border) !important; }
+ .customize-dark .filter-link.p-button { color: #a5b4fc; }
+-.customize-dark .mini-day-btn { color: #cbd5e1; }
+-.customize-dark .mini-day-btn:hover .mini-day-mark { background: #243247; }
++.customize-dark .mini-day-btn { color: #d4d4d8; }
++.customize-dark .mini-day-btn:hover .mini-day-mark { background: #262933; }
+ .customize-dark .mini-day-btn.is-weekend { color: #f87171; }
+-.customize-dark .mini-day-btn.is-holiday .mini-day-mark { border-color: #6c2838; background: #351923; color: #fca5a5; }
++.customize-dark .mini-day-btn.is-holiday .mini-day-mark { border-color: rgba(248, 113, 113, 0.3); background: rgba(239, 68, 68, 0.14); color: #fca5a5; }
+ .customize-dark .mini-day-btn.is-selected .mini-day-mark { border-color: #6366f1; background: #6366f1; color: #ffffff; }
+-.customize-dark .mini-nav.p-button.p-button-text { color: #94a3b8; }
++.customize-dark .mini-nav.p-button.p-button-text { color: #a1a1aa; }
+ 
+-/* Calendar grid dark mode */
++/* Calendar grid dark mode — comfortable neutral graphite lines */
+ .customize-dark .staff-lane {
+   background:
+-    repeating-linear-gradient(to bottom, #263348 0 1px, transparent 1px calc(4 * var(--sched-slot-height))),
+-    repeating-linear-gradient(to bottom, #1c2638 0 1px, transparent 1px var(--sched-slot-height)),
+-    #141b2b !important;
++    repeating-linear-gradient(to bottom, rgba(255, 255, 255, 0.08) 0 1px, transparent 1px calc(4 * var(--sched-slot-height))),
++    repeating-linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 0 1px, transparent 1px var(--sched-slot-height)),
++    #181a20 !important;
+   border-right-color: var(--cz-border) !important;
+ }
+ .customize-dark .staff-lane::after,
+-.customize-dark .off-shift-band { background: rgba(11, 16, 28, 0.72) !important; }
++.customize-dark .off-shift-band { background: rgba(10, 11, 14, 0.42) !important; }
+ .customize-dark .schedule-corner,
+ .customize-dark .staff-heading,
+ .customize-dark .time-rail,
+@@ -745,101 +795,103 @@
+   border-color: var(--cz-border) !important;
+ }
+ .customize-dark .hours-summary-corner { background: var(--cz-bg-subtle) !important; color: var(--cz-text-muted) !important; }
+-.customize-dark .hours-bar-track { background: #263348 !important; }
++.customize-dark .hours-bar-track { background: rgba(255, 255, 255, 0.1) !important; }
+ .customize-dark .time-label { border-top-color: var(--cz-border) !important; color: var(--cz-text-muted) !important; }
+ .customize-dark .open-slot-target:hover,
+-.customize-dark .open-slot-target.is-drag-over { background: rgb(99 102 241 / 0.2) !important; }
+-.customize-dark .leave-full-band { border-color: #3b4c68 !important; background: rgb(17 23 38 / 0.94) !important; }
+-.customize-dark .leave-full-band.is-customer { border-color: #6c2838 !important; background: rgb(53 25 35 / 0.92) !important; }
+-.customize-dark .leave-badge { border-color: #3b4c68 !important; background: #1e293b !important; color: #cbd5e1 !important; }
+-.customize-dark .leave-badge-customer { border-color: #7f2e42 !important; background: #2c1520 !important; }
++.customize-dark .open-slot-target.is-drag-over { background: rgba(99, 102, 241, 0.18) !important; }
++.customize-dark .leave-full-band { border-color: rgba(255, 255, 255, 0.14) !important; background: rgba(22, 24, 30, 0.92) !important; }
++.customize-dark .leave-full-band.is-customer { border-color: rgba(248, 113, 113, 0.3) !important; background: rgba(239, 68, 68, 0.12) !important; }
++.customize-dark .leave-badge { border-color: rgba(255, 255, 255, 0.16) !important; background: #2a2d37 !important; color: #e4e4e7 !important; }
++.customize-dark .leave-badge-customer { border-color: rgba(248, 113, 113, 0.36) !important; background: rgba(239, 68, 68, 0.18) !important; }
+ .customize-dark .lunch-break-band {
+-  border-block-color: #475569 !important;
+-  border-left-color: #64748b !important;
+-  background: repeating-linear-gradient(135deg, #1b2436 0 6px, rgb(148 163 184 / 0.14) 6px 7px) !important;
++  border-block-color: rgba(255, 255, 255, 0.15) !important;
++  border-left-color: rgba(255, 255, 255, 0.26) !important;
++  background: repeating-linear-gradient(135deg, #20232b 0 6px, rgba(255, 255, 255, 0.06) 6px 7px) !important;
+ }
+-.customize-dark .balance-ghost { border-color: #818cf8 !important; background: rgb(99 102 241 / 0.18) !important; }
+-.customize-dark .move-pill { border-color: #3b4c68 !important; background: #1e293b !important; color: #e2e8f0 !important; }
++.customize-dark .balance-ghost { border-color: #818cf8 !important; background: rgba(99, 102, 241, 0.16) !important; }
++.customize-dark .move-pill { border-color: rgba(255, 255, 255, 0.16) !important; background: #2a2d37 !important; color: #e4e4e7 !important; }
+ 
+ /* Tables in Management / Report / Feedback */
+ .customize-dark .directory-table th,
+ .customize-dark .panel-table th {
+   border-block-color: var(--cz-border) !important;
+-  background: #111726 !important;
+-  color: #94a3b8 !important;
++  background: #22252d !important;
++  color: #a1a1aa !important;
+ }
+ .customize-dark .directory-table td,
+ .customize-dark .panel-table td {
+-  border-bottom-color: #1f2a3e !important;
+-  color: #e2e8f0;
++  border-bottom-color: rgba(255, 255, 255, 0.07) !important;
++  color: #e4e4e7;
+ }
+ .customize-dark .directory-table tbody tr:hover,
+-.customize-dark .directory-table tbody tr.is-leave { background: #1b2436 !important; }
+-.customize-dark .directory-table tbody tr.is-selected { background: #232852 !important; box-shadow: inset 3px 0 0 #818cf8; }
+-.customize-dark .workload-track { background: #263348 !important; }
+-.customize-dark .leave-card { border-color: #6c2838 !important; background: #351923 !important; }
+-.customize-dark .leave-date { border-color: #6c2838 !important; background: #161d2f !important; }
++.customize-dark .directory-table tbody tr.is-leave { background: #252832 !important; }
++.customize-dark .directory-table tbody tr.is-selected { background: rgba(99, 102, 241, 0.16) !important; box-shadow: inset 3px 0 0 #818cf8; }
++.customize-dark .workload-track { background: rgba(255, 255, 255, 0.1) !important; }
++.customize-dark .leave-card { border-color: rgba(248, 113, 113, 0.28) !important; background: rgba(239, 68, 68, 0.12) !important; }
++.customize-dark .leave-date { border-color: rgba(248, 113, 113, 0.28) !important; background: #1b1d23 !important; }
+ .customize-dark .management-tabs { border-bottom-color: var(--cz-border) !important; }
+-.customize-dark .management-tabs .p-tab { color: #94a3b8; }
++.customize-dark .management-tabs .p-tab { color: #a1a1aa; }
+ .customize-dark .management-tabs .p-tab-active { color: #a5b4fc; }
+ .customize-dark .management-tabs .p-tablist-active-bar { background: #818cf8; }
+ 
+ /* Evaluation chips & stars */
+-.customize-dark .eval-chip.p-button { border-color: #334155; background: #161d2f; color: #cbd5e1; }
+-.customize-dark .eval-chip.p-button:not(:disabled):hover { border-color: #475569; background: #1e293b; color: #f8fafc; }
+-.customize-dark .eval-chip[data-tone='primary'][data-selected='true'].p-button { border-color: #4f46e5; background: #262b52; color: #c7d2fe; }
+-.customize-dark .eval-chip[data-tone='warn'][data-selected='true'].p-button { border-color: #b45309; background: #322714; color: #fcd34d; }
+-.customize-dark .star-off { color: #334155; }
+-
+-/* WorkspaceAppShell sidebar */
+-.customize-dark .shell-sidebar { background: #111726 !important; border-right-color: var(--cz-border) !important; }
+-.customize-dark .rail-item { color: #94a3b8; }
+-.customize-dark .rail-item:hover { background: #1e293b; color: #f1f5f9; }
+-.customize-dark .rail-item.is-active { background: #262b52; color: #a5b4fc; }
++.customize-dark .eval-chip.p-button { border-color: rgba(255, 255, 255, 0.14); background: #22252d; color: #d4d4d8; }
++.customize-dark .eval-chip.p-button:not(:disabled):hover { border-color: rgba(255, 255, 255, 0.24); background: #2c303b; color: #fafafa; }
++.customize-dark .eval-chip[data-tone='primary'][data-selected='true'].p-button { border-color: rgba(129, 140, 248, 0.5); background: rgba(99, 102, 241, 0.2); color: #c7d2fe; }
++.customize-dark .eval-chip[data-tone='warn'][data-selected='true'].p-button { border-color: rgba(251, 191, 36, 0.45); background: rgba(245, 158, 11, 0.18); color: #fcd34d; }
++.customize-dark .star-off { color: #4b5060; }
++
++/* WorkspaceAppShell sidebar & obsidian bar */
++.customize-dark .shell-topbar,
++.customize-dark .shell-footer { background: #141519 !important; }
++.customize-dark .shell-sidebar { background: #1b1d23 !important; border-right-color: var(--cz-border) !important; }
++.customize-dark .rail-item { color: #a1a1aa; }
++.customize-dark .rail-item:hover { background: #2a2d37; color: #f4f4f5; }
++.customize-dark .rail-item.is-active { background: rgba(99, 102, 241, 0.18); color: #a5b4fc; }
+ 
+ /* Dialogs in dark mode (when teleported with .customize-dark class) */
+ .customize-dark.sched-dialog.p-dialog,
+ .customize-dark .sched-dialog.p-dialog {
+-  border-color: #334155;
+-  background: #161d2f;
+-  color: #e2e8f0;
+-  box-shadow: 0 18px 42px rgb(2 6 23 / 0.65);
++  border-color: rgba(255, 255, 255, 0.14);
++  background: #1d1f26;
++  color: #e4e4e7;
++  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.65);
+ }
+ .customize-dark.sched-dialog .p-dialog-header,
+ .customize-dark.sched-dialog .p-dialog-footer,
+ .customize-dark .sched-dialog .p-dialog-header,
+ .customize-dark .sched-dialog .p-dialog-footer {
+-  border-color: #2a374d;
+-  background: #111726;
++  border-color: rgba(255, 255, 255, 0.09);
++  background: #22252d;
+ }
+ .customize-dark.sched-dialog .p-dialog-close-button.p-button,
+ .customize-dark .sched-dialog .p-dialog-close-button.p-button {
+-  border-color: #334155;
+-  background: #1e293b;
+-  color: #94a3b8;
++  border-color: rgba(255, 255, 255, 0.14);
++  background: #2a2d37;
++  color: #a1a1aa;
+ }
+ .customize-dark.sched-dialog .dialog-title,
+-.customize-dark .sched-dialog .dialog-title { color: #f1f5f9; }
++.customize-dark .sched-dialog .dialog-title { color: #f4f4f5; }
+ .customize-dark.sched-dialog .dialog-subtitle,
+-.customize-dark .sched-dialog .dialog-subtitle { color: #94a3b8; }
++.customize-dark .sched-dialog .dialog-subtitle { color: #a1a1aa; }
+ .customize-dark.sched-dialog .form-label,
+-.customize-dark .sched-dialog .form-label { color: #cbd5e1; }
++.customize-dark .sched-dialog .form-label { color: #d4d4d8; }
+ .customize-dark.sched-dialog .p-inputtext,
+ .customize-dark.sched-dialog .p-select,
+ .customize-dark.sched-dialog .p-textarea,
+ .customize-dark .sched-dialog .p-inputtext,
+ .customize-dark .sched-dialog .p-select,
+ .customize-dark .sched-dialog .p-textarea {
+-  border-color: #334155;
+-  background: #0f172a;
+-  color: #f1f5f9;
++  border-color: rgba(255, 255, 255, 0.14);
++  background: #15171d;
++  color: #f4f4f5;
+ }
+ 
+-/* PrimeVue controls & overlays inside .customize-dark (Aura darkModeSelector targets :root, so we map component tokens directly) */
++/* PrimeVue controls & overlays inside .customize-dark */
+ .customize-dark .p-datatable-header-cell,
+ .customize-dark .p-datatable-footer-cell {
+-  background: #111726 !important;
+-  color: #94a3b8 !important;
++  background: #22252d !important;
++  color: #a1a1aa !important;
+   border-color: var(--cz-border) !important;
+ }
+ .customize-dark .p-datatable-tbody > tr {
+@@ -847,68 +899,68 @@
+   color: var(--cz-text) !important;
+ }
+ .customize-dark .p-datatable-tbody > tr:hover {
+-  background: var(--cz-bg-hover) !important;
++  background: #252832 !important;
+ }
+ .customize-dark .p-datatable-tbody > tr > td {
+-  border-color: #1f2a3e !important;
++  border-color: rgba(255, 255, 255, 0.07) !important;
+   color: var(--cz-text) !important;
+ }
+ .customize-dark .p-datatable-thead > tr > th.p-datatable-frozen-column,
+ .customize-dark .p-datatable-tfoot > tr > td.p-datatable-frozen-column {
+-  background: #111726 !important;
++  background: #22252d !important;
+ }
+ .customize-dark .p-datatable-tbody > tr > td.p-datatable-frozen-column {
+   background: var(--cz-bg) !important;
+ }
+ .customize-dark .p-datatable-tbody > tr.p-row-odd > td.p-datatable-frozen-column {
+-  background: #131b2c !important;
++  background: #1f222a !important;
+ }
+ 
+ .customize-dark .p-inputtext,
+ .customize-dark .p-select,
+ .customize-dark .p-multiselect,
+ .customize-dark .p-textarea {
+-  background: #0f172a !important;
+-  border-color: #334155 !important;
+-  color: #f1f5f9 !important;
++  background: #15171d !important;
++  border-color: rgba(255, 255, 255, 0.14) !important;
++  color: #f4f4f5 !important;
+ }
+ .customize-dark .p-inputtext::placeholder,
+ .customize-dark .p-textarea::placeholder {
+-  color: #64748b !important;
++  color: #7e8290 !important;
+ }
+ .customize-dark .p-select-label,
+ .customize-dark .p-multiselect-label {
+-  color: #f1f5f9 !important;
++  color: #f4f4f5 !important;
+ }
+ .customize-dark .p-select-dropdown,
+ .customize-dark .p-multiselect-dropdown {
+-  color: #94a3b8 !important;
++  color: #a1a1aa !important;
+ }
+ .customize-dark.p-select-overlay,
+ .customize-dark.p-multiselect-overlay,
+ .customize-dark .p-select-overlay,
+ .customize-dark .p-multiselect-overlay {
+-  background: #161d2f !important;
+-  border-color: #334155 !important;
+-  color: #f1f5f9 !important;
++  background: #22252d !important;
++  border-color: rgba(255, 255, 255, 0.14) !important;
++  color: #f4f4f5 !important;
+ }
+ .customize-dark.p-select-overlay .p-select-option,
+ .customize-dark.p-multiselect-overlay .p-multiselect-option,
+ .customize-dark .p-select-overlay .p-select-option,
+ .customize-dark .p-multiselect-overlay .p-multiselect-option {
+-  color: #e2e8f0 !important;
++  color: #e4e4e7 !important;
+ }
+ .customize-dark.p-select-overlay .p-select-option:hover,
+ .customize-dark.p-select-overlay .p-select-option.p-select-option-selected,
+ .customize-dark.p-multiselect-overlay .p-multiselect-option:hover,
+ .customize-dark.p-multiselect-overlay .p-multiselect-option.p-multiselect-option-selected {
+-  background: #262b52 !important;
++  background: rgba(99, 102, 241, 0.22) !important;
+   color: #ffffff !important;
+ }
+ .customize-dark.p-multiselect-overlay .p-multiselect-header {
+-  background: #111726 !important;
+-  border-bottom-color: #2a374d !important;
+-  color: #e2e8f0 !important;
++  background: #1b1d23 !important;
++  border-bottom-color: rgba(255, 255, 255, 0.09) !important;
++  color: #e4e4e7 !important;
+ }
+ 
+ .customize-dark .p-tablist,
+@@ -916,17 +968,17 @@
+ .customize-dark .p-tab {
+   background: transparent !important;
+ }
+-.customize-dark .p-tab { color: #94a3b8 !important; }
++.customize-dark .p-tab { color: #a1a1aa !important; }
+ .customize-dark .p-tab-active { color: #a5b4fc !important; }
+ 
+ .customize-dark .p-selectbutton:not(.choice-pills) {
+-  background: #0f172a !important;
+-  border-color: #2a374d !important;
++  background: #15171d !important;
++  border-color: rgba(255, 255, 255, 0.11) !important;
+ }
+ .customize-dark .p-selectbutton:not(.choice-pills) .p-togglebutton {
+   background: transparent !important;
+   border-color: transparent !important;
+-  color: #94a3b8 !important;
++  color: #a1a1aa !important;
+ }
+ .customize-dark .p-selectbutton:not(.choice-pills) .p-togglebutton-content {
+   background: transparent !important;
+@@ -936,34 +988,34 @@
+   color: #ffffff !important;
+ }
+ .customize-dark .p-selectbutton:not(.choice-pills) .p-togglebutton-checked .p-togglebutton-content {
+-  background: #262b52 !important;
+-  color: #e0e7ff !important;
+-  box-shadow: 0 1px 2px rgb(0 0 0 / 0.35) !important;
++  background: #2f3340 !important;
++  color: #f4f4f5 !important;
++  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35) !important;
+ }
+ 
+ .customize-dark .p-progressbar {
+-  background: #1e293b !important;
++  background: rgba(255, 255, 255, 0.1) !important;
+ }
+ .customize-dark .p-checkbox-box {
+-  background: #0f172a;
+-  border-color: #475569;
++  background: #15171d;
++  border-color: rgba(255, 255, 255, 0.22);
+ }
+ 
+ /* PrimeVue DatePicker & Message in dark mode */
+ .customize-dark .p-datepicker-input-icon-container {
+-  color: #a5b4fc !important;
++  color: #a1a1aa !important;
+ }
+ .customize-dark.p-datepicker-panel,
+ .customize-dark .p-datepicker-panel {
+-  background: #161d2f !important;
+-  border-color: #334155 !important;
+-  color: #f1f5f9 !important;
++  background: #22252d !important;
++  border-color: rgba(255, 255, 255, 0.14) !important;
++  color: #f4f4f5 !important;
+ }
+ .customize-dark.p-datepicker-panel .p-datepicker-header,
+ .customize-dark .p-datepicker-panel .p-datepicker-header {
+-  background: #111726 !important;
+-  border-bottom-color: #2a374d !important;
+-  color: #f1f5f9 !important;
++  background: #1b1d23 !important;
++  border-bottom-color: rgba(255, 255, 255, 0.09) !important;
++  color: #f4f4f5 !important;
+ }
+ .customize-dark.p-datepicker-panel .p-datepicker-title button,
+ .customize-dark.p-datepicker-panel .p-datepicker-prev-button,
+@@ -971,69 +1023,74 @@
+ .customize-dark .p-datepicker-panel .p-datepicker-title button,
+ .customize-dark .p-datepicker-panel .p-datepicker-prev-button,
+ .customize-dark .p-datepicker-panel .p-datepicker-next-button {
+-  color: #e2e8f0 !important;
++  color: #e4e4e7 !important;
+ }
+ .customize-dark.p-datepicker-panel .p-datepicker-weekday,
+ .customize-dark .p-datepicker-panel .p-datepicker-weekday {
+-  color: #94a3b8 !important;
++  color: #a1a1aa !important;
+ }
+ .customize-dark.p-datepicker-panel .p-datepicker-day,
+ .customize-dark .p-datepicker-panel .p-datepicker-day {
+-  color: #e2e8f0 !important;
++  color: #e4e4e7 !important;
+ }
+ .customize-dark.p-datepicker-panel .p-datepicker-day:hover,
+ .customize-dark .p-datepicker-panel .p-datepicker-day:hover {
+-  background: #243247 !important;
++  background: #313542 !important;
+   color: #ffffff !important;
+ }
+ .customize-dark.p-datepicker-panel .p-datepicker-day-selected,
+ .customize-dark .p-datepicker-panel .p-datepicker-day-selected {
+-  background: #4f46e5 !important;
++  background: #6366f1 !important;
+   color: #ffffff !important;
+ }
+ .customize-dark .p-message-success {
+-  background: #112d25 !important;
+-  border-color: #1e5746 !important;
++  background: rgba(16, 185, 129, 0.14) !important;
++  border-color: rgba(52, 211, 153, 0.3) !important;
+   color: #a7f3d0 !important;
+ }
+ .customize-dark .p-message-warn {
+-  background: #322714 !important;
+-  border-color: #684f1d !important;
++  background: rgba(245, 158, 11, 0.14) !important;
++  border-color: rgba(251, 191, 36, 0.3) !important;
+   color: #fde68a !important;
+ }
+ .customize-dark .p-message-info {
+-  background: #102a3d !important;
+-  border-color: #1c4e6b !important;
++  background: rgba(14, 165, 233, 0.14) !important;
++  border-color: rgba(56, 189, 248, 0.3) !important;
+   color: #bae6fd !important;
+ }
++.customize-dark .p-message-error {
++  background: rgba(239, 68, 68, 0.14) !important;
++  border-color: rgba(248, 113, 113, 0.3) !important;
++  color: #fecaca !important;
++}
+ 
+ /* PrimeVue Skeleton in light & dark mode */
+ .p-skeleton {
+   background: #e2e8f0;
+ }
+ .customize-dark .p-skeleton {
+-  background: #1e293b !important;
++  background: #2a2d37 !important;
+ }
+ .customize-dark .p-skeleton::after {
+-  background: linear-gradient(90deg, transparent, rgba(148, 163, 184, 0.16), transparent) !important;
++  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.08), transparent) !important;
+ }
+ 
+ /* KPI icon badges & pills in dark mode */
+-.customize-dark .kpi-pill[data-kpi-tone='green'] { --pill-fill: #112d25; --pill-text: #6ee7b7; }
+-.customize-dark .kpi-pill[data-kpi-tone='neutral'] { --pill-fill: #1e293b; --pill-text: #cbd5e1; }
+-.customize-dark .kpi-pill[data-kpi-tone='indigo'] { --pill-fill: #262b52; --pill-text: #c7d2fe; }
+-.customize-dark .kpi-pill[data-kpi-tone='amber'] { --pill-fill: #322714; --pill-text: #fcd34d; }
++.customize-dark .kpi-pill[data-kpi-tone='green'] { --pill-fill: rgba(16, 185, 129, 0.12); --pill-text: #6ee7b7; }
++.customize-dark .kpi-pill[data-kpi-tone='neutral'] { --pill-fill: rgba(255, 255, 255, 0.06); --pill-text: #d4d4d8; }
++.customize-dark .kpi-pill[data-kpi-tone='indigo'] { --pill-fill: rgba(99, 102, 241, 0.14); --pill-text: #c7d2fe; }
++.customize-dark .kpi-pill[data-kpi-tone='amber'] { --pill-fill: rgba(245, 158, 11, 0.12); --pill-text: #fcd34d; }
+ .customize-dark .kpi-icon[data-kpi-tone='primary'],
+ .customize-dark .kpi-icon[data-kpi-tone='indigo'],
+-.customize-dark .kpi-icon[data-tone='primary'] { background: #262b52 !important; color: #a5b4fc !important; }
++.customize-dark .kpi-icon[data-tone='primary'] { background: rgba(99, 102, 241, 0.14) !important; color: #a5b4fc !important; }
+ .customize-dark .kpi-icon[data-kpi-tone='success'],
+ .customize-dark .kpi-icon[data-kpi-tone='green'],
+-.customize-dark .kpi-icon[data-tone='success'] { background: #112d25 !important; color: #34d399 !important; }
++.customize-dark .kpi-icon[data-tone='success'] { background: rgba(16, 185, 129, 0.12) !important; color: #34d399 !important; }
+ .customize-dark .kpi-icon[data-kpi-tone='neutral'],
+-.customize-dark .kpi-icon[data-tone='neutral'] { background: #1e293b !important; color: #cbd5e1 !important; }
++.customize-dark .kpi-icon[data-tone='neutral'] { background: rgba(255, 255, 255, 0.06) !important; color: #d4d4d8 !important; }
+ .customize-dark .kpi-icon[data-kpi-tone='warn'],
+ .customize-dark .kpi-icon[data-kpi-tone='amber'],
+-.customize-dark .kpi-icon[data-tone='warn'] { background: #322714 !important; color: #fbbf24 !important; }
++.customize-dark .kpi-icon[data-tone='warn'] { background: rgba(245, 158, 11, 0.12) !important; color: #fbbf24 !important; }
+ 
+ /* Inline hardcoded slate text fallback inside dark previews */
+ .customize-dark [style*='color: #0f172a'] { color: var(--cz-text) !important; }
+```
+
+</details>
+
+<details>
+<summary><code>appointment-calendar/CalendarDayView.vue</code> [MOD] (+3 / -3)</summary>
+
+```diff
+diff --git a/src/examples/customize/appointment-calendar/CalendarDayView.vue b/src/examples/customize/appointment-calendar/CalendarDayView.vue
+index a7036c9..a11003d 100644
+--- a/src/examples/customize/appointment-calendar/CalendarDayView.vue
++++ b/src/examples/customize/appointment-calendar/CalendarDayView.vue
+@@ -852,7 +852,7 @@ const footerHint = computed(() => {
+ }
+ 
+ :global(.customize-dark .balance-arrow-halo) {
+-  stroke: rgb(15 22 36 / 0.85);
++  stroke: rgba(24, 26, 32, 0.88);
+ }
+ 
+ :global(.customize-dark .balance-arrow-line) {
+@@ -864,7 +864,7 @@ const footerHint = computed(() => {
+ }
+ 
+ :global(.customize-dark .balance-arrow-origin) {
+-  fill: #161d2f;
++  fill: #1b1d23;
+   stroke: #818cf8;
+ }
+ 
+@@ -878,7 +878,7 @@ const footerHint = computed(() => {
+ 
+ :global(.customize-dark .balance-arrow-badge-bg) {
+   fill: #6366f1;
+-  stroke: #161d2f;
++  stroke: #1b1d23;
+ }
+ 
+ .move-pill {
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-management/ManagementKpiCards.vue</code> [MOD] (+4 / -4)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-management/ManagementKpiCards.vue b/src/examples/customize/interpreter-management/ManagementKpiCards.vue
+index b85ecfe..b8359e2 100644
+--- a/src/examples/customize/interpreter-management/ManagementKpiCards.vue
++++ b/src/examples/customize/interpreter-management/ManagementKpiCards.vue
+@@ -153,10 +153,10 @@ const cards = computed(() => {
+ .kpi-icon[data-tone='neutral'] { background: #f1f5f9; color: #475569; }
+ .kpi-icon[data-tone='warn'] { background: #fffbeb; color: #d97706; }
+ 
+-:global(.customize-dark .kpi-icon[data-tone='primary']) { background: #262b52; color: #a5b4fc; }
+-:global(.customize-dark .kpi-icon[data-tone='success']) { background: #112d25; color: #34d399; }
+-:global(.customize-dark .kpi-icon[data-tone='neutral']) { background: #1e293b; color: #cbd5e1; }
+-:global(.customize-dark .kpi-icon[data-tone='warn']) { background: #322714; color: #fbbf24; }
++:global(.customize-dark .kpi-icon[data-tone='primary']) { background: rgba(99, 102, 241, 0.14); color: #a5b4fc; }
++:global(.customize-dark .kpi-icon[data-tone='success']) { background: rgba(16, 185, 129, 0.12); color: #34d399; }
++:global(.customize-dark .kpi-icon[data-tone='neutral']) { background: rgba(255, 255, 255, 0.06); color: #d4d4d8; }
++:global(.customize-dark .kpi-icon[data-tone='warn']) { background: rgba(245, 158, 11, 0.12); color: #fbbf24; }
+ 
+ .kpi-pill.p-tag { border-radius: 0.375rem; }
+ </style>
+```
+
+</details>
+
+<details>
+<summary><code>schedule-kpi-cards/ScheduleKpiCards.vue</code> [MOD] (+9 / -9)</summary>
+
+```diff
+diff --git a/src/examples/customize/schedule-kpi-cards/ScheduleKpiCards.vue b/src/examples/customize/schedule-kpi-cards/ScheduleKpiCards.vue
+index 2c70b17..6e958d8 100644
+--- a/src/examples/customize/schedule-kpi-cards/ScheduleKpiCards.vue
++++ b/src/examples/customize/schedule-kpi-cards/ScheduleKpiCards.vue
+@@ -191,13 +191,13 @@ const progressPt = computed(() => (
+ .kpi-icon[data-kpi-tone='amber'] { background: #fffbeb; color: #d97706; }
+ 
+ /* โทนสี pill และกล่องไอคอน (โหมดมืด .customize-dark) */
+-:global(.customize-dark .kpi-pill[data-kpi-tone='green']) { --pill-fill: #112d25; --pill-text: #6ee7b7; }
+-:global(.customize-dark .kpi-pill[data-kpi-tone='neutral']) { --pill-fill: #1e293b; --pill-text: #cbd5e1; }
+-:global(.customize-dark .kpi-pill[data-kpi-tone='indigo']) { --pill-fill: #262b52; --pill-text: #c7d2fe; }
+-:global(.customize-dark .kpi-pill[data-kpi-tone='amber']) { --pill-fill: #322714; --pill-text: #fcd34d; }
+-:global(.customize-dark .kpi-icon[data-kpi-tone='indigo']) { background: #262b52; color: #a5b4fc; }
+-:global(.customize-dark .kpi-icon[data-kpi-tone='green']) { background: #112d25; color: #34d399; }
+-:global(.customize-dark .kpi-icon[data-kpi-tone='neutral']) { background: #1e293b; color: #94a3b8; }
+-:global(.customize-dark .kpi-icon[data-kpi-tone='amber']) { background: #322714; color: #fbbf24; }
+-:global(.customize-dark .kpi-progress) { background: #263348; }
++:global(.customize-dark .kpi-pill[data-kpi-tone='green']) { --pill-fill: rgba(16, 185, 129, 0.12); --pill-text: #6ee7b7; }
++:global(.customize-dark .kpi-pill[data-kpi-tone='neutral']) { --pill-fill: rgba(255, 255, 255, 0.06); --pill-text: #d4d4d8; }
++:global(.customize-dark .kpi-pill[data-kpi-tone='indigo']) { --pill-fill: rgba(99, 102, 241, 0.14); --pill-text: #c7d2fe; }
++:global(.customize-dark .kpi-pill[data-kpi-tone='amber']) { --pill-fill: rgba(245, 158, 11, 0.12); --pill-text: #fcd34d; }
++:global(.customize-dark .kpi-icon[data-kpi-tone='indigo']) { background: rgba(99, 102, 241, 0.14); color: #a5b4fc; }
++:global(.customize-dark .kpi-icon[data-kpi-tone='green']) { background: rgba(16, 185, 129, 0.12); color: #34d399; }
++:global(.customize-dark .kpi-icon[data-kpi-tone='neutral']) { background: rgba(255, 255, 255, 0.06); color: #a1a1aa; }
++:global(.customize-dark .kpi-icon[data-kpi-tone='amber']) { background: rgba(245, 158, 11, 0.12); color: #fbbf24; }
++:global(.customize-dark .kpi-progress) { background: rgba(255, 255, 255, 0.08); }
+ </style>
 ```
 
 </details>
