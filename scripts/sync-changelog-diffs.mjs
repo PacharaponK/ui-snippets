@@ -3,8 +3,13 @@ import { fileURLToPath } from 'node:url'
 import { collectChangelogDiffs } from '../server/changelogDiffs.js'
 import { handoffChangelogSpecs } from '../src/data/handoffChangelogSpecs.js'
 
-const targetPath = fileURLToPath(new URL('../docs/handoff/CHANGELOG.md', import.meta.url))
-const diffMap = collectChangelogDiffs(handoffChangelogSpecs)
+const changelogPath = fileURLToPath(new URL('../docs/handoff/CHANGELOG.md', import.meta.url))
+const snapshotPath = fileURLToPath(new URL('../src/data/handoffChangelogDiffs.json', import.meta.url))
+
+// ดึง diff สดจาก git เท่านั้นตอนรันสคริปต์ซิงก์ เพื่ออัปเดตทั้ง snapshot JSON (สำหรับ Vercel) และ CHANGELOG.md
+const diffMap = collectChangelogDiffs(handoffChangelogSpecs, { fallbackDiffs: {} })
+
+writeFileSync(snapshotPath, `${JSON.stringify(diffMap, null, 2)}\n`, 'utf8')
 
 const lines = [
   '# Changelog: ไฟล์ที่ต้องก็อปใหม่ (พร้อม Git Diff รายไฟล์)',
@@ -76,5 +81,6 @@ for (const entry of handoffChangelogSpecs) {
   }
 }
 
-writeFileSync(targetPath, `${lines.join('\n').trimEnd()}\n`, 'utf8')
-console.log(`Synced ${handoffChangelogSpecs.length} changelog entries with per-file git diffs → docs/handoff/CHANGELOG.md`)
+writeFileSync(changelogPath, `${lines.join('\n').trimEnd()}\n`, 'utf8')
+const totalFiles = Object.values(diffMap).reduce((sum, map) => sum + Object.keys(map).length, 0)
+console.log(`Synced ${handoffChangelogSpecs.length} changelog entries (${totalFiles} file diffs) → src/data/handoffChangelogDiffs.json & docs/handoff/CHANGELOG.md`)

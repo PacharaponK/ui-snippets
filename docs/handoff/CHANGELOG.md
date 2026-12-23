@@ -1407,9 +1407,9 @@ index 25e47d5..00caf15 100644
 
 ## 2026-12-22: แจ้งเตือนด้วย useToast(), เพิ่มไอคอนหัวข้อ, ตาราง Sort ได้ทุกตาราง, ป้องกัน CSS ชน และปรับ Dark Theme
 
-Commit: `e7e650c..256208b` · รวม `+555 / -271` (9 ไฟล์)
+Commit: `e7e650c..256208b` · รวม `+1192 / -616` (35 ไฟล์)
 
-**ไฟล์ที่เปลี่ยน (9 ไฟล์)**
+**ไฟล์ที่เปลี่ยน (35 ไฟล์)**
 
 - `shared/tokens.css` (`+436 / -226`)
 - `shared/locales/th.json` (`+4 / -0`)
@@ -1420,6 +1420,32 @@ Commit: `e7e650c..256208b` · รวม `+555 / -271` (9 ไฟล์)
 - `interpreter-settings/SpecialHolidaysCard.vue` (`+19 / -7`)
 - `interpreter-settings/ActingManagerCard.vue` (`+22 / -8`)
 - `interpreter-settings/ProfileSettingsCard.vue` (`+21 / -8`)
+- `appointment-calendar/AppointmentCalendar.vue` (`+16 / -30`)
+- `appointment-calendar/CalendarDayView.vue` (`+3 / -3`)
+- `appointment-calendar/CalendarOverviewView.vue` (`+8 / -1`)
+- `interpreter-schedule/InterpreterSchedule.vue` (`+2 / -1`)
+- `mini-calendar/MiniCalendar.vue` (`+5 / -0`)
+- `schedule-filter-panel/ScheduleFilterPanel.vue` (`+16 / -3`)
+- `schedule-kpi-cards/ScheduleKpiCards.vue` (`+13 / -9`)
+- `interpreter-management/InterpreterManagement.vue` (`+18 / -7`)
+- `interpreter-management/ManagementKpiCards.vue` (`+4 / -4`)
+- `interpreter-management/ManagementTabs.vue` (`+18 / -3`)
+- `interpreter-management/DirectoryTabPanel.vue` (`+142 / -85`)
+- `interpreter-management/OtFlexTabPanel.vue` (`+102 / -54`)
+- `interpreter-management/LeaveTabPanel.vue` (`+96 / -55`)
+- `interpreter-evaluation/InterpreterEvaluation.vue` (`+14 / -17`)
+- `interpreter-evaluation/MeetingQueuePanel.vue` (`+8 / -3`)
+- `interpreter-evaluation/EvaluationFormCard.vue` (`+33 / -13`)
+- `interpreter-report/InterpreterReport.vue` (`+26 / -9`)
+- `interpreter-report/ReportHoursTable.vue` (`+11 / -3`)
+- `interpreter-report/ReportInsightPanel.vue` (`+9 / -2`)
+- `interpreter-report/InterpreterActionsDrawer.vue` (`+1 / -1`)
+- `interpreter-report/reportMetrics.js` (`+16 / -3`)
+- `interpreter-feedback/InterpreterFeedback.vue` (`+11 / -13`)
+- `interpreter-feedback/FeedbackTable.vue` (`+29 / -14`)
+- `interpreter-feedback/FeedbackCriteriaPanel.vue` (`+19 / -6`)
+- `interpreter-feedback/FeedbackCommentsPanel.vue` (`+12 / -6`)
+- `workspace-app-shell/WorkspaceAppShell.vue` (`+5 / -0`)
 
 **มีอะไรใหม่**
 
@@ -1431,7 +1457,7 @@ Commit: `e7e650c..256208b` · รวม `+555 / -271` (9 ไฟล์)
 **ต้องแก้ฝั่งเว็บ:** ลงทะเบียน ToastService ใน src/plugin/primevue.js และวาง <Toast position="top-right" /> ใน src/App.vue (ถ้ายังไม่มี)
 
 <details>
-<summary>ดู Git Diff รายไฟล์ (+555 / -271 · 9 ไฟล์)</summary>
+<summary>ดู Git Diff รายไฟล์ (+1192 / -616 · 35 ไฟล์)</summary>
 
 <details>
 <summary><code>shared/tokens.css</code> [MOD] (+436 / -226)</summary>
@@ -2826,6 +2852,2033 @@ index 800206b..282e6a7 100644
    border-color: var(--cz-border, #e2e8f0) !important;
    background: var(--cz-bg, #ffffff);
  }
+```
+
+</details>
+
+<details>
+<summary><code>appointment-calendar/AppointmentCalendar.vue</code> [MOD] (+16 / -30)</summary>
+
+```diff
+diff --git a/src/examples/customize/appointment-calendar/AppointmentCalendar.vue b/src/examples/customize/appointment-calendar/AppointmentCalendar.vue
+index 0f183fa..08ca84b 100644
+--- a/src/examples/customize/appointment-calendar/AppointmentCalendar.vue
++++ b/src/examples/customize/appointment-calendar/AppointmentCalendar.vue
+@@ -3,6 +3,7 @@ import { computed, ref, watch } from 'vue'
+ import Button from 'primevue/button'
+ import SelectButton from 'primevue/selectbutton'
+ import Skeleton from 'primevue/skeleton'
++import { useToast } from 'primevue/usetoast'
+ import { createTranslator } from '../shared/customizeLocale'
+ import '../shared/tokens.css'
+ import AppointmentDetailsDialog from './AppointmentDetailsDialog.vue'
+@@ -16,6 +17,7 @@ import { useCalendarSchedule } from './useCalendarSchedule'
+ 
+ // === คำแปล 3 ภาษา (TH / EN / JA) ===
+ const t = createTranslator('AppointmentCalendar')
++const toast = useToast()
+ 
+ // === สถานะและข้อมูลจาก Composable ===
+ const roleOptions = computed(() => [
+@@ -67,7 +69,6 @@ const {
+   rejectEntry,
+   deleteEntry,
+   dismissToast,
+-  undoLastMove,
+   undoDragStep,
+   discardDragDraft,
+   applyDragDraft,
+@@ -76,6 +77,17 @@ const {
+   applyAutoBalance,
+ } = actions
+ 
++watch(toastMessage, (next) => {
++  if (!next) return
++  toast.add({
++    severity: 'success',
++    summary: next.title,
++    detail: next.subtitle,
++    life: 3500,
++  })
++  dismissToast()
++})
++
+ watch(() => props.initialRole, next => {
+   if (next && next !== roleMode.value) roleMode.value = next
+ })
+@@ -454,34 +466,6 @@ function deleteFromDetails(id) {
+       :on-save="saveEntry"
+       :role-mode="roleMode"
+     />
+-
+-    <!-- Dark Slate Toast Notification -->
+-    <div
+-      v-if="toastMessage"
+-      role="status"
+-      aria-live="polite"
+-      class="position-fixed bottom-0 end-0 m-3 d-flex align-items-center gap-3 rounded-3 bg-dark text-white px-3 py-2 shadow-lg border border-secondary-subtle"
+-      style="z-index: 1080; max-width: 26rem"
+-    >
+-      <span class="d-inline-flex align-items-center justify-content-center rounded-circle bg-success text-white flex-shrink-0" style="width: 1.5rem; height: 1.5rem">
+-        <i class="bi bi-check2" aria-hidden="true"></i>
+-      </span>
+-      <div class="min-w-0 flex-fill">
+-        <div class="fw-semibold" style="font-size: 0.82rem">{{ toastMessage.title }}</div>
+-        <div class="text-white-50 text-truncate" style="font-size: 0.72rem">{{ toastMessage.subtitle }}</div>
+-      </div>
+-      <Button
+-        v-if="toastMessage.canUndo"
+-        size="small"
+-        severity="secondary"
+-        class="fw-semibold px-2 py-1 text-nowrap"
+-        :label="t('undo')"
+-        @click="undoLastMove"
+-      />
+-      <Button text rounded size="small" class="text-white-50 p-1" :aria-label="t('closeToast')" @click="dismissToast">
+-        <template #icon><i class="bi bi-x-lg" aria-hidden="true"></i></template>
+-      </Button>
+-    </div>
+     </template>
+   </section>
+ </template>
+@@ -493,7 +477,9 @@ function deleteFromDetails(id) {
+   gap: 0.65rem;
+   align-items: start;
+ }
+-.appointment-calendar {
++section.appointment-calendar {
++  display: block;
++  min-width: 0;
+   container-type: inline-size;
+   container-name: calendar;
+ }
+```
+
+</details>
+
+<details>
+<summary><code>appointment-calendar/CalendarDayView.vue</code> [MOD] (+3 / -3)</summary>
+
+```diff
+diff --git a/src/examples/customize/appointment-calendar/CalendarDayView.vue b/src/examples/customize/appointment-calendar/CalendarDayView.vue
+index a7036c9..a11003d 100644
+--- a/src/examples/customize/appointment-calendar/CalendarDayView.vue
++++ b/src/examples/customize/appointment-calendar/CalendarDayView.vue
+@@ -852,7 +852,7 @@ const footerHint = computed(() => {
+ }
+ 
+ :global(.customize-dark .balance-arrow-halo) {
+-  stroke: rgb(15 22 36 / 0.85);
++  stroke: rgba(24, 26, 32, 0.88);
+ }
+ 
+ :global(.customize-dark .balance-arrow-line) {
+@@ -864,7 +864,7 @@ const footerHint = computed(() => {
+ }
+ 
+ :global(.customize-dark .balance-arrow-origin) {
+-  fill: #161d2f;
++  fill: #1b1d23;
+   stroke: #818cf8;
+ }
+ 
+@@ -878,7 +878,7 @@ const footerHint = computed(() => {
+ 
+ :global(.customize-dark .balance-arrow-badge-bg) {
+   fill: #6366f1;
+-  stroke: #161d2f;
++  stroke: #1b1d23;
+ }
+ 
+ .move-pill {
+```
+
+</details>
+
+<details>
+<summary><code>appointment-calendar/CalendarOverviewView.vue</code> [MOD] (+8 / -1)</summary>
+
+```diff
+diff --git a/src/examples/customize/appointment-calendar/CalendarOverviewView.vue b/src/examples/customize/appointment-calendar/CalendarOverviewView.vue
+index cbd4356..e2106e6 100644
+--- a/src/examples/customize/appointment-calendar/CalendarOverviewView.vue
++++ b/src/examples/customize/appointment-calendar/CalendarOverviewView.vue
+@@ -309,8 +309,15 @@ function daySummaryText(day) {
+   gap: 1rem;
+ }
+ 
++section.overview-week {
++  display: block;
++  min-width: 0;
++}
++
+ /* === การ์ดตารางรายวันแต่ละวัน === */
+-.overview-day-card {
++article.overview-day-card {
++  display: flex;
++  flex-direction: column;
+   border: 1px solid var(--cz-border);
+   border-radius: 0.625rem;
+   background: var(--cz-bg);
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-schedule/InterpreterSchedule.vue</code> [MOD] (+2 / -1)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-schedule/InterpreterSchedule.vue b/src/examples/customize/interpreter-schedule/InterpreterSchedule.vue
+index 17e86b8..332235a 100644
+--- a/src/examples/customize/interpreter-schedule/InterpreterSchedule.vue
++++ b/src/examples/customize/interpreter-schedule/InterpreterSchedule.vue
+@@ -239,7 +239,8 @@ function toggleSidebar() {
+ </template>
+ 
+ <style scoped>
+-.interpreter-schedule-page {
++section.interpreter-schedule-page {
++  display: grid;
+   grid-template-columns: minmax(0, 1fr);
+   min-width: 0;
+   container-type: inline-size;
+```
+
+</details>
+
+<details>
+<summary><code>mini-calendar/MiniCalendar.vue</code> [MOD] (+5 / -0)</summary>
+
+```diff
+diff --git a/src/examples/customize/mini-calendar/MiniCalendar.vue b/src/examples/customize/mini-calendar/MiniCalendar.vue
+index 4d49512..25e47d5 100644
+--- a/src/examples/customize/mini-calendar/MiniCalendar.vue
++++ b/src/examples/customize/mini-calendar/MiniCalendar.vue
+@@ -252,6 +252,11 @@ function selectMonthIndex(monthIndex) {
+ </template>
+ 
+ <style scoped>
++section.mini-calendar-wrap {
++  display: block;
++  min-width: 0;
++}
++
+ /* === การ์ดปฏิทิน: ขอบ #e2e8f0 มุม 12px === */
+ .mini-card.p-card {
+   border: 1px solid var(--cz-border, #e2e8f0);
+```
+
+</details>
+
+<details>
+<summary><code>schedule-filter-panel/ScheduleFilterPanel.vue</code> [MOD] (+16 / -3)</summary>
+
+```diff
+diff --git a/src/examples/customize/schedule-filter-panel/ScheduleFilterPanel.vue b/src/examples/customize/schedule-filter-panel/ScheduleFilterPanel.vue
+index 1545923..1d5fced 100644
+--- a/src/examples/customize/schedule-filter-panel/ScheduleFilterPanel.vue
++++ b/src/examples/customize/schedule-filter-panel/ScheduleFilterPanel.vue
+@@ -143,7 +143,10 @@ function resetFilters() {
+ 
+       <div class="filter-card d-grid gap-2 p-3">
+         <div>
+-          <label class="filter-heading d-block mb-2" :for="`${uid}-search`">{{ t('searchLabel') }}</label>
++          <label class="filter-heading d-flex align-items-center gap-1 mb-2" :for="`${uid}-search`">
++            <i class="bi bi-search" aria-hidden="true"></i>
++            <span>{{ t('searchLabel') }}</span>
++          </label>
+           <IconField class="sidebar-search">
+             <InputIcon class="bi bi-search" />
+             <InputText
+@@ -161,7 +164,10 @@ function resetFilters() {
+ 
+         <div>
+           <div class="d-flex align-items-center justify-content-between mb-2">
+-            <span class="filter-heading">{{ t('statusHeading') }}</span>
++            <span class="filter-heading d-inline-flex align-items-center gap-1">
++              <i class="bi bi-funnel" aria-hidden="true"></i>
++              <span>{{ t('statusHeading') }}</span>
++            </span>
+             <Button text size="small" :label="t('reset')" class="filter-link" @click="resetFilters" />
+           </div>
+           <div class="d-grid gap-2">
+@@ -184,7 +190,10 @@ function resetFilters() {
+ 
+         <div>
+           <div class="d-flex align-items-center justify-content-between mb-2">
+-            <span class="filter-heading">{{ t('staffHeading') }}</span>
++            <span class="filter-heading d-inline-flex align-items-center gap-1">
++              <i class="bi bi-people" aria-hidden="true"></i>
++              <span>{{ t('staffHeading') }}</span>
++            </span>
+             <Button
+               text
+               size="small"
+@@ -217,6 +226,10 @@ function resetFilters() {
+ </template>
+ 
+ <style scoped>
++section.filter-panel-wrap {
++  display: block;
++  min-width: 0;
++}
+ .filter-card {
+   border: 1px solid var(--cz-border, #e2e8f0);
+   border-radius: 0.75rem;
+```
+
+</details>
+
+<details>
+<summary><code>schedule-kpi-cards/ScheduleKpiCards.vue</code> [MOD] (+13 / -9)</summary>
+
+```diff
+diff --git a/src/examples/customize/schedule-kpi-cards/ScheduleKpiCards.vue b/src/examples/customize/schedule-kpi-cards/ScheduleKpiCards.vue
+index 2c70b17..2e66af7 100644
+--- a/src/examples/customize/schedule-kpi-cards/ScheduleKpiCards.vue
++++ b/src/examples/customize/schedule-kpi-cards/ScheduleKpiCards.vue
+@@ -172,6 +172,10 @@ const progressPt = computed(() => (
+ </template>
+ 
+ <style scoped>
++section.schedule-kpi-section {
++  display: block;
++  min-width: 0;
++}
+ .kpi-card { border: 1px solid var(--cz-border, #e2e8f0); background: var(--cz-bg, #fff); }
+ .kpi-heading { color: var(--cz-text-muted, #64748b); font-size: 0.75rem; }
+ .kpi-title { color: var(--cz-text-muted, #64748b); font-size: 0.75rem; font-weight: 500; }
+@@ -191,13 +195,13 @@ const progressPt = computed(() => (
+ .kpi-icon[data-kpi-tone='amber'] { background: #fffbeb; color: #d97706; }
+ 
+ /* โทนสี pill และกล่องไอคอน (โหมดมืด .customize-dark) */
+-:global(.customize-dark .kpi-pill[data-kpi-tone='green']) { --pill-fill: #112d25; --pill-text: #6ee7b7; }
+-:global(.customize-dark .kpi-pill[data-kpi-tone='neutral']) { --pill-fill: #1e293b; --pill-text: #cbd5e1; }
+-:global(.customize-dark .kpi-pill[data-kpi-tone='indigo']) { --pill-fill: #262b52; --pill-text: #c7d2fe; }
+-:global(.customize-dark .kpi-pill[data-kpi-tone='amber']) { --pill-fill: #322714; --pill-text: #fcd34d; }
+-:global(.customize-dark .kpi-icon[data-kpi-tone='indigo']) { background: #262b52; color: #a5b4fc; }
+-:global(.customize-dark .kpi-icon[data-kpi-tone='green']) { background: #112d25; color: #34d399; }
+-:global(.customize-dark .kpi-icon[data-kpi-tone='neutral']) { background: #1e293b; color: #94a3b8; }
+-:global(.customize-dark .kpi-icon[data-kpi-tone='amber']) { background: #322714; color: #fbbf24; }
+-:global(.customize-dark .kpi-progress) { background: #263348; }
++:global(.customize-dark .kpi-pill[data-kpi-tone='green']) { --pill-fill: rgba(16, 185, 129, 0.12); --pill-text: #6ee7b7; }
++:global(.customize-dark .kpi-pill[data-kpi-tone='neutral']) { --pill-fill: rgba(255, 255, 255, 0.06); --pill-text: #d4d4d8; }
++:global(.customize-dark .kpi-pill[data-kpi-tone='indigo']) { --pill-fill: rgba(99, 102, 241, 0.14); --pill-text: #c7d2fe; }
++:global(.customize-dark .kpi-pill[data-kpi-tone='amber']) { --pill-fill: rgba(245, 158, 11, 0.12); --pill-text: #fcd34d; }
++:global(.customize-dark .kpi-icon[data-kpi-tone='indigo']) { background: rgba(99, 102, 241, 0.14); color: #a5b4fc; }
++:global(.customize-dark .kpi-icon[data-kpi-tone='green']) { background: rgba(16, 185, 129, 0.12); color: #34d399; }
++:global(.customize-dark .kpi-icon[data-kpi-tone='neutral']) { background: rgba(255, 255, 255, 0.06); color: #a1a1aa; }
++:global(.customize-dark .kpi-icon[data-kpi-tone='amber']) { background: rgba(245, 158, 11, 0.12); color: #fbbf24; }
++:global(.customize-dark .kpi-progress) { background: rgba(255, 255, 255, 0.08); }
+ </style>
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-management/InterpreterManagement.vue</code> [MOD] (+18 / -7)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-management/InterpreterManagement.vue b/src/examples/customize/interpreter-management/InterpreterManagement.vue
+index 92bb22f..3144afc 100644
+--- a/src/examples/customize/interpreter-management/InterpreterManagement.vue
++++ b/src/examples/customize/interpreter-management/InterpreterManagement.vue
+@@ -1,7 +1,7 @@
+ <script setup>
+-import { computed, ref } from 'vue'
+-import Message from 'primevue/message'
++import { computed, ref, watch } from 'vue'
+ import Skeleton from 'primevue/skeleton'
++import { useToast } from 'primevue/usetoast'
+ import { createTranslator } from '../shared/customizeLocale'
+ import DeleteInterpreterDialog from './DeleteInterpreterDialog.vue'
+ import DirectoryTabPanel from './DirectoryTabPanel.vue'
+@@ -15,6 +15,7 @@ import { useInterpreterManagement } from './useInterpreterManagement'
+ import '../shared/tokens.css'
+ 
+ const t = createTranslator('InterpreterManagement')
++const toast = useToast()
+ 
+ const props = defineProps({
+   /** แท็บเริ่มต้น ('directory' | 'ot-flex' | 'leave') */
+@@ -51,6 +52,18 @@ const {
+   saveShiftOrLeave,
+ } = actions
+ 
++// แจ้งเตือนผลการจัดการล่ามผ่าน PrimeVue Toast
++watch(feedbackMessage, (message) => {
++  if (!message) return
++  toast.add({
++    severity: 'success',
++    summary: t('toastSuccess'),
++    detail: message,
++    life: 3200,
++  })
++  feedbackMessage.value = ''
++})
++
+ // === แท็บหัวการ์ด (รายชื่อล่าม / OT & Flex / วันลา) ===
+ const tabs = computed(() => [
+   { value: 'directory', label: t('tabDirectory'), count: interpreters.value.length },
+@@ -167,10 +180,6 @@ function openDeleteDialog(person) {
+         :ot-hours-approved="otHoursApproved"
+       />
+ 
+-      <Message v-if="feedbackMessage" severity="success" class="mb-3" closable @close="feedbackMessage = ''">
+-        {{ feedbackMessage }}
+-      </Message>
+-
+       <DirectoryTabPanel
+         v-if="activeTab === 'directory'"
+         :interpreters="filteredInterpreters"
+@@ -242,7 +251,9 @@ function openDeleteDialog(person) {
+ </template>
+ 
+ <style scoped>
+-.interpreter-management {
++section.interpreter-management {
++  display: block;
++  min-width: 0;
+   container-type: inline-size;
+   container-name: mgmt-page;
+ }
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-management/ManagementKpiCards.vue</code> [MOD] (+4 / -4)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-management/ManagementKpiCards.vue b/src/examples/customize/interpreter-management/ManagementKpiCards.vue
+index b85ecfe..b8359e2 100644
+--- a/src/examples/customize/interpreter-management/ManagementKpiCards.vue
++++ b/src/examples/customize/interpreter-management/ManagementKpiCards.vue
+@@ -153,10 +153,10 @@ const cards = computed(() => {
+ .kpi-icon[data-tone='neutral'] { background: #f1f5f9; color: #475569; }
+ .kpi-icon[data-tone='warn'] { background: #fffbeb; color: #d97706; }
+ 
+-:global(.customize-dark .kpi-icon[data-tone='primary']) { background: #262b52; color: #a5b4fc; }
+-:global(.customize-dark .kpi-icon[data-tone='success']) { background: #112d25; color: #34d399; }
+-:global(.customize-dark .kpi-icon[data-tone='neutral']) { background: #1e293b; color: #cbd5e1; }
+-:global(.customize-dark .kpi-icon[data-tone='warn']) { background: #322714; color: #fbbf24; }
++:global(.customize-dark .kpi-icon[data-tone='primary']) { background: rgba(99, 102, 241, 0.14); color: #a5b4fc; }
++:global(.customize-dark .kpi-icon[data-tone='success']) { background: rgba(16, 185, 129, 0.12); color: #34d399; }
++:global(.customize-dark .kpi-icon[data-tone='neutral']) { background: rgba(255, 255, 255, 0.06); color: #d4d4d8; }
++:global(.customize-dark .kpi-icon[data-tone='warn']) { background: rgba(245, 158, 11, 0.12); color: #fbbf24; }
+ 
+ .kpi-pill.p-tag { border-radius: 0.375rem; }
+ </style>
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-management/ManagementTabs.vue</code> [MOD] (+18 / -3)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-management/ManagementTabs.vue b/src/examples/customize/interpreter-management/ManagementTabs.vue
+index 92ec539..bdb87d0 100644
+--- a/src/examples/customize/interpreter-management/ManagementTabs.vue
++++ b/src/examples/customize/interpreter-management/ManagementTabs.vue
+@@ -14,6 +14,12 @@ defineProps({
+ })
+ 
+ const emit = defineEmits(['update:activeTab', 'open-shift', 'open-add'])
++
++const tabIcons = {
++  directory: 'bi-people',
++  'ot-flex': 'bi-clock-history',
++  leave: 'bi-calendar-x',
++}
+ </script>
+ 
+ <template>
+@@ -21,13 +27,22 @@ const emit = defineEmits(['update:activeTab', 'open-shift', 'open-add'])
+   <div class="management-toolbar management-tabs d-flex align-items-center justify-content-between flex-wrap gap-2">
+     <Tabs :value="activeTab" class="management-tablist-wrap min-w-0" @update:value="emit('update:activeTab', $event)">
+       <TabList :aria-label="t('tabsAria')">
+-        <Tab v-for="tab in tabs" :key="tab.value" :value="tab.value">{{ tab.label }} {{ tab.count }}</Tab>
++        <Tab v-for="tab in tabs" :key="tab.value" :value="tab.value">
++          <span class="d-inline-flex align-items-center gap-2">
++            <i v-if="tabIcons[tab.value]" class="bi" :class="tabIcons[tab.value]" aria-hidden="true"></i>
++            <span>{{ tab.label }} {{ tab.count }}</span>
++          </span>
++        </Tab>
+       </TabList>
+     </Tabs>
+ 
+     <div class="d-flex flex-wrap align-items-center gap-2 px-3 py-2">
+-      <Button size="small" class="btn-plain px-3 px-sm-4" :label="t('btnShift')" @click="emit('open-shift')" />
+-      <Button size="small" class="px-3 px-sm-4" :label="t('btnAdd')" @click="emit('open-add')" />
++      <Button size="small" class="btn-plain px-3 px-sm-4" :label="t('btnShift')" @click="emit('open-shift')">
++        <template #icon><i class="bi bi-sliders me-1" aria-hidden="true"></i></template>
++      </Button>
++      <Button size="small" class="px-3 px-sm-4" :label="t('btnAdd')" @click="emit('open-add')">
++        <template #icon><i class="bi bi-person-plus me-1" aria-hidden="true"></i></template>
++      </Button>
+     </div>
+   </div>
+ </template>
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-management/DirectoryTabPanel.vue</code> [MOD] (+142 / -85)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-management/DirectoryTabPanel.vue b/src/examples/customize/interpreter-management/DirectoryTabPanel.vue
+index 80126e3..cf145fd 100644
+--- a/src/examples/customize/interpreter-management/DirectoryTabPanel.vue
++++ b/src/examples/customize/interpreter-management/DirectoryTabPanel.vue
+@@ -2,6 +2,8 @@
+ import { computed, useId } from 'vue'
+ import Avatar from 'primevue/avatar'
+ import Button from 'primevue/button'
++import Column from 'primevue/column'
++import DataTable from 'primevue/datatable'
+ import IconField from 'primevue/iconfield'
+ import InputIcon from 'primevue/inputicon'
+ import InputText from 'primevue/inputtext'
+@@ -15,7 +17,7 @@ import { getShiftFilterOptions, getStatusFilterOptions, resolveText } from './ma
+ const t = createTranslator('DirectoryTabPanel')
+ 
+ // === Props & Events ===
+-defineProps({
++const props = defineProps({
+   interpreters: { type: Array, required: true },
+   totalCount: { type: Number, required: true },
+   searchQuery: { type: String, required: true },
+@@ -40,6 +42,26 @@ const uid = useId()
+ const shiftOptions = computed(() => getShiftFilterOptions(customizeLocale.value))
+ const statusOptions = computed(() => getStatusFilterOptions(customizeLocale.value))
+ 
++const sortableInterpreters = computed(() =>
++  props.interpreters.map(person => ({
++    ...person,
++    shiftSortKey: `${person.shiftLabel || ''} ${person.shiftType || ''}`,
++    statusSortRank: person.status === 'leave' ? 0 : 1,
++    hoursSort: Number(person.hoursToday || 0),
++  })),
++)
++
++function rowClass(person) {
++  return {
++    'is-selected': props.selectedInterpreter?.id === person.id,
++    'is-leave': person.status === 'leave',
++  }
++}
++
++function onRowClick(event) {
++  if (event?.data?.id) emit('select', event.data.id)
++}
++
+ function otRangeCompact(otInfo) {
+   const start = formatTime(otInfo?.start ?? 1020)
+   const end = formatTime(otInfo?.end ?? 1080)
+@@ -135,75 +157,79 @@ function queueDot(queue) {
+           <span class="fw-medium count-label">{{ t('showingCount', { shown: interpreters.length, total: totalCount }) }}</span>
+         </div>
+ 
+-        <div class="table-responsive flex-fill">
+-          <table class="directory-table w-100 mb-0">
+-            <thead>
+-              <tr>
+-                <th>{{ t('interpreterColumn') }}</th>
+-                <th>{{ t('colShift') }}</th>
+-                <th>{{ t('colStatus') }}</th>
+-                <th>{{ t('colWorkload') }}</th>
+-                <th class="position-relative" style="width: 2.5rem"><span class="visually-hidden">{{ t('colDetails') }}</span></th>
+-              </tr>
+-            </thead>
+-            <tbody>
+-              <tr
+-                v-for="person in interpreters"
+-                :key="person.id"
+-                :class="{ 'is-selected': selectedInterpreter?.id === person.id, 'is-leave': person.status === 'leave' }"
+-                :aria-selected="selectedInterpreter?.id === person.id"
+-                tabindex="0"
+-                @click="emit('select', person.id)"
+-                @keydown.enter="emit('select', person.id)"
+-              >
+-                <td>
+-                  <div class="d-flex align-items-center gap-3">
+-                    <Avatar :label="person.initials" shape="circle" class="staff-avatar" :style="staffAvatarStyle(person, '2.125rem', '0.69rem')" />
+-                    <span class="person-name">{{ person.name }}</span>
+-                  </div>
+-                </td>
+-                <td>
+-                  <div class="d-flex align-items-center flex-wrap gap-3">
+-                    <span class="fw-medium shift-time-text">{{ person.shiftLabel }}</span>
+-                    <Tag
+-                      v-if="shiftTagFor(person)"
+-                      :value="shiftTagFor(person).label"
+-                      class="status-pill status-pill-xs px-3"
+-                      :data-tone="shiftTagFor(person).tone"
+-                      data-dot="false"
+-                    />
+-                    <span v-else class="regular-shift-note">{{ t('regularShiftDot') }}</span>
+-                  </div>
+-                </td>
+-                <td>
+-                  <Tag
+-                    :value="getStatusLabel(person.status === 'leave' ? 'leave' : 'available')"
+-                    class="status-pill px-3 py-1"
+-                    :data-tone="person.status === 'leave' ? 'leave' : 'available'"
+-                    data-variant="soft"
+-                  />
+-                </td>
+-                <td>
+-                  <div class="fw-medium" :class="person.status === 'leave' ? 'workload-muted' : 'workload-active'">
+-                    {{ t('workloadCell', { queues: person.count, hours: hoursLabel(person.hoursToday) }) }}
+-                  </div>
+-                  <div class="workload-track mt-1" aria-hidden="true">
+-                    <span :style="{ width: `${workloadPct(person)}%` }"></span>
+-                  </div>
+-                </td>
+-                <td class="text-end">
+-                  <span class="row-chevron" aria-hidden="true">›</span>
+-                </td>
+-              </tr>
+-              <tr v-if="!interpreters.length">
+-                <td colspan="5" class="text-center py-4 empty-cell">{{ t('emptyRows') }}</td>
+-              </tr>
+-            </tbody>
+-          </table>
+-        </div>
++        <DataTable
++          :value="sortableInterpreters"
++          data-key="id"
++          size="small"
++          scrollable
++          removable-sort
++          :row-class="rowClass"
++          class="directory-table flex-fill"
++          @row-click="onRowClick"
++        >
++          <Column field="name" :header="t('interpreterColumn')" sortable>
++            <template #body="{ data: person }">
++              <div class="d-flex align-items-center gap-3">
++                <Avatar :label="person.initials" shape="circle" class="staff-avatar" :style="staffAvatarStyle(person, '2.125rem', '0.69rem')" />
++                <span class="person-name">{{ person.name }}</span>
++              </div>
++            </template>
++          </Column>
++
++          <Column field="shiftSortKey" :header="t('colShift')" sortable>
++            <template #body="{ data: person }">
++              <div class="d-flex align-items-center flex-wrap gap-3">
++                <span class="fw-medium shift-time-text">{{ person.shiftLabel }}</span>
++                <Tag
++                  v-if="shiftTagFor(person)"
++                  :value="shiftTagFor(person).label"
++                  class="status-pill status-pill-xs px-3"
++                  :data-tone="shiftTagFor(person).tone"
++                  data-dot="false"
++                />
++                <span v-else class="regular-shift-note">{{ t('regularShiftDot') }}</span>
++              </div>
++            </template>
++          </Column>
++
++          <Column field="statusSortRank" :header="t('colStatus')" sortable>
++            <template #body="{ data: person }">
++              <Tag
++                :value="getStatusLabel(person.status === 'leave' ? 'leave' : 'available')"
++                class="status-pill px-3 py-1"
++                :data-tone="person.status === 'leave' ? 'leave' : 'available'"
++                data-variant="soft"
++              />
++            </template>
++          </Column>
++
++          <Column field="hoursSort" :header="t('colWorkload')" sortable>
++            <template #body="{ data: person }">
++              <div class="fw-medium" :class="person.status === 'leave' ? 'workload-muted' : 'workload-active'">
++                {{ t('workloadCell', { queues: person.count, hours: hoursLabel(person.hoursToday) }) }}
++              </div>
++              <div class="workload-track mt-1" aria-hidden="true">
++                <span :style="{ width: `${workloadPct(person)}%` }"></span>
++              </div>
++            </template>
++          </Column>
++
++          <Column :pt="{ headerCell: { style: 'width: 2.5rem' }, bodyCell: { class: 'text-end' } }">
++            <template #header>
++              <span class="visually-hidden">{{ t('colDetails') }}</span>
++            </template>
++            <template #body>
++              <span class="row-chevron" aria-hidden="true">›</span>
++            </template>
++          </Column>
++
++          <template #empty>
++            <div class="text-center py-4 empty-cell">{{ t('emptyRows') }}</div>
++          </template>
++        </DataTable>
+ 
+         <div class="panel-footer d-flex align-items-center justify-content-between flex-wrap gap-2 px-3 py-2">
+-          <span>{{ t('footerHint') }}</span>
++          <span><i class="bi bi-info-circle me-1" aria-hidden="true"></i>{{ t('footerHint') }}</span>
+           <span class="fw-semibold footer-link">{{ t('viewFullSchedule') }}</span>
+         </div>
+       </div>
+@@ -213,7 +239,12 @@ function queueDot(queue) {
+     <div class="col-12 col-xl-4">
+       <div v-if="selectedInterpreter" class="inspector-card panel-card h-100">
+         <div class="panel-header d-flex align-items-center justify-content-between px-3">
+-          <h3 class="fw-bold mb-0 panel-heading">{{ t('inspectorTitle') }}</h3>
++          <h3 class="fw-bold mb-0 panel-heading d-flex align-items-center gap-2">
++            <span class="cz-section-icon cz-section-icon-sm" data-tone="primary" aria-hidden="true">
++              <i class="bi bi-person-vcard"></i>
++            </span>
++            <span>{{ t('inspectorTitle') }}</span>
++          </h3>
+           <Tag :value="selectedInterpreter.code" class="status-pill" data-tone="primary" data-dot="false" />
+         </div>
+ 
+@@ -260,7 +291,10 @@ function queueDot(queue) {
+           </div>
+ 
+           <div>
+-            <div class="section-title mb-1">{{ t('shiftSectionTitle') }}</div>
++            <div class="section-title d-flex align-items-center gap-2 mb-1">
++              <i class="bi bi-clock text-primary" aria-hidden="true"></i>
++              <span>{{ t('shiftSectionTitle') }}</span>
++            </div>
+             <div class="mb-2 shift-detail-line">
+               {{
+                 t('standardShiftLine', {
+@@ -283,7 +317,10 @@ function queueDot(queue) {
+           </div>
+ 
+           <div v-if="selectedInterpreter.annualLeave && selectedInterpreter.personalLeave" class="border-top pt-3">
+-            <div class="section-title mb-2">{{ t('leaveQuotaTitle') }}</div>
++            <div class="section-title d-flex align-items-center gap-2 mb-2">
++              <i class="bi bi-calendar2-check text-primary" aria-hidden="true"></i>
++              <span>{{ t('leaveQuotaTitle') }}</span>
++            </div>
+             <div class="row g-2">
+               <div class="col-6">
+                 <div class="stat-box rounded-2 px-3 py-2 d-flex align-items-center justify-content-between gap-2">
+@@ -305,7 +342,10 @@ function queueDot(queue) {
+           </div>
+ 
+           <div class="border-top pt-3">
+-            <div class="section-title mb-2">{{ t('todayQueuesTitle') }}</div>
++            <div class="section-title d-flex align-items-center gap-2 mb-2">
++              <i class="bi bi-list-task text-primary" aria-hidden="true"></i>
++              <span>{{ t('todayQueuesTitle') }}</span>
++            </div>
+             <div v-if="selectedQueues.length" class="d-grid gap-2">
+               <div
+                 v-for="(queue, idx) in selectedQueues"
+@@ -321,9 +361,15 @@ function queueDot(queue) {
+           </div>
+ 
+           <div class="d-grid gap-2 border-top pt-3">
+-            <Button class="inspector-action" style="min-height: 2.5rem" :label="t('btnManageShift')" @click="emit('open-shift', selectedInterpreter.id)" />
+-            <Button size="small" class="btn-plain inspector-action" style="min-height: 2.375rem" :label="t('editInterpreter')" @click="emit('open-edit', selectedInterpreter)" />
+-            <Button size="small" class="btn-outline-danger-soft inspector-action is-minor" style="min-height: 2.25rem" :label="t('btnDelete')" @click="emit('open-delete', selectedInterpreter)" />
++            <Button class="inspector-action" style="min-height: 2.5rem" :label="t('btnManageShift')" @click="emit('open-shift', selectedInterpreter.id)">
++              <template #icon><i class="bi bi-sliders me-1" aria-hidden="true"></i></template>
++            </Button>
++            <Button size="small" class="btn-plain inspector-action" style="min-height: 2.375rem" :label="t('editInterpreter')" @click="emit('open-edit', selectedInterpreter)">
++              <template #icon><i class="bi bi-pencil me-1" aria-hidden="true"></i></template>
++            </Button>
++            <Button size="small" class="btn-outline-danger-soft inspector-action is-minor" style="min-height: 2.25rem" :label="t('btnDelete')" @click="emit('open-delete', selectedInterpreter)">
++              <template #icon><i class="bi bi-trash3 me-1" aria-hidden="true"></i></template>
++            </Button>
+           </div>
+         </div>
+       </div>
+@@ -358,24 +404,35 @@ function queueDot(queue) {
+ .filter-chip { min-width: 8.25rem; }
+ .count-label { color: var(--cz-text-muted, #64748b); font-size: 0.69rem; }
+ 
+-/* ตารางรายชื่อล่าม */
+-.directory-table { border-collapse: collapse; font-size: 0.75rem; }
+-.directory-table th {
++/* ตารางรายชื่อล่าม (PrimeVue DataTable) */
++.directory-table {
++  display: flex;
++  flex-direction: column;
++  font-size: 0.75rem;
++}
++.directory-table :deep(.p-datatable-table) { width: 100%; border-collapse: collapse; }
++.directory-table :deep(.p-datatable-thead > tr > th) {
+   padding: 0.7rem 1.25rem;
+   border-block: 1px solid var(--cz-border, #e2e8f0);
+   background: var(--cz-bg-muted, #f1f5f9);
+   color: var(--cz-text-muted, #64748b);
++  font-size: 0.75rem;
+   font-weight: 600;
+   white-space: nowrap;
+ }
+-.directory-table td { height: 3.75rem; padding: 0.5rem 1.25rem; border-bottom: 1px solid var(--cz-bg-muted, #f1f5f9); }
+-.directory-table tbody tr { cursor: pointer; }
+-.directory-table tbody tr:hover { background: var(--cz-bg-hover, #f8fafc); }
+-.directory-table tbody tr.is-leave { background: var(--cz-bg-subtle, #f8fafc); }
+-.directory-table tbody tr.is-selected { box-shadow: inset 3px 0 0 var(--bs-primary, #4f46e5); background: #f5f7ff; }
+-.directory-table tbody tr:focus-visible { outline: 2px solid var(--bs-primary, #4f46e5); outline-offset: -2px; }
++.directory-table :deep(.p-datatable-tbody > tr > td) {
++  height: 3.75rem;
++  padding: 0.5rem 1.25rem;
++  border-bottom: 1px solid var(--cz-bg-muted, #f1f5f9);
++  vertical-align: middle;
++}
++.directory-table :deep(.p-datatable-tbody > tr) { cursor: pointer; }
++.directory-table :deep(.p-datatable-tbody > tr:hover) { background: var(--cz-bg-hover, #f8fafc); }
++.directory-table :deep(.p-datatable-tbody > tr.is-leave) { background: var(--cz-bg-subtle, #f8fafc); }
++.directory-table :deep(.p-datatable-tbody > tr.is-selected) { box-shadow: inset 3px 0 0 var(--bs-primary, #4f46e5); background: #f5f7ff; }
++.directory-table :deep(.p-datatable-tbody > tr:focus-visible) { outline: 2px solid var(--bs-primary, #4f46e5); outline-offset: -2px; }
+ .person-name { color: var(--cz-text, #0f172a); font-size: 0.8rem; font-weight: 600; }
+-.is-selected .person-name { color: #312e81; font-weight: 700; }
++.directory-table :deep(tr.is-selected) .person-name { color: #312e81; font-weight: 700; }
+ :global(.customize-dark .directory-table tbody tr.is-selected .person-name) { color: #e0e7ff !important; }
+ .shift-time-text { color: var(--cz-text, #0f172a); }
+ .regular-shift-note { color: var(--cz-text-subtle, #94a3b8); font-size: 0.69rem; }
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-management/OtFlexTabPanel.vue</code> [MOD] (+102 / -54)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-management/OtFlexTabPanel.vue b/src/examples/customize/interpreter-management/OtFlexTabPanel.vue
+index 1853f86..6703d2a 100644
+--- a/src/examples/customize/interpreter-management/OtFlexTabPanel.vue
++++ b/src/examples/customize/interpreter-management/OtFlexTabPanel.vue
+@@ -2,6 +2,8 @@
+ import { computed } from 'vue'
+ import Avatar from 'primevue/avatar'
+ import Button from 'primevue/button'
++import Column from 'primevue/column'
++import DataTable from 'primevue/datatable'
+ import ProgressBar from 'primevue/progressbar'
+ import Tag from 'primevue/tag'
+ import { createTranslator } from '../shared/customizeLocale'
+@@ -56,6 +58,14 @@ const quotaSummary = computed(() => {
+   }
+   return t('quotaSummaryNamed', { used: props.otHoursApproved, names: otStaffNames.value, left })
+ })
++
++const sortableOtRows = computed(() =>
++  props.activeOtFlex.map(item => ({
++    ...item,
++    staffName: props.interpreterMap[item.staffId]?.name || '',
++    sortDate: item.dateKey || item.dateLabel || '',
++  })),
++)
+ </script>
+ 
+ <template>
+@@ -65,55 +75,73 @@ const quotaSummary = computed(() => {
+       <div class="panel-card h-100 d-flex flex-column">
+         <slot name="tabs" />
+ 
+-        <h3 class="fw-bold mb-0 px-3 py-3 panel-heading">
+-          {{ t('heading', { count: activeOtFlex.length }) }}
++        <h3 class="fw-bold mb-0 px-3 py-3 panel-heading d-flex align-items-center gap-2">
++          <span class="cz-section-icon cz-section-icon-sm" data-tone="ot" aria-hidden="true">
++            <i class="bi bi-clock-history"></i>
++          </span>
++          <span>{{ t('heading', { count: activeOtFlex.length }) }}</span>
+         </h3>
+ 
+-        <div class="table-responsive flex-fill">
+-          <table class="panel-table w-100 mb-0">
+-            <thead>
+-              <tr>
+-                <th>{{ t('interpreterColumn') }}</th>
+-                <th>{{ t('colType') }}</th>
+-                <th>{{ t('colDate') }}</th>
+-                <th>{{ t('timeSlot') }}</th>
+-                <th>{{ t('colDetails') }}</th>
+-                <th>{{ t('action') }}</th>
+-              </tr>
+-            </thead>
+-            <tbody>
+-              <tr v-for="item in activeOtFlex" :key="item.id">
+-                <td>
+-                  <div class="d-flex align-items-center gap-3">
+-                    <Avatar
+-                      v-if="interpreterMap[item.staffId]"
+-                      :label="interpreterMap[item.staffId].initials"
+-                      shape="circle"
+-                      class="staff-avatar"
+-                      :style="staffAvatarStyle(interpreterMap[item.staffId], '2.125rem', '0.69rem')"
+-                    />
+-                    <span class="fw-semibold person-name">{{ interpreterMap[item.staffId]?.name }}</span>
+-                  </div>
+-                </td>
+-                <td>
+-                  <Tag :value="item.badgeLabel" class="status-pill status-pill-xs px-3" :data-tone="item.kind" data-dot="false" />
+-                </td>
+-                <td class="fw-medium cell-body">{{ item.dateLabel }}</td>
+-                <td class="fw-semibold cell-strong">{{ item.timeLabel }}</td>
+-                <td class="cell-wrap cell-body">{{ item.note }}</td>
+-                <td>
+-                  <Button size="small" class="btn-soft-primary table-action" :label="t('btnEdit')" @click="emit('open-shift', item.staffId)" />
+-                </td>
+-              </tr>
+-              <tr v-if="!activeOtFlex.length">
+-                <td colspan="6" class="text-center py-4 empty-cell">{{ t('emptyRows') }}</td>
+-              </tr>
+-            </tbody>
+-          </table>
+-        </div>
++        <DataTable
++          :value="sortableOtRows"
++          data-key="id"
++          size="small"
++          scrollable
++          removable-sort
++          class="panel-table flex-fill"
++        >
++          <Column field="staffName" :header="t('interpreterColumn')" sortable>
++            <template #body="{ data: item }">
++              <div class="d-flex align-items-center gap-3">
++                <Avatar
++                  v-if="interpreterMap[item.staffId]"
++                  :label="interpreterMap[item.staffId].initials"
++                  shape="circle"
++                  class="staff-avatar"
++                  :style="staffAvatarStyle(interpreterMap[item.staffId], '2.125rem', '0.69rem')"
++                />
++                <span class="fw-semibold person-name">{{ item.staffName }}</span>
++              </div>
++            </template>
++          </Column>
++
++          <Column field="badgeLabel" :header="t('colType')" sortable>
++            <template #body="{ data: item }">
++              <Tag :value="item.badgeLabel" class="status-pill status-pill-xs px-3" :data-tone="item.kind" data-dot="false" />
++            </template>
++          </Column>
++
++          <Column field="sortDate" :header="t('colDate')" sortable>
++            <template #body="{ data: item }">
++              <span class="fw-medium cell-body">{{ item.dateLabel }}</span>
++            </template>
++          </Column>
++
++          <Column field="timeLabel" :header="t('timeSlot')" sortable>
++            <template #body="{ data: item }">
++              <span class="fw-semibold cell-strong">{{ item.timeLabel }}</span>
++            </template>
++          </Column>
++
++          <Column field="note" :header="t('colDetails')" sortable :pt="{ bodyCell: { class: 'cell-wrap cell-body' } }">
++            <template #body="{ data: item }">
++              {{ item.note }}
++            </template>
++          </Column>
++
++          <Column :header="t('action')">
++            <template #body="{ data: item }">
++              <Button size="small" class="btn-soft-primary table-action" :label="t('btnEdit')" @click="emit('open-shift', item.staffId)" />
++            </template>
++          </Column>
++
++          <template #empty>
++            <div class="text-center py-4 empty-cell">{{ t('emptyRows') }}</div>
++          </template>
++        </DataTable>
+ 
+         <div class="panel-footer d-flex align-items-center justify-content-between flex-wrap gap-2 px-3 py-2">
+-          <span>{{ t('footerHint') }}</span>
++          <span><i class="bi bi-info-circle me-1" aria-hidden="true"></i>{{ t('footerHint') }}</span>
+           <span class="fw-semibold footer-link">{{ t('viewFullSchedule') }}</span>
+         </div>
+       </div>
+@@ -123,13 +151,21 @@ const quotaSummary = computed(() => {
+     <div class="col-12 col-xl-4">
+       <div class="panel-card h-100">
+         <div class="panel-header d-flex align-items-center px-3">
+-          <h3 class="fw-bold mb-0 panel-heading">{{ t('panelTitle') }}</h3>
++          <h3 class="fw-bold mb-0 panel-heading d-flex align-items-center gap-2">
++            <span class="cz-section-icon cz-section-icon-sm" data-tone="primary" aria-hidden="true">
++              <i class="bi bi-bar-chart-steps"></i>
++            </span>
++            <span>{{ t('panelTitle') }}</span>
++          </h3>
+         </div>
+ 
+         <div class="d-grid gap-4 p-3">
+           <div class="soft-box rounded-3 p-3">
+             <div class="d-flex align-items-center justify-content-between gap-2 mb-3" style="font-size: 0.75rem">
+-              <span class="fw-semibold cell-strong">{{ t('quotaTitle') }}</span>
++              <span class="fw-semibold cell-strong d-inline-flex align-items-center gap-2">
++                <i class="bi bi-speedometer2 text-primary" aria-hidden="true"></i>
++                <span>{{ t('quotaTitle') }}</span>
++              </span>
+               <span class="fw-bold accent-text">
+                 {{
+                   t('quotaValue', {
+@@ -150,7 +186,10 @@ const quotaSummary = computed(() => {
+           </div>
+ 
+           <div>
+-            <div class="fw-bold mb-3 section-heading">{{ t('timelineTitle') }}</div>
++            <div class="fw-bold mb-3 section-heading d-flex align-items-center gap-2">
++              <i class="bi bi-calendar-range text-primary" aria-hidden="true"></i>
++              <span>{{ t('timelineTitle') }}</span>
++            </div>
+             <div class="timeline-grid">
+               <span></span>
+               <div class="position-relative fw-medium timeline-axis" aria-hidden="true">
+@@ -183,7 +222,10 @@ const quotaSummary = computed(() => {
+           </div>
+ 
+           <div class="soft-box rounded-3 p-3">
+-            <div class="fw-bold mb-2 policy-heading">{{ t('policyTitle') }}</div>
++            <div class="fw-bold mb-2 policy-heading d-flex align-items-center gap-2">
++              <i class="bi bi-shield-check text-primary" aria-hidden="true"></i>
++              <span>{{ t('policyTitle') }}</span>
++            </div>
+             <ul class="list-unstyled d-grid gap-2 mb-0 policy-list">
+               <li>{{ t('policy1') }}</li>
+               <li>{{ t('policy2') }}</li>
+@@ -205,11 +247,17 @@ const quotaSummary = computed(() => {
+ .footer-link { color: var(--bs-primary, #4f46e5); font-size: 0.75rem; }
+ .soft-box { border: 1px solid var(--cz-border, #e2e8f0); background: var(--cz-bg-subtle, #f8fafc); }
+ 
+-.panel-table { border-collapse: collapse; font-size: 0.75rem; }
+-.panel-table th { padding: 0.7rem 0.875rem; border-block: 1px solid var(--cz-border, #e2e8f0); background: var(--cz-bg-muted, #f1f5f9); color: var(--cz-text-muted, #64748b); font-weight: 600; white-space: nowrap; }
+-.panel-table td { height: 4.25rem; padding: 0.5rem 0.875rem; border-bottom: 1px solid var(--cz-bg-muted, #f1f5f9); white-space: nowrap; }
+-.panel-table td.cell-wrap { min-width: 14.5rem; white-space: normal; }
+-.panel-table :is(th, td):first-child { padding-left: 1.25rem; }
++.panel-table {
++  display: flex;
++  flex-direction: column;
++  font-size: 0.75rem;
++}
++.panel-table :deep(.p-datatable-table) { width: 100%; border-collapse: collapse; }
++.panel-table :deep(.p-datatable-thead > tr > th) { padding: 0.7rem 0.875rem; border-block: 1px solid var(--cz-border, #e2e8f0); background: var(--cz-bg-muted, #f1f5f9); color: var(--cz-text-muted, #64748b); font-size: 0.75rem; font-weight: 600; white-space: nowrap; }
++.panel-table :deep(.p-datatable-tbody > tr > td) { height: 4.25rem; padding: 0.5rem 0.875rem; border-bottom: 1px solid var(--cz-bg-muted, #f1f5f9); white-space: nowrap; vertical-align: middle; }
++.panel-table :deep(.p-datatable-tbody > tr > td.cell-wrap) { min-width: 14.5rem; white-space: normal; }
++.panel-table :deep(.p-datatable-thead > tr > th:first-child),
++.panel-table :deep(.p-datatable-tbody > tr > td:first-child) { padding-left: 1.25rem; }
+ .table-action.p-button { padding: 0.35rem 1rem; border-radius: 0.375rem; font-size: 0.69rem; font-weight: 600; }
+ 
+ .person-name { color: var(--cz-text, #0f172a); font-size: 0.8rem; }
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-management/LeaveTabPanel.vue</code> [MOD] (+96 / -55)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-management/LeaveTabPanel.vue b/src/examples/customize/interpreter-management/LeaveTabPanel.vue
+index e0f3441..72091e0 100644
+--- a/src/examples/customize/interpreter-management/LeaveTabPanel.vue
++++ b/src/examples/customize/interpreter-management/LeaveTabPanel.vue
+@@ -1,6 +1,9 @@
+ <script setup>
++import { computed } from 'vue'
+ import Avatar from 'primevue/avatar'
+ import Button from 'primevue/button'
++import Column from 'primevue/column'
++import DataTable from 'primevue/datatable'
+ import Tag from 'primevue/tag'
+ import { createTranslator } from '../shared/customizeLocale'
+ import { staffAvatarStyle } from '../shared/scheduleData'
+@@ -8,13 +11,21 @@ import { staffAvatarStyle } from '../shared/scheduleData'
+ const t = createTranslator('LeaveTabPanel')
+ 
+ // === Props & Events ===
+-defineProps({
++const props = defineProps({
+   interpreterMap: { type: Object, required: true },
+   approvedLeaves: { type: Array, required: true },
+   totalStaffCount: { type: Number, required: true },
+ })
+ 
+ const emit = defineEmits(['open-shift'])
++
++const sortableLeaves = computed(() =>
++  props.approvedLeaves.map(item => ({
++    ...item,
++    staffName: props.interpreterMap[item.staffId]?.name || '',
++    sortDate: item.dateKey || item.dateLabel || '',
++  })),
++)
+ </script>
+ 
+ <template>
+@@ -24,57 +35,73 @@ const emit = defineEmits(['open-shift'])
+       <div class="panel-card h-100 d-flex flex-column">
+         <slot name="tabs" />
+ 
+-        <h3 class="fw-bold mb-0 px-3 py-3 panel-heading">
+-          {{ t('heading', { count: approvedLeaves.length }) }}
++        <h3 class="fw-bold mb-0 px-3 py-3 panel-heading d-flex align-items-center gap-2">
++          <span class="cz-section-icon cz-section-icon-sm" data-tone="holiday" aria-hidden="true">
++            <i class="bi bi-calendar-x"></i>
++          </span>
++          <span>{{ t('heading', { count: approvedLeaves.length }) }}</span>
+         </h3>
+ 
+-        <div class="table-responsive flex-fill">
+-          <table class="panel-table w-100 mb-0">
+-            <thead>
+-              <tr>
+-                <th>{{ t('interpreterColumn') }}</th>
+-                <th>{{ t('colLeaveType') }}</th>
+-                <th>{{ t('colDate') }}</th>
+-                <th>{{ t('colScheduleStatus') }}</th>
+-                <th>{{ t('colNote') }}</th>
+-                <th>{{ t('action') }}</th>
+-              </tr>
+-            </thead>
+-            <tbody>
+-              <tr v-for="item in approvedLeaves" :key="item.id">
+-                <td>
+-                  <div class="d-flex align-items-center gap-3">
+-                    <Avatar
+-                      v-if="interpreterMap[item.staffId]"
+-                      :label="interpreterMap[item.staffId].initials"
+-                      shape="circle"
+-                      class="staff-avatar"
+-                      :style="staffAvatarStyle(interpreterMap[item.staffId], '2.125rem', '0.69rem')"
+-                    />
+-                    <span class="fw-semibold person-name">{{ interpreterMap[item.staffId]?.name }}</span>
+-                  </div>
+-                </td>
+-                <td>
+-                  <Tag :value="item.leaveType" class="status-pill status-pill-xs px-3" data-tone="leave" data-dot="false" />
+-                </td>
+-                <td class="fw-medium cell-body">{{ item.dateLabel }}</td>
+-                <td>
+-                  <Tag :value="`● ${item.scheduleStatus}`" class="status-pill px-3" data-tone="neutral" data-variant="soft" data-dot="false" />
+-                </td>
+-                <td class="cell-wrap cell-body">{{ item.note }}</td>
+-                <td>
+-                  <Button size="small" class="btn-soft-primary table-action" :label="t('btnEdit')" @click="emit('open-shift', item.staffId)" />
+-                </td>
+-              </tr>
+-              <tr v-if="!approvedLeaves.length">
+-                <td colspan="6" class="text-center py-4 empty-cell">{{ t('emptyRows') }}</td>
+-              </tr>
+-            </tbody>
+-          </table>
+-        </div>
++        <DataTable
++          :value="sortableLeaves"
++          data-key="id"
++          size="small"
++          scrollable
++          removable-sort
++          class="panel-table flex-fill"
++        >
++          <Column field="staffName" :header="t('interpreterColumn')" sortable>
++            <template #body="{ data: item }">
++              <div class="d-flex align-items-center gap-3">
++                <Avatar
++                  v-if="interpreterMap[item.staffId]"
++                  :label="interpreterMap[item.staffId].initials"
++                  shape="circle"
++                  class="staff-avatar"
++                  :style="staffAvatarStyle(interpreterMap[item.staffId], '2.125rem', '0.69rem')"
++                />
++                <span class="fw-semibold person-name">{{ item.staffName }}</span>
++              </div>
++            </template>
++          </Column>
++
++          <Column field="leaveType" :header="t('colLeaveType')" sortable>
++            <template #body="{ data: item }">
++              <Tag :value="item.leaveType" class="status-pill status-pill-xs px-3" data-tone="leave" data-dot="false" />
++            </template>
++          </Column>
++
++          <Column field="sortDate" :header="t('colDate')" sortable>
++            <template #body="{ data: item }">
++              <span class="fw-medium cell-body">{{ item.dateLabel }}</span>
++            </template>
++          </Column>
++
++          <Column field="scheduleStatus" :header="t('colScheduleStatus')" sortable>
++            <template #body="{ data: item }">
++              <Tag :value="`● ${item.scheduleStatus}`" class="status-pill px-3" data-tone="neutral" data-variant="soft" data-dot="false" />
++            </template>
++          </Column>
++
++          <Column field="note" :header="t('colNote')" sortable :pt="{ bodyCell: { class: 'cell-wrap cell-body' } }">
++            <template #body="{ data: item }">
++              {{ item.note }}
++            </template>
++          </Column>
++
++          <Column :header="t('action')">
++            <template #body="{ data: item }">
++              <Button size="small" class="btn-soft-primary table-action" :label="t('btnEdit')" @click="emit('open-shift', item.staffId)" />
++            </template>
++          </Column>
++
++          <template #empty>
++            <div class="text-center py-4 empty-cell">{{ t('emptyRows') }}</div>
++          </template>
++        </DataTable>
+ 
+         <div class="panel-footer d-flex align-items-center justify-content-between flex-wrap gap-2 px-3 py-2">
+-          <span>{{ t('footerHint') }}</span>
++          <span><i class="bi bi-info-circle me-1" aria-hidden="true"></i>{{ t('footerHint') }}</span>
+           <span class="fw-semibold footer-link">{{ t('viewFullSchedule') }}</span>
+         </div>
+       </div>
+@@ -84,7 +111,12 @@ const emit = defineEmits(['open-shift'])
+     <div class="col-12 col-xl-4">
+       <div class="panel-card h-100">
+         <div class="panel-header d-flex align-items-center px-3">
+-          <h3 class="fw-bold mb-0 panel-heading">{{ t('overviewTitle') }}</h3>
++          <h3 class="fw-bold mb-0 panel-heading d-flex align-items-center gap-2">
++            <span class="cz-section-icon cz-section-icon-sm" data-tone="holiday" aria-hidden="true">
++              <i class="bi bi-calendar2-week"></i>
++            </span>
++            <span>{{ t('overviewTitle') }}</span>
++          </h3>
+         </div>
+ 
+         <div class="d-grid gap-3 p-3">
+@@ -116,7 +148,10 @@ const emit = defineEmits(['open-shift'])
+           </div>
+ 
+           <div class="soft-box rounded-3 p-3">
+-            <div class="fw-bold mb-2 sync-heading">{{ t('syncTitle') }}</div>
++            <div class="fw-bold mb-2 sync-heading d-flex align-items-center gap-2">
++              <i class="bi bi-arrow-repeat text-primary" aria-hidden="true"></i>
++              <span>{{ t('syncTitle') }}</span>
++            </div>
+             <ul class="list-unstyled d-grid gap-2 mb-3 sync-list">
+               <li>{{ t('syncBullet1') }}</li>
+               <li>{{ t('syncBullet2') }}</li>
+@@ -137,11 +172,17 @@ const emit = defineEmits(['open-shift'])
+ .footer-link { color: var(--bs-primary, #4f46e5); font-size: 0.75rem; }
+ .soft-box { border: 1px solid var(--cz-border, #e2e8f0); background: var(--cz-bg-subtle, #f8fafc); }
+ 
+-.panel-table { border-collapse: collapse; font-size: 0.75rem; }
+-.panel-table th { padding: 0.7rem 0.875rem; border-block: 1px solid var(--cz-border, #e2e8f0); background: var(--cz-bg-muted, #f1f5f9); color: var(--cz-text-muted, #64748b); font-weight: 600; white-space: nowrap; }
+-.panel-table td { height: 4.25rem; padding: 0.5rem 0.875rem; border-bottom: 1px solid var(--cz-bg-muted, #f1f5f9); white-space: nowrap; }
+-.panel-table td.cell-wrap { min-width: 9rem; white-space: normal; }
+-.panel-table :is(th, td):first-child { padding-left: 1.25rem; }
++.panel-table {
++  display: flex;
++  flex-direction: column;
++  font-size: 0.75rem;
++}
++.panel-table :deep(.p-datatable-table) { width: 100%; border-collapse: collapse; }
++.panel-table :deep(.p-datatable-thead > tr > th) { padding: 0.7rem 0.875rem; border-block: 1px solid var(--cz-border, #e2e8f0); background: var(--cz-bg-muted, #f1f5f9); color: var(--cz-text-muted, #64748b); font-size: 0.75rem; font-weight: 600; white-space: nowrap; }
++.panel-table :deep(.p-datatable-tbody > tr > td) { height: 4.25rem; padding: 0.5rem 0.875rem; border-bottom: 1px solid var(--cz-bg-muted, #f1f5f9); white-space: nowrap; vertical-align: middle; }
++.panel-table :deep(.p-datatable-tbody > tr > td.cell-wrap) { min-width: 9rem; white-space: normal; }
++.panel-table :deep(.p-datatable-thead > tr > th:first-child),
++.panel-table :deep(.p-datatable-tbody > tr > td:first-child) { padding-left: 1.25rem; }
+ .table-action.p-button { padding: 0.35rem 1rem; border-radius: 0.375rem; font-size: 0.69rem; font-weight: 600; }
+ 
+ .person-name { color: var(--cz-text, #0f172a); font-size: 0.8rem; }
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-evaluation/InterpreterEvaluation.vue</code> [MOD] (+14 / -17)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-evaluation/InterpreterEvaluation.vue b/src/examples/customize/interpreter-evaluation/InterpreterEvaluation.vue
+index bbae529..e3279a0 100644
+--- a/src/examples/customize/interpreter-evaluation/InterpreterEvaluation.vue
++++ b/src/examples/customize/interpreter-evaluation/InterpreterEvaluation.vue
+@@ -1,7 +1,7 @@
+ <script setup>
+ import { computed, ref } from 'vue'
+-import Message from 'primevue/message'
+ import Skeleton from 'primevue/skeleton'
++import { useToast } from 'primevue/usetoast'
+ import { createTranslator } from '../shared/customizeLocale.js'
+ import { getLocalizedMeetingService } from '../shared/scheduleData.js'
+ import '../shared/tokens.css'
+@@ -19,22 +19,13 @@ const props = defineProps({
+ const emit = defineEmits(['submit'])
+ 
+ const t = createTranslator('InterpreterEvaluation')
++const toast = useToast()
+ 
+ // === สถานะรายการประชุมและการส่งผลประเมิน ===
+ const sessions = ref(props.initialSessions.map(item => ({ ...item, scores: { ...item.scores } })))
+ const activeTab = ref('pending')
+ const searchQuery = ref('')
+ const selectedId = ref(sessions.value[0].id)
+-const lastSubmitted = ref(null)
+-
+-const feedbackBanner = computed(() => (
+-  lastSubmitted.value
+-    ? t('submittedBanner', {
+-        service: getLocalizedMeetingService(lastSubmitted.value.service),
+-        staff: lastSubmitted.value.staffName,
+-      })
+-    : ''
+-))
+ 
+ const pendingCount = computed(() => sessions.value.filter(item => !item.evaluated).length)
+ const evaluatedCount = computed(() => sessions.value.filter(item => item.evaluated).length)
+@@ -84,7 +75,15 @@ function submitEvaluation(payload) {
+   }
+   const target = sessions.value[index]
+   emit('submit', payload)
+-  lastSubmitted.value = { service: target.service, staffName: target.staff.name }
++  toast.add({
++    severity: 'success',
++    summary: t('toastSuccess'),
++    detail: t('submittedBanner', {
++      service: getLocalizedMeetingService(target.service),
++      staff: target.staff.name,
++    }),
++    life: 3500,
++  })
+ 
+   const nextPending = sessions.value.find(item => !item.evaluated)
+   if (nextPending) {
+@@ -178,10 +177,6 @@ function skipToNext() {
+     </template>
+ 
+     <template v-else>
+-      <Message v-if="feedbackBanner" severity="success" class="mb-3" closable @close="lastSubmitted = null">
+-        {{ feedbackBanner }}
+-      </Message>
+-
+       <div class="eval-layout">
+         <div class="min-w-0">
+           <MeetingQueuePanel
+@@ -210,7 +205,9 @@ function skipToNext() {
+ </template>
+ 
+ <style scoped>
+-.interpreter-evaluation {
++section.interpreter-evaluation {
++  display: block;
++  min-width: 0;
+   container-type: inline-size;
+   container-name: eval-page;
+ }
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-evaluation/MeetingQueuePanel.vue</code> [MOD] (+8 / -3)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-evaluation/MeetingQueuePanel.vue b/src/examples/customize/interpreter-evaluation/MeetingQueuePanel.vue
+index ae27e19..2d69897 100644
+--- a/src/examples/customize/interpreter-evaluation/MeetingQueuePanel.vue
++++ b/src/examples/customize/interpreter-evaluation/MeetingQueuePanel.vue
+@@ -39,9 +39,14 @@ function averageScoreFor(session) {
+ 
+ <template>
+   <div class="evaluation-queue-panel queue-panel h-100 d-flex flex-column gap-3 p-3 p-xl-4">
+-    <div>
+-      <h2 class="queue-heading fw-bold mb-1" style="font-size: 1rem">{{ t('title') }}</h2>
+-      <p class="queue-muted mb-0" style="font-size: 0.75rem">{{ t('subtitle') }}</p>
++    <div class="d-flex align-items-start gap-2">
++      <span class="cz-section-icon cz-section-icon-sm mt-1" data-tone="primary" aria-hidden="true">
++        <i class="bi bi-clipboard2-check"></i>
++      </span>
++      <div class="min-w-0">
++        <h2 class="queue-heading fw-bold mb-1" style="font-size: 1rem">{{ t('title') }}</h2>
++        <p class="queue-muted mb-0" style="font-size: 0.75rem">{{ t('subtitle') }}</p>
++      </div>
+     </div>
+ 
+     <SelectButton
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-evaluation/EvaluationFormCard.vue</code> [MOD] (+33 / -13)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-evaluation/EvaluationFormCard.vue b/src/examples/customize/interpreter-evaluation/EvaluationFormCard.vue
+index 48cec96..3c9b44e 100644
+--- a/src/examples/customize/interpreter-evaluation/EvaluationFormCard.vue
++++ b/src/examples/customize/interpreter-evaluation/EvaluationFormCard.vue
+@@ -130,20 +130,30 @@ function submitForm() {
+     <!-- Evaluation Form Card -->
+     <form class="evaluation-form-card eval-card d-grid gap-3 p-3 p-xl-4" @submit.prevent="submitForm">
+       <div class="eval-divider d-flex align-items-start justify-content-between flex-wrap gap-2 pb-3 border-bottom">
+-        <div>
+-          <h3 class="eval-heading fw-bold mb-1" style="font-size: 1rem">{{ t('formTitle') }}</h3>
+-          <p class="eval-muted mb-0" style="font-size: 0.75rem">
+-            {{ t('formSubtitle') }}
+-          </p>
++        <div class="d-flex align-items-start gap-2 min-w-0">
++          <span class="cz-section-icon" data-tone="pending" aria-hidden="true">
++            <i class="bi bi-star-half"></i>
++          </span>
++          <div class="min-w-0">
++            <h3 class="eval-heading fw-bold mb-1" style="font-size: 1rem">{{ t('formTitle') }}</h3>
++            <p class="eval-muted mb-0" style="font-size: 0.75rem">
++              {{ t('formSubtitle') }}
++            </p>
++          </div>
+         </div>
+         <Tag v-if="session.evaluated" :value="t('submittedTag')" class="status-pill px-3" data-tone="available" data-variant="soft" data-dot="false" />
+       </div>
+ 
+       <!-- ความพึงพอใจโดยรวม (คำนวณอัตโนมัติ) -->
+       <div class="soft-box d-flex align-items-center justify-content-between flex-wrap gap-3 rounded-3 px-3 px-sm-4 py-3">
+-        <div>
+-          <div class="eval-heading fw-bold" style="font-size: 0.875rem">{{ t('overallTitle') }}</div>
+-          <div class="eval-muted mt-1" style="font-size: 0.75rem">{{ t('overallSubtitle') }}</div>
++        <div class="d-flex align-items-start gap-2">
++          <span class="cz-section-icon cz-section-icon-sm mt-1" data-tone="pending" aria-hidden="true">
++            <i class="bi bi-award"></i>
++          </span>
++          <div>
++            <div class="eval-heading fw-bold" style="font-size: 0.875rem">{{ t('overallTitle') }}</div>
++            <div class="eval-muted mt-1" style="font-size: 0.75rem">{{ t('overallSubtitle') }}</div>
++          </div>
+         </div>
+         <div class="d-flex flex-wrap align-items-center gap-3">
+           <Rating :model-value="Math.round(overallScore)" readonly class="star-rating star-rating-lg" :aria-label="t('overallAria')">
+@@ -156,7 +166,10 @@ function submitForm() {
+ 
+       <!-- ประเมินรายด้าน 4 หัวข้อ -->
+       <div>
+-        <div class="section-label mb-2">{{ t('criteriaHeading') }}</div>
++        <div class="section-label d-flex align-items-center gap-2 mb-2">
++          <i class="bi bi-ui-checks-grid text-primary" aria-hidden="true"></i>
++          <span>{{ t('criteriaHeading') }}</span>
++        </div>
+         <div class="row g-3">
+           <div v-for="criterion in evaluationCriteria" :key="criterion.key" class="col-12 col-md-6">
+             <div class="criterion-card h-100 rounded-3 px-3 py-3">
+@@ -176,7 +189,10 @@ function submitForm() {
+ 
+       <!-- จุดเด่นที่ประทับใจ -->
+       <div>
+-        <div class="section-label mb-2">{{ t('strengthsHeading') }}</div>
++        <div class="section-label d-flex align-items-center gap-2 mb-2">
++          <i class="bi bi-hand-thumbs-up" style="color: var(--load-normal-solid)" aria-hidden="true"></i>
++          <span>{{ t('strengthsHeading') }}</span>
++        </div>
+         <div class="d-flex flex-wrap gap-2">
+           <Button
+             v-for="tag in strengthTags"
+@@ -194,7 +210,10 @@ function submitForm() {
+ 
+       <!-- สิ่งที่ควรปรับปรุง -->
+       <div>
+-        <div class="section-label mb-2">{{ t('improvementsHeading') }}</div>
++        <div class="section-label d-flex align-items-center gap-2 mb-2">
++          <i class="bi bi-lightbulb" style="color: var(--load-low-solid)" aria-hidden="true"></i>
++          <span>{{ t('improvementsHeading') }}</span>
++        </div>
+         <div class="d-flex flex-wrap gap-2">
+           <Button
+             v-for="tag in improvementTags"
+@@ -212,8 +231,9 @@ function submitForm() {
+ 
+       <!-- ความคิดเห็นเพิ่มเติม (ตัวนับอักษรอยู่มุมขวาล่างของช่อง) -->
+       <div>
+-        <label class="section-label d-block mb-2" :for="`${uid}-comment`">
+-          {{ t('commentHeading') }}
++        <label class="section-label d-flex align-items-center gap-2 mb-2" :for="`${uid}-comment`">
++          <i class="bi bi-chat-left-text text-primary" aria-hidden="true"></i>
++          <span>{{ t('commentHeading') }}</span>
+         </label>
+         <div class="position-relative">
+           <Textarea
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-report/InterpreterReport.vue</code> [MOD] (+26 / -9)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-report/InterpreterReport.vue b/src/examples/customize/interpreter-report/InterpreterReport.vue
+index 1da28b5..b3e4b6f 100644
+--- a/src/examples/customize/interpreter-report/InterpreterReport.vue
++++ b/src/examples/customize/interpreter-report/InterpreterReport.vue
+@@ -1,8 +1,8 @@
+ <script setup>
+-import { computed } from 'vue'
++import { computed, watch } from 'vue'
+ import Card from 'primevue/card'
+-import Message from 'primevue/message'
+ import Skeleton from 'primevue/skeleton'
++import { useToast } from 'primevue/usetoast'
+ import { createTranslator } from '../shared/customizeLocale.js'
+ import InterpreterActionsDrawer from './InterpreterActionsDrawer.vue'
+ import ReportChart from './ReportChart.vue'
+@@ -23,6 +23,7 @@ const props = defineProps({
+ })
+ 
+ const t = createTranslator('InterpreterReport')
++const toast = useToast()
+ 
+ // === สถานะและตัวควบคุมจาก Composable ===
+ const { state, views, actions } = useInterpreterReport({ initialPeriod: props.initialPeriod })
+@@ -30,6 +31,18 @@ const { period, selectedIds, feedbackMessage, drawerVisible } = state
+ const { report, canPrev, canNext, interpreterOptions, activePersonSummary, activePersonQueues } = views
+ const { shiftRange, setSelectedIds, openDrawer, reassignQueue, balanceSchedule, handleQuickAction, exportCsv } = actions
+ 
++// แจ้งเตือนผลการทำงานของรายงานผ่าน PrimeVue Toast
++watch(feedbackMessage, (message) => {
++  if (!message) return
++  toast.add({
++    severity: 'success',
++    summary: t('toastSuccess'),
++    detail: message,
++    life: 3200,
++  })
++  feedbackMessage.value = ''
++})
++
+ // สร้างฟังก์ชันใหม่ทุกครั้งที่รายงานเปลี่ยน เพื่อให้ ReportChart วาดกราฟใหม่
+ const barOption = computed(() => {
+   const chart = report.value.barChart
+@@ -123,10 +136,6 @@ const barOption = computed(() => {
+         @balance="balanceSchedule"
+       />
+ 
+-      <Message v-if="feedbackMessage" severity="success" closable @close="feedbackMessage = ''">
+-        {{ feedbackMessage }}
+-      </Message>
+-
+       <div class="report-main-grid">
+         <div class="min-w-0">
+           <ReportHoursTable :table="report.table" @manage-person="openDrawer" />
+@@ -135,8 +144,15 @@ const barOption = computed(() => {
+         <div class="report-side-col d-grid gap-3 align-content-start min-w-0">
+           <Card class="border shadow-none rounded-3" :pt="{ body: { class: 'p-3' } }">
+             <template #content>
+-              <h3 class="fs-6 fw-semibold text-body-emphasis mb-1">{{ report.barChart.title }}</h3>
+-              <p class="text-body-secondary mb-2" style="font-size: 0.72rem">{{ report.barChart.subtitle }}</p>
++              <div class="d-flex align-items-start gap-2 mb-2">
++                <span class="cz-section-icon cz-section-icon-sm mt-1" data-tone="primary" aria-hidden="true">
++                  <i class="bi bi-bar-chart-line"></i>
++                </span>
++                <div class="min-w-0">
++                  <h3 class="fs-6 fw-semibold text-body-emphasis mb-1">{{ report.barChart.title }}</h3>
++                  <p class="text-body-secondary mb-0" style="font-size: 0.72rem">{{ report.barChart.subtitle }}</p>
++                </div>
++              </div>
+               <ReportChart :build-option="barOption" :aria-label="report.barChart.ariaLabel" height="20.5rem" />
+             </template>
+           </Card>
+@@ -158,7 +174,8 @@ const barOption = computed(() => {
+ </template>
+ 
+ <style scoped>
+-.interpreter-report {
++section.interpreter-report {
++  display: grid;
+   container-type: inline-size;
+   grid-template-columns: minmax(0, 1fr);
+   min-width: 0;
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-report/ReportHoursTable.vue</code> [MOD] (+11 / -3)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-report/ReportHoursTable.vue b/src/examples/customize/interpreter-report/ReportHoursTable.vue
+index 46e53b7..d562d73 100644
+--- a/src/examples/customize/interpreter-report/ReportHoursTable.vue
++++ b/src/examples/customize/interpreter-report/ReportHoursTable.vue
+@@ -44,9 +44,14 @@ const columnPt = (align) => ({
+   <Card class="report-table-card h-100 border shadow-none rounded-3 overflow-hidden" :pt="{ body: { class: 'p-0 h-100' }, content: { class: 'h-100 d-flex flex-column' } }">
+     <template #content>
+       <div class="report-card-header d-flex align-items-start justify-content-between gap-2 px-3 px-sm-4 pt-3 pb-3">
+-        <div class="min-w-0">
+-          <h3 class="report-card-title fw-bold mb-1">{{ table.title }}</h3>
+-          <p class="report-card-sub mb-0">{{ table.subtitle }}</p>
++        <div class="d-flex align-items-start gap-2 min-w-0">
++          <span class="cz-section-icon cz-section-icon-sm mt-1" data-tone="primary" aria-hidden="true">
++            <i class="bi bi-table"></i>
++          </span>
++          <div class="min-w-0">
++            <h3 class="report-card-title fw-bold mb-1">{{ table.title }}</h3>
++            <p class="report-card-sub mb-0">{{ table.subtitle }}</p>
++          </div>
+         </div>
+         <span class="report-count-tag border rounded-2 fw-semibold text-nowrap px-2 py-1 flex-shrink-0">
+           {{ table.tag }}
+@@ -58,12 +63,15 @@ const columnPt = (align) => ({
+         data-key="id"
+         size="small"
+         scrollable
++        removable-sort
+         class="report-table flex-fill"
+       >
+         <Column
+           v-for="column in table.columns"
+           :key="column.field"
+           :field="column.field"
++          :sort-field="`sort.${column.field}`"
++          :sortable="column.sortable !== false"
+           :header="column.header"
+           :pt="columnPt(column.align)"
+         >
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-report/ReportInsightPanel.vue</code> [MOD] (+9 / -2)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-report/ReportInsightPanel.vue b/src/examples/customize/interpreter-report/ReportInsightPanel.vue
+index 9769829..c6ccf13 100644
+--- a/src/examples/customize/interpreter-report/ReportInsightPanel.vue
++++ b/src/examples/customize/interpreter-report/ReportInsightPanel.vue
+@@ -27,8 +27,15 @@ const segments = computed(() => (props.insight.groups || []).filter((group) => g
+ <template>
+   <Card class="h-100 border shadow-none rounded-3" :pt="{ body: { class: 'p-3 h-100' } }">
+     <template #content>
+-      <h3 class="fs-6 fw-semibold text-body-emphasis mb-1">{{ insight.title }}</h3>
+-      <p class="text-body-secondary mb-2" style="font-size: 0.72rem">{{ insight.subtitle }}</p>
++      <div class="d-flex align-items-start gap-2 mb-2">
++        <span class="cz-section-icon cz-section-icon-sm mt-1" data-tone="info" aria-hidden="true">
++          <i class="bi bi-pie-chart"></i>
++        </span>
++        <div class="min-w-0">
++          <h3 class="fs-6 fw-semibold text-body-emphasis mb-1">{{ insight.title }}</h3>
++          <p class="text-body-secondary mb-0" style="font-size: 0.72rem">{{ insight.subtitle }}</p>
++        </div>
++      </div>
+       <ReportMarkLegend v-if="insight.chart?.ref" :marks="[insight.chart.ref]" />
+ 
+       <!-- รายวัน: แถบสัดส่วน 3 ระดับ + การ์ดสรุป -->
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-report/InterpreterActionsDrawer.vue</code> [MOD] (+1 / -1)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-report/InterpreterActionsDrawer.vue b/src/examples/customize/interpreter-report/InterpreterActionsDrawer.vue
+index 2715c2b..c699daf 100644
+--- a/src/examples/customize/interpreter-report/InterpreterActionsDrawer.vue
++++ b/src/examples/customize/interpreter-report/InterpreterActionsDrawer.vue
+@@ -265,7 +265,7 @@ function projectedTone(hours) {
+ </template>
+ 
+ <style scoped>
+-.queue-card { border-color: var(--cz-border, #e2e8f0); border-left-width: 3px; }
++article.queue-card { display: block; border-color: var(--cz-border, #e2e8f0); border-left-width: 3px; }
+ .queue-card.is-confirmed { border-left-color: var(--load-normal-solid, #059669); }
+ .queue-card.is-pending { border-left-color: var(--load-low-solid, #d97706); }
+ .queue-card.is-expanded { border-color: var(--cz-accent-border, #c7d2fe); border-left-color: var(--load-normal-solid, #059669); }
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-report/reportMetrics.js</code> [MOD] (+16 / -3)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-report/reportMetrics.js b/src/examples/customize/interpreter-report/reportMetrics.js
+index 3f88fcb..f8e5a3d 100644
+--- a/src/examples/customize/interpreter-report/reportMetrics.js
++++ b/src/examples/customize/interpreter-report/reportMetrics.js
+@@ -226,13 +226,22 @@ function buildDailyReport(people, { dayIndex, adjustments = {}, locale }) {
+     { field: 'hours', header: isDefaultDay ? t('colHoursToday', null, locale) : t('colHoursWork', null, locale), align: 'center' },
+     { field: 'ratio', header: t('colRatio8h', null, locale) },
+     { field: 'status', header: t('colStatus', null, locale) },
+-    { field: 'action', header: t('manage', null, locale), align: 'center', exportable: false },
++    { field: 'action', header: t('manage', null, locale), align: 'center', exportable: false, sortable: false },
+   ]
+ 
+   const tableRows = rows.map((row) => {
+     const ratio = Math.round(workloadPercent(row.hours, thresholds.hoursPerDay))
++    const statusRank = row.onLeave ? -1 : row.tone === 'high' ? 3 : row.tone === 'normal' ? 2 : 1
+     return {
+       id: row.id,
++      sort: {
++        person: row.person.name,
++        shift: row.shift.text,
++        queues: row.queues,
++        hours: row.hours,
++        ratio,
++        status: statusRank,
++      },
+       cells: {
+         person: personCell(row.person),
+         shift: { kind: 'tag', text: row.shift.text, className: row.shift.className },
+@@ -387,14 +396,16 @@ function buildWeeklyReport(people, { locale }) {
+ 
+   const tableRows = rows.map((row) => {
+     const cells = { person: personCell(row.person) }
++    const sort = { person: row.person.name, total: row.total, wl: row.wl }
+     row.days.forEach((hours, index) => {
++      sort[`d${index}`] = hours == null ? -1 : hours
+       cells[`d${index}`] = hours == null
+         ? { kind: 'chip', text: t('leaveShort', null, locale), tone: 'low', compact: true }
+         : { kind: 'chip', text: formatNumber(hours), tone: dailyTone(hours), compact: true }
+     })
+     cells.total = { kind: 'strong', text: formatHours(row.total, 1, locale) }
+     cells.wl = { kind: 'chip', text: formatPercent(row.wl), tone: row.tone, wide: true }
+-    return { id: row.id, cells }
++    return { id: row.id, sort, cells }
+   })
+ 
+   const footerCells = {}
+@@ -484,13 +495,15 @@ function periodTable(rows, { partHeaders, totalHeader, digits, footerLabel, work
+ 
+   const tableRows = rows.map((row) => {
+     const cells = { person: personCell(row.person) }
++    const sort = { person: row.person.name, total: row.total, avg: row.avgPerDay, wl: row.wl }
+     row.parts.forEach((hours, index) => {
++      sort[`p${index}`] = hours
+       cells[`p${index}`] = { kind: 'text', text: formatNumber(hours, digits) }
+     })
+     cells.total = { kind: 'strong', text: formatHours(row.total, digits, locale) }
+     cells.avg = { kind: 'chip', text: formatHours(row.avgPerDay, 2, locale), tone: dailyTone(row.avgPerDay) }
+     cells.wl = { kind: 'chip', text: formatPercent(row.wl), tone: wlTone(row.wl) }
+-    return { id: row.id, cells }
++    return { id: row.id, sort, cells }
+   })
+ 
+   const footerCells = {}
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-feedback/InterpreterFeedback.vue</code> [MOD] (+11 / -13)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-feedback/InterpreterFeedback.vue b/src/examples/customize/interpreter-feedback/InterpreterFeedback.vue
+index af197bf..362d62e 100644
+--- a/src/examples/customize/interpreter-feedback/InterpreterFeedback.vue
++++ b/src/examples/customize/interpreter-feedback/InterpreterFeedback.vue
+@@ -1,8 +1,8 @@
+ <script setup>
+ import { computed, ref } from 'vue'
+ import Button from 'primevue/button'
+-import Message from 'primevue/message'
+ import Skeleton from 'primevue/skeleton'
++import { useToast } from 'primevue/usetoast'
+ import { createTranslator, pickLocale } from '../shared/customizeLocale.js'
+ import { staff } from '../shared/scheduleData.js'
+ import '../shared/tokens.css'
+@@ -27,21 +27,17 @@ const props = defineProps({
+ })
+ 
+ const t = createTranslator('InterpreterFeedback')
++const toast = useToast()
+ 
+-// === สถานะเดือนที่เลือกและข้อความแจ้งเตือน ===
++// === สถานะเดือนที่เลือกและข้อมูลล่าม ===
+ const staffById = Object.fromEntries(staff.map(person => [person.id, person]))
+ const monthIndex = ref(props.initialMonthIndex)
+-const lastExport = ref(null)
+ 
+ const currentMonth = computed(() => props.months[monthIndex.value] ?? props.months[0] ?? feedbackMonths[defaultFeedbackMonthIndex])
+ const currentMonthLabel = computed(() => localizeFeedbackMonthLabel(currentMonth.value))
+ const canPrev = computed(() => monthIndex.value > 0)
+ const canNext = computed(() => monthIndex.value < props.months.length - 1)
+ 
+-const noticeMessage = computed(() => (
+-  lastExport.value ? t('exportNotice', lastExport.value) : ''
+-))
+-
+ const enrichedRows = computed(() =>
+   currentMonth.value.rows
+     .map(row => ({ ...row, person: staffById[row.staffId] }))
+@@ -67,7 +63,12 @@ function exportCsv() {
+   link.download = fileName
+   link.click()
+   URL.revokeObjectURL(url)
+-  lastExport.value = { fileName, count: enrichedRows.value.length }
++  toast.add({
++    severity: 'success',
++    summary: t('toastSuccess'),
++    detail: t('exportNotice', { fileName, count: enrichedRows.value.length }),
++    life: 3200,
++  })
+ }
+ </script>
+ 
+@@ -182,10 +183,6 @@ function exportCsv() {
+         </Button>
+       </div>
+ 
+-      <Message v-if="noticeMessage" severity="success" closable @close="lastExport = null">
+-        {{ noticeMessage }}
+-      </Message>
+-
+       <!-- ตารางสรุปรายบุคคล + แผงคะแนนรายด้านและความคิดเห็นล่าสุด -->
+       <div class="feedback-main-grid">
+         <div class="min-w-0">
+@@ -201,7 +198,8 @@ function exportCsv() {
+ </template>
+ 
+ <style scoped>
+-.interpreter-feedback {
++section.interpreter-feedback {
++  display: grid;
+   container-type: inline-size;
+   grid-template-columns: minmax(0, 1fr);
+   min-width: 0;
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-feedback/FeedbackTable.vue</code> [MOD] (+29 / -14)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-feedback/FeedbackTable.vue b/src/examples/customize/interpreter-feedback/FeedbackTable.vue
+index 0e3b726..f649fa0 100644
+--- a/src/examples/customize/interpreter-feedback/FeedbackTable.vue
++++ b/src/examples/customize/interpreter-feedback/FeedbackTable.vue
+@@ -21,6 +21,15 @@ const t = createTranslator('FeedbackTable')
+ 
+ const monthLabel = computed(() => localizeFeedbackMonthLabel(props.month))
+ 
++const sortableRows = computed(() =>
++  props.rows.map(row => ({
++    ...row,
++    staffName: row.person?.name || '',
++    localizedStrength: localizeFeedbackTag(row.topStrength),
++    localizedImprovement: row.topImprovement ? localizeFeedbackTag(row.topImprovement) : '',
++  })),
++)
++
+ const centerPt = {
+   headerCell: { class: 'text-center' },
+   columnHeaderContent: { class: 'justify-content-center' },
+@@ -35,11 +44,16 @@ const subScoreClass = (score) => (score < 4.0 ? 'fw-semibold sub-score-low' : 'f
+   <Card class="feedback-table-card h-100 border shadow-none rounded-3 overflow-hidden" :pt="{ body: { class: 'p-0 h-100' }, content: { class: 'h-100 d-flex flex-column' } }">
+     <template #content>
+       <div class="d-flex align-items-start justify-content-between gap-2 px-3 px-sm-4 pt-3 pb-3">
+-        <div class="min-w-0">
+-          <h3 class="feedback-card-title fw-bold mb-1">{{ t('title', { month: monthLabel }) }}</h3>
+-          <p class="feedback-card-sub mb-0">
+-            {{ t('subtitle') }}
+-          </p>
++        <div class="d-flex align-items-start gap-2 min-w-0">
++          <span class="cz-section-icon cz-section-icon-sm mt-1" data-tone="primary" aria-hidden="true">
++            <i class="bi bi-award"></i>
++          </span>
++          <div class="min-w-0">
++            <h3 class="feedback-card-title fw-bold mb-1">{{ t('title', { month: monthLabel }) }}</h3>
++            <p class="feedback-card-sub mb-0">
++              {{ t('subtitle') }}
++            </p>
++          </div>
+         </div>
+         <span class="feedback-count-tag border rounded-2 fw-semibold text-nowrap px-2 py-1 flex-shrink-0">
+           {{ t('totalEvaluations', { count: month.totalReviews }) }}
+@@ -47,13 +61,14 @@ const subScoreClass = (score) => (score < 4.0 ? 'fw-semibold sub-score-low' : 'f
+       </div>
+ 
+       <DataTable
+-        :value="rows"
++        :value="sortableRows"
+         data-key="staffId"
+         size="small"
+         scrollable
++        removable-sort
+         class="feedback-table flex-fill"
+       >
+-        <Column field="staffId" :header="t('interpreter')">
++        <Column field="staffName" :header="t('interpreter')" sortable>
+           <template #body="{ data }">
+             <div class="d-flex align-items-center gap-2 text-nowrap">
+               <Avatar
+@@ -71,7 +86,7 @@ const subScoreClass = (score) => (score < 4.0 ? 'fw-semibold sub-score-low' : 'f
+           </template>
+         </Column>
+ 
+-        <Column field="avg" :header="t('avgScore')" :pt="centerPt">
++        <Column field="avg" :header="t('avgScore')" sortable :pt="centerPt">
+           <template #body="{ data }">
+             <span
+               class="feedback-score-chip d-inline-flex align-items-center justify-content-center gap-1 border rounded-2 fw-bold text-nowrap py-1"
+@@ -83,31 +98,31 @@ const subScoreClass = (score) => (score < 4.0 ? 'fw-semibold sub-score-low' : 'f
+           </template>
+         </Column>
+ 
+-        <Column field="accuracy" :header="t('accuracy')" :pt="centerPt">
++        <Column field="accuracy" :header="t('accuracy')" sortable :pt="centerPt">
+           <template #body="{ data }">
+             <span class="feedback-sub-score" :class="subScoreClass(data.accuracy)">{{ data.accuracy.toFixed(1) }}</span>
+           </template>
+         </Column>
+ 
+-        <Column field="fluency" :header="t('fluency')" :pt="centerPt">
++        <Column field="fluency" :header="t('fluency')" sortable :pt="centerPt">
+           <template #body="{ data }">
+             <span class="feedback-sub-score" :class="subScoreClass(data.fluency)">{{ data.fluency.toFixed(1) }}</span>
+           </template>
+         </Column>
+ 
+-        <Column field="terminology" :header="t('colTerminology')" :pt="centerPt">
++        <Column field="terminology" :header="t('colTerminology')" sortable :pt="centerPt">
+           <template #body="{ data }">
+             <span class="feedback-sub-score" :class="subScoreClass(data.terminology)">{{ data.terminology.toFixed(1) }}</span>
+           </template>
+         </Column>
+ 
+-        <Column field="punctuality" :header="t('colPunctuality')" :pt="centerPt">
++        <Column field="punctuality" :header="t('colPunctuality')" sortable :pt="centerPt">
+           <template #body="{ data }">
+             <span class="feedback-sub-score" :class="subScoreClass(data.punctuality)">{{ data.punctuality.toFixed(1) }}</span>
+           </template>
+         </Column>
+ 
+-        <Column field="topStrength" :header="t('topStrength')">
++        <Column field="localizedStrength" :header="t('topStrength')" sortable>
+           <template #body="{ data }">
+             <span class="feedback-tag-chip d-inline-block border rounded-2 tone-load-normal fw-semibold text-nowrap px-2 py-1">
+               {{ localizeFeedbackTag(data.topStrength) }}
+@@ -115,7 +130,7 @@ const subScoreClass = (score) => (score < 4.0 ? 'fw-semibold sub-score-low' : 'f
+           </template>
+         </Column>
+ 
+-        <Column field="topImprovement" :header="t('colTopImprovement')">
++        <Column field="localizedImprovement" :header="t('colTopImprovement')" sortable>
+           <template #body="{ data }">
+             <span
+               v-if="data.topImprovement"
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-feedback/FeedbackCriteriaPanel.vue</code> [MOD] (+19 / -6)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-feedback/FeedbackCriteriaPanel.vue b/src/examples/customize/interpreter-feedback/FeedbackCriteriaPanel.vue
+index 9f3cc7d..99ba1c6 100644
+--- a/src/examples/customize/interpreter-feedback/FeedbackCriteriaPanel.vue
++++ b/src/examples/customize/interpreter-feedback/FeedbackCriteriaPanel.vue
+@@ -28,10 +28,17 @@ const scoreColor = (score) => scoreToneMeta[scoreTone(score)].solid
+ <template>
+   <Card class="feedback-criteria-card border shadow-none rounded-3" :pt="{ body: { class: 'p-3' } }">
+     <template #content>
+-      <h3 class="fs-6 fw-semibold text-body-emphasis mb-1">{{ t('title') }}</h3>
+-      <p class="text-body-secondary mb-3" style="font-size: 0.72rem">
+-        {{ t('subtitle', { count: month.totalReviews, month: monthLabel }) }}
+-      </p>
++      <div class="d-flex align-items-start gap-2 mb-3">
++        <span class="cz-section-icon cz-section-icon-sm mt-1" data-tone="primary" aria-hidden="true">
++          <i class="bi bi-sliders2"></i>
++        </span>
++        <div class="min-w-0">
++          <h3 class="fs-6 fw-semibold text-body-emphasis mb-1">{{ t('title') }}</h3>
++          <p class="text-body-secondary mb-0" style="font-size: 0.72rem">
++            {{ t('subtitle', { count: month.totalReviews, month: monthLabel }) }}
++          </p>
++        </div>
++      </div>
+ 
+       <div class="d-grid gap-2 pb-3 border-bottom">
+         <div v-for="item in month.criteria" :key="item.key" class="d-flex align-items-center gap-3">
+@@ -52,7 +59,10 @@ const scoreColor = (score) => scoreToneMeta[scoreTone(score)].solid
+ 
+       <div class="pt-3 d-grid gap-3">
+         <div>
+-          <div class="fw-semibold mb-2" style="font-size: 0.74rem; color: var(--load-normal-text)">{{ t('topStrengthsTitle') }}</div>
++          <div class="d-flex align-items-center gap-1 fw-semibold mb-2" style="font-size: 0.74rem; color: var(--load-normal-text)">
++            <i class="bi bi-hand-thumbs-up-fill" aria-hidden="true"></i>
++            <span>{{ t('topStrengthsTitle') }}</span>
++          </div>
+           <div class="d-flex flex-wrap gap-1">
+             <span
+               v-for="tag in month.topStrengthTags"
+@@ -66,7 +76,10 @@ const scoreColor = (score) => scoreToneMeta[scoreTone(score)].solid
+         </div>
+ 
+         <div>
+-          <div class="fw-semibold mb-2" style="font-size: 0.74rem; color: var(--load-high-text)">{{ t('topImprovementsTitle') }}</div>
++          <div class="d-flex align-items-center gap-1 fw-semibold mb-2" style="font-size: 0.74rem; color: var(--load-high-text)">
++            <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>
++            <span>{{ t('topImprovementsTitle') }}</span>
++          </div>
+           <div class="d-flex flex-wrap gap-1">
+             <span
+               v-for="tag in month.topImprovementTags"
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-feedback/FeedbackCommentsPanel.vue</code> [MOD] (+12 / -6)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-feedback/FeedbackCommentsPanel.vue b/src/examples/customize/interpreter-feedback/FeedbackCommentsPanel.vue
+index 98c3270..61f7d19 100644
+--- a/src/examples/customize/interpreter-feedback/FeedbackCommentsPanel.vue
++++ b/src/examples/customize/interpreter-feedback/FeedbackCommentsPanel.vue
+@@ -21,11 +21,16 @@ const scoreClass = (score) => scoreToneMeta[scoreTone(score)].className
+   <Card class="feedback-comments-card border shadow-none rounded-3" :pt="{ body: { class: 'p-3' } }">
+     <template #content>
+       <div class="d-flex align-items-start justify-content-between gap-2 mb-3">
+-        <div>
+-          <h3 class="fs-6 fw-semibold text-body-emphasis mb-1">{{ t('title') }}</h3>
+-          <p class="text-body-secondary mb-0" style="font-size: 0.72rem">
+-            {{ t('subtitle') }}
+-          </p>
++        <div class="d-flex align-items-start gap-2 min-w-0">
++          <span class="cz-section-icon cz-section-icon-sm mt-1" data-tone="info" aria-hidden="true">
++            <i class="bi bi-chat-quote"></i>
++          </span>
++          <div class="min-w-0">
++            <h3 class="fs-6 fw-semibold text-body-emphasis mb-1">{{ t('title') }}</h3>
++            <p class="text-body-secondary mb-0" style="font-size: 0.72rem">
++              {{ t('subtitle') }}
++            </p>
++          </div>
+         </div>
+         <span class="border rounded-2 tone-primary fw-semibold text-nowrap px-2 py-1" style="font-size: 0.7rem">
+           {{ t('latestBadge', { shown: comments.length, total: totalReviews }) }}
+@@ -100,7 +105,8 @@ const scoreClass = (score) => scoreToneMeta[scoreTone(score)].className
+ .feedback-comments-list {
+   grid-template-columns: minmax(0, 1fr);
+ }
+-.feedback-comment-item {
++article.feedback-comment-item {
++  display: block;
+   min-width: 0;
+   border-color: var(--cz-border) !important;
+   background: var(--cz-bg-subtle);
+```
+
+</details>
+
+<details>
+<summary><code>workspace-app-shell/WorkspaceAppShell.vue</code> [MOD] (+5 / -0)</summary>
+
+```diff
+diff --git a/src/examples/customize/workspace-app-shell/WorkspaceAppShell.vue b/src/examples/customize/workspace-app-shell/WorkspaceAppShell.vue
+index b42ca48..e7ee991 100644
+--- a/src/examples/customize/workspace-app-shell/WorkspaceAppShell.vue
++++ b/src/examples/customize/workspace-app-shell/WorkspaceAppShell.vue
+@@ -279,6 +279,11 @@ function openManagementFromNotifications() {
+ </template>
+ 
+ <style scoped>
++section.workspace-app-shell {
++  display: block;
++  min-width: 0;
++}
++
+ /* === Topbar: ปุ่มไอคอน 36px พื้น #1e293b ขอบ #cbd5e1 === */
+ .topbar-icon-button.p-button {
+   width: 2.25rem;
 ```
 
 </details>

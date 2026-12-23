@@ -1,4 +1,5 @@
 import { execFileSync } from 'node:child_process'
+import { existsSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { handoffChangelogSpecs } from '../src/data/handoffChangelogSpecs.js'
 import { parseUnifiedDiff } from '../src/utils/unifiedDiff.js'
@@ -6,15 +7,33 @@ import { parseUnifiedDiff } from '../src/utils/unifiedDiff.js'
 const VIRTUAL_ID = 'virtual:customize-changelog-diffs'
 const RESOLVED_VIRTUAL_ID = `\0${VIRTUAL_ID}`
 const DEFAULT_REPO_ROOT = fileURLToPath(new URL('..', import.meta.url))
+const DEFAULT_SNAPSHOT_PATH = fileURLToPath(new URL('../src/data/handoffChangelogDiffs.json', import.meta.url))
 const CUSTOMIZE_PREFIX = 'src/examples/customize/'
 
 /**
+ * อ่านไฟล์ snapshot diff ที่คอมมิตไว้ (ใช้เป็น fallback เมื่อ build บน Vercel/CI ที่ทำ shallow clone)
+ */
+export function loadSnapshotDiffs(snapshotPath = DEFAULT_SNAPSHOT_PATH) {
+  try {
+    if (!existsSync(snapshotPath)) return {}
+    return JSON.parse(readFileSync(snapshotPath, 'utf8'))
+  } catch {
+    return {}
+  }
+}
+
+/**
  * ดึง git unified diff รายไฟล์สำหรับแต่ละรายการ Changelog
+ * หาก commit ไม่อยู่ใน shallow clone (เช่นบน Vercel) จะใช้ค่าจาก snapshot ที่คอมมิตไว้แทนโดยอัตโนมัติ
  * คืนค่า { [entryId]: { [filePath]: { status, additions, deletions, patch } } }
  */
 export function collectChangelogDiffs(
   entries = handoffChangelogSpecs,
-  { repoRoot = DEFAULT_REPO_ROOT, prefix = CUSTOMIZE_PREFIX } = {},
+  {
+    repoRoot = DEFAULT_REPO_ROOT,
+    prefix = CUSTOMIZE_PREFIX,
+    fallbackDiffs = loadSnapshotDiffs(),
+  } = {},
 ) {
   const result = {}
 
@@ -22,6 +41,7 @@ export function collectChangelogDiffs(
     if (!entry?.id || !entry.baseCommit || !entry.headCommit) continue
     const range = `${entry.baseCommit}..${entry.headCommit}`
     const fileMap = {}
+    const fallbackEntry = fallbackDiffs?.[entry.id] || {}
 
     for (const relPath of entry.files || []) {
       const repoPath = `${prefix}${relPath}`
@@ -41,7 +61,10 @@ export function collectChangelogDiffs(
           patch,
         }
       } catch {
-        // กรณีไม่มี .git หรือ commit ไม่อยู่ใน shallow clone ให้ข้ามอย่างปลอดภัย
+        // กรณี build บน Vercel/CI ที่ทำ shallow clone ให้ใช้ diff จาก snapshot ที่คอมมิตไว้
+        if (fallbackEntry[relPath]?.patch) {
+          fileMap[relPath] = fallbackEntry[relPath]
+        }
       }
     }
 

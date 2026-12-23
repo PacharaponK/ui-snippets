@@ -70,6 +70,14 @@ test('collectChangelogDiffs extracts real per-file git diffs for changelog entri
   assert.ok(utcEntry['interpreter-settings/useInterpreterSettings.js'].additions > 30)
 
   const uxEntry = diffs['toast-icons-sort-css-dark']
+  assert.equal(Object.keys(uxEntry).length, 35)
   assert.ok(uxEntry['interpreter-settings/InterpreterSettings.vue'].patch.includes('useToast'))
+  assert.ok(uxEntry['appointment-calendar/AppointmentCalendar.vue'].patch.includes('useToast'))
+  assert.ok(uxEntry['interpreter-management/DirectoryTabPanel.vue'].patch.includes('DataTable'))
   assert.ok(uxEntry['shared/tokens.css'].patch.includes('.cz-section-icon'))
+
+  // จำลองการ build บน Vercel ที่ไม่มี git history เก่า (shallow clone) → ต้อง fallback ใช้ snapshot JSON ได้ครบ
+  const shallowDiffs = collectChangelogDiffs(handoffChangelogSpecs, { repoRoot: '/tmp' })
+  assert.equal(Object.keys(shallowDiffs['toast-icons-sort-css-dark']).length, 35)
+  assert.ok(shallowDiffs['toast-icons-sort-css-dark']['shared/tokens.css'].patch.includes('.cz-section-icon'))
 })

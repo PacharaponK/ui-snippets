@@ -921,6 +921,7 @@ const entries = [
 export default entries.map(entry => ({
   ...entry,
   apiDocs: customizeApiDocs[entry.id] ?? null,
+  changelog: handoffChangelog,
   handoff: customizeHandoffDocs[entry.id]
     ? {
         ...customizeHandoffDocs[entry.id],
