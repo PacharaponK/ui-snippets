@@ -6,6 +6,8 @@ export const handoffChangelogSpecs = [
     id: 'tables-10-rows',
     date: '2026-12-24',
     title: 'ตารางรายชื่อล่ามแสดงหน้าละ 10 คน และปรับขนาดแถวตาม Penpot',
+    baseCommit: '3284380',
+    headCommit: '349745e',
     files: [
       'shared/tokens.css',
       'interpreter-feedback/InterpreterFeedback.vue',

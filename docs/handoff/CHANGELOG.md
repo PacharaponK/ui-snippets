@@ -7,18 +7,20 @@ path ในรายการเทียบจาก `src/components/` ขอ�
 
 ## 2026-12-24: ตารางรายชื่อล่ามแสดงหน้าละ 10 คน และปรับขนาดแถวตาม Penpot
 
+Commit: `3284380..349745e` · รวม `+107 / -72` (10 ไฟล์)
+
 **ไฟล์ที่เปลี่ยน (10 ไฟล์)**
 
-- `shared/tokens.css`
-- `interpreter-feedback/InterpreterFeedback.vue`
-- `interpreter-feedback/FeedbackTable.vue`
-- `interpreter-feedback/FeedbackCommentsPanel.vue`
-- `interpreter-report/InterpreterReport.vue`
-- `interpreter-report/ReportHoursTable.vue`
-- `interpreter-management/InterpreterManagement.vue`
-- `interpreter-management/DirectoryTabPanel.vue`
-- `interpreter-management/OtFlexTabPanel.vue`
-- `interpreter-management/LeaveTabPanel.vue`
+- `shared/tokens.css` (`+1 / -0`)
+- `interpreter-feedback/InterpreterFeedback.vue` (`+14 / -4`)
+- `interpreter-feedback/FeedbackTable.vue` (`+35 / -32`)
+- `interpreter-feedback/FeedbackCommentsPanel.vue` (`+3 / -3`)
+- `interpreter-report/InterpreterReport.vue` (`+23 / -5`)
+- `interpreter-report/ReportHoursTable.vue` (`+27 / -24`)
+- `interpreter-management/InterpreterManagement.vue` (`+1 / -1`)
+- `interpreter-management/DirectoryTabPanel.vue` (`+1 / -1`)
+- `interpreter-management/OtFlexTabPanel.vue` (`+1 / -1`)
+- `interpreter-management/LeaveTabPanel.vue` (`+1 / -1`)
 
 **มีอะไรใหม่**
 
@@ -28,6 +30,612 @@ path ในรายการเทียบจาก `src/components/` ขอ�
 - แก้ระยะขอบเซลล์ที่ถูกสไตล์ size="small" ของ PrimeVue ทับ ทำให้ตารางล้นจนปุ่ม "จัดการ" โดนตัดบนจอ 1440px และแก้เส้นขาวใต้ตารางในโหมดมืด
 
 **ต้องแก้ฝั่งเว็บ:** ก็อปไฟล์ที่เปลี่ยนด้านบนไปวางทับได้เลย ไม่มี props หรือแพ็กเกจที่เปลี่ยน
+
+<details>
+<summary>ดู Git Diff รายไฟล์ (+107 / -72 · 10 ไฟล์)</summary>
+
+<details>
+<summary><code>shared/tokens.css</code> [MOD] (+1 / -0)</summary>
+
+```diff
+diff --git a/src/examples/customize/shared/tokens.css b/src/examples/customize/shared/tokens.css
+index fa8844c..9c4d6f0 100644
+--- a/src/examples/customize/shared/tokens.css
++++ b/src/examples/customize/shared/tokens.css
+@@ -1255,6 +1255,7 @@
+ 
+ .p-datatable .p-datatable-paginator-bottom {
+   border-top: 1px solid var(--cz-border, #e2e8f0);
++  border-bottom: 0;
+   background: var(--cz-bg, #ffffff);
+ }
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-feedback/InterpreterFeedback.vue</code> [MOD] (+14 / -4)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-feedback/InterpreterFeedback.vue b/src/examples/customize/interpreter-feedback/InterpreterFeedback.vue
+index bc04b3b..586175d 100644
+--- a/src/examples/customize/interpreter-feedback/InterpreterFeedback.vue
++++ b/src/examples/customize/interpreter-feedback/InterpreterFeedback.vue
+@@ -115,7 +115,7 @@ function exportCsv() {
+             <Skeleton width="6rem" height="1.35rem" border-radius="999px" />
+           </div>
+           <div class="p-3 d-flex flex-column gap-3">
+-            <div v-for="r in 7" :key="r" class="d-flex align-items-center justify-content-between gap-3">
++            <div v-for="r in 10" :key="r" class="feedback-skeleton-row d-flex align-items-center justify-content-between gap-3">
+               <div class="d-flex align-items-center gap-2 flex-grow-1 min-w-0">
+                 <Skeleton shape="circle" size="2rem" class="flex-shrink-0" />
+                 <Skeleton width="52%" height="0.85rem" border-radius="0.35rem" />
+@@ -146,7 +146,7 @@ function exportCsv() {
+               <Skeleton width="8rem" height="1rem" border-radius="0.35rem" />
+               <Skeleton width="4.5rem" height="1.3rem" border-radius="999px" />
+             </div>
+-            <div v-for="m in 3" :key="m" class="d-flex flex-column gap-2 pt-2 border-top">
++            <div v-for="m in 2" :key="m" class="d-flex flex-column gap-2 pt-2 border-top">
+               <div class="d-flex align-items-center justify-content-between gap-2">
+                 <div class="d-flex align-items-center gap-2">
+                   <Skeleton shape="circle" size="1.75rem" />
+@@ -209,7 +209,7 @@ function exportCsv() {
+ 
+       <!-- ตารางสรุปรายบุคคล + กราฟแนวโน้มและความคิดเห็น (ตามล่ามที่เลือก) -->
+       <div class="feedback-main-grid">
+-        <div class="min-w-0">
++        <div class="feedback-table-col min-w-0">
+           <FeedbackTable
+             :period="currentPeriod"
+             :rows="enrichedRows"
+@@ -217,7 +217,7 @@ function exportCsv() {
+             @update:selected-staff-id="selectedStaffId = $event"
+           />
+         </div>
+-        <div class="feedback-side-col d-grid gap-3 align-content-start min-w-0">
++        <div class="feedback-side-col d-grid gap-3 min-w-0">
+           <FeedbackTrendPanel :period="currentPeriod" :row="selectedRow" />
+           <FeedbackCommentsPanel
+             :comments="visibleComments"
+@@ -245,8 +245,18 @@ section.interpreter-feedback {
+   align-items: stretch;
+ }
+ 
++/* การ์ดตารางสูงตามจำนวนแถว ไม่ยืดตามคอลัมน์ขวา */
++.feedback-table-col {
++  align-self: start;
++}
++
+ .feedback-side-col {
+   grid-template-columns: minmax(0, 1fr);
++  grid-template-rows: auto 1fr;
++}
++
++.feedback-skeleton-row {
++  min-height: 3.25rem;
+ }
+ 
+ @container (min-width: 1020px) {
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-feedback/FeedbackTable.vue</code> [MOD] (+35 / -32)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-feedback/FeedbackTable.vue b/src/examples/customize/interpreter-feedback/FeedbackTable.vue
+index 7ba08ba..f9f6168 100644
+--- a/src/examples/customize/interpreter-feedback/FeedbackTable.vue
++++ b/src/examples/customize/interpreter-feedback/FeedbackTable.vue
+@@ -41,7 +41,7 @@ const selectedRow = computed({
+ 
+ // === สถานะ Pagination ของตาราง ===
+ const pageFirst = ref(0)
+-const pageSize = ref(5)
++const pageSize = ref(10)
+ const paginatorPt = computed(() => ({
+   pcPaginator: {
+     pcRowPerPageDropdown: {
+@@ -132,7 +132,7 @@ const subScoreClass = (score) => (score < 4.0 ? 'fw-semibold sub-score-low' : 'f
+                 :label="data.person.initials"
+                 shape="circle"
+                 class="staff-avatar flex-shrink-0"
+-                :style="{ ...staffAvatarStyle(data.person, '1.78rem', '0.62rem'), '--avatar-ring': 'transparent' }"
++                :style="{ ...staffAvatarStyle(data.person, '2.125rem', '0.7rem'), '--avatar-ring': 'transparent' }"
+                 aria-hidden="true"
+               />
+               <div class="lh-sm">
+@@ -194,7 +194,7 @@ const subScoreClass = (score) => (score < 4.0 ? 'fw-semibold sub-score-low' : 'f
+ 
+         <ColumnGroup type="footer">
+           <Row>
+-            <Column :footer="t('teamFooter', { staffCount: rows.length, reviews: period.totalReviews })" footer-class="feedback-footer-label fw-semibold text-nowrap" />
++            <Column :footer="t('teamFooter', { staffCount: rows.length, reviews: period.totalReviews })" footer-class="feedback-footer-label fw-semibold" />
+             <Column footer-class="text-center">
+               <template #footer>
+                 <span class="feedback-score-chip d-inline-flex align-items-center justify-content-center gap-1 border rounded-2 tone-primary fw-bold text-nowrap py-1">
+@@ -252,103 +252,106 @@ const subScoreClass = (score) => (score < 4.0 ? 'fw-semibold sub-score-low' : 'f
+ 
+ .feedback-person-name {
+   color: var(--cz-text, #0f172a);
+-  font-size: 0.78rem;
++  font-size: 0.82rem;
+ }
+ 
+ .feedback-person-reviews {
++  margin-top: 0.15rem;
+   color: var(--cz-text-muted, #64748b);
+-  font-size: 0.65rem;
++  font-size: 0.7rem;
+ }
+ 
+ .feedback-score-chip {
+   min-width: 3.45rem;
+-  padding-inline: 0.35rem;
+-  font-size: 0.68rem;
++  padding-inline: 0.4rem;
++  font-size: 0.75rem;
+   font-variant-numeric: tabular-nums;
+ }
+ 
+ .feedback-sub-score {
+-  font-size: 0.74rem;
++  font-size: 0.8rem;
+   font-variant-numeric: tabular-nums;
+ }
+ 
+ .sub-score-low { color: var(--load-high-text); }
+-.feedback-tag-chip { font-size: 0.63rem; line-height: 1.25; padding: 0.22rem 0.42rem !important; }
+-.feedback-no-issue { color: var(--cz-text-subtle, #94a3b8); font-size: 0.65rem; }
+-.feedback-table :deep(.feedback-footer-label) { color: var(--cz-text, #0f172a); font-size: 0.7rem; }
+-.feedback-table :deep(.feedback-footer-num) { color: var(--cz-text-body, #334155); font-size: 0.7rem; font-variant-numeric: tabular-nums; }
++.feedback-tag-chip { font-size: 0.68rem; line-height: 1.25; padding: 0.22rem 0.42rem !important; }
++.feedback-no-issue { color: var(--cz-text-subtle, #94a3b8); font-size: 0.7rem; }
++.feedback-table.p-datatable :deep(.feedback-footer-label) { color: var(--cz-text, #0f172a); font-size: 0.75rem; }
++.feedback-table.p-datatable :deep(.feedback-footer-num) { color: var(--cz-text-body, #334155); font-size: 0.78rem; font-variant-numeric: tabular-nums; }
+ 
+ .feedback-table {
+   display: flex;
+   flex-direction: column;
+ }
+ 
+-.feedback-table :deep(.p-datatable-table-container) {
++.feedback-table.p-datatable :deep(.p-datatable-table-container) {
+   display: flex;
+   flex-direction: column;
+   flex: 1 1 auto;
+ }
+ 
+-.feedback-table :deep(.p-datatable-table) {
++.feedback-table.p-datatable :deep(.p-datatable-table) {
+   width: 100%;
+   border-collapse: collapse;
+ }
+ 
+-.feedback-table :deep(.p-datatable-thead > tr > th) {
+-  padding: 0.58rem 0.26rem;
++.feedback-table.p-datatable :deep(.p-datatable-thead > tr > th) {
++  padding: 0.7rem 0.34rem;
+   border-top: 1px solid var(--cz-border, #e2e8f0);
+   border-bottom: 1px solid var(--cz-border, #e2e8f0);
+   background: var(--cz-bg-subtle, #f8fafc);
+   color: var(--cz-text-muted, #64748b);
+-  font-size: 0.67rem;
++  font-size: 0.7rem;
+   font-weight: 600;
+   white-space: nowrap;
+ }
+ 
+-.feedback-table :deep(.p-datatable-thead > tr > th:first-child),
+-.feedback-table :deep(.p-datatable-tbody > tr > td:first-child),
+-.feedback-table :deep(.p-datatable-tfoot > tr > td:first-child) {
++.feedback-table.p-datatable :deep(.p-datatable-thead > tr > th:first-child),
++.feedback-table.p-datatable :deep(.p-datatable-tbody > tr > td:first-child),
++.feedback-table.p-datatable :deep(.p-datatable-tfoot > tr > td:first-child) {
+   padding-left: 0.85rem;
+ }
+ 
+-.feedback-table :deep(.p-datatable-thead > tr > th:last-child),
+-.feedback-table :deep(.p-datatable-tbody > tr > td:last-child),
+-.feedback-table :deep(.p-datatable-tfoot > tr > td:last-child) {
++.feedback-table.p-datatable :deep(.p-datatable-thead > tr > th:last-child),
++.feedback-table.p-datatable :deep(.p-datatable-tbody > tr > td:last-child),
++.feedback-table.p-datatable :deep(.p-datatable-tfoot > tr > td:last-child) {
+   padding-right: 0.85rem;
+ }
+ 
+-.feedback-table :deep(.p-datatable-tbody > tr) {
++.feedback-table.p-datatable :deep(.p-datatable-tbody > tr) {
+   background: var(--cz-bg, #ffffff);
+   color: var(--cz-text, #0f172a);
+   transition: background-color 0.12s ease;
+ }
+ 
+-.feedback-table :deep(.p-datatable-tbody > tr:hover) {
++.feedback-table.p-datatable :deep(.p-datatable-tbody > tr:hover) {
+   background: var(--cz-bg-hover, #f8fafc);
+ }
+ 
+ /* แถวล่ามที่เลือก: พื้น Indigo อ่อน + แถบซ้าย */
+-.feedback-table :deep(.p-datatable-tbody > tr.p-datatable-row-selected) {
++.feedback-table.p-datatable :deep(.p-datatable-tbody > tr.p-datatable-row-selected) {
+   background: var(--cz-accent-soft, #eef2ff);
+   color: var(--cz-text, #0f172a);
+ }
+ 
+-.feedback-table :deep(.p-datatable-tbody > tr.p-datatable-row-selected > td:first-child) {
++.feedback-table.p-datatable :deep(.p-datatable-tbody > tr.p-datatable-row-selected > td:first-child) {
+   box-shadow: inset 3px 0 0 var(--p-primary-600, #4f46e5);
+ }
+ 
+-.feedback-table :deep(.p-datatable-tbody > tr > td) {
+-  padding: 0.68rem 0.26rem;
++.feedback-table.p-datatable :deep(.p-datatable-tbody > tr > td) {
++  height: 4.25rem;
++  padding: 0.5rem 0.34rem;
+   border-bottom: 1px solid var(--cz-bg-muted, #f1f5f9);
+   vertical-align: middle;
+ }
+ 
+-.feedback-table :deep(.p-datatable-tbody > tr:last-child > td) {
++.feedback-table.p-datatable :deep(.p-datatable-tbody > tr:last-child > td) {
+   border-bottom: 0;
+ }
+ 
+-.feedback-table :deep(.p-datatable-tfoot > tr > td) {
+-  padding: 0.76rem 0.26rem;
++.feedback-table.p-datatable :deep(.p-datatable-tfoot > tr > td) {
++  height: 3.7rem;
++  padding: 0.5rem 0.34rem;
+   border-top: 1px solid var(--cz-border, #e2e8f0);
+   border-bottom: 0;
+   background: var(--cz-bg-subtle, #f8fafc);
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-feedback/FeedbackCommentsPanel.vue</code> [MOD] (+3 / -3)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-feedback/FeedbackCommentsPanel.vue b/src/examples/customize/interpreter-feedback/FeedbackCommentsPanel.vue
+index b4a6efd..6ffa1ef 100644
+--- a/src/examples/customize/interpreter-feedback/FeedbackCommentsPanel.vue
++++ b/src/examples/customize/interpreter-feedback/FeedbackCommentsPanel.vue
+@@ -21,7 +21,7 @@ const scoreClass = (score) => scoreToneMeta[scoreTone(score)].className
+ 
+ // === สถานะ Pagination ของความคิดเห็น ===
+ const first = ref(0)
+-const rows = 3
++const rows = 2
+ const pagedComments = computed(() =>
+   props.comments.slice(first.value, first.value + rows),
+ )
+@@ -33,7 +33,7 @@ watch(
+ </script>
+ 
+ <template>
+-  <Card class="feedback-comments-card border shadow-none rounded-3" :pt="{ body: { class: 'p-3' } }">
++  <Card class="feedback-comments-card border shadow-none rounded-3" :pt="{ body: { class: 'p-3 h-100' }, content: { class: 'h-100 d-flex flex-column' } }">
+     <template #content>
+       <div class="d-flex align-items-start justify-content-between gap-2 mb-3">
+         <div class="d-flex align-items-start gap-2 min-w-0">
+@@ -112,7 +112,7 @@ watch(
+         :page-link-size="3"
+         template="CurrentPageReport PrevPageLink PageLinks NextPageLink"
+         :current-page-report-template="t('paginatorCompactReport')"
+-        class="cz-paginator-compact mt-3"
++        class="cz-paginator-compact mt-auto pt-3"
+       />
+     </template>
+   </Card>
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-report/InterpreterReport.vue</code> [MOD] (+23 / -5)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-report/InterpreterReport.vue b/src/examples/customize/interpreter-report/InterpreterReport.vue
+index b3e4b6f..da8c172 100644
+--- a/src/examples/customize/interpreter-report/InterpreterReport.vue
++++ b/src/examples/customize/interpreter-report/InterpreterReport.vue
+@@ -83,7 +83,7 @@ const barOption = computed(() => {
+             <Skeleton width="6rem" height="1.35rem" border-radius="999px" />
+           </div>
+           <div class="p-3 d-flex flex-column gap-3">
+-            <div v-for="r in 7" :key="r" class="d-flex align-items-center justify-content-between gap-3">
++            <div v-for="r in 10" :key="r" class="report-skeleton-row d-flex align-items-center justify-content-between gap-3">
+               <div class="d-flex align-items-center gap-2 flex-grow-1 min-w-0">
+                 <Skeleton shape="circle" size="2rem" class="flex-shrink-0" />
+                 <Skeleton width="55%" height="0.85rem" border-radius="0.35rem" />
+@@ -137,12 +137,12 @@ const barOption = computed(() => {
+       />
+ 
+       <div class="report-main-grid">
+-        <div class="min-w-0">
++        <div class="report-table-col min-w-0">
+           <ReportHoursTable :table="report.table" @manage-person="openDrawer" />
+         </div>
+ 
+-        <div class="report-side-col d-grid gap-3 align-content-start min-w-0">
+-          <Card class="border shadow-none rounded-3" :pt="{ body: { class: 'p-3' } }">
++        <div class="report-side-col d-grid gap-3 min-w-0">
++          <Card class="border shadow-none rounded-3" :pt="{ body: { class: 'p-3 h-100' }, content: { class: 'h-100 d-flex flex-column' } }">
+             <template #content>
+               <div class="d-flex align-items-start gap-2 mb-2">
+                 <span class="cz-section-icon cz-section-icon-sm mt-1" data-tone="primary" aria-hidden="true">
+@@ -153,7 +153,9 @@ const barOption = computed(() => {
+                   <p class="text-body-secondary mb-0" style="font-size: 0.72rem">{{ report.barChart.subtitle }}</p>
+                 </div>
+               </div>
+-              <ReportChart :build-option="barOption" :aria-label="report.barChart.ariaLabel" height="20.5rem" />
++              <div class="report-bar-chart">
++                <ReportChart :build-option="barOption" :aria-label="report.barChart.ariaLabel" height="100%" />
++              </div>
+             </template>
+           </Card>
+ 
+@@ -188,8 +190,24 @@ section.interpreter-report {
+   align-items: stretch;
+ }
+ 
++/* การ์ดตารางสูงตามจำนวนแถว ไม่ยืดตามคอลัมน์ขวา */
++.report-table-col {
++  align-self: start;
++}
++
+ .report-side-col {
+   grid-template-columns: minmax(0, 1fr);
++  grid-template-rows: 1fr auto;
++}
++
++/* กราฟแท่งยืดเติมความสูงที่เหลือให้เสมอกับตาราง */
++.report-bar-chart {
++  flex: 1 1 20.5rem;
++  min-height: 20.5rem;
++}
++
++.report-skeleton-row {
++  min-height: 2.625rem;
+ }
+ 
+ .report-skeleton-kpis {
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-report/ReportHoursTable.vue</code> [MOD] (+27 / -24)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-report/ReportHoursTable.vue b/src/examples/customize/interpreter-report/ReportHoursTable.vue
+index 854e221..5cadf24 100644
+--- a/src/examples/customize/interpreter-report/ReportHoursTable.vue
++++ b/src/examples/customize/interpreter-report/ReportHoursTable.vue
+@@ -25,7 +25,7 @@ const footerColumns = computed(() => props.table.columns.slice(props.table.foote
+ 
+ // === สถานะ Pagination ของตาราง ===
+ const first = ref(0)
+-const rows = ref(5)
++const rows = ref(10)
+ const paginatorPt = computed(() => ({
+   pcPaginator: {
+     pcRowPerPageDropdown: {
+@@ -115,7 +115,7 @@ const columnPt = (align) => ({
+                   :label="cell.person.initials"
+                   shape="circle"
+                   class="flex-shrink-0"
+-                  :style="{ width: '1.78rem', height: '1.78rem', fontSize: '0.62rem', fontWeight: 700, backgroundColor: cell.person.color, color: cell.person.textColor }"
++                  :style="{ width: '2rem', height: '2rem', fontSize: '0.68rem', fontWeight: 700, backgroundColor: cell.person.color, color: cell.person.textColor }"
+                   aria-hidden="true"
+                 />
+                 <div class="lh-sm">
+@@ -171,7 +171,7 @@ const columnPt = (align) => ({
+ 
+         <ColumnGroup type="footer">
+           <Row>
+-            <Column :footer="table.footer.label" :colspan="table.footer.span" footer-class="report-footer-label fw-semibold text-nowrap" />
++            <Column :footer="table.footer.label" :colspan="table.footer.span" footer-class="report-footer-label fw-semibold" />
+             <Column v-for="column in footerColumns" :key="column.field" :footer-class="alignClass(column.align)">
+               <template #footer>
+                 <template v-for="cell in [table.footer.cells[column.field]]" :key="column.field">
+@@ -220,12 +220,13 @@ const columnPt = (align) => ({
+ 
+ .report-person-name {
+   color: var(--cz-text, #0f172a);
+-  font-size: 0.78rem;
++  font-size: 0.8rem;
+ }
+ 
+ .report-person-shift {
++  margin-top: 0.1rem;
+   color: var(--cz-text-muted, #64748b);
+-  font-size: 0.65rem;
++  font-size: 0.68rem;
+   font-variant-numeric: tabular-nums;
+ }
+ 
+@@ -246,27 +247,27 @@ const columnPt = (align) => ({
+ 
+ .report-cell-strong { color: var(--cz-text, #0f172a); font-size: 0.76rem; font-variant-numeric: tabular-nums; }
+ .report-cell-text { color: var(--cz-text-body, #334155); font-size: 0.74rem; font-variant-numeric: tabular-nums; }
+-.report-footer-label { color: var(--cz-text, #0f172a); font-size: 0.72rem; }
+-.report-footer-muted { color: var(--cz-text-muted, #64748b); font-size: 0.7rem; }
++.report-table.p-datatable :deep(.report-footer-label) { color: var(--cz-text, #0f172a); font-size: 0.72rem; }
++.report-table.p-datatable :deep(.report-footer-muted) { color: var(--cz-text-muted, #64748b); font-size: 0.7rem; }
+ 
+ .report-table {
+   display: flex;
+   flex-direction: column;
+ }
+ 
+-.report-table :deep(.p-datatable-table-container) {
++.report-table.p-datatable :deep(.p-datatable-table-container) {
+   display: flex;
+   flex-direction: column;
+   flex: 1 1 auto;
+ }
+ 
+-.report-table :deep(.p-datatable-table) {
++.report-table.p-datatable :deep(.p-datatable-table) {
+   width: 100%;
+   border-collapse: collapse;
+ }
+ 
+-.report-table :deep(.p-datatable-thead > tr > th) {
+-  padding: 0.58rem 0.34rem;
++.report-table.p-datatable :deep(.p-datatable-thead > tr > th) {
++  padding: 0.65rem 0.3rem;
+   border-top: 1px solid var(--cz-border, #e2e8f0);
+   border-bottom: 1px solid var(--cz-border, #e2e8f0);
+   background: var(--cz-bg-subtle, #f8fafc);
+@@ -276,39 +277,41 @@ const columnPt = (align) => ({
+   white-space: nowrap;
+ }
+ 
+-.report-table :deep(.p-datatable-thead > tr > th:first-child),
+-.report-table :deep(.p-datatable-tbody > tr > td:first-child),
+-.report-table :deep(.p-datatable-tfoot > tr > td:first-child) {
++.report-table.p-datatable :deep(.p-datatable-thead > tr > th:first-child),
++.report-table.p-datatable :deep(.p-datatable-tbody > tr > td:first-child),
++.report-table.p-datatable :deep(.p-datatable-tfoot > tr > td:first-child) {
+   padding-left: 0.85rem;
+ }
+ 
+-.report-table :deep(.p-datatable-thead > tr > th:last-child),
+-.report-table :deep(.p-datatable-tbody > tr > td:last-child),
+-.report-table :deep(.p-datatable-tfoot > tr > td:last-child) {
++.report-table.p-datatable :deep(.p-datatable-thead > tr > th:last-child),
++.report-table.p-datatable :deep(.p-datatable-tbody > tr > td:last-child),
++.report-table.p-datatable :deep(.p-datatable-tfoot > tr > td:last-child) {
+   padding-right: 0.85rem;
+ }
+ 
+-.report-table :deep(.p-datatable-tbody > tr) {
++.report-table.p-datatable :deep(.p-datatable-tbody > tr) {
+   background: var(--cz-bg, #ffffff);
+   transition: background-color 0.12s ease;
+ }
+ 
+-.report-table :deep(.p-datatable-tbody > tr:hover) {
++.report-table.p-datatable :deep(.p-datatable-tbody > tr:hover) {
+   background: var(--cz-bg-hover, #f8fafc);
+ }
+ 
+-.report-table :deep(.p-datatable-tbody > tr > td) {
+-  padding: 0.6rem 0.34rem;
++.report-table.p-datatable :deep(.p-datatable-tbody > tr > td) {
++  height: 3.625rem;
++  padding: 0.4rem 0.3rem;
+   border-bottom: 1px solid var(--cz-bg-muted, #f1f5f9);
+   vertical-align: middle;
+ }
+ 
+-.report-table :deep(.p-datatable-tbody > tr:last-child > td) {
++.report-table.p-datatable :deep(.p-datatable-tbody > tr:last-child > td) {
+   border-bottom: 0;
+ }
+ 
+-.report-table :deep(.p-datatable-tfoot > tr > td) {
+-  padding: 0.74rem 0.34rem;
++.report-table.p-datatable :deep(.p-datatable-tfoot > tr > td) {
++  height: 3.3rem;
++  padding: 0.4rem 0.3rem;
+   border-top: 1px solid var(--cz-border, #e2e8f0);
+   border-bottom: 0;
+   background: var(--cz-bg-subtle, #f8fafc);
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-management/InterpreterManagement.vue</code> [MOD] (+1 / -1)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-management/InterpreterManagement.vue b/src/examples/customize/interpreter-management/InterpreterManagement.vue
+index 3144afc..a4ef266 100644
+--- a/src/examples/customize/interpreter-management/InterpreterManagement.vue
++++ b/src/examples/customize/interpreter-management/InterpreterManagement.vue
+@@ -135,7 +135,7 @@ function openDeleteDialog(person) {
+           </div>
+ 
+           <div class="p-3 d-flex flex-column gap-3">
+-            <div v-for="r in 6" :key="r" class="d-flex align-items-center justify-content-between gap-3">
++            <div v-for="r in 10" :key="r" class="d-flex align-items-center justify-content-between gap-3">
+               <div class="d-flex align-items-center gap-2 flex-grow-1 min-w-0">
+                 <Skeleton shape="circle" size="2.1rem" class="flex-shrink-0" />
+                 <div class="d-flex flex-column gap-1 flex-grow-1 min-w-0">
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-management/DirectoryTabPanel.vue</code> [MOD] (+1 / -1)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-management/DirectoryTabPanel.vue b/src/examples/customize/interpreter-management/DirectoryTabPanel.vue
+index 27adce8..81c0a9c 100644
+--- a/src/examples/customize/interpreter-management/DirectoryTabPanel.vue
++++ b/src/examples/customize/interpreter-management/DirectoryTabPanel.vue
+@@ -53,7 +53,7 @@ const sortableInterpreters = computed(() =>
+ 
+ // === สถานะ Pagination ของตาราง ===
+ const first = ref(0)
+-const rows = ref(5)
++const rows = ref(10)
+ const paginatorPt = computed(() => ({
+   pcPaginator: {
+     pcRowPerPageDropdown: {
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-management/OtFlexTabPanel.vue</code> [MOD] (+1 / -1)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-management/OtFlexTabPanel.vue b/src/examples/customize/interpreter-management/OtFlexTabPanel.vue
+index 7f87194..b6a95b2 100644
+--- a/src/examples/customize/interpreter-management/OtFlexTabPanel.vue
++++ b/src/examples/customize/interpreter-management/OtFlexTabPanel.vue
+@@ -69,7 +69,7 @@ const sortableOtRows = computed(() =>
+ 
+ // === สถานะ Pagination ของตาราง ===
+ const first = ref(0)
+-const rows = ref(5)
++const rows = ref(10)
+ const paginatorPt = computed(() => ({
+   pcPaginator: {
+     pcRowPerPageDropdown: {
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-management/LeaveTabPanel.vue</code> [MOD] (+1 / -1)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-management/LeaveTabPanel.vue b/src/examples/customize/interpreter-management/LeaveTabPanel.vue
+index 1e280ec..315c040 100644
+--- a/src/examples/customize/interpreter-management/LeaveTabPanel.vue
++++ b/src/examples/customize/interpreter-management/LeaveTabPanel.vue
+@@ -30,7 +30,7 @@ const sortableLeaves = computed(() =>
+ 
+ // === สถานะ Pagination ของตารางและแผงภาพรวมด้านขวา ===
+ const first = ref(0)
+-const rows = ref(5)
++const rows = ref(10)
+ const paginatorPt = computed(() => ({
+   pcPaginator: {
+     pcRowPerPageDropdown: {
+```
+
+</details>
+
+</details>
 
 ## 2026-12-24: อัปเดตตาม Penpot ล่าสุด: ตารางช่องละ 30 นาที, กราฟผลประเมินรายคน และจัดการคำถามแบบประเมิน
 

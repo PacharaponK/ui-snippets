@@ -58,6 +58,8 @@ test('parseUnifiedDiff tracks hunk headers, line numbers, additions, deletions, 
 
 test('collectChangelogDiffs extracts real per-file git diffs for changelog entries', () => {
   const diffs = collectChangelogDiffs(handoffChangelogSpecs)
+  assert.equal(Object.keys(diffs['tables-10-rows']).length, 10)
+
   const penpotEntry = diffs['penpot-sync-2026-12-24']
   assert.ok(penpotEntry, 'Expected penpot-sync-2026-12-24 diff map')
   assert.equal(Object.keys(penpotEntry).length, 25)
