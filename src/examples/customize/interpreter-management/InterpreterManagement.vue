@@ -135,7 +135,7 @@ function openDeleteDialog(person) {
           </div>
 
           <div class="p-3 d-flex flex-column gap-3">
-            <div v-for="r in 6" :key="r" class="d-flex align-items-center justify-content-between gap-3">
+            <div v-for="r in 10" :key="r" class="d-flex align-items-center justify-content-between gap-3">
               <div class="d-flex align-items-center gap-2 flex-grow-1 min-w-0">
                 <Skeleton shape="circle" size="2.1rem" class="flex-shrink-0" />
                 <div class="d-flex flex-column gap-1 flex-grow-1 min-w-0">

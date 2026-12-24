@@ -41,7 +41,7 @@ const selectedRow = computed({
 
 // === สถานะ Pagination ของตาราง ===
 const pageFirst = ref(0)
-const pageSize = ref(5)
+const pageSize = ref(10)
 const paginatorPt = computed(() => ({
   pcPaginator: {
     pcRowPerPageDropdown: {
@@ -132,7 +132,7 @@ const subScoreClass = (score) => (score < 4.0 ? 'fw-semibold sub-score-low' : 'f
                 :label="data.person.initials"
                 shape="circle"
                 class="staff-avatar flex-shrink-0"
-                :style="{ ...staffAvatarStyle(data.person, '1.78rem', '0.62rem'), '--avatar-ring': 'transparent' }"
+                :style="{ ...staffAvatarStyle(data.person, '2.125rem', '0.7rem'), '--avatar-ring': 'transparent' }"
                 aria-hidden="true"
               />
               <div class="lh-sm">
@@ -194,7 +194,7 @@ const subScoreClass = (score) => (score < 4.0 ? 'fw-semibold sub-score-low' : 'f
 
         <ColumnGroup type="footer">
           <Row>
-            <Column :footer="t('teamFooter', { staffCount: rows.length, reviews: period.totalReviews })" footer-class="feedback-footer-label fw-semibold text-nowrap" />
+            <Column :footer="t('teamFooter', { staffCount: rows.length, reviews: period.totalReviews })" footer-class="feedback-footer-label fw-semibold" />
             <Column footer-class="text-center">
               <template #footer>
                 <span class="feedback-score-chip d-inline-flex align-items-center justify-content-center gap-1 border rounded-2 tone-primary fw-bold text-nowrap py-1">
@@ -252,103 +252,106 @@ const subScoreClass = (score) => (score < 4.0 ? 'fw-semibold sub-score-low' : 'f
 
 .feedback-person-name {
   color: var(--cz-text, #0f172a);
-  font-size: 0.78rem;
+  font-size: 0.82rem;
 }
 
 .feedback-person-reviews {
+  margin-top: 0.15rem;
   color: var(--cz-text-muted, #64748b);
-  font-size: 0.65rem;
+  font-size: 0.7rem;
 }
 
 .feedback-score-chip {
   min-width: 3.45rem;
-  padding-inline: 0.35rem;
-  font-size: 0.68rem;
+  padding-inline: 0.4rem;
+  font-size: 0.75rem;
   font-variant-numeric: tabular-nums;
 }
 
 .feedback-sub-score {
-  font-size: 0.74rem;
+  font-size: 0.8rem;
   font-variant-numeric: tabular-nums;
 }
 
 .sub-score-low { color: var(--load-high-text); }
-.feedback-tag-chip { font-size: 0.63rem; line-height: 1.25; padding: 0.22rem 0.42rem !important; }
-.feedback-no-issue { color: var(--cz-text-subtle, #94a3b8); font-size: 0.65rem; }
-.feedback-table :deep(.feedback-footer-label) { color: var(--cz-text, #0f172a); font-size: 0.7rem; }
-.feedback-table :deep(.feedback-footer-num) { color: var(--cz-text-body, #334155); font-size: 0.7rem; font-variant-numeric: tabular-nums; }
+.feedback-tag-chip { font-size: 0.68rem; line-height: 1.25; padding: 0.22rem 0.42rem !important; }
+.feedback-no-issue { color: var(--cz-text-subtle, #94a3b8); font-size: 0.7rem; }
+.feedback-table.p-datatable :deep(.feedback-footer-label) { color: var(--cz-text, #0f172a); font-size: 0.75rem; }
+.feedback-table.p-datatable :deep(.feedback-footer-num) { color: var(--cz-text-body, #334155); font-size: 0.78rem; font-variant-numeric: tabular-nums; }
 
 .feedback-table {
   display: flex;
   flex-direction: column;
 }
 
-.feedback-table :deep(.p-datatable-table-container) {
+.feedback-table.p-datatable :deep(.p-datatable-table-container) {
   display: flex;
   flex-direction: column;
   flex: 1 1 auto;
 }
 
-.feedback-table :deep(.p-datatable-table) {
+.feedback-table.p-datatable :deep(.p-datatable-table) {
   width: 100%;
   border-collapse: collapse;
 }
 
-.feedback-table :deep(.p-datatable-thead > tr > th) {
-  padding: 0.58rem 0.26rem;
+.feedback-table.p-datatable :deep(.p-datatable-thead > tr > th) {
+  padding: 0.7rem 0.34rem;
   border-top: 1px solid var(--cz-border, #e2e8f0);
   border-bottom: 1px solid var(--cz-border, #e2e8f0);
   background: var(--cz-bg-subtle, #f8fafc);
   color: var(--cz-text-muted, #64748b);
-  font-size: 0.67rem;
+  font-size: 0.7rem;
   font-weight: 600;
   white-space: nowrap;
 }
 
-.feedback-table :deep(.p-datatable-thead > tr > th:first-child),
-.feedback-table :deep(.p-datatable-tbody > tr > td:first-child),
-.feedback-table :deep(.p-datatable-tfoot > tr > td:first-child) {
+.feedback-table.p-datatable :deep(.p-datatable-thead > tr > th:first-child),
+.feedback-table.p-datatable :deep(.p-datatable-tbody > tr > td:first-child),
+.feedback-table.p-datatable :deep(.p-datatable-tfoot > tr > td:first-child) {
   padding-left: 0.85rem;
 }
 
-.feedback-table :deep(.p-datatable-thead > tr > th:last-child),
-.feedback-table :deep(.p-datatable-tbody > tr > td:last-child),
-.feedback-table :deep(.p-datatable-tfoot > tr > td:last-child) {
+.feedback-table.p-datatable :deep(.p-datatable-thead > tr > th:last-child),
+.feedback-table.p-datatable :deep(.p-datatable-tbody > tr > td:last-child),
+.feedback-table.p-datatable :deep(.p-datatable-tfoot > tr > td:last-child) {
   padding-right: 0.85rem;
 }
 
-.feedback-table :deep(.p-datatable-tbody > tr) {
+.feedback-table.p-datatable :deep(.p-datatable-tbody > tr) {
   background: var(--cz-bg, #ffffff);
   color: var(--cz-text, #0f172a);
   transition: background-color 0.12s ease;
 }
 
-.feedback-table :deep(.p-datatable-tbody > tr:hover) {
+.feedback-table.p-datatable :deep(.p-datatable-tbody > tr:hover) {
   background: var(--cz-bg-hover, #f8fafc);
 }
 
 /* แถวล่ามที่เลือก: พื้น Indigo อ่อน + แถบซ้าย */
-.feedback-table :deep(.p-datatable-tbody > tr.p-datatable-row-selected) {
+.feedback-table.p-datatable :deep(.p-datatable-tbody > tr.p-datatable-row-selected) {
   background: var(--cz-accent-soft, #eef2ff);
   color: var(--cz-text, #0f172a);
 }
 
-.feedback-table :deep(.p-datatable-tbody > tr.p-datatable-row-selected > td:first-child) {
+.feedback-table.p-datatable :deep(.p-datatable-tbody > tr.p-datatable-row-selected > td:first-child) {
   box-shadow: inset 3px 0 0 var(--p-primary-600, #4f46e5);
 }
 
-.feedback-table :deep(.p-datatable-tbody > tr > td) {
-  padding: 0.68rem 0.26rem;
+.feedback-table.p-datatable :deep(.p-datatable-tbody > tr > td) {
+  height: 4.25rem;
+  padding: 0.5rem 0.34rem;
   border-bottom: 1px solid var(--cz-bg-muted, #f1f5f9);
   vertical-align: middle;
 }
 
-.feedback-table :deep(.p-datatable-tbody > tr:last-child > td) {
+.feedback-table.p-datatable :deep(.p-datatable-tbody > tr:last-child > td) {
   border-bottom: 0;
 }
 
-.feedback-table :deep(.p-datatable-tfoot > tr > td) {
-  padding: 0.76rem 0.26rem;
+.feedback-table.p-datatable :deep(.p-datatable-tfoot > tr > td) {
+  height: 3.7rem;
+  padding: 0.5rem 0.34rem;
   border-top: 1px solid var(--cz-border, #e2e8f0);
   border-bottom: 0;
   background: var(--cz-bg-subtle, #f8fafc);

@@ -25,7 +25,7 @@ const footerColumns = computed(() => props.table.columns.slice(props.table.foote
 
 // === สถานะ Pagination ของตาราง ===
 const first = ref(0)
-const rows = ref(5)
+const rows = ref(10)
 const paginatorPt = computed(() => ({
   pcPaginator: {
     pcRowPerPageDropdown: {
@@ -115,7 +115,7 @@ const columnPt = (align) => ({
                   :label="cell.person.initials"
                   shape="circle"
                   class="flex-shrink-0"
-                  :style="{ width: '1.78rem', height: '1.78rem', fontSize: '0.62rem', fontWeight: 700, backgroundColor: cell.person.color, color: cell.person.textColor }"
+                  :style="{ width: '2rem', height: '2rem', fontSize: '0.68rem', fontWeight: 700, backgroundColor: cell.person.color, color: cell.person.textColor }"
                   aria-hidden="true"
                 />
                 <div class="lh-sm">
@@ -171,7 +171,7 @@ const columnPt = (align) => ({
 
         <ColumnGroup type="footer">
           <Row>
-            <Column :footer="table.footer.label" :colspan="table.footer.span" footer-class="report-footer-label fw-semibold text-nowrap" />
+            <Column :footer="table.footer.label" :colspan="table.footer.span" footer-class="report-footer-label fw-semibold" />
             <Column v-for="column in footerColumns" :key="column.field" :footer-class="alignClass(column.align)">
               <template #footer>
                 <template v-for="cell in [table.footer.cells[column.field]]" :key="column.field">
@@ -220,12 +220,13 @@ const columnPt = (align) => ({
 
 .report-person-name {
   color: var(--cz-text, #0f172a);
-  font-size: 0.78rem;
+  font-size: 0.8rem;
 }
 
 .report-person-shift {
+  margin-top: 0.1rem;
   color: var(--cz-text-muted, #64748b);
-  font-size: 0.65rem;
+  font-size: 0.68rem;
   font-variant-numeric: tabular-nums;
 }
 
@@ -246,27 +247,27 @@ const columnPt = (align) => ({
 
 .report-cell-strong { color: var(--cz-text, #0f172a); font-size: 0.76rem; font-variant-numeric: tabular-nums; }
 .report-cell-text { color: var(--cz-text-body, #334155); font-size: 0.74rem; font-variant-numeric: tabular-nums; }
-.report-footer-label { color: var(--cz-text, #0f172a); font-size: 0.72rem; }
-.report-footer-muted { color: var(--cz-text-muted, #64748b); font-size: 0.7rem; }
+.report-table.p-datatable :deep(.report-footer-label) { color: var(--cz-text, #0f172a); font-size: 0.72rem; }
+.report-table.p-datatable :deep(.report-footer-muted) { color: var(--cz-text-muted, #64748b); font-size: 0.7rem; }
 
 .report-table {
   display: flex;
   flex-direction: column;
 }
 
-.report-table :deep(.p-datatable-table-container) {
+.report-table.p-datatable :deep(.p-datatable-table-container) {
   display: flex;
   flex-direction: column;
   flex: 1 1 auto;
 }
 
-.report-table :deep(.p-datatable-table) {
+.report-table.p-datatable :deep(.p-datatable-table) {
   width: 100%;
   border-collapse: collapse;
 }
 
-.report-table :deep(.p-datatable-thead > tr > th) {
-  padding: 0.58rem 0.34rem;
+.report-table.p-datatable :deep(.p-datatable-thead > tr > th) {
+  padding: 0.65rem 0.3rem;
   border-top: 1px solid var(--cz-border, #e2e8f0);
   border-bottom: 1px solid var(--cz-border, #e2e8f0);
   background: var(--cz-bg-subtle, #f8fafc);
@@ -276,39 +277,41 @@ const columnPt = (align) => ({
   white-space: nowrap;
 }
 
-.report-table :deep(.p-datatable-thead > tr > th:first-child),
-.report-table :deep(.p-datatable-tbody > tr > td:first-child),
-.report-table :deep(.p-datatable-tfoot > tr > td:first-child) {
+.report-table.p-datatable :deep(.p-datatable-thead > tr > th:first-child),
+.report-table.p-datatable :deep(.p-datatable-tbody > tr > td:first-child),
+.report-table.p-datatable :deep(.p-datatable-tfoot > tr > td:first-child) {
   padding-left: 0.85rem;
 }
 
-.report-table :deep(.p-datatable-thead > tr > th:last-child),
-.report-table :deep(.p-datatable-tbody > tr > td:last-child),
-.report-table :deep(.p-datatable-tfoot > tr > td:last-child) {
+.report-table.p-datatable :deep(.p-datatable-thead > tr > th:last-child),
+.report-table.p-datatable :deep(.p-datatable-tbody > tr > td:last-child),
+.report-table.p-datatable :deep(.p-datatable-tfoot > tr > td:last-child) {
   padding-right: 0.85rem;
 }
 
-.report-table :deep(.p-datatable-tbody > tr) {
+.report-table.p-datatable :deep(.p-datatable-tbody > tr) {
   background: var(--cz-bg, #ffffff);
   transition: background-color 0.12s ease;
 }
 
-.report-table :deep(.p-datatable-tbody > tr:hover) {
+.report-table.p-datatable :deep(.p-datatable-tbody > tr:hover) {
   background: var(--cz-bg-hover, #f8fafc);
 }
 
-.report-table :deep(.p-datatable-tbody > tr > td) {
-  padding: 0.6rem 0.34rem;
+.report-table.p-datatable :deep(.p-datatable-tbody > tr > td) {
+  height: 3.625rem;
+  padding: 0.4rem 0.3rem;
   border-bottom: 1px solid var(--cz-bg-muted, #f1f5f9);
   vertical-align: middle;
 }
 
-.report-table :deep(.p-datatable-tbody > tr:last-child > td) {
+.report-table.p-datatable :deep(.p-datatable-tbody > tr:last-child > td) {
   border-bottom: 0;
 }
 
-.report-table :deep(.p-datatable-tfoot > tr > td) {
-  padding: 0.74rem 0.34rem;
+.report-table.p-datatable :deep(.p-datatable-tfoot > tr > td) {
+  height: 3.3rem;
+  padding: 0.4rem 0.3rem;
   border-top: 1px solid var(--cz-border, #e2e8f0);
   border-bottom: 0;
   background: var(--cz-bg-subtle, #f8fafc);

@@ -83,7 +83,7 @@ const barOption = computed(() => {
             <Skeleton width="6rem" height="1.35rem" border-radius="999px" />
           </div>
           <div class="p-3 d-flex flex-column gap-3">
-            <div v-for="r in 7" :key="r" class="d-flex align-items-center justify-content-between gap-3">
+            <div v-for="r in 10" :key="r" class="report-skeleton-row d-flex align-items-center justify-content-between gap-3">
               <div class="d-flex align-items-center gap-2 flex-grow-1 min-w-0">
                 <Skeleton shape="circle" size="2rem" class="flex-shrink-0" />
                 <Skeleton width="55%" height="0.85rem" border-radius="0.35rem" />
@@ -137,12 +137,12 @@ const barOption = computed(() => {
       />
 
       <div class="report-main-grid">
-        <div class="min-w-0">
+        <div class="report-table-col min-w-0">
           <ReportHoursTable :table="report.table" @manage-person="openDrawer" />
         </div>
 
-        <div class="report-side-col d-grid gap-3 align-content-start min-w-0">
-          <Card class="border shadow-none rounded-3" :pt="{ body: { class: 'p-3' } }">
+        <div class="report-side-col d-grid gap-3 min-w-0">
+          <Card class="border shadow-none rounded-3" :pt="{ body: { class: 'p-3 h-100' }, content: { class: 'h-100 d-flex flex-column' } }">
             <template #content>
               <div class="d-flex align-items-start gap-2 mb-2">
                 <span class="cz-section-icon cz-section-icon-sm mt-1" data-tone="primary" aria-hidden="true">
@@ -153,7 +153,9 @@ const barOption = computed(() => {
                   <p class="text-body-secondary mb-0" style="font-size: 0.72rem">{{ report.barChart.subtitle }}</p>
                 </div>
               </div>
-              <ReportChart :build-option="barOption" :aria-label="report.barChart.ariaLabel" height="20.5rem" />
+              <div class="report-bar-chart">
+                <ReportChart :build-option="barOption" :aria-label="report.barChart.ariaLabel" height="100%" />
+              </div>
             </template>
           </Card>
 
@@ -188,8 +190,24 @@ section.interpreter-report {
   align-items: stretch;
 }
 
+/* การ์ดตารางสูงตามจำนวนแถว ไม่ยืดตามคอลัมน์ขวา */
+.report-table-col {
+  align-self: start;
+}
+
 .report-side-col {
   grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 1fr auto;
+}
+
+/* กราฟแท่งยืดเติมความสูงที่เหลือให้เสมอกับตาราง */
+.report-bar-chart {
+  flex: 1 1 20.5rem;
+  min-height: 20.5rem;
+}
+
+.report-skeleton-row {
+  min-height: 2.625rem;
 }
 
 .report-skeleton-kpis {

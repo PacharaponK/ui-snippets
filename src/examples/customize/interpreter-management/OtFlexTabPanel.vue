@@ -69,7 +69,7 @@ const sortableOtRows = computed(() =>
 
 // === สถานะ Pagination ของตาราง ===
 const first = ref(0)
-const rows = ref(5)
+const rows = ref(10)
 const paginatorPt = computed(() => ({
   pcPaginator: {
     pcRowPerPageDropdown: {

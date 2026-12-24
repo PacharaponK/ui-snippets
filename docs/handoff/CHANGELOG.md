@@ -5,6 +5,30 @@ path ในรายการเทียบจาก `src/components/` ขอ�
 
 > สร้างอัตโนมัติจาก `src/data/handoffChangelogSpecs.js` + `git diff` ด้วยคำสั่ง `node scripts/sync-changelog-diffs.mjs`
 
+## 2026-12-24: ตารางรายชื่อล่ามแสดงหน้าละ 10 คน และปรับขนาดแถวตาม Penpot
+
+**ไฟล์ที่เปลี่ยน (10 ไฟล์)**
+
+- `shared/tokens.css`
+- `interpreter-feedback/InterpreterFeedback.vue`
+- `interpreter-feedback/FeedbackTable.vue`
+- `interpreter-feedback/FeedbackCommentsPanel.vue`
+- `interpreter-report/InterpreterReport.vue`
+- `interpreter-report/ReportHoursTable.vue`
+- `interpreter-management/InterpreterManagement.vue`
+- `interpreter-management/DirectoryTabPanel.vue`
+- `interpreter-management/OtFlexTabPanel.vue`
+- `interpreter-management/LeaveTabPanel.vue`
+
+**มีอะไรใหม่**
+
+- ตารางทั้ง 5 ตารางเริ่มต้นที่ 10 แถว/หน้า (ยังเลือก 5/10/20 ได้) เห็นล่ามครบทั้งทีมโดยไม่ต้องเปลี่ยนหน้า
+- หน้าสรุปผลประเมินใช้แถวสูง 68px และหน้ารายงาน 58px ตาม Penpot พร้อมขยายตัวหนังสือ และการ์ดตารางสูงตามจำนวนแถว ไม่เหลือช่องว่างกลางการ์ด
+- คอลัมน์ขวายืดให้เสมอกับตาราง (กราฟแท่งหน้ารายงานและการ์ดความคิดเห็น) และความคิดเห็นแสดงหน้าละ 2 รายการ
+- แก้ระยะขอบเซลล์ที่ถูกสไตล์ size="small" ของ PrimeVue ทับ ทำให้ตารางล้นจนปุ่ม "จัดการ" โดนตัดบนจอ 1440px และแก้เส้นขาวใต้ตารางในโหมดมืด
+
+**ต้องแก้ฝั่งเว็บ:** ก็อปไฟล์ที่เปลี่ยนด้านบนไปวางทับได้เลย ไม่มี props หรือแพ็กเกจที่เปลี่ยน
+
 ## 2026-12-24: อัปเดตตาม Penpot ล่าสุด: ตารางช่องละ 30 นาที, กราฟผลประเมินรายคน และจัดการคำถามแบบประเมิน
 
 Commit: `b3f8017..fcaecd1` · รวม `+2127 / -918` (25 ไฟล์)

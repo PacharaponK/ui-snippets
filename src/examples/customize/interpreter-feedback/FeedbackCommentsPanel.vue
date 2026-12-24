@@ -21,7 +21,7 @@ const scoreClass = (score) => scoreToneMeta[scoreTone(score)].className
 
 // === สถานะ Pagination ของความคิดเห็น ===
 const first = ref(0)
-const rows = 3
+const rows = 2
 const pagedComments = computed(() =>
   props.comments.slice(first.value, first.value + rows),
 )
@@ -33,7 +33,7 @@ watch(
 </script>
 
 <template>
-  <Card class="feedback-comments-card border shadow-none rounded-3" :pt="{ body: { class: 'p-3' } }">
+  <Card class="feedback-comments-card border shadow-none rounded-3" :pt="{ body: { class: 'p-3 h-100' }, content: { class: 'h-100 d-flex flex-column' } }">
     <template #content>
       <div class="d-flex align-items-start justify-content-between gap-2 mb-3">
         <div class="d-flex align-items-start gap-2 min-w-0">
@@ -112,7 +112,7 @@ watch(
         :page-link-size="3"
         template="CurrentPageReport PrevPageLink PageLinks NextPageLink"
         :current-page-report-template="t('paginatorCompactReport')"
-        class="cz-paginator-compact mt-3"
+        class="cz-paginator-compact mt-auto pt-3"
       />
     </template>
   </Card>

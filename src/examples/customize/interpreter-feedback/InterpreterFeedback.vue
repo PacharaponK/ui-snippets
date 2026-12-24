@@ -115,7 +115,7 @@ function exportCsv() {
             <Skeleton width="6rem" height="1.35rem" border-radius="999px" />
           </div>
           <div class="p-3 d-flex flex-column gap-3">
-            <div v-for="r in 7" :key="r" class="d-flex align-items-center justify-content-between gap-3">
+            <div v-for="r in 10" :key="r" class="feedback-skeleton-row d-flex align-items-center justify-content-between gap-3">
               <div class="d-flex align-items-center gap-2 flex-grow-1 min-w-0">
                 <Skeleton shape="circle" size="2rem" class="flex-shrink-0" />
                 <Skeleton width="52%" height="0.85rem" border-radius="0.35rem" />
@@ -146,7 +146,7 @@ function exportCsv() {
               <Skeleton width="8rem" height="1rem" border-radius="0.35rem" />
               <Skeleton width="4.5rem" height="1.3rem" border-radius="999px" />
             </div>
-            <div v-for="m in 3" :key="m" class="d-flex flex-column gap-2 pt-2 border-top">
+            <div v-for="m in 2" :key="m" class="d-flex flex-column gap-2 pt-2 border-top">
               <div class="d-flex align-items-center justify-content-between gap-2">
                 <div class="d-flex align-items-center gap-2">
                   <Skeleton shape="circle" size="1.75rem" />
@@ -209,7 +209,7 @@ function exportCsv() {
 
       <!-- ตารางสรุปรายบุคคล + กราฟแนวโน้มและความคิดเห็น (ตามล่ามที่เลือก) -->
       <div class="feedback-main-grid">
-        <div class="min-w-0">
+        <div class="feedback-table-col min-w-0">
           <FeedbackTable
             :period="currentPeriod"
             :rows="enrichedRows"
@@ -217,7 +217,7 @@ function exportCsv() {
             @update:selected-staff-id="selectedStaffId = $event"
           />
         </div>
-        <div class="feedback-side-col d-grid gap-3 align-content-start min-w-0">
+        <div class="feedback-side-col d-grid gap-3 min-w-0">
           <FeedbackTrendPanel :period="currentPeriod" :row="selectedRow" />
           <FeedbackCommentsPanel
             :comments="visibleComments"
@@ -245,8 +245,18 @@ section.interpreter-feedback {
   align-items: stretch;
 }
 
+/* การ์ดตารางสูงตามจำนวนแถว ไม่ยืดตามคอลัมน์ขวา */
+.feedback-table-col {
+  align-self: start;
+}
+
 .feedback-side-col {
   grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+}
+
+.feedback-skeleton-row {
+  min-height: 3.25rem;
 }
 
 @container (min-width: 1020px) {
