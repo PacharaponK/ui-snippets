@@ -1,6 +1,7 @@
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import Button from 'primevue/button'
+import Paginator from 'primevue/paginator'
 import Popover from 'primevue/popover'
 import Tag from 'primevue/tag'
 import { createTranslator, customizeLocale, overlayThemeClass } from '../shared/customizeLocale'
@@ -20,6 +21,22 @@ const localizedNotifications = computed(() =>
   props.notifications.map(item => localizeNotification(item, customizeLocale.value)),
 )
 const pendingCount = computed(() => props.notifications.filter(item => item.severity === 'warn').length)
+
+// === สถานะ Pagination ของรายการแจ้งเตือน ===
+const first = ref(0)
+const rows = 4
+const pagedNotifications = computed(() =>
+  localizedNotifications.value.slice(first.value, first.value + rows),
+)
+
+watch(
+  () => localizedNotifications.value.length,
+  (len) => {
+    if (first.value >= len) {
+      first.value = Math.max(0, Math.floor(Math.max(len - 1, 0) / rows) * rows)
+    }
+  },
+)
 
 function toggle(event) {
   popoverRef.value?.toggle(event)
@@ -57,7 +74,7 @@ defineExpose({ toggle, hide })
 
       <div class="d-grid gap-2 p-3">
         <button
-          v-for="item in localizedNotifications"
+          v-for="item in pagedNotifications"
           :key="item.id"
           type="button"
           class="notif-card d-flex align-items-start gap-2 rounded-3 px-3 py-2 text-start"
@@ -76,6 +93,17 @@ defineExpose({ toggle, hide })
           </span>
         </button>
       </div>
+
+      <Paginator
+        v-if="localizedNotifications.length > rows"
+        v-model:first="first"
+        :rows="rows"
+        :total-records="localizedNotifications.length"
+        :page-link-size="3"
+        template="CurrentPageReport PrevPageLink PageLinks NextPageLink"
+        :current-page-report-template="t('paginatorCompactReport')"
+        class="cz-paginator-compact notif-paginator"
+      />
 
       <div class="popover-footer d-flex align-items-center justify-content-between gap-2 px-3">
         <Button text size="small" :label="t('markAllRead')" class="footer-link is-muted" @click="emit('mark-all-read')" />
@@ -112,6 +140,9 @@ defineExpose({ toggle, hide })
   min-height: 2.625rem;
   border-top: 1px solid var(--cz-border, #e2e8f0);
   background: var(--cz-bg-subtle, #f8fafc);
+}
+.notif-paginator.p-paginator {
+  padding: 0.45rem 1rem !important;
 }
 .footer-link.p-button { padding: 0.25rem 0; color: #4f46e5; font-size: 0.75rem; font-weight: 600; }
 .footer-link.is-muted.p-button { color: var(--cz-text-muted, #64748b); font-weight: 500; }

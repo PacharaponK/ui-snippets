@@ -14,6 +14,8 @@
     "interpreter": "通訳者",
     "interpreterColumn": "通訳",
     "nextMonth": "翌月",
+    "paginatorCompactReport": "{first}–{last} / {totalRecords}件",
+    "paginatorReport": "{totalRecords}件中 {first}–{last}件",
     "peopleCount": "{count}名",
     "prevMonth": "前月",
     "regularShift": "通常シフト",

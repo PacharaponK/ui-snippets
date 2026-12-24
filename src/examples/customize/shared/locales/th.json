@@ -14,6 +14,8 @@
     "interpreter": "ล่าม",
     "interpreterColumn": "ล่าม",
     "nextMonth": "เดือนถัดไป",
+    "paginatorCompactReport": "{first}–{last} / {totalRecords}",
+    "paginatorReport": "แสดง {first}–{last} จาก {totalRecords} รายการ",
     "peopleCount": "{count} คน",
     "prevMonth": "เดือนก่อนหน้า",
     "regularShift": "กะปกติ",

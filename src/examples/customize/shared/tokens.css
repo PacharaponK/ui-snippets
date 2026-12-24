@@ -1245,6 +1245,180 @@
   color: #a5b4fc !important;
 }
 
+/* === สไตล์ PrimeVue Paginator (ทั้งใน DataTable และ Paginator แบบเดี่ยว) === */
+.p-datatable.flex-fill .p-datatable-table-container {
+  flex: 1 1 auto;
+}
+
+.p-datatable .p-datatable-paginator-bottom {
+  border-top: 1px solid var(--cz-border, #e2e8f0);
+  background: var(--cz-bg, #ffffff);
+}
+
+.p-paginator {
+  --p-paginator-background: transparent;
+  --p-paginator-border-radius: 0;
+  --p-paginator-color: var(--cz-text-body, #334155);
+  --p-paginator-nav-button-color: var(--cz-text-body, #334155);
+  --p-paginator-nav-button-hover-background: var(--cz-bg-subtle, #f8fafc);
+  --p-paginator-nav-button-hover-color: var(--cz-text, #0f172a);
+  --p-paginator-nav-button-selected-background: var(--cz-accent-soft, #eef2ff);
+  --p-paginator-nav-button-selected-color: var(--cz-accent-text, #4338ca);
+  padding: 0.5rem 0.875rem !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: var(--cz-text-body, #334155) !important;
+  font-size: 0.72rem;
+}
+
+.p-paginator .p-paginator-content {
+  width: 100%;
+  gap: 0.25rem;
+  flex-wrap: wrap;
+}
+
+.p-paginator .p-paginator-current {
+  margin-right: auto;
+  color: var(--cz-text-muted, #64748b);
+  font-size: 0.7rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.p-paginator .p-paginator-first,
+.p-paginator .p-paginator-prev,
+.p-paginator .p-paginator-next,
+.p-paginator .p-paginator-last,
+.p-paginator .p-paginator-page {
+  min-width: 1.8rem;
+  height: 1.8rem;
+  padding: 0 0.35rem;
+  border: 1px solid transparent;
+  border-radius: 0.42rem;
+  background: transparent;
+  color: var(--cz-text-body, #334155);
+  font-size: 0.72rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+}
+
+.p-paginator .p-paginator-first:not(:disabled):hover,
+.p-paginator .p-paginator-prev:not(:disabled):hover,
+.p-paginator .p-paginator-next:not(:disabled):hover,
+.p-paginator .p-paginator-last:not(:disabled):hover,
+.p-paginator .p-paginator-page:not(:disabled):hover {
+  border-color: var(--cz-border, #e2e8f0);
+  background: var(--cz-bg-subtle, #f8fafc);
+  color: var(--cz-text, #0f172a);
+}
+
+.p-paginator .p-paginator-page.p-paginator-page-selected {
+  border-color: var(--cz-accent-border, #c7d2fe);
+  background: var(--cz-accent-soft, #eef2ff);
+  color: var(--cz-accent-text, #4338ca);
+}
+
+.p-paginator .p-paginator-rpp-dropdown {
+  min-height: 1.8rem;
+  height: 1.8rem;
+  margin-left: 0.25rem;
+  border-color: var(--cz-border, #e2e8f0);
+  border-radius: 0.42rem;
+  background: var(--cz-bg, #ffffff);
+  font-size: 0.7rem;
+}
+
+.p-paginator .p-paginator-rpp-dropdown .p-select-label {
+  display: flex;
+  align-items: center;
+  padding: 0 0.4rem 0 0.55rem;
+  color: var(--cz-text-body, #334155);
+  font-size: 0.7rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.p-paginator .p-paginator-rpp-dropdown .p-select-dropdown {
+  width: 1.55rem;
+}
+
+/* Paginator แบบกะทัดรัดสำหรับการ์ดรายการ (คิวประเมิน, ความคิดเห็น, วันหยุดพิเศษ, แจ้งเตือน) */
+.cz-paginator-compact.p-paginator {
+  padding: 0.55rem 0 0 !important;
+  border-top: 1px solid var(--cz-border, #e2e8f0) !important;
+}
+
+.cz-paginator-compact.p-paginator .p-paginator-current {
+  font-size: 0.68rem;
+}
+
+.cz-paginator-compact.p-paginator .p-paginator-first,
+.cz-paginator-compact.p-paginator .p-paginator-prev,
+.cz-paginator-compact.p-paginator .p-paginator-next,
+.cz-paginator-compact.p-paginator .p-paginator-last,
+.cz-paginator-compact.p-paginator .p-paginator-page {
+  min-width: 1.65rem;
+  height: 1.65rem;
+  font-size: 0.69rem;
+}
+
+.customize-dark .p-datatable .p-datatable-paginator-bottom {
+  border-top-color: var(--cz-border) !important;
+  background: var(--cz-bg) !important;
+}
+
+.customize-dark .p-paginator {
+  --p-paginator-background: transparent;
+  --p-paginator-color: var(--cz-text-body);
+  --p-paginator-nav-button-color: var(--cz-text-body);
+  --p-paginator-nav-button-hover-background: var(--cz-bg-hover);
+  --p-paginator-nav-button-hover-color: var(--cz-text);
+  --p-paginator-nav-button-selected-background: var(--cz-accent-soft);
+  --p-paginator-nav-button-selected-color: var(--cz-accent-text);
+  background: transparent !important;
+  color: var(--cz-text-body) !important;
+}
+
+.customize-dark .p-paginator .p-paginator-current {
+  color: var(--cz-text-muted) !important;
+}
+
+.customize-dark .p-paginator .p-paginator-first,
+.customize-dark .p-paginator .p-paginator-prev,
+.customize-dark .p-paginator .p-paginator-next,
+.customize-dark .p-paginator .p-paginator-last,
+.customize-dark .p-paginator .p-paginator-page {
+  color: var(--cz-text-body);
+}
+
+.customize-dark .p-paginator .p-paginator-first:not(:disabled):hover,
+.customize-dark .p-paginator .p-paginator-prev:not(:disabled):hover,
+.customize-dark .p-paginator .p-paginator-next:not(:disabled):hover,
+.customize-dark .p-paginator .p-paginator-last:not(:disabled):hover,
+.customize-dark .p-paginator .p-paginator-page:not(:disabled):hover {
+  border-color: var(--cz-border-strong);
+  background: var(--cz-bg-hover);
+  color: var(--cz-text);
+}
+
+.customize-dark .p-paginator .p-paginator-page.p-paginator-page-selected {
+  border-color: var(--cz-accent-border);
+  background: var(--cz-accent-soft);
+  color: var(--cz-accent-text);
+}
+
+.customize-dark .p-paginator .p-paginator-rpp-dropdown {
+  border-color: var(--cz-border) !important;
+  background: var(--cz-bg-subtle) !important;
+}
+
+.customize-dark .p-paginator .p-paginator-rpp-dropdown .p-select-label {
+  color: var(--cz-text) !important;
+}
+
 /* Inline hardcoded slate text fallback inside dark previews */
 .customize-dark [style*='color: #0f172a'] { color: var(--cz-text) !important; }
 .customize-dark [style*='color: #334155'] { color: var(--cz-text-body) !important; }

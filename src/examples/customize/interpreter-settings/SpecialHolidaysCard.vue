@@ -1,8 +1,9 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
 import Button from 'primevue/button'
 import DatePicker from 'primevue/datepicker'
 import InputText from 'primevue/inputtext'
+import Paginator from 'primevue/paginator'
 import Skeleton from 'primevue/skeleton'
 import Tag from 'primevue/tag'
 import { createTranslator, customizeLocale, overlayThemeClass } from '../shared/customizeLocale.js'
@@ -39,6 +40,22 @@ const localizedHolidays = computed(() =>
     displayName: resolveLocalizedText(item.name, customizeLocale.value),
     badge: formatHolidayDateBadge(item.dateKey, customizeLocale.value),
   })),
+)
+
+// === สถานะ Pagination ของรายการวันหยุดพิเศษ ===
+const first = ref(0)
+const rows = 4
+const pagedHolidays = computed(() =>
+  localizedHolidays.value.slice(first.value, first.value + rows),
+)
+
+watch(
+  () => localizedHolidays.value.length,
+  (len) => {
+    if (first.value >= len) {
+      first.value = Math.max(0, Math.floor(Math.max(len - 1, 0) / rows) * rows)
+    }
+  },
 )
 </script>
 
@@ -124,7 +141,7 @@ const localizedHolidays = computed(() =>
       <!-- รายการวันหยุดพิเศษ (2 คอลัมน์บนจอกว้าง / 1 คอลัมน์บนจอแคบ) -->
       <div v-if="localizedHolidays.length" class="holiday-list-grid">
         <div
-          v-for="item in localizedHolidays"
+          v-for="item in pagedHolidays"
           :key="item.id"
           class="holiday-item d-flex align-items-center justify-content-between gap-2 rounded-3 px-3 py-2 min-w-0"
         >
@@ -157,6 +174,17 @@ const localizedHolidays = computed(() =>
       <div v-else class="holiday-empty rounded-3 text-center py-3 px-2">
         {{ t('emptyState') }}
       </div>
+
+      <Paginator
+        v-if="localizedHolidays.length > 0"
+        v-model:first="first"
+        :rows="rows"
+        :total-records="localizedHolidays.length"
+        :page-link-size="3"
+        template="CurrentPageReport PrevPageLink PageLinks NextPageLink"
+        :current-page-report-template="t('paginatorCompactReport')"
+        class="cz-paginator-compact mt-3"
+      />
     </template>
   </section>
 </template>

@@ -1,12 +1,12 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
 import Avatar from 'primevue/avatar'
 import Button from 'primevue/button'
 import Column from 'primevue/column'
 import DataTable from 'primevue/datatable'
 import ProgressBar from 'primevue/progressbar'
 import Tag from 'primevue/tag'
-import { createTranslator } from '../shared/customizeLocale'
+import { createTranslator, overlayThemeClass } from '../shared/customizeLocale'
 import { staffAvatarStyle } from '../shared/scheduleData'
 
 const t = createTranslator('OtFlexTabPanel')
@@ -66,6 +66,26 @@ const sortableOtRows = computed(() =>
     sortDate: item.dateKey || item.dateLabel || '',
   })),
 )
+
+// === สถานะ Pagination ของตาราง ===
+const first = ref(0)
+const rows = ref(5)
+const paginatorPt = computed(() => ({
+  pcPaginator: {
+    pcRowPerPageDropdown: {
+      overlay: { class: overlayThemeClass() },
+    },
+  },
+}))
+
+watch(
+  () => sortableOtRows.value.length,
+  (len) => {
+    if (first.value >= len) {
+      first.value = Math.max(0, Math.floor(Math.max(len - 1, 0) / rows.value) * rows.value)
+    }
+  },
+)
 </script>
 
 <template>
@@ -83,11 +103,19 @@ const sortableOtRows = computed(() =>
         </h3>
 
         <DataTable
+          v-model:first="first"
+          v-model:rows="rows"
           :value="sortableOtRows"
           data-key="id"
           size="small"
           scrollable
           removable-sort
+          :paginator="sortableOtRows.length > 0"
+          :rows-per-page-options="[5, 10, 20]"
+          :page-link-size="5"
+          paginator-template="CurrentPageReport FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink RowsPerPageDropdown"
+          :current-page-report-template="t('paginatorReport')"
+          :pt="paginatorPt"
           class="panel-table flex-fill"
         >
           <Column field="staffName" :header="t('interpreterColumn')" sortable>

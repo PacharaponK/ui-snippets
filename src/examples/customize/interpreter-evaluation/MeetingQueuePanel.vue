@@ -1,9 +1,10 @@
 <script setup>
-import { computed, useId } from 'vue'
+import { computed, ref, useId, watch } from 'vue'
 import Avatar from 'primevue/avatar'
 import IconField from 'primevue/iconfield'
 import InputIcon from 'primevue/inputicon'
 import InputText from 'primevue/inputtext'
+import Paginator from 'primevue/paginator'
 import SelectButton from 'primevue/selectbutton'
 import Tag from 'primevue/tag'
 import { createTranslator } from '../shared/customizeLocale.js'
@@ -35,6 +36,30 @@ function averageScoreFor(session) {
   if (!values.length) return '0.0'
   return (values.reduce((sum, val) => sum + val, 0) / values.length).toFixed(1)
 }
+
+// === สถานะ Pagination ของคิวรายการประชุม ===
+const first = ref(0)
+const rows = 4
+const pagedSessions = computed(() =>
+  props.sessions.slice(first.value, first.value + rows),
+)
+
+watch([() => props.activeTab, () => props.searchQuery], () => {
+  first.value = 0
+})
+
+watch(
+  [() => props.selectedId, () => props.sessions],
+  ([id, list]) => {
+    const idx = list.findIndex(item => item.id === id)
+    if (idx >= 0) {
+      const targetFirst = Math.floor(idx / rows) * rows
+      if (targetFirst !== first.value) first.value = targetFirst
+    } else if (first.value >= list.length) {
+      first.value = Math.max(0, Math.floor(Math.max(list.length - 1, 0) / rows) * rows)
+    }
+  },
+)
 </script>
 
 <template>
@@ -74,9 +99,9 @@ function averageScoreFor(session) {
       />
     </IconField>
 
-    <div class="d-grid gap-2 overflow-auto" style="max-height: 29rem">
+    <div class="d-grid gap-2">
       <button
-        v-for="session in sessions"
+        v-for="session in pagedSessions"
         :key="session.id"
         type="button"
         class="queue-card w-100 text-start rounded-3 px-3 py-2"
@@ -121,6 +146,17 @@ function averageScoreFor(session) {
         {{ t('emptySearch') }}
       </div>
     </div>
+
+    <Paginator
+      v-if="sessions.length > 0"
+      v-model:first="first"
+      :rows="rows"
+      :total-records="sessions.length"
+      :page-link-size="3"
+      template="CurrentPageReport PrevPageLink PageLinks NextPageLink"
+      :current-page-report-template="t('paginatorCompactReport')"
+      class="cz-paginator-compact mt-auto"
+    />
 
     <div class="queue-hint rounded-3 px-3 py-2">
       <div class="queue-body fw-semibold" style="font-size: 0.72rem">

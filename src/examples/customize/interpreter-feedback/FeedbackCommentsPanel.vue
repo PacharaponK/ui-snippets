@@ -1,13 +1,15 @@
 <script setup>
+import { computed, ref, watch } from 'vue'
 import Avatar from 'primevue/avatar'
 import Card from 'primevue/card'
+import Paginator from 'primevue/paginator'
 import { createTranslator } from '../shared/customizeLocale.js'
 import { staffAvatarStyle } from '../shared/scheduleData.js'
 import { formatCommentContext, formatCommentMeta, scoreTone, scoreToneMeta } from './feedbackMetrics.js'
 import { localizeFeedbackCommentText, localizeFeedbackTag } from './feedbackSeedData.js'
 
 // === Props ===
-defineProps({
+const props = defineProps({
   comments: { type: Array, required: true },
   totalReviews: { type: Number, required: true },
 })
@@ -15,6 +17,18 @@ defineProps({
 const t = createTranslator('FeedbackCommentsPanel')
 
 const scoreClass = (score) => scoreToneMeta[scoreTone(score)].className
+
+// === สถานะ Pagination ของความคิดเห็น ===
+const first = ref(0)
+const rows = 3
+const pagedComments = computed(() =>
+  props.comments.slice(first.value, first.value + rows),
+)
+
+watch(
+  () => props.comments,
+  () => { first.value = 0 },
+)
 </script>
 
 <template>
@@ -39,7 +53,7 @@ const scoreClass = (score) => scoreToneMeta[scoreTone(score)].className
 
       <div class="feedback-comments-list d-grid gap-2">
         <article
-          v-for="item in comments"
+          v-for="item in pagedComments"
           :key="item.id"
           class="feedback-comment-item border rounded-3 p-3"
           :class="{ 'is-alert': item.score < 4.0 }"
@@ -93,6 +107,17 @@ const scoreClass = (score) => scoreToneMeta[scoreTone(score)].className
           </div>
         </article>
       </div>
+
+      <Paginator
+        v-if="comments.length > 0"
+        v-model:first="first"
+        :rows="rows"
+        :total-records="comments.length"
+        :page-link-size="3"
+        template="CurrentPageReport PrevPageLink PageLinks NextPageLink"
+        :current-page-report-template="t('paginatorCompactReport')"
+        class="cz-paginator-compact mt-3"
+      />
     </template>
   </Card>
 </template>

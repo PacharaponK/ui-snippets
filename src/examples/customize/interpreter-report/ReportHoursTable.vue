@@ -1,5 +1,5 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
 import Avatar from 'primevue/avatar'
 import Button from 'primevue/button'
 import Card from 'primevue/card'
@@ -8,7 +8,7 @@ import ColumnGroup from 'primevue/columngroup'
 import DataTable from 'primevue/datatable'
 import ProgressBar from 'primevue/progressbar'
 import Row from 'primevue/row'
-import { createTranslator } from '../shared/customizeLocale.js'
+import { createTranslator, overlayThemeClass } from '../shared/customizeLocale.js'
 import { toneMeta } from './reportMetrics.js'
 
 // === Props ===
@@ -22,6 +22,31 @@ const emit = defineEmits(['manage-person'])
 const t = createTranslator('ReportHoursTable')
 
 const footerColumns = computed(() => props.table.columns.slice(props.table.footer.span))
+
+// === สถานะ Pagination ของตาราง ===
+const first = ref(0)
+const rows = ref(5)
+const paginatorPt = computed(() => ({
+  pcPaginator: {
+    pcRowPerPageDropdown: {
+      overlay: { class: overlayThemeClass() },
+    },
+  },
+}))
+
+watch(
+  () => props.table.title,
+  () => { first.value = 0 },
+)
+
+watch(
+  () => props.table.rows.length,
+  (len) => {
+    if (first.value >= len) {
+      first.value = Math.max(0, Math.floor(Math.max(len - 1, 0) / rows.value) * rows.value)
+    }
+  },
+)
 
 const alignClass = (align) => (align === 'end' ? 'text-end' : align === 'center' ? 'text-center' : '')
 
@@ -59,11 +84,19 @@ const columnPt = (align) => ({
       </div>
 
       <DataTable
+        v-model:first="first"
+        v-model:rows="rows"
         :value="table.rows"
         data-key="id"
         size="small"
         scrollable
         removable-sort
+        :paginator="table.rows.length > 0"
+        :rows-per-page-options="[5, 10, 20]"
+        :page-link-size="5"
+        paginator-template="CurrentPageReport FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink RowsPerPageDropdown"
+        :current-page-report-template="t('paginatorReport')"
+        :pt="paginatorPt"
         class="report-table flex-fill"
       >
         <Column
@@ -229,7 +262,6 @@ const columnPt = (align) => ({
 
 .report-table :deep(.p-datatable-table) {
   width: 100%;
-  height: 100%;
   border-collapse: collapse;
 }
 

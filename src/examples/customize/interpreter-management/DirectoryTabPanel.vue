@@ -1,5 +1,5 @@
 <script setup>
-import { computed, useId } from 'vue'
+import { computed, ref, useId, watch } from 'vue'
 import Avatar from 'primevue/avatar'
 import Button from 'primevue/button'
 import Column from 'primevue/column'
@@ -49,6 +49,31 @@ const sortableInterpreters = computed(() =>
     statusSortRank: person.status === 'leave' ? 0 : 1,
     hoursSort: Number(person.hoursToday || 0),
   })),
+)
+
+// === สถานะ Pagination ของตาราง ===
+const first = ref(0)
+const rows = ref(5)
+const paginatorPt = computed(() => ({
+  pcPaginator: {
+    pcRowPerPageDropdown: {
+      overlay: { class: overlayThemeClass() },
+    },
+  },
+}))
+
+watch(
+  [() => props.searchQuery, () => props.shiftFilter, () => props.statusFilter],
+  () => { first.value = 0 },
+)
+
+watch(
+  () => sortableInterpreters.value.length,
+  (len) => {
+    if (first.value >= len) {
+      first.value = Math.max(0, Math.floor(Math.max(len - 1, 0) / rows.value) * rows.value)
+    }
+  },
 )
 
 function rowClass(person) {
@@ -158,11 +183,19 @@ function queueDot(queue) {
         </div>
 
         <DataTable
+          v-model:first="first"
+          v-model:rows="rows"
           :value="sortableInterpreters"
           data-key="id"
           size="small"
           scrollable
           removable-sort
+          :paginator="sortableInterpreters.length > 0"
+          :rows-per-page-options="[5, 10, 20]"
+          :page-link-size="5"
+          paginator-template="CurrentPageReport FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink RowsPerPageDropdown"
+          :current-page-report-template="t('paginatorReport')"
+          :pt="paginatorPt"
           :row-class="rowClass"
           class="directory-table flex-fill"
           @row-click="onRowClick"

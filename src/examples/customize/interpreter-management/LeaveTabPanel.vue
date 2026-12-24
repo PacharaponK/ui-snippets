@@ -1,11 +1,12 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
 import Avatar from 'primevue/avatar'
 import Button from 'primevue/button'
 import Column from 'primevue/column'
 import DataTable from 'primevue/datatable'
+import Paginator from 'primevue/paginator'
 import Tag from 'primevue/tag'
-import { createTranslator } from '../shared/customizeLocale'
+import { createTranslator, overlayThemeClass } from '../shared/customizeLocale'
 import { staffAvatarStyle } from '../shared/scheduleData'
 
 const t = createTranslator('LeaveTabPanel')
@@ -26,6 +27,35 @@ const sortableLeaves = computed(() =>
     sortDate: item.dateKey || item.dateLabel || '',
   })),
 )
+
+// === สถานะ Pagination ของตารางและแผงภาพรวมด้านขวา ===
+const first = ref(0)
+const rows = ref(5)
+const paginatorPt = computed(() => ({
+  pcPaginator: {
+    pcRowPerPageDropdown: {
+      overlay: { class: overlayThemeClass() },
+    },
+  },
+}))
+
+const overviewFirst = ref(0)
+const overviewRows = 4
+const pagedOverviewLeaves = computed(() =>
+  props.approvedLeaves.slice(overviewFirst.value, overviewFirst.value + overviewRows),
+)
+
+watch(
+  () => sortableLeaves.value.length,
+  (len) => {
+    if (first.value >= len) {
+      first.value = Math.max(0, Math.floor(Math.max(len - 1, 0) / rows.value) * rows.value)
+    }
+    if (overviewFirst.value >= len) {
+      overviewFirst.value = Math.max(0, Math.floor(Math.max(len - 1, 0) / overviewRows) * overviewRows)
+    }
+  },
+)
 </script>
 
 <template>
@@ -43,11 +73,19 @@ const sortableLeaves = computed(() =>
         </h3>
 
         <DataTable
+          v-model:first="first"
+          v-model:rows="rows"
           :value="sortableLeaves"
           data-key="id"
           size="small"
           scrollable
           removable-sort
+          :paginator="sortableLeaves.length > 0"
+          :rows-per-page-options="[5, 10, 20]"
+          :page-link-size="5"
+          paginator-template="CurrentPageReport FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink RowsPerPageDropdown"
+          :current-page-report-template="t('paginatorReport')"
+          :pt="paginatorPt"
           class="panel-table flex-fill"
         >
           <Column field="staffName" :header="t('interpreterColumn')" sortable>
@@ -121,7 +159,7 @@ const sortableLeaves = computed(() =>
 
         <div class="d-grid gap-3 p-3">
           <div
-            v-for="item in approvedLeaves"
+            v-for="item in pagedOverviewLeaves"
             :key="item.id"
             class="leave-card d-flex align-items-center gap-3 rounded-3 p-2 px-3"
           >
@@ -143,6 +181,16 @@ const sortableLeaves = computed(() =>
               </div>
             </div>
           </div>
+          <Paginator
+            v-if="approvedLeaves.length > overviewRows"
+            v-model:first="overviewFirst"
+            :rows="overviewRows"
+            :total-records="approvedLeaves.length"
+            :page-link-size="3"
+            template="CurrentPageReport PrevPageLink PageLinks NextPageLink"
+            :current-page-report-template="t('paginatorCompactReport')"
+            class="cz-paginator-compact"
+          />
           <div v-if="!approvedLeaves.length" class="soft-box rounded-3 p-3 empty-overview">
             {{ t('emptyOverview') }}
           </div>

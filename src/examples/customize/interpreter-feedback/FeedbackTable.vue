@@ -1,12 +1,12 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
 import Avatar from 'primevue/avatar'
 import Card from 'primevue/card'
 import Column from 'primevue/column'
 import ColumnGroup from 'primevue/columngroup'
 import DataTable from 'primevue/datatable'
 import Row from 'primevue/row'
-import { createTranslator } from '../shared/customizeLocale.js'
+import { createTranslator, overlayThemeClass } from '../shared/customizeLocale.js'
 import { staffAvatarStyle } from '../shared/scheduleData.js'
 import { scoreTone, scoreToneMeta } from './feedbackMetrics.js'
 import { localizeFeedbackMonthLabel, localizeFeedbackTag } from './feedbackSeedData.js'
@@ -28,6 +28,31 @@ const sortableRows = computed(() =>
     localizedStrength: localizeFeedbackTag(row.topStrength),
     localizedImprovement: row.topImprovement ? localizeFeedbackTag(row.topImprovement) : '',
   })),
+)
+
+// === สถานะ Pagination ของตาราง ===
+const pageFirst = ref(0)
+const pageSize = ref(5)
+const paginatorPt = computed(() => ({
+  pcPaginator: {
+    pcRowPerPageDropdown: {
+      overlay: { class: overlayThemeClass() },
+    },
+  },
+}))
+
+watch(
+  () => props.month?.key,
+  () => { pageFirst.value = 0 },
+)
+
+watch(
+  () => sortableRows.value.length,
+  (len) => {
+    if (pageFirst.value >= len) {
+      pageFirst.value = Math.max(0, Math.floor(Math.max(len - 1, 0) / pageSize.value) * pageSize.value)
+    }
+  },
 )
 
 const centerPt = {
@@ -61,11 +86,19 @@ const subScoreClass = (score) => (score < 4.0 ? 'fw-semibold sub-score-low' : 'f
       </div>
 
       <DataTable
+        v-model:first="pageFirst"
+        v-model:rows="pageSize"
         :value="sortableRows"
         data-key="staffId"
         size="small"
         scrollable
         removable-sort
+        :paginator="sortableRows.length > 0"
+        :rows-per-page-options="[5, 10, 20]"
+        :page-link-size="5"
+        paginator-template="CurrentPageReport FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink RowsPerPageDropdown"
+        :current-page-report-template="t('paginatorReport')"
+        :pt="paginatorPt"
         class="feedback-table flex-fill"
       >
         <Column field="staffName" :header="t('interpreter')" sortable>
@@ -239,7 +272,6 @@ const subScoreClass = (score) => (score < 4.0 ? 'fw-semibold sub-score-low' : 'f
 
 .feedback-table :deep(.p-datatable-table) {
   width: 100%;
-  height: 100%;
   border-collapse: collapse;
 }
 
