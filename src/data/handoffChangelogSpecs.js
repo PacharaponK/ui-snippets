@@ -3,6 +3,34 @@
 
 export const handoffChangelogSpecs = [
   {
+    id: 'customize-pagination',
+    date: '2026-12-24',
+    title: 'เพิ่ม Pagination ด้วย PrimeVue ครบทุกตารางและรายการข้อมูลใน Customize',
+    baseCommit: '0d27936',
+    headCommit: 'c76e4d8',
+    files: [
+      'shared/tokens.css',
+      'shared/locales/th.json',
+      'shared/locales/en.json',
+      'shared/locales/ja.json',
+      'interpreter-management/DirectoryTabPanel.vue',
+      'interpreter-management/OtFlexTabPanel.vue',
+      'interpreter-management/LeaveTabPanel.vue',
+      'interpreter-report/ReportHoursTable.vue',
+      'interpreter-feedback/FeedbackTable.vue',
+      'interpreter-feedback/FeedbackCommentsPanel.vue',
+      'interpreter-evaluation/MeetingQueuePanel.vue',
+      'interpreter-settings/SpecialHolidaysCard.vue',
+      'workspace-app-shell/NotificationPopover.vue',
+    ],
+    highlights: [
+      'เปิด Pagination บน PrimeVue DataTable ทั้ง 5 ตาราง (DirectoryTabPanel, OtFlexTabPanel, LeaveTabPanel, ReportHoursTable, FeedbackTable) ค่าเริ่มต้น 5 แถว/หน้า ปรับได้ 5/10/20 พร้อมรีเซ็ตและกันหน้าว่างอัตโนมัติ',
+      'เพิ่ม PrimeVue Paginator แบบกะทัดรัด (.cz-paginator-compact) ให้คิวประเมิน (MeetingQueuePanel พร้อมเลื่อนตามรายการที่เลือกอัตโนมัติ), ความคิดเห็นลูกค้า (FeedbackCommentsPanel), รายการวันหยุดพิเศษ (SpecialHolidaysCard), ภาพรวมวันลา (LeaveTabPanel) และการแจ้งเตือน (NotificationPopover)',
+      'เพิ่มสไตล์ Paginator ทั้ง Light & Dark Theme ใน shared/tokens.css และข้อความสรุปหน้า 3 ภาษา (paginatorReport / paginatorCompactReport) ใน shared/locales/{th,en,ja}.json',
+    ],
+    webChanges: 'ก็อปไฟล์ที่เปลี่ยนด้านบนไปวางทับได้เลย ไม่ต้องลงแพ็กเกจเพิ่ม (ใช้ primevue/paginator ที่มากับ PrimeVue v4 อยู่แล้ว)',
+  },
+  {
     id: 'confirm-destructive-actions',
     date: '2026-12-22',
     title: 'เพิ่ม Dialog ยืนยันก่อนลบหรือดำเนินการที่อันตรายทุกจุด',

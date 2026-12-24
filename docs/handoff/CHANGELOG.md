@@ -5,6 +5,1035 @@ path ในรายการเทียบจาก `src/components/` ขอ�
 
 > สร้างอัตโนมัติจาก `src/data/handoffChangelogSpecs.js` + `git diff` ด้วยคำสั่ง `node scripts/sync-changelog-diffs.mjs`
 
+## 2026-12-24: เพิ่ม Pagination ด้วย PrimeVue ครบทุกตารางและรายการข้อมูลใน Customize
+
+Commit: `0d27936..c76e4d8` · รวม `+494 / -21` (13 ไฟล์)
+
+**ไฟล์ที่เปลี่ยน (13 ไฟล์)**
+
+- `shared/tokens.css` (`+174 / -0`)
+- `shared/locales/th.json` (`+2 / -0`)
+- `shared/locales/en.json` (`+2 / -0`)
+- `shared/locales/ja.json` (`+2 / -0`)
+- `interpreter-management/DirectoryTabPanel.vue` (`+34 / -1`)
+- `interpreter-management/OtFlexTabPanel.vue` (`+30 / -2`)
+- `interpreter-management/LeaveTabPanel.vue` (`+51 / -3`)
+- `interpreter-report/ReportHoursTable.vue` (`+35 / -3`)
+- `interpreter-feedback/FeedbackTable.vue` (`+35 / -3`)
+- `interpreter-feedback/FeedbackCommentsPanel.vue` (`+27 / -2`)
+- `interpreter-evaluation/MeetingQueuePanel.vue` (`+39 / -3`)
+- `interpreter-settings/SpecialHolidaysCard.vue` (`+30 / -2`)
+- `workspace-app-shell/NotificationPopover.vue` (`+33 / -2`)
+
+**มีอะไรใหม่**
+
+- เปิด Pagination บน PrimeVue DataTable ทั้ง 5 ตาราง (DirectoryTabPanel, OtFlexTabPanel, LeaveTabPanel, ReportHoursTable, FeedbackTable) ค่าเริ่มต้น 5 แถว/หน้า ปรับได้ 5/10/20 พร้อมรีเซ็ตและกันหน้าว่างอัตโนมัติ
+- เพิ่ม PrimeVue Paginator แบบกะทัดรัด (.cz-paginator-compact) ให้คิวประเมิน (MeetingQueuePanel พร้อมเลื่อนตามรายการที่เลือกอัตโนมัติ), ความคิดเห็นลูกค้า (FeedbackCommentsPanel), รายการวันหยุดพิเศษ (SpecialHolidaysCard), ภาพรวมวันลา (LeaveTabPanel) และการแจ้งเตือน (NotificationPopover)
+- เพิ่มสไตล์ Paginator ทั้ง Light & Dark Theme ใน shared/tokens.css และข้อความสรุปหน้า 3 ภาษา (paginatorReport / paginatorCompactReport) ใน shared/locales/{th,en,ja}.json
+
+**ต้องแก้ฝั่งเว็บ:** ก็อปไฟล์ที่เปลี่ยนด้านบนไปวางทับได้เลย ไม่ต้องลงแพ็กเกจเพิ่ม (ใช้ primevue/paginator ที่มากับ PrimeVue v4 อยู่แล้ว)
+
+<details>
+<summary>ดู Git Diff รายไฟล์ (+494 / -21 · 13 ไฟล์)</summary>
+
+<details>
+<summary><code>shared/tokens.css</code> [MOD] (+174 / -0)</summary>
+
+```diff
+diff --git a/src/examples/customize/shared/tokens.css b/src/examples/customize/shared/tokens.css
+index e7c7860..e05c5b0 100644
+--- a/src/examples/customize/shared/tokens.css
++++ b/src/examples/customize/shared/tokens.css
+@@ -1245,6 +1245,180 @@
+   color: #a5b4fc !important;
+ }
+ 
++/* === สไตล์ PrimeVue Paginator (ทั้งใน DataTable และ Paginator แบบเดี่ยว) === */
++.p-datatable.flex-fill .p-datatable-table-container {
++  flex: 1 1 auto;
++}
++
++.p-datatable .p-datatable-paginator-bottom {
++  border-top: 1px solid var(--cz-border, #e2e8f0);
++  background: var(--cz-bg, #ffffff);
++}
++
++.p-paginator {
++  --p-paginator-background: transparent;
++  --p-paginator-border-radius: 0;
++  --p-paginator-color: var(--cz-text-body, #334155);
++  --p-paginator-nav-button-color: var(--cz-text-body, #334155);
++  --p-paginator-nav-button-hover-background: var(--cz-bg-subtle, #f8fafc);
++  --p-paginator-nav-button-hover-color: var(--cz-text, #0f172a);
++  --p-paginator-nav-button-selected-background: var(--cz-accent-soft, #eef2ff);
++  --p-paginator-nav-button-selected-color: var(--cz-accent-text, #4338ca);
++  padding: 0.5rem 0.875rem !important;
++  border: 0 !important;
++  border-radius: 0 !important;
++  background: transparent !important;
++  color: var(--cz-text-body, #334155) !important;
++  font-size: 0.72rem;
++}
++
++.p-paginator .p-paginator-content {
++  width: 100%;
++  gap: 0.25rem;
++  flex-wrap: wrap;
++}
++
++.p-paginator .p-paginator-current {
++  margin-right: auto;
++  color: var(--cz-text-muted, #64748b);
++  font-size: 0.7rem;
++  font-weight: 500;
++  font-variant-numeric: tabular-nums;
++  white-space: nowrap;
++}
++
++.p-paginator .p-paginator-first,
++.p-paginator .p-paginator-prev,
++.p-paginator .p-paginator-next,
++.p-paginator .p-paginator-last,
++.p-paginator .p-paginator-page {
++  min-width: 1.8rem;
++  height: 1.8rem;
++  padding: 0 0.35rem;
++  border: 1px solid transparent;
++  border-radius: 0.42rem;
++  background: transparent;
++  color: var(--cz-text-body, #334155);
++  font-size: 0.72rem;
++  font-weight: 600;
++  font-variant-numeric: tabular-nums;
++  transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
++}
++
++.p-paginator .p-paginator-first:not(:disabled):hover,
++.p-paginator .p-paginator-prev:not(:disabled):hover,
++.p-paginator .p-paginator-next:not(:disabled):hover,
++.p-paginator .p-paginator-last:not(:disabled):hover,
++.p-paginator .p-paginator-page:not(:disabled):hover {
++  border-color: var(--cz-border, #e2e8f0);
++  background: var(--cz-bg-subtle, #f8fafc);
++  color: var(--cz-text, #0f172a);
++}
++
++.p-paginator .p-paginator-page.p-paginator-page-selected {
++  border-color: var(--cz-accent-border, #c7d2fe);
++  background: var(--cz-accent-soft, #eef2ff);
++  color: var(--cz-accent-text, #4338ca);
++}
++
++.p-paginator .p-paginator-rpp-dropdown {
++  min-height: 1.8rem;
++  height: 1.8rem;
++  margin-left: 0.25rem;
++  border-color: var(--cz-border, #e2e8f0);
++  border-radius: 0.42rem;
++  background: var(--cz-bg, #ffffff);
++  font-size: 0.7rem;
++}
++
++.p-paginator .p-paginator-rpp-dropdown .p-select-label {
++  display: flex;
++  align-items: center;
++  padding: 0 0.4rem 0 0.55rem;
++  color: var(--cz-text-body, #334155);
++  font-size: 0.7rem;
++  font-weight: 600;
++  font-variant-numeric: tabular-nums;
++}
++
++.p-paginator .p-paginator-rpp-dropdown .p-select-dropdown {
++  width: 1.55rem;
++}
++
++/* Paginator แบบกะทัดรัดสำหรับการ์ดรายการ (คิวประเมิน, ความคิดเห็น, วันหยุดพิเศษ, แจ้งเตือน) */
++.cz-paginator-compact.p-paginator {
++  padding: 0.55rem 0 0 !important;
++  border-top: 1px solid var(--cz-border, #e2e8f0) !important;
++}
++
++.cz-paginator-compact.p-paginator .p-paginator-current {
++  font-size: 0.68rem;
++}
++
++.cz-paginator-compact.p-paginator .p-paginator-first,
++.cz-paginator-compact.p-paginator .p-paginator-prev,
++.cz-paginator-compact.p-paginator .p-paginator-next,
++.cz-paginator-compact.p-paginator .p-paginator-last,
++.cz-paginator-compact.p-paginator .p-paginator-page {
++  min-width: 1.65rem;
++  height: 1.65rem;
++  font-size: 0.69rem;
++}
++
++.customize-dark .p-datatable .p-datatable-paginator-bottom {
++  border-top-color: var(--cz-border) !important;
++  background: var(--cz-bg) !important;
++}
++
++.customize-dark .p-paginator {
++  --p-paginator-background: transparent;
++  --p-paginator-color: var(--cz-text-body);
++  --p-paginator-nav-button-color: var(--cz-text-body);
++  --p-paginator-nav-button-hover-background: var(--cz-bg-hover);
++  --p-paginator-nav-button-hover-color: var(--cz-text);
++  --p-paginator-nav-button-selected-background: var(--cz-accent-soft);
++  --p-paginator-nav-button-selected-color: var(--cz-accent-text);
++  background: transparent !important;
++  color: var(--cz-text-body) !important;
++}
++
++.customize-dark .p-paginator .p-paginator-current {
++  color: var(--cz-text-muted) !important;
++}
++
++.customize-dark .p-paginator .p-paginator-first,
++.customize-dark .p-paginator .p-paginator-prev,
++.customize-dark .p-paginator .p-paginator-next,
++.customize-dark .p-paginator .p-paginator-last,
++.customize-dark .p-paginator .p-paginator-page {
++  color: var(--cz-text-body);
++}
++
++.customize-dark .p-paginator .p-paginator-first:not(:disabled):hover,
++.customize-dark .p-paginator .p-paginator-prev:not(:disabled):hover,
++.customize-dark .p-paginator .p-paginator-next:not(:disabled):hover,
++.customize-dark .p-paginator .p-paginator-last:not(:disabled):hover,
++.customize-dark .p-paginator .p-paginator-page:not(:disabled):hover {
++  border-color: var(--cz-border-strong);
++  background: var(--cz-bg-hover);
++  color: var(--cz-text);
++}
++
++.customize-dark .p-paginator .p-paginator-page.p-paginator-page-selected {
++  border-color: var(--cz-accent-border);
++  background: var(--cz-accent-soft);
++  color: var(--cz-accent-text);
++}
++
++.customize-dark .p-paginator .p-paginator-rpp-dropdown {
++  border-color: var(--cz-border) !important;
++  background: var(--cz-bg-subtle) !important;
++}
++
++.customize-dark .p-paginator .p-paginator-rpp-dropdown .p-select-label {
++  color: var(--cz-text) !important;
++}
++
+ /* Inline hardcoded slate text fallback inside dark previews */
+ .customize-dark [style*='color: #0f172a'] { color: var(--cz-text) !important; }
+ .customize-dark [style*='color: #334155'] { color: var(--cz-text-body) !important; }
+```
+
+</details>
+
+<details>
+<summary><code>shared/locales/th.json</code> [MOD] (+2 / -0)</summary>
+
+```diff
+diff --git a/src/examples/customize/shared/locales/th.json b/src/examples/customize/shared/locales/th.json
+index b79320c..803bb88 100644
+--- a/src/examples/customize/shared/locales/th.json
++++ b/src/examples/customize/shared/locales/th.json
+@@ -14,6 +14,8 @@
+     "interpreter": "ล่าม",
+     "interpreterColumn": "ล่าม",
+     "nextMonth": "เดือนถัดไป",
++    "paginatorCompactReport": "{first}–{last} / {totalRecords}",
++    "paginatorReport": "แสดง {first}–{last} จาก {totalRecords} รายการ",
+     "peopleCount": "{count} คน",
+     "prevMonth": "เดือนก่อนหน้า",
+     "regularShift": "กะปกติ",
+```
+
+</details>
+
+<details>
+<summary><code>shared/locales/en.json</code> [MOD] (+2 / -0)</summary>
+
+```diff
+diff --git a/src/examples/customize/shared/locales/en.json b/src/examples/customize/shared/locales/en.json
+index f3c46b7..15f8739 100644
+--- a/src/examples/customize/shared/locales/en.json
++++ b/src/examples/customize/shared/locales/en.json
+@@ -14,6 +14,8 @@
+     "interpreter": "Interpreter",
+     "interpreterColumn": "Interpreter",
+     "nextMonth": "Next month",
++    "paginatorCompactReport": "{first}–{last} / {totalRecords}",
++    "paginatorReport": "Showing {first}–{last} of {totalRecords}",
+     "peopleCount": "{count} staff",
+     "prevMonth": "Previous month",
+     "regularShift": "Regular Shift",
+```
+
+</details>
+
+<details>
+<summary><code>shared/locales/ja.json</code> [MOD] (+2 / -0)</summary>
+
+```diff
+diff --git a/src/examples/customize/shared/locales/ja.json b/src/examples/customize/shared/locales/ja.json
+index 389f5df..844cd35 100644
+--- a/src/examples/customize/shared/locales/ja.json
++++ b/src/examples/customize/shared/locales/ja.json
+@@ -14,6 +14,8 @@
+     "interpreter": "通訳者",
+     "interpreterColumn": "通訳",
+     "nextMonth": "翌月",
++    "paginatorCompactReport": "{first}–{last} / {totalRecords}件",
++    "paginatorReport": "{totalRecords}件中 {first}–{last}件",
+     "peopleCount": "{count}名",
+     "prevMonth": "前月",
+     "regularShift": "通常シフト",
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-management/DirectoryTabPanel.vue</code> [MOD] (+34 / -1)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-management/DirectoryTabPanel.vue b/src/examples/customize/interpreter-management/DirectoryTabPanel.vue
+index cf145fd..27adce8 100644
+--- a/src/examples/customize/interpreter-management/DirectoryTabPanel.vue
++++ b/src/examples/customize/interpreter-management/DirectoryTabPanel.vue
+@@ -1,5 +1,5 @@
+ <script setup>
+-import { computed, useId } from 'vue'
++import { computed, ref, useId, watch } from 'vue'
+ import Avatar from 'primevue/avatar'
+ import Button from 'primevue/button'
+ import Column from 'primevue/column'
+@@ -51,6 +51,31 @@ const sortableInterpreters = computed(() =>
+   })),
+ )
+ 
++// === สถานะ Pagination ของตาราง ===
++const first = ref(0)
++const rows = ref(5)
++const paginatorPt = computed(() => ({
++  pcPaginator: {
++    pcRowPerPageDropdown: {
++      overlay: { class: overlayThemeClass() },
++    },
++  },
++}))
++
++watch(
++  [() => props.searchQuery, () => props.shiftFilter, () => props.statusFilter],
++  () => { first.value = 0 },
++)
++
++watch(
++  () => sortableInterpreters.value.length,
++  (len) => {
++    if (first.value >= len) {
++      first.value = Math.max(0, Math.floor(Math.max(len - 1, 0) / rows.value) * rows.value)
++    }
++  },
++)
++
+ function rowClass(person) {
+   return {
+     'is-selected': props.selectedInterpreter?.id === person.id,
+@@ -158,11 +183,19 @@ function queueDot(queue) {
+         </div>
+ 
+         <DataTable
++          v-model:first="first"
++          v-model:rows="rows"
+           :value="sortableInterpreters"
+           data-key="id"
+           size="small"
+           scrollable
+           removable-sort
++          :paginator="sortableInterpreters.length > 0"
++          :rows-per-page-options="[5, 10, 20]"
++          :page-link-size="5"
++          paginator-template="CurrentPageReport FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink RowsPerPageDropdown"
++          :current-page-report-template="t('paginatorReport')"
++          :pt="paginatorPt"
+           :row-class="rowClass"
+           class="directory-table flex-fill"
+           @row-click="onRowClick"
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-management/OtFlexTabPanel.vue</code> [MOD] (+30 / -2)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-management/OtFlexTabPanel.vue b/src/examples/customize/interpreter-management/OtFlexTabPanel.vue
+index 6703d2a..7f87194 100644
+--- a/src/examples/customize/interpreter-management/OtFlexTabPanel.vue
++++ b/src/examples/customize/interpreter-management/OtFlexTabPanel.vue
+@@ -1,12 +1,12 @@
+ <script setup>
+-import { computed } from 'vue'
++import { computed, ref, watch } from 'vue'
+ import Avatar from 'primevue/avatar'
+ import Button from 'primevue/button'
+ import Column from 'primevue/column'
+ import DataTable from 'primevue/datatable'
+ import ProgressBar from 'primevue/progressbar'
+ import Tag from 'primevue/tag'
+-import { createTranslator } from '../shared/customizeLocale'
++import { createTranslator, overlayThemeClass } from '../shared/customizeLocale'
+ import { staffAvatarStyle } from '../shared/scheduleData'
+ 
+ const t = createTranslator('OtFlexTabPanel')
+@@ -66,6 +66,26 @@ const sortableOtRows = computed(() =>
+     sortDate: item.dateKey || item.dateLabel || '',
+   })),
+ )
++
++// === สถานะ Pagination ของตาราง ===
++const first = ref(0)
++const rows = ref(5)
++const paginatorPt = computed(() => ({
++  pcPaginator: {
++    pcRowPerPageDropdown: {
++      overlay: { class: overlayThemeClass() },
++    },
++  },
++}))
++
++watch(
++  () => sortableOtRows.value.length,
++  (len) => {
++    if (first.value >= len) {
++      first.value = Math.max(0, Math.floor(Math.max(len - 1, 0) / rows.value) * rows.value)
++    }
++  },
++)
+ </script>
+ 
+ <template>
+@@ -83,11 +103,19 @@ const sortableOtRows = computed(() =>
+         </h3>
+ 
+         <DataTable
++          v-model:first="first"
++          v-model:rows="rows"
+           :value="sortableOtRows"
+           data-key="id"
+           size="small"
+           scrollable
+           removable-sort
++          :paginator="sortableOtRows.length > 0"
++          :rows-per-page-options="[5, 10, 20]"
++          :page-link-size="5"
++          paginator-template="CurrentPageReport FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink RowsPerPageDropdown"
++          :current-page-report-template="t('paginatorReport')"
++          :pt="paginatorPt"
+           class="panel-table flex-fill"
+         >
+           <Column field="staffName" :header="t('interpreterColumn')" sortable>
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-management/LeaveTabPanel.vue</code> [MOD] (+51 / -3)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-management/LeaveTabPanel.vue b/src/examples/customize/interpreter-management/LeaveTabPanel.vue
+index 72091e0..1e280ec 100644
+--- a/src/examples/customize/interpreter-management/LeaveTabPanel.vue
++++ b/src/examples/customize/interpreter-management/LeaveTabPanel.vue
+@@ -1,11 +1,12 @@
+ <script setup>
+-import { computed } from 'vue'
++import { computed, ref, watch } from 'vue'
+ import Avatar from 'primevue/avatar'
+ import Button from 'primevue/button'
+ import Column from 'primevue/column'
+ import DataTable from 'primevue/datatable'
++import Paginator from 'primevue/paginator'
+ import Tag from 'primevue/tag'
+-import { createTranslator } from '../shared/customizeLocale'
++import { createTranslator, overlayThemeClass } from '../shared/customizeLocale'
+ import { staffAvatarStyle } from '../shared/scheduleData'
+ 
+ const t = createTranslator('LeaveTabPanel')
+@@ -26,6 +27,35 @@ const sortableLeaves = computed(() =>
+     sortDate: item.dateKey || item.dateLabel || '',
+   })),
+ )
++
++// === สถานะ Pagination ของตารางและแผงภาพรวมด้านขวา ===
++const first = ref(0)
++const rows = ref(5)
++const paginatorPt = computed(() => ({
++  pcPaginator: {
++    pcRowPerPageDropdown: {
++      overlay: { class: overlayThemeClass() },
++    },
++  },
++}))
++
++const overviewFirst = ref(0)
++const overviewRows = 4
++const pagedOverviewLeaves = computed(() =>
++  props.approvedLeaves.slice(overviewFirst.value, overviewFirst.value + overviewRows),
++)
++
++watch(
++  () => sortableLeaves.value.length,
++  (len) => {
++    if (first.value >= len) {
++      first.value = Math.max(0, Math.floor(Math.max(len - 1, 0) / rows.value) * rows.value)
++    }
++    if (overviewFirst.value >= len) {
++      overviewFirst.value = Math.max(0, Math.floor(Math.max(len - 1, 0) / overviewRows) * overviewRows)
++    }
++  },
++)
+ </script>
+ 
+ <template>
+@@ -43,11 +73,19 @@ const sortableLeaves = computed(() =>
+         </h3>
+ 
+         <DataTable
++          v-model:first="first"
++          v-model:rows="rows"
+           :value="sortableLeaves"
+           data-key="id"
+           size="small"
+           scrollable
+           removable-sort
++          :paginator="sortableLeaves.length > 0"
++          :rows-per-page-options="[5, 10, 20]"
++          :page-link-size="5"
++          paginator-template="CurrentPageReport FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink RowsPerPageDropdown"
++          :current-page-report-template="t('paginatorReport')"
++          :pt="paginatorPt"
+           class="panel-table flex-fill"
+         >
+           <Column field="staffName" :header="t('interpreterColumn')" sortable>
+@@ -121,7 +159,7 @@ const sortableLeaves = computed(() =>
+ 
+         <div class="d-grid gap-3 p-3">
+           <div
+-            v-for="item in approvedLeaves"
++            v-for="item in pagedOverviewLeaves"
+             :key="item.id"
+             class="leave-card d-flex align-items-center gap-3 rounded-3 p-2 px-3"
+           >
+@@ -143,6 +181,16 @@ const sortableLeaves = computed(() =>
+               </div>
+             </div>
+           </div>
++          <Paginator
++            v-if="approvedLeaves.length > overviewRows"
++            v-model:first="overviewFirst"
++            :rows="overviewRows"
++            :total-records="approvedLeaves.length"
++            :page-link-size="3"
++            template="CurrentPageReport PrevPageLink PageLinks NextPageLink"
++            :current-page-report-template="t('paginatorCompactReport')"
++            class="cz-paginator-compact"
++          />
+           <div v-if="!approvedLeaves.length" class="soft-box rounded-3 p-3 empty-overview">
+             {{ t('emptyOverview') }}
+           </div>
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-report/ReportHoursTable.vue</code> [MOD] (+35 / -3)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-report/ReportHoursTable.vue b/src/examples/customize/interpreter-report/ReportHoursTable.vue
+index d562d73..854e221 100644
+--- a/src/examples/customize/interpreter-report/ReportHoursTable.vue
++++ b/src/examples/customize/interpreter-report/ReportHoursTable.vue
+@@ -1,5 +1,5 @@
+ <script setup>
+-import { computed } from 'vue'
++import { computed, ref, watch } from 'vue'
+ import Avatar from 'primevue/avatar'
+ import Button from 'primevue/button'
+ import Card from 'primevue/card'
+@@ -8,7 +8,7 @@ import ColumnGroup from 'primevue/columngroup'
+ import DataTable from 'primevue/datatable'
+ import ProgressBar from 'primevue/progressbar'
+ import Row from 'primevue/row'
+-import { createTranslator } from '../shared/customizeLocale.js'
++import { createTranslator, overlayThemeClass } from '../shared/customizeLocale.js'
+ import { toneMeta } from './reportMetrics.js'
+ 
+ // === Props ===
+@@ -23,6 +23,31 @@ const t = createTranslator('ReportHoursTable')
+ 
+ const footerColumns = computed(() => props.table.columns.slice(props.table.footer.span))
+ 
++// === สถานะ Pagination ของตาราง ===
++const first = ref(0)
++const rows = ref(5)
++const paginatorPt = computed(() => ({
++  pcPaginator: {
++    pcRowPerPageDropdown: {
++      overlay: { class: overlayThemeClass() },
++    },
++  },
++}))
++
++watch(
++  () => props.table.title,
++  () => { first.value = 0 },
++)
++
++watch(
++  () => props.table.rows.length,
++  (len) => {
++    if (first.value >= len) {
++      first.value = Math.max(0, Math.floor(Math.max(len - 1, 0) / rows.value) * rows.value)
++    }
++  },
++)
++
+ const alignClass = (align) => (align === 'end' ? 'text-end' : align === 'center' ? 'text-center' : '')
+ 
+ function chipClass(cell) {
+@@ -59,11 +84,19 @@ const columnPt = (align) => ({
+       </div>
+ 
+       <DataTable
++        v-model:first="first"
++        v-model:rows="rows"
+         :value="table.rows"
+         data-key="id"
+         size="small"
+         scrollable
+         removable-sort
++        :paginator="table.rows.length > 0"
++        :rows-per-page-options="[5, 10, 20]"
++        :page-link-size="5"
++        paginator-template="CurrentPageReport FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink RowsPerPageDropdown"
++        :current-page-report-template="t('paginatorReport')"
++        :pt="paginatorPt"
+         class="report-table flex-fill"
+       >
+         <Column
+@@ -229,7 +262,6 @@ const columnPt = (align) => ({
+ 
+ .report-table :deep(.p-datatable-table) {
+   width: 100%;
+-  height: 100%;
+   border-collapse: collapse;
+ }
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-feedback/FeedbackTable.vue</code> [MOD] (+35 / -3)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-feedback/FeedbackTable.vue b/src/examples/customize/interpreter-feedback/FeedbackTable.vue
+index f649fa0..f897f7e 100644
+--- a/src/examples/customize/interpreter-feedback/FeedbackTable.vue
++++ b/src/examples/customize/interpreter-feedback/FeedbackTable.vue
+@@ -1,12 +1,12 @@
+ <script setup>
+-import { computed } from 'vue'
++import { computed, ref, watch } from 'vue'
+ import Avatar from 'primevue/avatar'
+ import Card from 'primevue/card'
+ import Column from 'primevue/column'
+ import ColumnGroup from 'primevue/columngroup'
+ import DataTable from 'primevue/datatable'
+ import Row from 'primevue/row'
+-import { createTranslator } from '../shared/customizeLocale.js'
++import { createTranslator, overlayThemeClass } from '../shared/customizeLocale.js'
+ import { staffAvatarStyle } from '../shared/scheduleData.js'
+ import { scoreTone, scoreToneMeta } from './feedbackMetrics.js'
+ import { localizeFeedbackMonthLabel, localizeFeedbackTag } from './feedbackSeedData.js'
+@@ -30,6 +30,31 @@ const sortableRows = computed(() =>
+   })),
+ )
+ 
++// === สถานะ Pagination ของตาราง ===
++const pageFirst = ref(0)
++const pageSize = ref(5)
++const paginatorPt = computed(() => ({
++  pcPaginator: {
++    pcRowPerPageDropdown: {
++      overlay: { class: overlayThemeClass() },
++    },
++  },
++}))
++
++watch(
++  () => props.month?.key,
++  () => { pageFirst.value = 0 },
++)
++
++watch(
++  () => sortableRows.value.length,
++  (len) => {
++    if (pageFirst.value >= len) {
++      pageFirst.value = Math.max(0, Math.floor(Math.max(len - 1, 0) / pageSize.value) * pageSize.value)
++    }
++  },
++)
++
+ const centerPt = {
+   headerCell: { class: 'text-center' },
+   columnHeaderContent: { class: 'justify-content-center' },
+@@ -61,11 +86,19 @@ const subScoreClass = (score) => (score < 4.0 ? 'fw-semibold sub-score-low' : 'f
+       </div>
+ 
+       <DataTable
++        v-model:first="pageFirst"
++        v-model:rows="pageSize"
+         :value="sortableRows"
+         data-key="staffId"
+         size="small"
+         scrollable
+         removable-sort
++        :paginator="sortableRows.length > 0"
++        :rows-per-page-options="[5, 10, 20]"
++        :page-link-size="5"
++        paginator-template="CurrentPageReport FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink RowsPerPageDropdown"
++        :current-page-report-template="t('paginatorReport')"
++        :pt="paginatorPt"
+         class="feedback-table flex-fill"
+       >
+         <Column field="staffName" :header="t('interpreter')" sortable>
+@@ -239,7 +272,6 @@ const subScoreClass = (score) => (score < 4.0 ? 'fw-semibold sub-score-low' : 'f
+ 
+ .feedback-table :deep(.p-datatable-table) {
+   width: 100%;
+-  height: 100%;
+   border-collapse: collapse;
+ }
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-feedback/FeedbackCommentsPanel.vue</code> [MOD] (+27 / -2)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-feedback/FeedbackCommentsPanel.vue b/src/examples/customize/interpreter-feedback/FeedbackCommentsPanel.vue
+index 61f7d19..1c2a26d 100644
+--- a/src/examples/customize/interpreter-feedback/FeedbackCommentsPanel.vue
++++ b/src/examples/customize/interpreter-feedback/FeedbackCommentsPanel.vue
+@@ -1,13 +1,15 @@
+ <script setup>
++import { computed, ref, watch } from 'vue'
+ import Avatar from 'primevue/avatar'
+ import Card from 'primevue/card'
++import Paginator from 'primevue/paginator'
+ import { createTranslator } from '../shared/customizeLocale.js'
+ import { staffAvatarStyle } from '../shared/scheduleData.js'
+ import { formatCommentContext, formatCommentMeta, scoreTone, scoreToneMeta } from './feedbackMetrics.js'
+ import { localizeFeedbackCommentText, localizeFeedbackTag } from './feedbackSeedData.js'
+ 
+ // === Props ===
+-defineProps({
++const props = defineProps({
+   comments: { type: Array, required: true },
+   totalReviews: { type: Number, required: true },
+ })
+@@ -15,6 +17,18 @@ defineProps({
+ const t = createTranslator('FeedbackCommentsPanel')
+ 
+ const scoreClass = (score) => scoreToneMeta[scoreTone(score)].className
++
++// === สถานะ Pagination ของความคิดเห็น ===
++const first = ref(0)
++const rows = 3
++const pagedComments = computed(() =>
++  props.comments.slice(first.value, first.value + rows),
++)
++
++watch(
++  () => props.comments,
++  () => { first.value = 0 },
++)
+ </script>
+ 
+ <template>
+@@ -39,7 +53,7 @@ const scoreClass = (score) => scoreToneMeta[scoreTone(score)].className
+ 
+       <div class="feedback-comments-list d-grid gap-2">
+         <article
+-          v-for="item in comments"
++          v-for="item in pagedComments"
+           :key="item.id"
+           class="feedback-comment-item border rounded-3 p-3"
+           :class="{ 'is-alert': item.score < 4.0 }"
+@@ -93,6 +107,17 @@ const scoreClass = (score) => scoreToneMeta[scoreTone(score)].className
+           </div>
+         </article>
+       </div>
++
++      <Paginator
++        v-if="comments.length > 0"
++        v-model:first="first"
++        :rows="rows"
++        :total-records="comments.length"
++        :page-link-size="3"
++        template="CurrentPageReport PrevPageLink PageLinks NextPageLink"
++        :current-page-report-template="t('paginatorCompactReport')"
++        class="cz-paginator-compact mt-3"
++      />
+     </template>
+   </Card>
+ </template>
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-evaluation/MeetingQueuePanel.vue</code> [MOD] (+39 / -3)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-evaluation/MeetingQueuePanel.vue b/src/examples/customize/interpreter-evaluation/MeetingQueuePanel.vue
+index 2d69897..88e1c2e 100644
+--- a/src/examples/customize/interpreter-evaluation/MeetingQueuePanel.vue
++++ b/src/examples/customize/interpreter-evaluation/MeetingQueuePanel.vue
+@@ -1,9 +1,10 @@
+ <script setup>
+-import { computed, useId } from 'vue'
++import { computed, ref, useId, watch } from 'vue'
+ import Avatar from 'primevue/avatar'
+ import IconField from 'primevue/iconfield'
+ import InputIcon from 'primevue/inputicon'
+ import InputText from 'primevue/inputtext'
++import Paginator from 'primevue/paginator'
+ import SelectButton from 'primevue/selectbutton'
+ import Tag from 'primevue/tag'
+ import { createTranslator } from '../shared/customizeLocale.js'
+@@ -35,6 +36,30 @@ function averageScoreFor(session) {
+   if (!values.length) return '0.0'
+   return (values.reduce((sum, val) => sum + val, 0) / values.length).toFixed(1)
+ }
++
++// === สถานะ Pagination ของคิวรายการประชุม ===
++const first = ref(0)
++const rows = 4
++const pagedSessions = computed(() =>
++  props.sessions.slice(first.value, first.value + rows),
++)
++
++watch([() => props.activeTab, () => props.searchQuery], () => {
++  first.value = 0
++})
++
++watch(
++  [() => props.selectedId, () => props.sessions],
++  ([id, list]) => {
++    const idx = list.findIndex(item => item.id === id)
++    if (idx >= 0) {
++      const targetFirst = Math.floor(idx / rows) * rows
++      if (targetFirst !== first.value) first.value = targetFirst
++    } else if (first.value >= list.length) {
++      first.value = Math.max(0, Math.floor(Math.max(list.length - 1, 0) / rows) * rows)
++    }
++  },
++)
+ </script>
+ 
+ <template>
+@@ -74,9 +99,9 @@ function averageScoreFor(session) {
+       />
+     </IconField>
+ 
+-    <div class="d-grid gap-2 overflow-auto" style="max-height: 29rem">
++    <div class="d-grid gap-2">
+       <button
+-        v-for="session in sessions"
++        v-for="session in pagedSessions"
+         :key="session.id"
+         type="button"
+         class="queue-card w-100 text-start rounded-3 px-3 py-2"
+@@ -122,6 +147,17 @@ function averageScoreFor(session) {
+       </div>
+     </div>
+ 
++    <Paginator
++      v-if="sessions.length > 0"
++      v-model:first="first"
++      :rows="rows"
++      :total-records="sessions.length"
++      :page-link-size="3"
++      template="CurrentPageReport PrevPageLink PageLinks NextPageLink"
++      :current-page-report-template="t('paginatorCompactReport')"
++      class="cz-paginator-compact mt-auto"
++    />
++
+     <div class="queue-hint rounded-3 px-3 py-2">
+       <div class="queue-body fw-semibold" style="font-size: 0.72rem">
+         {{ t('hintRemaining', { count: pendingCount }) }}
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-settings/SpecialHolidaysCard.vue</code> [MOD] (+30 / -2)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-settings/SpecialHolidaysCard.vue b/src/examples/customize/interpreter-settings/SpecialHolidaysCard.vue
+index 6fa9a17..a99450e 100644
+--- a/src/examples/customize/interpreter-settings/SpecialHolidaysCard.vue
++++ b/src/examples/customize/interpreter-settings/SpecialHolidaysCard.vue
+@@ -1,8 +1,9 @@
+ <script setup>
+-import { computed } from 'vue'
++import { computed, ref, watch } from 'vue'
+ import Button from 'primevue/button'
+ import DatePicker from 'primevue/datepicker'
+ import InputText from 'primevue/inputtext'
++import Paginator from 'primevue/paginator'
+ import Skeleton from 'primevue/skeleton'
+ import Tag from 'primevue/tag'
+ import { createTranslator, customizeLocale, overlayThemeClass } from '../shared/customizeLocale.js'
+@@ -40,6 +41,22 @@ const localizedHolidays = computed(() =>
+     badge: formatHolidayDateBadge(item.dateKey, customizeLocale.value),
+   })),
+ )
++
++// === สถานะ Pagination ของรายการวันหยุดพิเศษ ===
++const first = ref(0)
++const rows = 4
++const pagedHolidays = computed(() =>
++  localizedHolidays.value.slice(first.value, first.value + rows),
++)
++
++watch(
++  () => localizedHolidays.value.length,
++  (len) => {
++    if (first.value >= len) {
++      first.value = Math.max(0, Math.floor(Math.max(len - 1, 0) / rows) * rows)
++    }
++  },
++)
+ </script>
+ 
+ <template>
+@@ -124,7 +141,7 @@ const localizedHolidays = computed(() =>
+       <!-- รายการวันหยุดพิเศษ (2 คอลัมน์บนจอกว้าง / 1 คอลัมน์บนจอแคบ) -->
+       <div v-if="localizedHolidays.length" class="holiday-list-grid">
+         <div
+-          v-for="item in localizedHolidays"
++          v-for="item in pagedHolidays"
+           :key="item.id"
+           class="holiday-item d-flex align-items-center justify-content-between gap-2 rounded-3 px-3 py-2 min-w-0"
+         >
+@@ -157,6 +174,17 @@ const localizedHolidays = computed(() =>
+       <div v-else class="holiday-empty rounded-3 text-center py-3 px-2">
+         {{ t('emptyState') }}
+       </div>
++
++      <Paginator
++        v-if="localizedHolidays.length > 0"
++        v-model:first="first"
++        :rows="rows"
++        :total-records="localizedHolidays.length"
++        :page-link-size="3"
++        template="CurrentPageReport PrevPageLink PageLinks NextPageLink"
++        :current-page-report-template="t('paginatorCompactReport')"
++        class="cz-paginator-compact mt-3"
++      />
+     </template>
+   </section>
+ </template>
+```
+
+</details>
+
+<details>
+<summary><code>workspace-app-shell/NotificationPopover.vue</code> [MOD] (+33 / -2)</summary>
+
+```diff
+diff --git a/src/examples/customize/workspace-app-shell/NotificationPopover.vue b/src/examples/customize/workspace-app-shell/NotificationPopover.vue
+index 3e1a5bc..d3504bc 100644
+--- a/src/examples/customize/workspace-app-shell/NotificationPopover.vue
++++ b/src/examples/customize/workspace-app-shell/NotificationPopover.vue
+@@ -1,6 +1,7 @@
+ <script setup>
+-import { computed, ref } from 'vue'
++import { computed, ref, watch } from 'vue'
+ import Button from 'primevue/button'
++import Paginator from 'primevue/paginator'
+ import Popover from 'primevue/popover'
+ import Tag from 'primevue/tag'
+ import { createTranslator, customizeLocale, overlayThemeClass } from '../shared/customizeLocale'
+@@ -21,6 +22,22 @@ const localizedNotifications = computed(() =>
+ )
+ const pendingCount = computed(() => props.notifications.filter(item => item.severity === 'warn').length)
+ 
++// === สถานะ Pagination ของรายการแจ้งเตือน ===
++const first = ref(0)
++const rows = 4
++const pagedNotifications = computed(() =>
++  localizedNotifications.value.slice(first.value, first.value + rows),
++)
++
++watch(
++  () => localizedNotifications.value.length,
++  (len) => {
++    if (first.value >= len) {
++      first.value = Math.max(0, Math.floor(Math.max(len - 1, 0) / rows) * rows)
++    }
++  },
++)
++
+ function toggle(event) {
+   popoverRef.value?.toggle(event)
+ }
+@@ -57,7 +74,7 @@ defineExpose({ toggle, hide })
+ 
+       <div class="d-grid gap-2 p-3">
+         <button
+-          v-for="item in localizedNotifications"
++          v-for="item in pagedNotifications"
+           :key="item.id"
+           type="button"
+           class="notif-card d-flex align-items-start gap-2 rounded-3 px-3 py-2 text-start"
+@@ -77,6 +94,17 @@ defineExpose({ toggle, hide })
+         </button>
+       </div>
+ 
++      <Paginator
++        v-if="localizedNotifications.length > rows"
++        v-model:first="first"
++        :rows="rows"
++        :total-records="localizedNotifications.length"
++        :page-link-size="3"
++        template="CurrentPageReport PrevPageLink PageLinks NextPageLink"
++        :current-page-report-template="t('paginatorCompactReport')"
++        class="cz-paginator-compact notif-paginator"
++      />
++
+       <div class="popover-footer d-flex align-items-center justify-content-between gap-2 px-3">
+         <Button text size="small" :label="t('markAllRead')" class="footer-link is-muted" @click="emit('mark-all-read')" />
+         <Button text size="small" :label="t('viewAll')" class="footer-link" @click="emit('open-all'); hide()" />
+@@ -113,6 +141,9 @@ defineExpose({ toggle, hide })
+   border-top: 1px solid var(--cz-border, #e2e8f0);
+   background: var(--cz-bg-subtle, #f8fafc);
+ }
++.notif-paginator.p-paginator {
++  padding: 0.45rem 1rem !important;
++}
+ .footer-link.p-button { padding: 0.25rem 0; color: #4f46e5; font-size: 0.75rem; font-weight: 600; }
+ .footer-link.is-muted.p-button { color: var(--cz-text-muted, #64748b); font-weight: 500; }
+```
+
+</details>
+
+</details>
+
 ## 2026-12-22: เพิ่ม Dialog ยืนยันก่อนลบหรือดำเนินการที่อันตรายทุกจุด
 
 Commit: `fccaacc..21e88d2` · รวม `+476 / -23` (7 ไฟล์)

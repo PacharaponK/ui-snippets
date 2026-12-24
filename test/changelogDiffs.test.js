@@ -57,7 +57,13 @@ test('parseUnifiedDiff tracks hunk headers, line numbers, additions, deletions, 
 })
 
 test('collectChangelogDiffs extracts real per-file git diffs for changelog entries', () => {
-  const diffs = collectChangelogDiffs(handoffChangelogSpecs.slice(0, 8))
+  const diffs = collectChangelogDiffs(handoffChangelogSpecs)
+  const paginationEntry = diffs['customize-pagination']
+  assert.ok(paginationEntry, 'Expected customize-pagination diff map')
+  assert.equal(Object.keys(paginationEntry).length, 13)
+  assert.ok(paginationEntry['shared/tokens.css'].patch.includes('.p-paginator'))
+  assert.ok(paginationEntry['interpreter-management/DirectoryTabPanel.vue'].patch.includes('paginatorReport'))
+
   const confirmEntry = diffs['confirm-destructive-actions']
   assert.ok(confirmEntry, 'Expected confirm-destructive-actions diff map')
   assert.equal(confirmEntry['shared/ConfirmActionDialog.vue'].status, 'added')
