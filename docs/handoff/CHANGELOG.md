@@ -7,33 +7,35 @@ path ในรายการเทียบจาก `src/components/` ขอ�
 
 ## 2026-12-24: อัปเดตตาม Penpot ล่าสุด: ตารางช่องละ 30 นาที, กราฟผลประเมินรายคน และจัดการคำถามแบบประเมิน
 
+Commit: `b3f8017..fcaecd1` · รวม `+2127 / -918` (25 ไฟล์)
+
 **ไฟล์ที่เปลี่ยน (25 ไฟล์)**
 
-- `shared/tokens.css`
-- `shared/locales/th.json`
-- `shared/locales/en.json`
-- `shared/locales/ja.json`
-- `interpreter-settings/InterpreterSettings.vue`
-- `interpreter-settings/EvaluationFormSettingsCard.vue`
-- `interpreter-settings/settingsHelpers.js`
-- `interpreter-settings/useInterpreterSettings.js`
-- `interpreter-evaluation/InterpreterEvaluation.vue`
-- `interpreter-evaluation/EvaluationFormCard.vue`
-- `interpreter-evaluation/evaluationSeedData.js`
-- `interpreter-feedback/InterpreterFeedback.vue`
-- `interpreter-feedback/FeedbackTable.vue`
-- `interpreter-feedback/FeedbackTrendPanel.vue`
-- `interpreter-feedback/FeedbackCommentsPanel.vue`
-- `interpreter-feedback/FeedbackCriteriaPanel.vue`
-- `interpreter-feedback/feedbackChartOptions.js`
-- `interpreter-feedback/feedbackMetrics.js`
-- `interpreter-feedback/feedbackSeedData.js`
-- `appointment-calendar/AppointmentEditorDialog.vue`
-- `appointment-calendar/CalendarDayView.vue`
-- `appointment-calendar/calendarSeedData.js`
-- `appointment-calendar/scheduleLayout.js`
-- `appointment-calendar/useCalendarSchedule.js`
-- `workspace-app-shell/shellSeedData.js`
+- `shared/tokens.css` (`+5 / -2`)
+- `shared/locales/th.json` (`+89 / -19`)
+- `shared/locales/en.json` (`+89 / -19`)
+- `shared/locales/ja.json` (`+89 / -19`)
+- `interpreter-settings/InterpreterSettings.vue` (`+103 / -3`)
+- `interpreter-settings/EvaluationFormSettingsCard.vue` _(ใหม่)_ (`+443 / -0`)
+- `interpreter-settings/settingsHelpers.js` (`+6 / -0`)
+- `interpreter-settings/useInterpreterSettings.js` (`+161 / -3`)
+- `interpreter-evaluation/InterpreterEvaluation.vue` (`+8 / -3`)
+- `interpreter-evaluation/EvaluationFormCard.vue` (`+37 / -65`)
+- `interpreter-evaluation/evaluationSeedData.js` (`+23 / -89`)
+- `interpreter-feedback/InterpreterFeedback.vue` (`+83 / -50`)
+- `interpreter-feedback/FeedbackTable.vue` (`+68 / -39`)
+- `interpreter-feedback/FeedbackTrendPanel.vue` _(ใหม่)_ (`+214 / -0`)
+- `interpreter-feedback/FeedbackCommentsPanel.vue` (`+24 / -23`)
+- `interpreter-feedback/FeedbackCriteriaPanel.vue` _(ลบ)_ (`+0 / -107`)
+- `interpreter-feedback/feedbackChartOptions.js` _(ใหม่)_ (`+216 / -0`)
+- `interpreter-feedback/feedbackMetrics.js` (`+61 / -30`)
+- `interpreter-feedback/feedbackSeedData.js` (`+257 / -293`)
+- `appointment-calendar/AppointmentEditorDialog.vue` (`+119 / -138`)
+- `appointment-calendar/CalendarDayView.vue` (`+13 / -12`)
+- `appointment-calendar/calendarSeedData.js` (`+2 / -2`)
+- `appointment-calendar/scheduleLayout.js` (`+7 / -1`)
+- `appointment-calendar/useCalendarSchedule.js` (`+1 / -1`)
+- `workspace-app-shell/shellSeedData.js` (`+9 / -0`)
 
 **มีอะไรใหม่**
 
@@ -45,6 +47,4483 @@ path ในรายการเทียบจาก `src/components/` ขอ�
 - แก้แถวสรุปเฉลี่ยทั้งทีมที่อ่านไม่ออกในโหมดมืด และเพิ่มสีพื้นของแถวที่เลือกใน DataTable โหมดมืด
 
 **ต้องแก้ฝั่งเว็บ:** หน้า Settings เป็น 15 ไฟล์ (เพิ่ม EvaluationFormSettingsCard.vue) ให้เพิ่ม :initial-evaluation-form และ actions.saveEvaluationForm ส่วนหน้าประเมินไม่ส่ง strengths แล้ว และหน้าสรุปผลเปลี่ยน prop months → periods, initialMonthIndex → initialPeriodIndex (ใช้ echarts ผ่าน interpreter-report/ReportChart.vue) ลบไฟล์ FeedbackCriteriaPanel.vue ได้
+
+<details>
+<summary>ดู Git Diff รายไฟล์ (+2127 / -918 · 25 ไฟล์)</summary>
+
+<details>
+<summary><code>shared/tokens.css</code> [MOD] (+5 / -2)</summary>
+
+```diff
+diff --git a/src/examples/customize/shared/tokens.css b/src/examples/customize/shared/tokens.css
+index e05c5b0..fa8844c 100644
+--- a/src/examples/customize/shared/tokens.css
++++ b/src/examples/customize/shared/tokens.css
+@@ -1,7 +1,7 @@
+ /* === ตัวแปรหลักของตาราง (.schedule-theme) === */
+ .schedule-theme {
+   --sched-accent: var(--p-primary-600, #4f46e5);
+-  --sched-slot-height: 1.45rem;
++  --sched-slot-height: 2.9rem;
+   --sched-hour-line: rgb(148 163 184 / 0.35);
+   --sched-elapsed-fill: #f1f5f9;
+   --sched-elapsed-border: #cbd5e1;
+@@ -780,7 +780,7 @@
+ /* Calendar grid dark mode — comfortable neutral graphite lines */
+ .customize-dark .staff-lane {
+   background:
+-    repeating-linear-gradient(to bottom, rgba(255, 255, 255, 0.08) 0 1px, transparent 1px calc(4 * var(--sched-slot-height))),
++    repeating-linear-gradient(to bottom, rgba(255, 255, 255, 0.08) 0 1px, transparent 1px calc(2 * var(--sched-slot-height))),
+     repeating-linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 0 1px, transparent 1px var(--sched-slot-height)),
+     #181a20 !important;
+   border-right-color: var(--cz-border) !important;
+@@ -901,6 +901,9 @@
+ .customize-dark .p-datatable-tbody > tr:hover {
+   background: #252832 !important;
+ }
++.customize-dark .p-datatable-tbody > tr.p-datatable-row-selected {
++  background: var(--cz-accent-soft) !important;
++}
+ .customize-dark .p-datatable-tbody > tr > td {
+   border-color: rgba(255, 255, 255, 0.07) !important;
+   color: var(--cz-text) !important;
+```
+
+</details>
+
+<details>
+<summary><code>shared/locales/th.json</code> [MOD] (+89 / -19)</summary>
+
+```diff
+diff --git a/src/examples/customize/shared/locales/th.json b/src/examples/customize/shared/locales/th.json
+index 803bb88..51b868c 100644
+--- a/src/examples/customize/shared/locales/th.json
++++ b/src/examples/customize/shared/locales/th.json
+@@ -30,7 +30,6 @@
+     "toastSuccess": "สำเร็จ",
+     "toastWarn": "แจ้งเตือน",
+     "today": "วันนี้",
+-    "topStrength": "จุดเด่นหลัก",
+     "underFiveHoursPerDay": "< 5 ชม./วัน",
+     "viewFullSchedule": "ดูตารางจองล่ามทั้งหมด →",
+     "withinNormal": "อยู่ในเกณฑ์ปกติ"
+@@ -235,15 +234,14 @@
+     "formSubtitle": "กรุณาให้คะแนนตามความเป็นจริงเพื่อนำไปพัฒนาและประเมินผลงานพนักงาน",
+     "submittedTag": "ส่งแบบประเมินแล้ว",
+     "overallTitle": "ความพึงพอใจโดยรวม (คำนวณอัตโนมัติ)",
+-    "overallSubtitle": "ค่าเฉลี่ยจากคะแนนประเมินรายด้านทั้ง 4 หัวข้อ",
++    "overallSubtitle": "ค่าเฉลี่ยจากคะแนนประเมินรายด้านทุกหัวข้อ",
+     "overallAria": "คะแนนความพึงพอใจโดยรวม",
+     "badgeExcellent": "ดีมาก ({score} / 5)",
+     "badgeGood": "ดี ({score} / 5)",
+     "badgeAverage": "ปานกลาง ({score} / 5)",
+     "badgeImprove": "ควรปรับปรุง ({score} / 5)",
+     "criteriaHeading": "ประเมินรายด้าน (ใช้สำหรับวิเคราะห์ผลงานรายบุคคล)",
+-    "strengthsHeading": "จุดเด่นที่ประทับใจ (เลือกได้หลายข้อ)",
+-    "improvementsHeading": "สิ่งที่ควรปรับปรุง (ไม่บังคับ)",
++    "improvementsHeading": "สิ่งที่ควรปรับปรุง (เลือกได้หลายข้อ · ไม่บังคับ)",
+     "commentHeading": "ความคิดเห็นและข้อเสนอแนะเพิ่มเติมถึงผู้จัดการ (ไม่บังคับ)",
+     "commentPlaceholder": "ระบุข้อสังเกตหรือข้อเสนอแนะเพิ่มเติมเกี่ยวกับการทำงานของล่าม...",
+     "anonymousLabel": "ส่งแบบประเมินแบบไม่ระบุตัวตน (ซ่อนชื่อผู้ประเมินและรหัสงานต่อทั้งล่ามและผู้จัดการ)",
+@@ -274,31 +272,33 @@
+     "subtitle": "รายการ 'ไม่ระบุตัวตน' จะซ่อนชื่อผู้ประเมินและรหัสงานต่อทั้งล่ามและผู้จัดการ",
+     "latestBadge": "ล่าสุด {shown}/{total}",
+     "quote": "“{text}”",
+-    "improvePrefix": "ปรับปรุง: {tag}"
+-  },
+-  "FeedbackCriteriaPanel": {
+-    "title": "คะแนนเฉลี่ยรายด้าน (4 หัวข้อ) และสรุปแท็ก",
+-    "subtitle": "คำนวณจาก {count} แบบประเมินในเดือน{month} (คะแนนเต็ม 5.0)",
+-    "scoreAria": "{label} {score} จาก 5",
+-    "topStrengthsTitle": "จุดเด่นที่ลูกค้าประทับใจ (Top Tags)",
+-    "topImprovementsTitle": "สิ่งที่ควรปรับปรุง (จากแบบประเมิน)"
++    "improvePrefix": "ปรับปรุง: {tag}",
++    "titlePerson": "ความคิดเห็นล่าสุด · {name}",
++    "personBadge": "{name} · {shown}/{total}",
++    "emptyPerson": "ยังไม่มีความคิดเห็นของ {name} ในช่วงนี้",
++    "emptyTeam": "ยังไม่มีความคิดเห็นในช่วงนี้"
+   },
+   "FeedbackTable": {
+-    "title": "ตารางสรุปผลประเมินรายบุคคล ({month})",
+-    "subtitle": "คะแนนเฉลี่ยจากลูกค้า รายด้าน 4 หัวข้อ และแท็กจุดเด่น / สิ่งที่ควรปรับปรุง",
++    "title": "ตารางสรุปผลประเมินรายบุคคล ({count} เดือน)",
++    "subtitle": "คะแนนเฉลี่ยรายด้าน 4 หัวข้อ และสิ่งที่ควรปรับปรุง ({range}) · คลิกแถวเพื่อดูกราฟรายบุคคล",
+     "totalEvaluations": "{count} แบบประเมิน",
+     "reviewsCount": "{count} รีวิว",
+     "colTerminology": "ศัพท์",
+     "colPunctuality": "ตรงเวลา",
+     "colTopImprovement": "ควรปรับปรุง",
+     "noIssues": "— ไม่มีประเด็น",
+-    "teamFooter": "เฉลี่ยทั้งทีม ({staffCount} ล่าม · {reviews} รีวิว)"
++    "teamFooter": "เฉลี่ยทั้งทีม ({staffCount} ล่าม · {reviews} รีวิว)",
++    "backToTeam": "ภาพรวมทั้งทีม",
++    "footerTop": "Top: {tag}"
+   },
+   "InterpreterFeedback": {
+-    "sectionAria": "สรุปผลประเมินและ Feedback ล่าม ({month})",
+-    "monthGroupAria": "เลือกเดือน",
++    "sectionAria": "สรุปผลประเมินและ Feedback ล่าม ({period})",
+     "legendAria": "เกณฑ์สีคะแนนประเมิน",
+-    "exportNotice": "ส่งออก {fileName} แล้ว ({count} แถว)"
++    "exportNotice": "ส่งออก {fileName} แล้ว ({count} แถว)",
++    "periodGroupAria": "เลือกช่วงเวลา",
++    "periodLabel": "{range} ({count} เดือน)",
++    "prevPeriod": "ช่วงก่อนหน้า",
++    "nextPeriod": "ช่วงถัดไป"
+   },
+   "feedbackMetrics": {
+     "anonymous": "ไม่ระบุตัวตน",
+@@ -721,7 +721,25 @@
+     "confirmRemovePhotoSub": "รูปโปรไฟล์ปัจจุบันจะถูกนำออก",
+     "confirmRemovePhotoMeta": "จะแสดงอักษรย่อแทนรูปภาพเมื่อกดบันทึกโปรไฟล์",
+     "confirmRemovePhotoDesc": "คุณสามารถอัปโหลดรูปโปรไฟล์ใหม่ได้ทุกเมื่อ หรือกดยกเลิกก่อนบันทึกเพื่อคืนค่ารูปเดิม",
+-    "confirmRemovePhotoBtn": "ลบรูปภาพ"
++    "confirmRemovePhotoBtn": "ลบรูปภาพ",
++    "criterionTitleRequired": "กรุณาระบุชื่อหัวข้อประเมิน",
++    "improvementLabelRequired": "กรุณาระบุตัวเลือกสิ่งที่ควรปรับปรุง",
++    "evaluationDuplicateNotice": "มี \"{name}\" อยู่ในรายการแล้ว",
++    "evaluationLastCriterionNotice": "ต้องมีหัวข้อประเมินอย่างน้อย 1 หัวข้อ",
++    "evaluationSavedNotice": "บันทึกแบบประเมินล่าม ({criteria} หัวข้อ · {improvements} ตัวเลือก) เรียบร้อยแล้ว",
++    "confirmRemoveCriterionTitle": "ยืนยันการลบหัวข้อประเมิน",
++    "confirmRemoveCriterionSub": "หัวข้อนี้จะถูกนำออกจากแบบประเมินล่าม",
++    "confirmRemoveCriterionBtn": "ลบหัวข้อ",
++    "confirmRemoveImprovementTitle": "ยืนยันการลบตัวเลือก",
++    "confirmRemoveImprovementSub": "ตัวเลือกนี้จะถูกนำออกจากแบบประเมินล่าม",
++    "confirmRemoveImprovementBtn": "ลบตัวเลือก",
++    "confirmEvaluationDraftDesc": "มีผลกับหน้าประเมินของลูกค้าหลังกดบันทึกแบบประเมิน (ไม่กระทบคะแนนประเมินย้อนหลัง)",
++    "confirmResetEvaluationTitle": "ยืนยันการรีเซ็ตแบบประเมิน",
++    "confirmResetEvaluationSub": "หัวข้อและตัวเลือกทั้งหมดจะกลับเป็นค่าเริ่มต้น",
++    "confirmResetEvaluationTarget": "แบบประเมินล่าม",
++    "confirmResetEvaluationMeta": "ค่าเริ่มต้น: {criteria} หัวข้อ · {improvements} ตัวเลือก",
++    "confirmResetEvaluationDesc": "การแก้ไขที่ยังไม่บันทึกจะหายไป และจะมีผลกับหน้าประเมินหลังกดบันทึกแบบประเมิน",
++    "confirmResetEvaluationBtn": "รีเซ็ต"
+   },
+   "LunchSlotCard": {
+     "heading": "จัดการเวลาพักกลางวัน",
+@@ -786,5 +804,57 @@
+     "saveBtn": "บันทึกโปรไฟล์",
+     "cancelBtn": "ยกเลิกการเปลี่ยนแปลง",
+     "updatedPrefix": "อัปเดตโปรไฟล์ล่าสุด: {time}"
++  },
++  "EvaluationFormSettingsCard": {
++    "heading": "จัดการคำถามแบบประเมินล่าม",
++    "subtitle": "เพิ่ม ลบ หรือแก้ไขหัวข้อประเมินรายด้านแบบดาว และตัวเลือกสิ่งที่ควรปรับปรุงที่แสดงบนหน้าประเมินล่ามของลูกค้า",
++    "countBadge": "ประเมินรายด้าน {criteria} ข้อ · สิ่งที่ควรปรับปรุง {improvements} ตัวเลือก",
++    "criteriaHeading": "ประเมินรายด้าน (ให้คะแนน 1–5 ดาว)",
++    "criteriaCount": "{count} หัวข้อ",
++    "criterionTitlePlaceholder": "ชื่อหัวข้อประเมินใหม่...",
++    "criterionTitleAria": "ชื่อหัวข้อประเมิน",
++    "criterionDescPlaceholder": "คำอธิบายเกณฑ์การให้คะแนน (เช่น ความถูกต้อง ความชัดเจน)...",
++    "criterionDescAria": "คำอธิบายเกณฑ์การให้คะแนน",
++    "addCriterionBtn": "เพิ่มหัวข้อดาว",
++    "improvementsHeading": "สิ่งที่ควรปรับปรุง (เลือกได้หลายข้อ)",
++    "improvementsCount": "{count} ตัวเลือก",
++    "improvementPlaceholder": "ระบุตัวเลือกสิ่งที่ควรปรับปรุงใหม่...",
++    "improvementAria": "ตัวเลือกสิ่งที่ควรปรับปรุง",
++    "addImprovementBtn": "เพิ่มตัวเลือก",
++    "improvementsEmpty": "ยังไม่มีตัวเลือกสิ่งที่ควรปรับปรุง",
++    "editBtn": "แก้ไข",
++    "editAria": "แก้ไข {name}",
++    "deleteBtn": "ลบ",
++    "deleteAria": "ลบ {name}",
++    "applyBtn": "ตกลง",
++    "footerNote": "การเพิ่ม ลบ หรือแก้ไขคำถามจะมีผลกับหน้าประเมินล่ามของลูกค้าทันทีหลังบันทึก (ไม่กระทบคะแนนประเมินย้อนหลัง)",
++    "resetBtn": "รีเซ็ตค่าเริ่มต้น",
++    "saveBtn": "บันทึกแบบประเมิน"
++  },
++  "FeedbackTrendPanel": {
++    "viewAria": "รูปแบบกราฟ",
++    "viewBar": "Bar Chart",
++    "viewStacked": "Stacked Bar",
++    "viewAspects": "รายด้าน",
++    "title_overview": "แนวโน้มผลประเมินภาพรวม ({count} เดือน)",
++    "title_bar": "{name} · แนวโน้มคะแนน ({count} เดือน)",
++    "title_stacked": "{name} · คะแนนรวม 4 ด้าน ({count} เดือน)",
++    "title_aspects": "{name} · คะแนนรายด้าน ({count} เดือน)",
++    "subtitle_overview": "คะแนนเฉลี่ยรายเดือน {range} ({reviews} รีวิว) · คลิกแถวล่ามเพื่อดูรายบุคคล",
++    "subtitle_bar": "{reviews} รีวิว ({range}) · เฉลี่ย ★ {avg} เทียบค่าเฉลี่ยทีม {teamAvg}",
++    "subtitle_stacked": "คะแนนรายด้านซ้อนรวมรายเดือน (เต็ม 20 คะแนน · {range})",
++    "subtitle_aspects": "เปรียบเทียบแนวโน้ม 4 หัวข้อประเมินรายเดือน ({range})",
++    "avgPill": "{score} เฉลี่ย",
++    "excellentLine": "เกณฑ์ดีมาก {score}",
++    "teamLine": "เฉลี่ยทีม {score}",
++    "scoreUnit": "คะแนน",
++    "totalLabel": "รวม",
++    "strip_overview": "สิ่งที่ควรปรับปรุงยอดนิยม ({count} เดือน)",
++    "strip_bar": "สิ่งที่ควรปรับปรุงของ {name} ({count} เดือน)",
++    "strip_stacked": "องค์ประกอบ 4 ด้าน (เฉลี่ยรวม {total} / 20 · เท่ากับ ★ {avg})",
++    "strip_aspects": "ค่าเฉลี่ยรายด้านตลอด {count} เดือน (ตรงกับตารางฝั่งซ้าย)",
++    "colTerminology": "ศัพท์",
++    "colPunctuality": "ตรงเวลา",
++    "noIssues": "ไม่มีประเด็นที่ควรปรับปรุง"
+   }
+ }
+```
+
+</details>
+
+<details>
+<summary><code>shared/locales/en.json</code> [MOD] (+89 / -19)</summary>
+
+```diff
+diff --git a/src/examples/customize/shared/locales/en.json b/src/examples/customize/shared/locales/en.json
+index 15f8739..4f0f0f8 100644
+--- a/src/examples/customize/shared/locales/en.json
++++ b/src/examples/customize/shared/locales/en.json
+@@ -30,7 +30,6 @@
+     "toastSuccess": "Success",
+     "toastWarn": "Warning",
+     "today": "Today",
+-    "topStrength": "Top Strength",
+     "underFiveHoursPerDay": "< 5 hrs/day",
+     "viewFullSchedule": "View full booking schedule →",
+     "withinNormal": "Within normal range"
+@@ -235,15 +234,14 @@
+     "formSubtitle": "Please rate honestly to support coaching and performance reviews",
+     "submittedTag": "Submitted",
+     "overallTitle": "Overall Satisfaction (Auto-calculated)",
+-    "overallSubtitle": "Average score across all 4 evaluation criteria",
++    "overallSubtitle": "Average score across all evaluation criteria",
+     "overallAria": "Overall satisfaction score",
+     "badgeExcellent": "Excellent ({score} / 5)",
+     "badgeGood": "Good ({score} / 5)",
+     "badgeAverage": "Average ({score} / 5)",
+     "badgeImprove": "Needs improvement ({score} / 5)",
+     "criteriaHeading": "Criteria Ratings (Used for individual performance analysis)",
+-    "strengthsHeading": "Key Strengths (Select all that apply)",
+-    "improvementsHeading": "Areas to Improve (Optional)",
++    "improvementsHeading": "Areas to Improve (Select all that apply · Optional)",
+     "commentHeading": "Additional Comments & Suggestions for Manager (Optional)",
+     "commentPlaceholder": "Share observations or suggestions about the interpreter's performance...",
+     "anonymousLabel": "Submit anonymously (hides evaluator name and booking code from both interpreter and manager)",
+@@ -274,31 +272,33 @@
+     "subtitle": "'Anonymous' entries hide the evaluator name and booking code from both interpreters and managers.",
+     "latestBadge": "Latest {shown}/{total}",
+     "quote": "“{text}”",
+-    "improvePrefix": "Improve: {tag}"
+-  },
+-  "FeedbackCriteriaPanel": {
+-    "title": "Average Score by Criterion (4 Areas) & Tag Summary",
+-    "subtitle": "Calculated from {count} evaluations in {month} (out of 5.0)",
+-    "scoreAria": "{label} {score} out of 5",
+-    "topStrengthsTitle": "Top Client-Praised Strengths (Top Tags)",
+-    "topImprovementsTitle": "Areas for Improvement (From Evaluations)"
++    "improvePrefix": "Improve: {tag}",
++    "titlePerson": "Latest Comments · {name}",
++    "personBadge": "{name} · {shown}/{total}",
++    "emptyPerson": "No comments for {name} in this period",
++    "emptyTeam": "No comments in this period"
+   },
+   "FeedbackTable": {
+-    "title": "Individual Evaluation Summary ({month})",
+-    "subtitle": "Client average ratings across 4 criteria with top strength and improvement tags",
++    "title": "Individual Evaluation Summary ({count} months)",
++    "subtitle": "Average ratings across 4 criteria with the top improvement area ({range}) · Click a row for the individual chart",
+     "totalEvaluations": "{count} evaluations",
+     "reviewsCount": "{count} reviews",
+     "colTerminology": "Terms",
+     "colPunctuality": "Punctual",
+     "colTopImprovement": "To Improve",
+     "noIssues": "— No issues",
+-    "teamFooter": "Team avg ({staffCount} interpreters · {reviews} reviews)"
++    "teamFooter": "Team avg ({staffCount} interpreters · {reviews} reviews)",
++    "backToTeam": "Team overview",
++    "footerTop": "Top: {tag}"
+   },
+   "InterpreterFeedback": {
+-    "sectionAria": "Interpreter Evaluation & Feedback Summary ({month})",
+-    "monthGroupAria": "Select month",
++    "sectionAria": "Interpreter Evaluation & Feedback Summary ({period})",
+     "legendAria": "Evaluation score legend",
+-    "exportNotice": "Exported {fileName} ({count} rows)"
++    "exportNotice": "Exported {fileName} ({count} rows)",
++    "periodGroupAria": "Select period",
++    "periodLabel": "{range} ({count} months)",
++    "prevPeriod": "Previous period",
++    "nextPeriod": "Next period"
+   },
+   "feedbackMetrics": {
+     "anonymous": "Anonymous",
+@@ -721,7 +721,25 @@
+     "confirmRemovePhotoSub": "The current profile photo will be cleared.",
+     "confirmRemovePhotoMeta": "Your initials avatar will be displayed after saving the profile.",
+     "confirmRemovePhotoDesc": "You can upload a new photo anytime, or cancel before saving to keep the previous image.",
+-    "confirmRemovePhotoBtn": "Remove Photo"
++    "confirmRemovePhotoBtn": "Remove Photo",
++    "criterionTitleRequired": "Please enter a criterion name.",
++    "improvementLabelRequired": "Please enter an improvement option.",
++    "evaluationDuplicateNotice": "\"{name}\" is already in the list.",
++    "evaluationLastCriterionNotice": "Keep at least one evaluation criterion.",
++    "evaluationSavedNotice": "Saved the evaluation form ({criteria} criteria · {improvements} options).",
++    "confirmRemoveCriterionTitle": "Remove Evaluation Criterion?",
++    "confirmRemoveCriterionSub": "This criterion will be removed from the evaluation form.",
++    "confirmRemoveCriterionBtn": "Remove Criterion",
++    "confirmRemoveImprovementTitle": "Remove Improvement Option?",
++    "confirmRemoveImprovementSub": "This option will be removed from the evaluation form.",
++    "confirmRemoveImprovementBtn": "Remove Option",
++    "confirmEvaluationDraftDesc": "Applies to the customer evaluation page after you save the form. Past scores are not affected.",
++    "confirmResetEvaluationTitle": "Reset the Evaluation Form?",
++    "confirmResetEvaluationSub": "All criteria and options will return to their defaults.",
++    "confirmResetEvaluationTarget": "Interpreter evaluation form",
++    "confirmResetEvaluationMeta": "Defaults: {criteria} criteria · {improvements} options",
++    "confirmResetEvaluationDesc": "Unsaved edits will be lost. The reset applies to the evaluation page after you save the form.",
++    "confirmResetEvaluationBtn": "Reset"
+   },
+   "LunchSlotCard": {
+     "heading": "Lunch Slot",
+@@ -786,5 +804,57 @@
+     "saveBtn": "Save Profile",
+     "cancelBtn": "Discard Changes",
+     "updatedPrefix": "Last updated: {time}"
++  },
++  "EvaluationFormSettingsCard": {
++    "heading": "Interpreter Evaluation Questions",
++    "subtitle": "Add, remove, or edit the star-rated criteria and improvement options shown on the customer evaluation page",
++    "countBadge": "{criteria} criteria · {improvements} improvement options",
++    "criteriaHeading": "Criteria Ratings (1–5 stars)",
++    "criteriaCount": "{count} criteria",
++    "criterionTitlePlaceholder": "New criterion name...",
++    "criterionTitleAria": "Criterion name",
++    "criterionDescPlaceholder": "Scoring guidance (e.g. accuracy, clarity)...",
++    "criterionDescAria": "Scoring guidance",
++    "addCriterionBtn": "Add Criterion",
++    "improvementsHeading": "Areas to Improve (Multiple choice)",
++    "improvementsCount": "{count} options",
++    "improvementPlaceholder": "New improvement option...",
++    "improvementAria": "Improvement option",
++    "addImprovementBtn": "Add Option",
++    "improvementsEmpty": "No improvement options yet",
++    "editBtn": "Edit",
++    "editAria": "Edit {name}",
++    "deleteBtn": "Delete",
++    "deleteAria": "Delete {name}",
++    "applyBtn": "Apply",
++    "footerNote": "Changes apply to the customer evaluation page as soon as you save (past scores are not affected)",
++    "resetBtn": "Reset to Defaults",
++    "saveBtn": "Save Evaluation Form"
++  },
++  "FeedbackTrendPanel": {
++    "viewAria": "Chart type",
++    "viewBar": "Bar Chart",
++    "viewStacked": "Stacked Bar",
++    "viewAspects": "By Criterion",
++    "title_overview": "Team Rating Trend ({count} months)",
++    "title_bar": "{name} · Rating Trend ({count} months)",
++    "title_stacked": "{name} · Combined 4 Criteria ({count} months)",
++    "title_aspects": "{name} · Rating by Criterion ({count} months)",
++    "subtitle_overview": "Monthly average {range} ({reviews} reviews) · Click an interpreter to see their trend",
++    "subtitle_bar": "{reviews} reviews ({range}) · Avg ★ {avg} vs team {teamAvg}",
++    "subtitle_stacked": "Monthly criteria scores stacked (out of 20 · {range})",
++    "subtitle_aspects": "Monthly trend across the 4 criteria ({range})",
++    "avgPill": "{score} avg",
++    "excellentLine": "Excellent {score}",
++    "teamLine": "Team avg {score}",
++    "scoreUnit": "Points",
++    "totalLabel": "Total",
++    "strip_overview": "Top Areas for Improvement ({count} months)",
++    "strip_bar": "Areas for Improvement · {name} ({count} months)",
++    "strip_stacked": "4 criteria (average total {total} / 20 · equals ★ {avg})",
++    "strip_aspects": "{count}-month average by criterion (matches the table)",
++    "colTerminology": "Terms",
++    "colPunctuality": "Punctual",
++    "noIssues": "No improvement areas reported"
+   }
+ }
+```
+
+</details>
+
+<details>
+<summary><code>shared/locales/ja.json</code> [MOD] (+89 / -19)</summary>
+
+```diff
+diff --git a/src/examples/customize/shared/locales/ja.json b/src/examples/customize/shared/locales/ja.json
+index 844cd35..0ece2ef 100644
+--- a/src/examples/customize/shared/locales/ja.json
++++ b/src/examples/customize/shared/locales/ja.json
+@@ -30,7 +30,6 @@
+     "toastSuccess": "完了",
+     "toastWarn": "注意",
+     "today": "今日",
+-    "topStrength": "主な強み",
+     "underFiveHoursPerDay": "5時間未満/日",
+     "viewFullSchedule": "予約スケジュール全体を見る →",
+     "withinNormal": "適正範囲内"
+@@ -235,15 +234,14 @@
+     "formSubtitle": "今後の品質向上と人事評価のため、率直な評価をご入力ください",
+     "submittedTag": "評価送信済み",
+     "overallTitle": "総合満足度（自動計算）",
+-    "overallSubtitle": "4つの評価項目の平均スコア",
++    "overallSubtitle": "すべての評価項目の平均スコア",
+     "overallAria": "総合満足度スコア",
+     "badgeExcellent": "非常に良い ({score} / 5)",
+     "badgeGood": "良い ({score} / 5)",
+     "badgeAverage": "普通 ({score} / 5)",
+     "badgeImprove": "要改善 ({score} / 5)",
+     "criteriaHeading": "項目別評価（個人パフォーマンス分析に使用）",
+-    "strengthsHeading": "良かった点（複数選択可）",
+-    "improvementsHeading": "改善してほしい点（任意）",
++    "improvementsHeading": "改善してほしい点（複数選択可・任意）",
+     "commentHeading": "管理者への追加コメント・ご提案（任意）",
+     "commentPlaceholder": "通訳者の対応に関する気づきやご提案をご記入ください...",
+     "anonymousLabel": "匿名で評価を送信する（通訳者・管理者の双方に評価者名と予約コードを非表示にします）",
+@@ -274,31 +272,33 @@
+     "subtitle": "「匿名」の回答は、通訳者・管理者の双方に対して評価者名と予約コードを非表示にします。",
+     "latestBadge": "最新 {shown}/{total}件",
+     "quote": "「{text}」",
+-    "improvePrefix": "改善: {tag}"
+-  },
+-  "FeedbackCriteriaPanel": {
+-    "title": "項目別平均スコア（4項目）とタグ集計",
+-    "subtitle": "{month}の{count}件の評価から算出（5.0点満点）",
+-    "scoreAria": "{label} 5点中 {score}",
+-    "topStrengthsTitle": "クライアントから高評価の強み（上位タグ）",
+-    "topImprovementsTitle": "改善が望まれる点（評価より）"
++    "improvePrefix": "改善: {tag}",
++    "titlePerson": "最新コメント · {name}",
++    "personBadge": "{name} · {shown}/{total}件",
++    "emptyPerson": "この期間の {name} へのコメントはありません",
++    "emptyTeam": "この期間のコメントはありません"
+   },
+   "FeedbackTable": {
+-    "title": "個人別評価サマリー（{month}）",
+-    "subtitle": "クライアント評価の平均スコア（4項目）と主な強み・改善タグ",
++    "title": "個人別評価サマリー（{count}か月）",
++    "subtitle": "4項目の平均スコアと主な改善点（{range}）· 行をクリックすると個人別グラフを表示",
+     "totalEvaluations": "{count}件の評価",
+     "reviewsCount": "{count}件のレビュー",
+     "colTerminology": "専門用語",
+     "colPunctuality": "時間厳守",
+     "colTopImprovement": "改善点",
+     "noIssues": "— 特になし",
+-    "teamFooter": "チーム平均（{staffCount}名 · {reviews}件）"
++    "teamFooter": "チーム平均（{staffCount}名 · {reviews}件）",
++    "backToTeam": "チーム全体",
++    "footerTop": "最多: {tag}"
+   },
+   "InterpreterFeedback": {
+-    "sectionAria": "通訳評価・フィードバック集計（{month}）",
+-    "monthGroupAria": "月を選択",
++    "sectionAria": "通訳評価・フィードバック集計（{period}）",
+     "legendAria": "評価スコアの凡例",
+-    "exportNotice": "{fileName} をエクスポートしました（{count}件）"
++    "exportNotice": "{fileName} をエクスポートしました（{count}件）",
++    "periodGroupAria": "期間を選択",
++    "periodLabel": "{range}（{count}か月）",
++    "prevPeriod": "前の期間",
++    "nextPeriod": "次の期間"
+   },
+   "feedbackMetrics": {
+     "anonymous": "匿名",
+@@ -721,7 +721,25 @@
+     "confirmRemovePhotoSub": "現在のプロフィール写真がクリアされます。",
+     "confirmRemovePhotoMeta": "プロフィールを保存するとイニシャルアバターが表示されます。",
+     "confirmRemovePhotoDesc": "いつでも新しい写真をアップロードできます。保存前にキャンセルすれば元の画像に戻せます。",
+-    "confirmRemovePhotoBtn": "写真を削除"
++    "confirmRemovePhotoBtn": "写真を削除",
++    "criterionTitleRequired": "評価項目名を入力してください",
++    "improvementLabelRequired": "改善点の選択肢を入力してください",
++    "evaluationDuplicateNotice": "「{name}」はすでに登録されています",
++    "evaluationLastCriterionNotice": "評価項目は1つ以上必要です",
++    "evaluationSavedNotice": "評価フォームを保存しました（{criteria}項目・選択肢{improvements}件）",
++    "confirmRemoveCriterionTitle": "評価項目を削除しますか？",
++    "confirmRemoveCriterionSub": "この項目は評価フォームから削除されます。",
++    "confirmRemoveCriterionBtn": "項目を削除",
++    "confirmRemoveImprovementTitle": "選択肢を削除しますか？",
++    "confirmRemoveImprovementSub": "この選択肢は評価フォームから削除されます。",
++    "confirmRemoveImprovementBtn": "選択肢を削除",
++    "confirmEvaluationDraftDesc": "評価フォームを保存すると顧客の評価画面に反映されます（過去のスコアには影響しません）。",
++    "confirmResetEvaluationTitle": "評価フォームをリセットしますか？",
++    "confirmResetEvaluationSub": "すべての項目と選択肢が初期設定に戻ります。",
++    "confirmResetEvaluationTarget": "通訳評価フォーム",
++    "confirmResetEvaluationMeta": "初期設定: {criteria}項目・選択肢{improvements}件",
++    "confirmResetEvaluationDesc": "未保存の変更は失われます。フォームを保存すると評価画面に反映されます。",
++    "confirmResetEvaluationBtn": "リセット"
+   },
+   "LunchSlotCard": {
+     "heading": "昼休み枠の管理",
+@@ -786,5 +804,57 @@
+     "saveBtn": "プロフィールを保存",
+     "cancelBtn": "変更を破棄",
+     "updatedPrefix": "最終更新: {time}"
++  },
++  "EvaluationFormSettingsCard": {
++    "heading": "通訳評価フォームの質問管理",
++    "subtitle": "顧客の通訳評価画面に表示される星評価の項目と改善点の選択肢を追加・削除・編集します",
++    "countBadge": "評価項目 {criteria}件・改善点 {improvements}件",
++    "criteriaHeading": "項目別評価（星1〜5）",
++    "criteriaCount": "{count}項目",
++    "criterionTitlePlaceholder": "新しい評価項目名...",
++    "criterionTitleAria": "評価項目名",
++    "criterionDescPlaceholder": "採点基準の説明（例：正確さ、明瞭さ）...",
++    "criterionDescAria": "採点基準の説明",
++    "addCriterionBtn": "項目を追加",
++    "improvementsHeading": "改善してほしい点（複数選択可）",
++    "improvementsCount": "{count}件",
++    "improvementPlaceholder": "新しい改善点の選択肢...",
++    "improvementAria": "改善点の選択肢",
++    "addImprovementBtn": "選択肢を追加",
++    "improvementsEmpty": "改善点の選択肢はまだありません",
++    "editBtn": "編集",
++    "editAria": "{name} を編集",
++    "deleteBtn": "削除",
++    "deleteAria": "{name} を削除",
++    "applyBtn": "適用",
++    "footerNote": "保存するとすぐに顧客の評価画面へ反映されます（過去のスコアには影響しません）",
++    "resetBtn": "初期設定に戻す",
++    "saveBtn": "評価フォームを保存"
++  },
++  "FeedbackTrendPanel": {
++    "viewAria": "グラフの種類",
++    "viewBar": "棒グラフ",
++    "viewStacked": "積み上げ",
++    "viewAspects": "項目別",
++    "title_overview": "チーム評価の推移（{count}か月）",
++    "title_bar": "{name} · スコア推移（{count}か月）",
++    "title_stacked": "{name} · 4項目の合計（{count}か月）",
++    "title_aspects": "{name} · 項目別スコア（{count}か月）",
++    "subtitle_overview": "月別平均 {range}（{reviews}件）· 行をクリックすると個人別を表示",
++    "subtitle_bar": "{reviews}件（{range}）· 平均 ★ {avg} / チーム平均 {teamAvg}",
++    "subtitle_stacked": "月別の項目スコア積み上げ（20点満点 · {range}）",
++    "subtitle_aspects": "4つの評価項目の月別推移（{range}）",
++    "avgPill": "平均 {score}",
++    "excellentLine": "非常に良い {score}",
++    "teamLine": "チーム平均 {score}",
++    "scoreUnit": "点",
++    "totalLabel": "合計",
++    "strip_overview": "改善点の上位（{count}か月）",
++    "strip_bar": "{name} の改善点（{count}か月）",
++    "strip_stacked": "4項目の内訳（平均合計 {total} / 20 · ★ {avg}）",
++    "strip_aspects": "{count}か月の項目別平均（表と同じ値）",
++    "colTerminology": "専門用語",
++    "colPunctuality": "時間厳守",
++    "noIssues": "特に改善点はありません"
+   }
+ }
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-settings/InterpreterSettings.vue</code> [MOD] (+103 / -3)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-settings/InterpreterSettings.vue b/src/examples/customize/interpreter-settings/InterpreterSettings.vue
+index d318133..995ecb7 100644
+--- a/src/examples/customize/interpreter-settings/InterpreterSettings.vue
++++ b/src/examples/customize/interpreter-settings/InterpreterSettings.vue
+@@ -5,6 +5,7 @@ import ConfirmActionDialog from '../shared/ConfirmActionDialog.vue'
+ import { createTranslator, customizeLocale } from '../shared/customizeLocale.js'
+ import '../shared/tokens.css'
+ import ActingManagerCard from './ActingManagerCard.vue'
++import EvaluationFormSettingsCard from './EvaluationFormSettingsCard.vue'
+ import LunchSlotCard from './LunchSlotCard.vue'
+ import ProfileSettingsCard from './ProfileSettingsCard.vue'
+ import SpecialHolidaysCard from './SpecialHolidaysCard.vue'
+@@ -25,6 +26,13 @@ const props = defineProps({
+     type: Object,
+     default: () => ({ displayName: '', email: '', role: '', photoUrl: '', updatedTimeLabel: '' }),
+   },
++  /**
++   * แบบประเมินล่ามที่ใช้งานอยู่ { criteria: { id, title, description }[], improvements: { id, label }[] }
++   * (title / description / label เป็นข้อความธรรมดา หรือ { th, en, ja })
++   */
++  initialEvaluationForm: { type: Object, default: () => ({ criteria: [], improvements: [] }) },
++  /** แบบประเมินที่ใช้เมื่อกด "รีเซ็ตค่าเริ่มต้น" (ไม่ส่งมา = กลับไปเป็นค่าที่บันทึกล่าสุด) */
++  defaultEvaluationForm: { type: Object, default: null },
+   /** รายชื่อล่ามที่สามารถมอบหมายเป็นผู้จัดการชั่วคราวได้ */
+   staffList: { type: Array, default: () => [] },
+   /**
+@@ -35,7 +43,7 @@ const props = defineProps({
+   /**
+    * ฟังก์ชัน async สำหรับบันทึกจริง (ไม่บังคับ) — ถ้าส่งมา หน้าจอจะรอผลก่อนอัปเดต
+    * และแสดงข้อความ "บันทึกไม่สำเร็จ" ถ้าฟังก์ชัน throw
+-   * { saveLunchSlot, addHoliday, removeHoliday, saveDelegation, revokeDelegation, saveProfile }
++   * { saveLunchSlot, addHoliday, removeHoliday, saveDelegation, revokeDelegation, saveProfile, saveEvaluationForm }
+    */
+   actions: { type: Object, default: null },
+   /** แสดงโครงร่าง Skeleton ระหว่างรอโหลดข้อมูลตั้งต้นจาก API */
+@@ -50,6 +58,7 @@ const emit = defineEmits([
+   'save-delegation',
+   'revoke-delegation',
+   'save-profile',
++  'save-evaluation-form',
+   'action-error',
+ ])
+ 
+@@ -100,11 +109,27 @@ const {
+   removeProfilePhoto,
+   cancelProfileDraft,
+   saveProfile,
++  evaluationDraft,
++  isEvaluationFormDirty,
++  newCriterionTitle,
++  newCriterionDescription,
++  newImprovementLabel,
++  addCriterion,
++  updateCriterion,
++  removeCriterion,
++  addImprovement,
++  updateImprovement,
++  removeImprovement,
++  evaluationResetForm,
++  resetEvaluationForm,
++  saveEvaluationForm,
+ } = useInterpreterSettings({
+   initialLunchSlotId: props.initialLunchSlotId,
+   initialHolidays: props.initialHolidays,
+   initialDelegation: props.initialDelegation,
+   initialProfile: props.initialProfile,
++  initialEvaluationForm: props.initialEvaluationForm,
++  defaultEvaluationForm: toRef(props, 'defaultEvaluationForm'),
+   staffList: toRef(props, 'staffList'),
+   lunchSlots: toRef(props, 'lunchSlots'),
+   formDefaults: props.formDefaults,
+@@ -116,6 +141,7 @@ const {
+   onSaveDelegation: payload => emit('save-delegation', payload),
+   onRevokeDelegation: payload => emit('revoke-delegation', payload),
+   onSaveProfile: payload => emit('save-profile', payload),
++  onSaveEvaluationForm: payload => emit('save-evaluation-form', payload),
+   onActionError: payload => emit('action-error', payload),
+ })
+ 
+@@ -131,8 +157,8 @@ watch(notice, (next) => {
+   clearNotice()
+ })
+ 
+-// === Dialog ยืนยันก่อนดำเนินการที่อันตราย (ลบวันหยุด / ยกเลิกผู้จัดการชั่วคราว / ลบรูปโปรไฟล์) ===
+-const pendingConfirm = ref(null) // { kind: 'remove-holiday' | 'revoke-delegation' | 'remove-photo', id?, title, subtitle, targetTitle, targetMeta, targetIcon, warningDesc, confirmLabel }
++// === Dialog ยืนยันก่อนดำเนินการที่อันตราย (ลบวันหยุด / ยกเลิกผู้จัดการชั่วคราว / ลบรูปโปรไฟล์ / ลบคำถามหรือรีเซ็ตแบบประเมิน) ===
++const pendingConfirm = ref(null) // { kind, id?, title, subtitle, targetTitle, targetMeta, targetIcon, warningDesc, confirmLabel }
+ const confirmVisible = computed({
+   get: () => Boolean(pendingConfirm.value),
+   set: (value) => {
+@@ -196,6 +222,53 @@ function requestRemoveProfilePhoto() {
+   }
+ }
+ 
++function requestRemoveCriterion(id) {
++  const target = evaluationDraft.value.criteria.find(item => item.id === id)
++  if (!target) return
++  pendingConfirm.value = {
++    kind: 'remove-criterion',
++    id,
++    title: t('confirmRemoveCriterionTitle'),
++    subtitle: t('confirmRemoveCriterionSub'),
++    targetTitle: resolveLocalizedText(target.title),
++    targetMeta: resolveLocalizedText(target.description),
++    targetIcon: 'bi-star',
++    warningDesc: t('confirmEvaluationDraftDesc'),
++    confirmLabel: t('confirmRemoveCriterionBtn'),
++  }
++}
++
++function requestRemoveImprovement(id) {
++  const target = evaluationDraft.value.improvements.find(item => item.id === id)
++  if (!target) return
++  pendingConfirm.value = {
++    kind: 'remove-improvement',
++    id,
++    title: t('confirmRemoveImprovementTitle'),
++    subtitle: t('confirmRemoveImprovementSub'),
++    targetTitle: resolveLocalizedText(target.label),
++    targetIcon: 'bi-lightbulb',
++    warningDesc: t('confirmEvaluationDraftDesc'),
++    confirmLabel: t('confirmRemoveImprovementBtn'),
++  }
++}
++
++function requestResetEvaluationForm() {
++  pendingConfirm.value = {
++    kind: 'reset-evaluation-form',
++    title: t('confirmResetEvaluationTitle'),
++    subtitle: t('confirmResetEvaluationSub'),
++    targetTitle: t('confirmResetEvaluationTarget'),
++    targetMeta: t('confirmResetEvaluationMeta', {
++      criteria: evaluationResetForm.value.criteria.length,
++      improvements: evaluationResetForm.value.improvements.length,
++    }),
++    targetIcon: 'bi-arrow-counterclockwise',
++    warningDesc: t('confirmResetEvaluationDesc'),
++    confirmLabel: t('confirmResetEvaluationBtn'),
++  }
++}
++
+ async function executePendingConfirm() {
+   const current = pendingConfirm.value
+   if (!current) return
+@@ -205,6 +278,12 @@ async function executePendingConfirm() {
+     await revokeDelegation()
+   } else if (current.kind === 'remove-photo') {
+     removeProfilePhoto()
++  } else if (current.kind === 'remove-criterion') {
++    removeCriterion(current.id)
++  } else if (current.kind === 'remove-improvement') {
++    removeImprovement(current.id)
++  } else if (current.kind === 'reset-evaluation-form') {
++    resetEvaluationForm()
+   }
+   pendingConfirm.value = null
+ }
+@@ -217,6 +296,7 @@ watch(() => props.loading, (isLoading, wasLoading) => {
+       initialHolidays: props.initialHolidays,
+       initialDelegation: props.initialDelegation,
+       initialProfile: props.initialProfile,
++      initialEvaluationForm: props.initialEvaluationForm,
+     })
+   }
+ })
+@@ -284,6 +364,26 @@ watch(() => props.loading, (isLoading, wasLoading) => {
+       </div>
+     </div>
+ 
++    <!-- การ์ดแบบประเมินล่ามเต็มความกว้างใต้กริดหลัก -->
++    <EvaluationFormSettingsCard
++      v-model:new-criterion-title="newCriterionTitle"
++      v-model:new-criterion-description="newCriterionDescription"
++      v-model:new-improvement-label="newImprovementLabel"
++      :criteria="evaluationDraft.criteria"
++      :improvements="evaluationDraft.improvements"
++      :dirty="isEvaluationFormDirty"
++      :saving="pending.evaluationForm"
++      :loading="loading"
++      @add-criterion="addCriterion"
++      @update-criterion="updateCriterion"
++      @remove-criterion="requestRemoveCriterion"
++      @add-improvement="addImprovement"
++      @update-improvement="updateImprovement"
++      @remove-improvement="requestRemoveImprovement"
++      @reset="requestResetEvaluationForm"
++      @save="saveEvaluationForm"
++    />
++
+     <ConfirmActionDialog
+       v-model:visible="confirmVisible"
+       :title="pendingConfirm?.title || ''"
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-settings/EvaluationFormSettingsCard.vue</code> [NEW] (+443 / -0)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-settings/EvaluationFormSettingsCard.vue b/src/examples/customize/interpreter-settings/EvaluationFormSettingsCard.vue
+new file mode 100644
+index 0000000..2bd9202
+--- /dev/null
++++ b/src/examples/customize/interpreter-settings/EvaluationFormSettingsCard.vue
+@@ -0,0 +1,443 @@
++<script setup>
++import { computed, ref, watch } from 'vue'
++import Button from 'primevue/button'
++import InputText from 'primevue/inputtext'
++import Skeleton from 'primevue/skeleton'
++import Tag from 'primevue/tag'
++import { createTranslator, customizeLocale } from '../shared/customizeLocale.js'
++import { hasDuplicateText, resolveLocalizedText } from './settingsHelpers.js'
++
++const props = defineProps({
++  /** หัวข้อประเมินรายด้านฉบับร่าง ({ id, title, description }[]) */
++  criteria: { type: Array, required: true },
++  /** ตัวเลือกสิ่งที่ควรปรับปรุงฉบับร่าง ({ id, label }[]) */
++  improvements: { type: Array, required: true },
++  /** มีการแก้ไขที่ยังไม่บันทึก */
++  dirty: { type: Boolean, default: false },
++  /** กำลังบันทึกแบบประเมิน */
++  saving: { type: Boolean, default: false },
++  /** แสดง Skeleton ระหว่างรอโหลดข้อมูล */
++  loading: { type: Boolean, default: false },
++})
++
++const newCriterionTitle = defineModel('newCriterionTitle', { type: String, default: '' })
++const newCriterionDescription = defineModel('newCriterionDescription', { type: String, default: '' })
++const newImprovementLabel = defineModel('newImprovementLabel', { type: String, default: '' })
++
++const emit = defineEmits([
++  'add-criterion',
++  'update-criterion',
++  'remove-criterion',
++  'add-improvement',
++  'update-improvement',
++  'remove-improvement',
++  'reset',
++  'save',
++])
++
++const t = createTranslator('EvaluationFormSettingsCard')
++
++const localizedCriteria = computed(() =>
++  props.criteria.map(item => ({
++    id: item.id,
++    title: resolveLocalizedText(item.title, customizeLocale.value),
++    description: resolveLocalizedText(item.description, customizeLocale.value),
++  })),
++)
++const localizedImprovements = computed(() =>
++  props.improvements.map(item => ({
++    id: item.id,
++    label: resolveLocalizedText(item.label, customizeLocale.value),
++  })),
++)
++
++// === แก้ไขในแถว (ทีละรายการ) ===
++const editing = ref(null) // { kind: 'criterion' | 'improvement', id, text, description }
++
++const editInvalid = computed(() => {
++  if (!editing.value) return false
++  const { kind, id, text } = editing.value
++  if (!text.trim()) return true
++  return kind === 'criterion'
++    ? hasDuplicateText(props.criteria, 'title', text, id)
++    : hasDuplicateText(props.improvements, 'label', text, id)
++})
++
++// โฟกัสช่องแรกเมื่อเปิดโหมดแก้ไข
++const vFocus = { mounted: el => el.focus() }
++
++const isEditing = (kind, id) => editing.value?.kind === kind && editing.value.id === id
++
++function startEditCriterion(item) {
++  editing.value = { kind: 'criterion', id: item.id, text: item.title, description: item.description }
++}
++
++function startEditImprovement(item) {
++  editing.value = { kind: 'improvement', id: item.id, text: item.label, description: '' }
++}
++
++function applyEdit() {
++  if (!editing.value || editInvalid.value) return
++  const { kind, id, text, description } = editing.value
++  if (kind === 'criterion') emit('update-criterion', { id, title: text, description })
++  else emit('update-improvement', { id, label: text })
++  editing.value = null
++}
++
++// ปิดช่องแก้ไขเมื่อรายการนั้นถูกลบ รีเซ็ต หรือเปลี่ยนภาษาระหว่างแก้
++watch([() => props.criteria, () => props.improvements, customizeLocale], () => {
++  editing.value = null
++})
++</script>
++
++<template>
++  <section class="settings-card eval-form-card bg-white border rounded-3" :aria-label="t('heading')" :aria-busy="loading">
++    <template v-if="loading">
++      <div class="eval-form-body">
++        <div class="d-flex align-items-start justify-content-between flex-wrap gap-2 mb-3">
++          <div class="d-flex align-items-start gap-2 flex-grow-1 min-w-0">
++            <Skeleton width="2rem" height="2rem" border-radius="0.5rem" class="flex-shrink-0" />
++            <div class="d-flex flex-column gap-2 flex-grow-1 min-w-0">
++              <Skeleton width="12rem" height="1.15rem" border-radius="0.4rem" />
++              <Skeleton width="min(32rem, 90%)" height="0.82rem" border-radius="0.35rem" />
++            </div>
++          </div>
++          <Skeleton width="min(18rem, 60%)" height="1.55rem" border-radius="999px" />
++        </div>
++        <div class="eval-form-grid">
++          <div v-for="panel in 2" :key="panel" class="eval-panel d-flex flex-column gap-2 rounded-3 p-3">
++            <Skeleton width="55%" height="1rem" border-radius="0.35rem" />
++            <Skeleton width="100%" height="2.375rem" border-radius="0.5rem" />
++            <Skeleton v-for="n in 4" :key="n" width="100%" height="3rem" border-radius="0.5rem" />
++          </div>
++        </div>
++      </div>
++      <div class="settings-card-footer border-top d-flex align-items-center justify-content-between flex-wrap gap-2">
++        <Skeleton width="min(26rem, 60%)" height="0.85rem" border-radius="0.35rem" />
++        <Skeleton width="15rem" height="2.15rem" border-radius="0.5rem" />
++      </div>
++    </template>
++
++    <template v-else>
++      <div class="eval-form-body">
++        <div class="d-flex align-items-start justify-content-between flex-wrap gap-2 mb-3">
++          <div class="d-flex align-items-start gap-2 min-w-0">
++            <span class="cz-section-icon" data-tone="pending" aria-hidden="true">
++              <i class="bi bi-ui-checks"></i>
++            </span>
++            <div class="min-w-0">
++              <h3 class="settings-card-title fw-bold mb-1">{{ t('heading') }}</h3>
++              <p class="settings-card-sub mb-0">{{ t('subtitle') }}</p>
++            </div>
++          </div>
++          <Tag
++            :value="t('countBadge', { criteria: criteria.length, improvements: improvements.length })"
++            class="status-pill"
++            data-tone="primary"
++          />
++        </div>
++
++        <div class="eval-form-grid">
++          <!-- ซ้าย: หัวข้อประเมินรายด้านแบบดาว -->
++          <div class="eval-panel rounded-3 p-3">
++            <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
++              <h4 class="eval-panel-title fw-bold mb-0">
++                <i class="bi bi-star-fill me-1 star-icon" aria-hidden="true"></i>{{ t('criteriaHeading') }}
++              </h4>
++              <Tag :value="t('criteriaCount', { count: criteria.length })" class="status-pill flex-shrink-0" data-tone="primary" data-dot="false" />
++            </div>
++
++            <form class="criterion-add-form mb-3" @submit.prevent="emit('add-criterion')">
++              <InputText
++                v-model="newCriterionTitle"
++                class="w-100 min-w-0"
++                :placeholder="t('criterionTitlePlaceholder')"
++                :aria-label="t('criterionTitleAria')"
++              />
++              <InputText
++                v-model="newCriterionDescription"
++                class="w-100 min-w-0"
++                :placeholder="t('criterionDescPlaceholder')"
++                :aria-label="t('criterionDescAria')"
++              />
++              <Button type="submit" size="small" class="eval-add-btn" :label="t('addCriterionBtn')">
++                <template #icon><i class="bi bi-plus-lg me-1" aria-hidden="true"></i></template>
++              </Button>
++            </form>
++
++            <ol class="list-unstyled d-grid gap-2 mb-0">
++              <li v-for="(item, index) in localizedCriteria" :key="item.id" class="eval-item rounded-3 px-3 py-2">
++                <form v-if="isEditing('criterion', item.id)" class="d-flex align-items-center flex-wrap gap-2" @submit.prevent="applyEdit">
++                  <span class="eval-index flex-shrink-0" aria-hidden="true">{{ index + 1 }}</span>
++                  <div class="criterion-edit-fields flex-grow-1 min-w-0">
++                    <InputText v-model="editing.text" v-focus class="w-100" :invalid="editInvalid" :aria-label="t('criterionTitleAria')" @keydown.esc.stop="editing = null" />
++                    <InputText v-model="editing.description" class="w-100" :aria-label="t('criterionDescAria')" @keydown.esc.stop="editing = null" />
++                  </div>
++                  <div class="d-flex gap-2 ms-auto">
++                    <Button type="button" size="small" class="btn-plain eval-row-btn" :label="t('cancel')" @click="editing = null" />
++                    <Button type="submit" size="small" class="eval-row-btn" :label="t('applyBtn')" :disabled="editInvalid" />
++                  </div>
++                </form>
++
++                <div v-else class="d-flex align-items-center flex-wrap gap-2">
++                  <span class="eval-index flex-shrink-0" aria-hidden="true">{{ index + 1 }}</span>
++                  <div class="eval-item-text flex-grow-1 min-w-0">
++                    <div class="eval-item-title fw-semibold">{{ item.title }}</div>
++                    <div v-if="item.description" class="eval-item-sub">{{ item.description }}</div>
++                  </div>
++                  <div class="d-flex align-items-center gap-2 ms-auto flex-shrink-0">
++                    <span class="star-scale rounded-pill text-nowrap" aria-hidden="true">
++                      <i v-for="n in 5" :key="n" class="bi bi-star-fill"></i>
++                      <span class="ms-1">1–5</span>
++                    </span>
++                    <Button
++                      type="button"
++                      size="small"
++                      class="btn-plain eval-row-btn"
++                      :label="t('editBtn')"
++                      :aria-label="t('editAria', { name: item.title })"
++                      @click="startEditCriterion(item)"
++                    />
++                    <Button
++                      type="button"
++                      size="small"
++                      class="btn-outline-danger-soft eval-row-btn"
++                      :label="t('deleteBtn')"
++                      :aria-label="t('deleteAria', { name: item.title })"
++                      :disabled="criteria.length <= 1"
++                      @click="emit('remove-criterion', item.id)"
++                    />
++                  </div>
++                </div>
++              </li>
++            </ol>
++          </div>
++
++          <!-- ขวา: ตัวเลือกสิ่งที่ควรปรับปรุง -->
++          <div class="eval-panel rounded-3 p-3">
++            <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
++              <h4 class="eval-panel-title fw-bold mb-0">
++                <i class="bi bi-lightbulb-fill me-1 star-icon" aria-hidden="true"></i>{{ t('improvementsHeading') }}
++              </h4>
++              <Tag :value="t('improvementsCount', { count: improvements.length })" class="status-pill flex-shrink-0" data-tone="pending" data-dot="false" />
++            </div>
++
++            <form class="improvement-add-form mb-3" @submit.prevent="emit('add-improvement')">
++              <InputText
++                v-model="newImprovementLabel"
++                class="w-100 min-w-0"
++                :placeholder="t('improvementPlaceholder')"
++                :aria-label="t('improvementAria')"
++              />
++              <Button type="submit" size="small" class="eval-add-btn" :label="t('addImprovementBtn')">
++                <template #icon><i class="bi bi-plus-lg me-1" aria-hidden="true"></i></template>
++              </Button>
++            </form>
++
++            <ul v-if="localizedImprovements.length" class="list-unstyled d-grid gap-2 mb-0">
++              <li v-for="item in localizedImprovements" :key="item.id" class="eval-item rounded-3 px-3 py-2">
++                <form v-if="isEditing('improvement', item.id)" class="d-flex align-items-center flex-wrap gap-2" @submit.prevent="applyEdit">
++                  <InputText v-model="editing.text" class="improvement-edit-input flex-grow-1 min-w-0" v-focus :invalid="editInvalid" :aria-label="t('improvementAria')" @keydown.esc.stop="editing = null" />
++                  <div class="d-flex gap-2 ms-auto">
++                    <Button type="button" size="small" class="btn-plain eval-row-btn" :label="t('cancel')" @click="editing = null" />
++                    <Button type="submit" size="small" class="eval-row-btn" :label="t('applyBtn')" :disabled="editInvalid" />
++                  </div>
++                </form>
++
++                <div v-else class="d-flex align-items-center flex-wrap gap-2">
++                  <span class="improvement-chip rounded-pill fw-semibold min-w-0 text-break">✓ {{ item.label }}</span>
++                  <div class="d-flex align-items-center gap-2 ms-auto flex-shrink-0">
++                    <Button
++                      type="button"
++                      size="small"
++                      class="btn-plain eval-row-btn"
++                      :label="t('editBtn')"
++                      :aria-label="t('editAria', { name: item.label })"
++                      @click="startEditImprovement(item)"
++                    />
++                    <Button
++                      type="button"
++                      size="small"
++                      class="btn-outline-danger-soft eval-row-btn"
++                      :label="t('deleteBtn')"
++                      :aria-label="t('deleteAria', { name: item.label })"
++                      @click="emit('remove-improvement', item.id)"
++                    />
++                  </div>
++                </div>
++              </li>
++            </ul>
++            <div v-else class="eval-empty rounded-3 text-center py-3 px-2">{{ t('improvementsEmpty') }}</div>
++          </div>
++        </div>
++      </div>
++
++      <div class="settings-card-footer border-top d-flex align-items-center justify-content-between flex-wrap gap-2">
++        <span class="settings-footer-note min-w-0">
++          <i class="bi bi-info-circle me-1" aria-hidden="true"></i>{{ t('footerNote') }}
++        </span>
++        <div class="d-flex flex-wrap gap-2 ms-auto">
++          <Button type="button" size="small" class="btn-plain" :label="t('resetBtn')" :disabled="saving" @click="emit('reset')" />
++          <Button
++            type="button"
++            size="small"
++            :label="t('saveBtn')"
++            :disabled="!dirty || Boolean(editing)"
++            :loading="saving"
++            @click="emit('save')"
++          />
++        </div>
++      </div>
++    </template>
++  </section>
++</template>
++
++<style scoped>
++section.settings-card {
++  display: flex;
++  flex-direction: column;
++  width: 100%;
++  min-width: 0;
++  overflow: hidden;
++  border-color: var(--cz-border, #e2e8f0) !important;
++  background: var(--cz-bg, #ffffff);
++  container-type: inline-size;
++  container-name: eval-form-card;
++}
++
++.eval-form-body { padding: 1rem; }
++
++.settings-card-title {
++  color: var(--cz-text, #0f172a);
++  font-size: 0.95rem;
++}
++
++.settings-card-sub {
++  color: var(--cz-text-muted, #64748b);
++  font-size: 0.76rem;
++}
++
++.settings-card-footer {
++  padding: 0.75rem 1rem;
++  background: var(--cz-bg-subtle, #f8fafc);
++  border-top-color: var(--cz-border, #e2e8f0) !important;
++}
++
++.settings-footer-note {
++  color: var(--cz-text-muted, #64748b);
++  font-size: 0.76rem;
++}
++
++.eval-form-grid {
++  display: grid;
++  grid-template-columns: minmax(0, 1fr);
++  gap: 1rem;
++  align-items: start;
++}
++
++.eval-panel {
++  min-width: 0;
++  border: 1px solid var(--cz-border, #e2e8f0);
++  background: var(--cz-bg-subtle, #f8fafc);
++}
++
++.eval-panel-title {
++  color: var(--cz-text, #0f172a);
++  font-size: 0.85rem;
++}
++
++.star-icon { color: #f59e0b; }
++
++.criterion-add-form,
++.improvement-add-form,
++.criterion-edit-fields {
++  display: grid;
++  grid-template-columns: minmax(0, 1fr);
++  gap: 0.5rem;
++}
++
++.criterion-edit-fields { min-width: min(14rem, 100%); }
++.improvement-edit-input { width: min(12rem, 100%); }
++
++.eval-add-btn.p-button {
++  min-height: 2.375rem;
++  padding-inline: 1rem;
++  white-space: nowrap;
++}
++
++.eval-item {
++  border: 1px solid var(--cz-border, #e2e8f0);
++  background: var(--cz-bg, #ffffff);
++}
++
++.eval-index {
++  display: inline-flex;
++  align-items: center;
++  justify-content: center;
++  width: 1.6rem;
++  height: 1.6rem;
++  border-radius: 0.42rem;
++  background: var(--cz-accent-soft, #eef2ff);
++  color: var(--cz-accent-text, #4338ca);
++  font-size: 0.74rem;
++  font-weight: 700;
++}
++
++.eval-item-text { flex-basis: 12rem; }
++
++.eval-item-title {
++  color: var(--cz-text, #0f172a);
++  font-size: 0.8rem;
++}
++
++.eval-item-sub {
++  color: var(--cz-text-muted, #64748b);
++  font-size: 0.72rem;
++}
++
++.star-scale,
++.improvement-chip {
++  border: 1px solid #fde68a;
++  background: #fffbeb;
++  color: #b45309;
++  font-size: 0.7rem;
++}
++
++.star-scale { padding: 0.12rem 0.55rem; font-weight: 600; }
++.star-scale .bi { margin-right: 1px; color: #f59e0b; font-size: 0.62rem; }
++.improvement-chip { padding: 0.22rem 0.75rem; }
++
++.eval-row-btn.p-button {
++  min-height: 1.85rem;
++  padding: 0.2rem 0.7rem;
++  font-size: 0.72rem;
++}
++
++.eval-empty {
++  border: 1px dashed var(--cz-border-strong, #cbd5e1);
++  color: var(--cz-text-muted, #64748b);
++  font-size: 0.78rem;
++}
++
++@container eval-form-card (min-width: 480px) {
++  .eval-form-body { padding: 1.25rem 1.5rem; }
++  .settings-card-footer { padding: 0.75rem 1.5rem; }
++  .improvement-add-form { grid-template-columns: minmax(0, 1fr) auto; }
++}
++
++@container eval-form-card (min-width: 700px) {
++  .criterion-add-form { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) auto; }
++  .criterion-edit-fields { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); }
++}
++
++@container eval-form-card (min-width: 1080px) {
++  .eval-form-grid { grid-template-columns: minmax(0, 1.64fr) minmax(0, 1fr); }
++}
++
++:global(.customize-dark .star-scale),
++:global(.customize-dark .improvement-chip) {
++  border-color: rgba(251, 191, 36, 0.28);
++  background: rgba(245, 158, 11, 0.12);
++  color: #fcd34d;
++}
++</style>
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-settings/settingsHelpers.js</code> [MOD] (+6 / -0)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-settings/settingsHelpers.js b/src/examples/customize/interpreter-settings/settingsHelpers.js
+index 7c24541..d3c812e 100644
+--- a/src/examples/customize/interpreter-settings/settingsHelpers.js
++++ b/src/examples/customize/interpreter-settings/settingsHelpers.js
+@@ -60,6 +60,12 @@ export function formatShortDateRange(startKey, endKey, locale = customizeLocale.
+   return `${fmt.format(s)} – ${fmt.format(e)}`
+ }
+ 
++/** มีชื่อนี้อยู่ในรายการแล้วหรือไม่ (ไม่สนตัวพิมพ์เล็ก/ใหญ่ และข้ามรายการที่กำลังแก้ไข) */
++export function hasDuplicateText(list, field, text, ignoreId = '') {
++  const target = String(text).trim().toLowerCase()
++  return list.some(item => item.id !== ignoreId && resolveLocalizedText(item[field]).trim().toLowerCase() === target)
++}
++
+ export function normalizeDateKey(date) {
+   return date instanceof Date ? dateKey(date) : ''
+ }
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-settings/useInterpreterSettings.js</code> [MOD] (+161 / -3)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-settings/useInterpreterSettings.js b/src/examples/customize/interpreter-settings/useInterpreterSettings.js
+index f05b7c5..b6e4d0c 100644
+--- a/src/examples/customize/interpreter-settings/useInterpreterSettings.js
++++ b/src/examples/customize/interpreter-settings/useInterpreterSettings.js
+@@ -15,6 +15,7 @@ import {
+   calculateInclusiveDays,
+   formatLunchRange,
+   getLunchSlotById,
++  hasDuplicateText,
+   normalizeDateKey,
+   resolveLocalizedText,
+   validateDelegationRange,
+@@ -65,18 +66,26 @@ function normalizeDelegationRecord(item) {
+   }
+ }
+ 
++function normalizeEvaluationForm(form) {
++  return {
++    criteria: (form?.criteria ?? []).map(item => ({ ...item })),
++    improvements: (form?.improvements ?? []).map(item => ({ ...item })),
++  }
++}
++
+ /**
+  * State และการทำงานของหน้า Settings
+  *
+  * options (ทุกตัวไม่บังคับ):
+- * - initialLunchSlotId, initialHolidays, initialDelegation, initialProfile: ค่าตั้งต้น
++ * - initialLunchSlotId, initialHolidays, initialDelegation, initialProfile, initialEvaluationForm: ค่าตั้งต้น
++ * - defaultEvaluationForm: แบบประเมินที่ใช้เมื่อกด "รีเซ็ตค่าเริ่มต้น" (ไม่ส่งมา = กลับไปเป็นค่าที่บันทึกล่าสุด)
+  * - staffList (ref | array), lunchSlots (ref | array): ข้อมูลตัวเลือก
+  * - formDefaults: ค่าเริ่มต้นของฟอร์ม ({ holidayDateKey, delegation: { staffId, startDateKey, endDateKey } })
+  * - actions: ฟังก์ชัน async สำหรับบันทึกจริง (เช่นเรียก API) ถ้าส่งมา จะรอผลก่อนอัปเดตหน้าจอ
+  *   ถ้า throw จะไม่อัปเดตหน้าจอและแสดงข้อความ "บันทึกไม่สำเร็จ"
+- *   { saveLunchSlot, addHoliday, removeHoliday, saveDelegation, revokeDelegation, saveProfile }
++ *   { saveLunchSlot, addHoliday, removeHoliday, saveDelegation, revokeDelegation, saveProfile, saveEvaluationForm }
+  * - onSaveLunchSlot, onChangeHolidays, onAddHoliday, onRemoveHoliday, onSaveDelegation,
+- *   onRevokeDelegation, onSaveProfile, onActionError: callback หลังทำสำเร็จ / เมื่อผิดพลาด
++ *   onRevokeDelegation, onSaveProfile, onSaveEvaluationForm, onActionError: callback หลังทำสำเร็จ / เมื่อผิดพลาด
+  */
+ export function useInterpreterSettings(options = {}) {
+   const t = createTranslator('InterpreterSettings')
+@@ -105,6 +114,7 @@ export function useInterpreterSettings(options = {}) {
+     holidayRemoveId: '',
+     delegation: false,
+     profile: false,
++    evaluationForm: false,
+   })
+ 
+   /**
+@@ -391,6 +401,135 @@ export function useInterpreterSettings(options = {}) {
+     return true
+   }
+ 
++  // === 5. จัดการคำถามแบบประเมินล่าม (Evaluation Form) ===
++  // เพิ่ม/แก้/ลบเป็นฉบับร่างบนหน้าจอก่อน แล้วค่อยส่งทั้งชุดเมื่อกดบันทึก
++  const savedEvaluationForm = ref(normalizeEvaluationForm(options.initialEvaluationForm))
++  const evaluationDraft = ref(normalizeEvaluationForm(options.initialEvaluationForm))
++  const newCriterionTitle = ref('')
++  const newCriterionDescription = ref('')
++  const newImprovementLabel = ref('')
++
++  const isEvaluationFormDirty = computed(() =>
++    JSON.stringify(evaluationDraft.value) !== JSON.stringify(savedEvaluationForm.value),
++  )
++
++  // id ชั่วคราวของรายการใหม่ (action saveEvaluationForm คืน id จริงจาก server มาแทนได้)
++  let newItemSeq = 0
++  function nextItemId(prefix) {
++    newItemSeq += 1
++    return `${prefix}-${Date.now()}-${newItemSeq}`
++  }
++
++  /** ตรวจชื่อว่างและชื่อซ้ำ คืนข้อความที่ตัดช่องว่างแล้ว หรือ '' ถ้าใช้ไม่ได้ */
++  function checkEvaluationText(list, field, text, requiredKey, ignoreId) {
++    const clean = String(text).trim()
++    if (!clean) {
++      showNotice('warn', requiredKey)
++      return ''
++    }
++    if (hasDuplicateText(list, field, clean, ignoreId)) {
++      showNotice('warn', 'evaluationDuplicateNotice', { name: clean })
++      return ''
++    }
++    return clean
++  }
++
++  function addCriterion() {
++    const { criteria } = evaluationDraft.value
++    const title = checkEvaluationText(criteria, 'title', newCriterionTitle.value, 'criterionTitleRequired')
++    if (!title) return false
++    criteria.push({ id: nextItemId('crit'), title, description: newCriterionDescription.value.trim() })
++    newCriterionTitle.value = ''
++    newCriterionDescription.value = ''
++    return true
++  }
++
++  function updateCriterion({ id, title, description }) {
++    const { criteria } = evaluationDraft.value
++    const target = criteria.find(item => item.id === id)
++    if (!target) return false
++    const cleanTitle = checkEvaluationText(criteria, 'title', title, 'criterionTitleRequired', id)
++    if (!cleanTitle) return false
++    // ข้อความที่ไม่ได้แก้จะคงคำแปลเดิมไว้ ข้อความที่แก้แล้วใช้คำใหม่กับทุกภาษา
++    if (cleanTitle !== resolveLocalizedText(target.title)) target.title = cleanTitle
++    const cleanDescription = String(description ?? '').trim()
++    if (cleanDescription !== resolveLocalizedText(target.description)) target.description = cleanDescription
++    return true
++  }
++
++  function removeCriterion(id) {
++    const { criteria } = evaluationDraft.value
++    if (!criteria.some(item => item.id === id)) return false
++    if (criteria.length <= 1) {
++      showNotice('warn', 'evaluationLastCriterionNotice')
++      return false
++    }
++    evaluationDraft.value.criteria = criteria.filter(item => item.id !== id)
++    return true
++  }
++
++  function addImprovement() {
++    const { improvements } = evaluationDraft.value
++    const label = checkEvaluationText(improvements, 'label', newImprovementLabel.value, 'improvementLabelRequired')
++    if (!label) return false
++    improvements.push({ id: nextItemId('imp'), label })
++    newImprovementLabel.value = ''
++    return true
++  }
++
++  function updateImprovement({ id, label }) {
++    const { improvements } = evaluationDraft.value
++    const target = improvements.find(item => item.id === id)
++    if (!target) return false
++    const cleanLabel = checkEvaluationText(improvements, 'label', label, 'improvementLabelRequired', id)
++    if (!cleanLabel) return false
++    if (cleanLabel !== resolveLocalizedText(target.label)) target.label = cleanLabel
++    return true
++  }
++
++  function removeImprovement(id) {
++    const { improvements } = evaluationDraft.value
++    if (!improvements.some(item => item.id === id)) return false
++    evaluationDraft.value.improvements = improvements.filter(item => item.id !== id)
++    return true
++  }
++
++  const evaluationResetForm = computed(() =>
++    normalizeEvaluationForm(unref(options.defaultEvaluationForm) ?? savedEvaluationForm.value),
++  )
++
++  function resetEvaluationForm() {
++    evaluationDraft.value = normalizeEvaluationForm(evaluationResetForm.value)
++    newCriterionTitle.value = ''
++    newCriterionDescription.value = ''
++    newImprovementLabel.value = ''
++  }
++
++  async function saveEvaluationForm() {
++    if (pending.evaluationForm) return false
++    if (!evaluationDraft.value.criteria.length) {
++      showNotice('warn', 'evaluationLastCriterionNotice')
++      return false
++    }
++    const payload = normalizeEvaluationForm(evaluationDraft.value)
++
++    pending.evaluationForm = true
++    const { ok, result } = await runAction('saveEvaluationForm', payload)
++    pending.evaluationForm = false
++    if (!ok) return false
++
++    // action คืน { criteria, improvements } ที่มี id จริงจาก server ได้
++    const saved = normalizeEvaluationForm({ ...payload, ...(result && typeof result === 'object' ? result : {}) })
++    savedEvaluationForm.value = saved
++    evaluationDraft.value = normalizeEvaluationForm(saved)
++    showNotice('success', 'evaluationSavedNotice', {
++      criteria: saved.criteria.length,
++      improvements: saved.improvements.length,
++    })
++    options.onSaveEvaluationForm?.(normalizeEvaluationForm(saved))
++    return true
++  }
++
+   /**
+    * ซิงก์ค่าตั้งต้นใหม่หลังโหลดข้อมูลจาก API เสร็จ (ใช้เมื่อสลับ prop loading จาก true → false)
+    */
+@@ -411,6 +550,9 @@ export function useInterpreterSettings(options = {}) {
+     draftPhotoUrl.value = savedProfile.value.photoUrl || ''
+     draftPhotoFile.value = null
+     lastUpdatedAt.value = null
++
++    savedEvaluationForm.value = normalizeEvaluationForm(next.initialEvaluationForm)
++    evaluationDraft.value = normalizeEvaluationForm(next.initialEvaluationForm)
+   }
+ 
+   return {
+@@ -458,5 +600,21 @@ export function useInterpreterSettings(options = {}) {
+     removeProfilePhoto,
+     cancelProfileDraft,
+     saveProfile,
++    // Evaluation Form
++    savedEvaluationForm,
++    evaluationDraft,
++    isEvaluationFormDirty,
++    newCriterionTitle,
++    newCriterionDescription,
++    newImprovementLabel,
++    addCriterion,
++    updateCriterion,
++    removeCriterion,
++    addImprovement,
++    updateImprovement,
++    removeImprovement,
++    evaluationResetForm,
++    resetEvaluationForm,
++    saveEvaluationForm,
+   }
+ }
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-evaluation/InterpreterEvaluation.vue</code> [MOD] (+8 / -3)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-evaluation/InterpreterEvaluation.vue b/src/examples/customize/interpreter-evaluation/InterpreterEvaluation.vue
+index e3279a0..0b45cef 100644
+--- a/src/examples/customize/interpreter-evaluation/InterpreterEvaluation.vue
++++ b/src/examples/customize/interpreter-evaluation/InterpreterEvaluation.vue
+@@ -7,11 +7,15 @@ import { getLocalizedMeetingService } from '../shared/scheduleData.js'
+ import '../shared/tokens.css'
+ import EvaluationFormCard from './EvaluationFormCard.vue'
+ import MeetingQueuePanel from './MeetingQueuePanel.vue'
+-import { initialEvaluationSessions } from './evaluationSeedData.js'
++import { evaluationCriteria, improvementOptions as defaultImprovementOptions, initialEvaluationSessions } from './evaluationSeedData.js'
+ 
+ const props = defineProps({
+   /** รายการประชุมเริ่มต้นสำหรับแสดงในคิวประเมิน */
+   initialSessions: { type: Array, default: () => initialEvaluationSessions },
++  /** หัวข้อประเมินรายด้าน ({ id, title, description }[]) รูปแบบเดียวกับที่หน้าตั้งค่าบันทึก */
++  criteria: { type: Array, default: () => evaluationCriteria },
++  /** ตัวเลือกสิ่งที่ควรปรับปรุง ({ id, label }[]) รูปแบบเดียวกับที่หน้าตั้งค่าบันทึก */
++  improvementOptions: { type: Array, default: () => defaultImprovementOptions },
+   /** แสดงโครงร่าง Skeleton ระหว่างรอโหลดคิวประเมินจาก API */
+   loading: { type: Boolean, default: false },
+ })
+@@ -66,7 +70,6 @@ function submitEvaluation(payload) {
+   sessions.value[index] = {
+     ...current,
+     scores: payload.scores,
+-    strengths: payload.strengths,
+     improvements: payload.improvements,
+     comment: payload.comment,
+     commentI18n: keepSeedComment ? current.commentI18n : null,
+@@ -142,7 +145,7 @@ function skipToNext() {
+           </div>
+ 
+           <div class="d-flex flex-column gap-3">
+-            <div v-for="c in 4" :key="c" class="d-flex align-items-center justify-content-between flex-wrap gap-2">
++            <div v-for="c in criteria.length || 4" :key="c" class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+               <div class="d-flex flex-column gap-1">
+                 <Skeleton width="9rem" height="0.88rem" border-radius="0.35rem" />
+                 <Skeleton width="13rem" height="0.7rem" border-radius="0.3rem" />
+@@ -195,6 +198,8 @@ function skipToNext() {
+         <div class="min-w-0">
+           <EvaluationFormCard
+             :session="selectedSession"
++            :criteria="criteria"
++            :improvement-options="improvementOptions"
+             @submit="submitEvaluation"
+             @skip="skipToNext"
+           />
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-evaluation/EvaluationFormCard.vue</code> [MOD] (+37 / -65)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-evaluation/EvaluationFormCard.vue b/src/examples/customize/interpreter-evaluation/EvaluationFormCard.vue
+index 3c9b44e..bbd92d3 100644
+--- a/src/examples/customize/interpreter-evaluation/EvaluationFormCard.vue
++++ b/src/examples/customize/interpreter-evaluation/EvaluationFormCard.vue
+@@ -6,23 +6,21 @@ import Checkbox from 'primevue/checkbox'
+ import Rating from 'primevue/rating'
+ import Tag from 'primevue/tag'
+ import Textarea from 'primevue/textarea'
+-import { createTranslator, customizeLocale } from '../shared/customizeLocale.js'
++import { createTranslator, customizeLocale, pickLocale } from '../shared/customizeLocale.js'
+ import { getLocalizedMeetingService, staffAvatarStyle } from '../shared/scheduleData.js'
+ import {
+-  evaluationCriteria,
+-  improvementTags,
+-  localizeCriterionDescription,
+-  localizeCriterionTitle,
+-  localizeEvaluationTag,
+   localizeSessionComment,
+   localizeSessionDateLabel,
+   localizeSessionDuration,
+-  strengthTags,
+ } from './evaluationSeedData.js'
+ 
+ // === Props & Events ===
+ const props = defineProps({
+   session: { type: Object, required: true },
++  /** หัวข้อประเมินรายด้าน ({ id, title, description }[]) */
++  criteria: { type: Array, required: true },
++  /** ตัวเลือกสิ่งที่ควรปรับปรุง ({ id, label }[]) */
++  improvementOptions: { type: Array, required: true },
+ })
+ 
+ const emit = defineEmits(['submit', 'skip'])
+@@ -31,8 +29,7 @@ const uid = useId()
+ const t = createTranslator('EvaluationFormCard')
+ 
+ const scores = ref({ ...props.session.scores })
+-const selectedStrengths = ref([...props.session.strengths])
+-const selectedImprovements = ref([...props.session.improvements])
++const selectedImprovements = ref([...(props.session.improvements ?? [])])
+ const comment = ref(localizeSessionComment(props.session))
+ const commentEdited = ref(false)
+ const anonymous = ref(Boolean(props.session.anonymous))
+@@ -41,8 +38,7 @@ watch(
+   () => props.session,
+   next => {
+     scores.value = { ...next.scores }
+-    selectedStrengths.value = [...next.strengths]
+-    selectedImprovements.value = [...next.improvements]
++    selectedImprovements.value = [...(next.improvements ?? [])]
+     comment.value = localizeSessionComment(next)
+     commentEdited.value = false
+     anonymous.value = Boolean(next.anonymous)
+@@ -56,9 +52,14 @@ watch(customizeLocale, () => {
+   }
+ })
+ 
++const scoreOf = criterion => Number(scores.value[criterion.id]) || 0
++const isComplete = computed(() => props.criteria.every(item => scoreOf(item) > 0))
++
++// เฉลี่ยเฉพาะหัวข้อที่ให้คะแนนแล้ว
+ const overallScore = computed(() => {
+-  const vals = evaluationCriteria.map(item => Number(scores.value[item.key]) || 0)
+-  const avg = vals.reduce((sum, value) => sum + value, 0) / vals.length
++  const rated = props.criteria.map(scoreOf).filter(value => value > 0)
++  if (!rated.length) return 0
++  const avg = rated.reduce((sum, value) => sum + value, 0) / rated.length
+   return Number(avg.toFixed(1))
+ })
+ 
+@@ -70,13 +71,12 @@ const overallBadge = computed(() => {
+   return { label: t('badgeImprove', { score }), tone: 'leave' }
+ })
+ 
+-function toggleTag(listRef, tag) {
+-  const index = listRef.value.indexOf(tag)
+-  if (index === -1) {
+-    listRef.value.push(tag)
+-  } else {
+-    listRef.value.splice(index, 1)
+-  }
++const isImprovementSelected = option => selectedImprovements.value.includes(option.id)
++
++function toggleImprovement(option) {
++  selectedImprovements.value = isImprovementSelected(option)
++    ? selectedImprovements.value.filter(id => id !== option.id)
++    : [...selectedImprovements.value, option.id]
+ }
+ 
+ function onCommentInput(val) {
+@@ -88,7 +88,6 @@ function submitForm() {
+   emit('submit', {
+     id: props.session.id,
+     scores: { ...scores.value },
+-    strengths: [...selectedStrengths.value],
+     improvements: [...selectedImprovements.value],
+     comment: comment.value.trim(),
+     commentCustom: commentEdited.value,
+@@ -164,50 +163,29 @@ function submitForm() {
+         </div>
+       </div>
+ 
+-      <!-- ประเมินรายด้าน 4 หัวข้อ -->
++      <!-- ประเมินรายด้าน -->
+       <div>
+         <div class="section-label d-flex align-items-center gap-2 mb-2">
+           <i class="bi bi-ui-checks-grid text-primary" aria-hidden="true"></i>
+           <span>{{ t('criteriaHeading') }}</span>
+         </div>
+         <div class="row g-3">
+-          <div v-for="criterion in evaluationCriteria" :key="criterion.key" class="col-12 col-md-6">
++          <div v-for="(criterion, index) in criteria" :key="criterion.id" class="col-12 col-md-6">
+             <div class="criterion-card h-100 rounded-3 px-3 py-3">
+-              <div class="eval-heading fw-semibold" style="font-size: 0.8rem">{{ localizeCriterionTitle(criterion) }}</div>
+-              <div class="eval-muted mt-1" style="font-size: 0.75rem">{{ localizeCriterionDescription(criterion) }}</div>
++              <div class="eval-heading fw-semibold" style="font-size: 0.8rem">{{ index + 1 }}. {{ pickLocale(criterion.title) }}</div>
++              <div class="eval-muted mt-1" style="font-size: 0.75rem">{{ pickLocale(criterion.description) }}</div>
+               <div class="d-flex align-items-center gap-3 mt-3">
+-                <Rating v-model="scores[criterion.key]" class="star-rating" :aria-label="localizeCriterionTitle(criterion)">
++                <Rating v-model="scores[criterion.id]" class="star-rating" :aria-label="pickLocale(criterion.title)">
+                   <template #onicon><i class="bi bi-star-fill star-on" aria-hidden="true"></i></template>
+                   <template #officon><i class="bi bi-star-fill star-off" aria-hidden="true"></i></template>
+                 </Rating>
+-                <span class="eval-heading fw-bold text-nowrap" style="font-size: 0.8rem">{{ scores[criterion.key] }} / 5</span>
++                <span class="eval-heading fw-bold text-nowrap" style="font-size: 0.8rem">{{ scoreOf(criterion) }} / 5</span>
+               </div>
+             </div>
+           </div>
+         </div>
+       </div>
+ 
+-      <!-- จุดเด่นที่ประทับใจ -->
+-      <div>
+-        <div class="section-label d-flex align-items-center gap-2 mb-2">
+-          <i class="bi bi-hand-thumbs-up" style="color: var(--load-normal-solid)" aria-hidden="true"></i>
+-          <span>{{ t('strengthsHeading') }}</span>
+-        </div>
+-        <div class="d-flex flex-wrap gap-2">
+-          <Button
+-            v-for="tag in strengthTags"
+-            :key="tag"
+-            type="button"
+-            class="eval-chip"
+-            data-tone="primary"
+-            :data-selected="selectedStrengths.includes(tag)"
+-            :aria-pressed="selectedStrengths.includes(tag)"
+-            :label="selectedStrengths.includes(tag) ? `✓ ${localizeEvaluationTag(tag)}` : localizeEvaluationTag(tag)"
+-            @click="toggleTag(selectedStrengths, tag)"
+-          />
+-        </div>
+-      </div>
+-
+       <!-- สิ่งที่ควรปรับปรุง -->
+       <div>
+         <div class="section-label d-flex align-items-center gap-2 mb-2">
+@@ -216,15 +194,14 @@ function submitForm() {
+         </div>
+         <div class="d-flex flex-wrap gap-2">
+           <Button
+-            v-for="tag in improvementTags"
+-            :key="tag"
++            v-for="option in improvementOptions"
++            :key="option.id"
+             type="button"
+             class="eval-chip"
+-            data-tone="warn"
+-            :data-selected="selectedImprovements.includes(tag)"
+-            :aria-pressed="selectedImprovements.includes(tag)"
+-            :label="selectedImprovements.includes(tag) ? `✓ ${localizeEvaluationTag(tag)}` : localizeEvaluationTag(tag)"
+-            @click="toggleTag(selectedImprovements, tag)"
++            :data-selected="isImprovementSelected(option)"
++            :aria-pressed="isImprovementSelected(option)"
++            :label="isImprovementSelected(option) ? `✓ ${pickLocale(option.label)}` : pickLocale(option.label)"
++            @click="toggleImprovement(option)"
+           />
+         </div>
+       </div>
+@@ -239,7 +216,7 @@ function submitForm() {
+           <Textarea
+             :id="`${uid}-comment`"
+             :model-value="comment"
+-            rows="3"
++            rows="5"
+             maxlength="500"
+             fluid
+             class="comment-box"
+@@ -263,6 +240,7 @@ function submitForm() {
+             type="submit"
+             class="footer-button"
+             style="min-width: 9.5rem"
++            :disabled="!isComplete"
+             :label="session.evaluated ? t('updateBtn') : t('submitBtn')"
+           />
+         </div>
+@@ -288,7 +266,7 @@ function submitForm() {
+ .star-on { color: #f59e0b; }
+ .star-off { color: var(--cz-border-strong); }
+ 
+-/* แท็กจุดเด่น/ข้อปรับปรุง: ทรงแคปซูล เลือกแล้วเป็นสี soft ตามโทน */
++/* แท็กสิ่งที่ควรปรับปรุง: ทรงแคปซูล เลือกแล้วเป็นสีเหลืองอำพันอ่อน */
+ .eval-chip.p-button {
+   min-height: 2rem;
+   padding: 0.3rem 0.9rem;
+@@ -304,13 +282,7 @@ function submitForm() {
+   background: var(--cz-bg-hover);
+   color: var(--cz-text);
+ }
+-.eval-chip[data-tone='primary'][data-selected='true'].p-button {
+-  border-color: var(--cz-accent-border);
+-  background: var(--cz-accent-soft);
+-  color: var(--cz-accent-text);
+-  font-weight: 600;
+-}
+-.eval-chip[data-tone='warn'][data-selected='true'].p-button {
++.eval-chip[data-selected='true'].p-button {
+   border-color: var(--load-low-border);
+   background: var(--load-low-fill);
+   color: var(--load-low-text);
+@@ -318,7 +290,7 @@ function submitForm() {
+ }
+ 
+ .comment-box.p-textarea {
+-  min-height: 4.875rem;
++  min-height: 7.375rem;
+   padding-bottom: 1.6rem;
+   border-color: var(--cz-border-strong);
+   border-radius: 0.5rem;
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-evaluation/evaluationSeedData.js</code> [MOD] (+23 / -89)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-evaluation/evaluationSeedData.js b/src/examples/customize/interpreter-evaluation/evaluationSeedData.js
+index adcdc35..3916ecc 100644
+--- a/src/examples/customize/interpreter-evaluation/evaluationSeedData.js
++++ b/src/examples/customize/interpreter-evaluation/evaluationSeedData.js
+@@ -3,63 +3,41 @@ import { staff } from '../shared/scheduleData.js'
+ 
+ const staffById = Object.fromEntries(staff.map(person => [person.id, person]))
+ 
+-// === เกณฑ์ประเมินและแท็กตัวเลือกตาม FYP Penpot ===
++// === หัวข้อประเมินรายด้าน (ให้คะแนน 1–5 ดาว) ===
++// แสดงเลขลำดับตามตำแหน่งในรายการ และใช้ id เป็น key ของ scores
++// title / description / label ใส่เป็นข้อความธรรมดา หรือ { th, en, ja } ก็ได้
+ export const evaluationCriteria = [
+   {
+-    key: 'accuracy',
+-    title: '1. ความถูกต้องของเนื้อหา',
+-    titleI18n: {
+-      th: '1. ความถูกต้องของเนื้อหา',
+-      en: '1. Content Accuracy',
+-      ja: '1. 内容の正確さ',
+-    },
+-    description: 'แปลความหมายได้ครบถ้วน ชัดเจน ไม่คลาดเคลื่อน',
+-    descriptionI18n: {
++    id: 'accuracy',
++    title: { th: 'ความถูกต้องของเนื้อหา', en: 'Content Accuracy', ja: '内容の正確さ' },
++    description: {
+       th: 'แปลความหมายได้ครบถ้วน ชัดเจน ไม่คลาดเคลื่อน',
+       en: 'Conveys meaning completely, clearly, and without distortion',
+       ja: '意味を漏れなく明確かつ正確に伝えられている',
+     },
+   },
+   {
+-    key: 'fluency',
+-    title: '2. ความคล่องแคล่วในการสื่อสาร',
+-    titleI18n: {
+-      th: '2. ความคล่องแคล่วในการสื่อสาร',
+-      en: '2. Communication Fluency',
+-      ja: '2. コミュニケーションの流暢さ',
+-    },
+-    description: 'ถ่ายทอดได้ลื่นไหล น้ำเสียงเหมาะสม คุมจังหวะประชุมได้ดี',
+-    descriptionI18n: {
++    id: 'fluency',
++    title: { th: 'ความคล่องแคล่วในการสื่อสาร', en: 'Communication Fluency', ja: 'コミュニケーションの流暢さ' },
++    description: {
+       th: 'ถ่ายทอดได้ลื่นไหล น้ำเสียงเหมาะสม คุมจังหวะประชุมได้ดี',
+       en: 'Delivers smoothly with appropriate tone and steady meeting pacing',
+       ja: '滑らかな伝達、適切なトーン、会議のテンポ調整ができている',
+     },
+   },
+   {
+-    key: 'terminology',
+-    title: '3. ความเข้าใจศัพท์เฉพาะทาง',
+-    titleI18n: {
+-      th: '3. ความเข้าใจศัพท์เฉพาะทาง',
+-      en: '3. Domain Terminology',
+-      ja: '3. 専門用語の理解',
+-    },
+-    description: 'เข้าใจบริบทธุรกิจและคำศัพท์เฉพาะของแผนก',
+-    descriptionI18n: {
++    id: 'terminology',
++    title: { th: 'ความเข้าใจศัพท์เฉพาะทาง', en: 'Domain Terminology', ja: '専門用語の理解' },
++    description: {
+       th: 'เข้าใจบริบทธุรกิจและคำศัพท์เฉพาะของแผนก',
+       en: 'Understands business context and department-specific terms',
+       ja: 'ビジネス文脈や各部署特有の専門用語を理解している',
+     },
+   },
+   {
+-    key: 'punctuality',
+-    title: '4. ความตรงต่อเวลาและมารยาท',
+-    titleI18n: {
+-      th: '4. ความตรงต่อเวลาและมารยาท',
+-      en: '4. Punctuality & Etiquette',
+-      ja: '4. 時間厳守とマナー',
+-    },
+-    description: 'เข้าประชุมตรงเวลา เตรียมพร้อม และรักษาความลับได้ดี',
+-    descriptionI18n: {
++    id: 'punctuality',
++    title: { th: 'ความตรงต่อเวลาและมารยาท', en: 'Punctuality & Etiquette', ja: '時間厳守とマナー' },
++    description: {
+       th: 'เข้าประชุมตรงเวลา เตรียมพร้อม และรักษาความลับได้ดี',
+       en: 'Joins on time, comes prepared, and upholds confidentiality',
+       ja: '時間通りに参加し、事前準備と守秘義務を徹底している',
+@@ -67,50 +45,14 @@ export const evaluationCriteria = [
+   },
+ ]
+ 
+-export const strengthTags = [
+-  'แปลแม่นยำ',
+-  'ตรงต่อเวลา',
+-  'สุภาพเป็นมืออาชีพ',
+-  'เข้าใจศัพท์เทคนิค',
+-  'สื่อสารเป็นธรรมชาติ',
+-  'แก้ไขสถานการณ์ได้ดี',
++// === ตัวเลือกสิ่งที่ควรปรับปรุง (แบบประเมินเก็บเป็น id) ===
++export const improvementOptions = [
++  { id: 'terminology', label: { th: 'คำศัพท์เฉพาะทาง', en: 'Specialized terminology', ja: '専門用語の強化' } },
++  { id: 'pace', label: { th: 'ความเร็วในการแปล', en: 'Interpreting pace', ja: '通訳スピード' } },
++  { id: 'preparation', label: { th: 'การเตรียมตัวก่อนประชุม', en: 'Pre-meeting preparation', ja: '会議前の準備' } },
++  { id: 'clarity', label: { th: 'น้ำเสียงและความชัดเจน', en: 'Tone & clarity', ja: '声のトーンと明瞭さ' } },
+ ]
+ 
+-export const improvementTags = [
+-  'คำศัพท์เฉพาะทาง',
+-  'ความเร็วในการแปล',
+-  'การเตรียมตัวก่อนประชุม',
+-  'น้ำเสียงและความชัดเจน',
+-]
+-
+-const EVALUATION_TAGS_I18N = {
+-  'แปลแม่นยำ': { th: 'แปลแม่นยำ', en: 'Accurate translation', ja: '正確な通訳' },
+-  'ตรงต่อเวลา': { th: 'ตรงต่อเวลา', en: 'Punctual', ja: '時間厳守' },
+-  'สุภาพเป็นมืออาชีพ': { th: 'สุภาพเป็นมืออาชีพ', en: 'Polite & professional', ja: '丁寧でプロフェッショナル' },
+-  'เข้าใจศัพท์เทคนิค': { th: 'เข้าใจศัพท์เทคนิค', en: 'Strong technical terms', ja: '技術用語に精通' },
+-  'สื่อสารเป็นธรรมชาติ': { th: 'สื่อสารเป็นธรรมชาติ', en: 'Natural communication', ja: '自然なコミュニケーション' },
+-  'แก้ไขสถานการณ์ได้ดี': { th: 'แก้ไขสถานการณ์ได้ดี', en: 'Great problem-solving', ja: '臨機応変な対応' },
+-  'คำศัพท์เฉพาะทาง': { th: 'คำศัพท์เฉพาะทาง', en: 'Specialized terminology', ja: '専門用語の強化' },
+-  'ความเร็วในการแปล': { th: 'ความเร็วในการแปล', en: 'Interpreting pace', ja: '通訳スピード' },
+-  'การเตรียมตัวก่อนประชุม': { th: 'การเตรียมตัวก่อนประชุม', en: 'Pre-meeting preparation', ja: '会議前の準備' },
+-  'น้ำเสียงและความชัดเจน': { th: 'น้ำเสียงและความชัดเจน', en: 'Tone & clarity', ja: '声のトーンと明瞭さ' },
+-}
+-
+-export function localizeEvaluationTag(tag, locale = customizeLocale.value) {
+-  const entry = EVALUATION_TAGS_I18N[tag]
+-  return entry ? pickLocale(entry, locale) : tag
+-}
+-
+-export function localizeCriterionTitle(criterion, locale = customizeLocale.value) {
+-  if (!criterion) return ''
+-  return criterion.titleI18n ? pickLocale(criterion.titleI18n, locale) : (criterion.title ?? '')
+-}
+-
+-export function localizeCriterionDescription(criterion, locale = customizeLocale.value) {
+-  if (!criterion) return ''
+-  return criterion.descriptionI18n ? pickLocale(criterion.descriptionI18n, locale) : (criterion.description ?? '')
+-}
+-
+ export function localizeSessionDateLabel(session, locale = customizeLocale.value) {
+   if (!session) return ''
+   return session.dateLabelI18n ? pickLocale(session.dateLabelI18n, locale) : (session.dateLabel ?? '')
+@@ -155,8 +97,7 @@ export const initialEvaluationSessions = [
+     durationI18n: { th: '60 นาที', en: '60 min', ja: '60分' },
+     evaluated: false,
+     scores: { accuracy: 5, fluency: 5, terminology: 4, punctuality: 5 },
+-    strengths: ['แปลแม่นยำ', 'ตรงต่อเวลา', 'สุภาพเป็นมืออาชีพ'],
+-    improvements: ['คำศัพท์เฉพาะทาง'],
++    improvements: ['terminology', 'preparation'],
+     comment: 'ล่ามเตรียมตัวมาดีมาก เข้าใจสไลด์แผนการตลาด Q4 และช่วยสรุปประเด็นสำคัญกับคู่ค้าได้ชัดเจนครับ',
+     commentI18n: {
+       th: 'ล่ามเตรียมตัวมาดีมาก เข้าใจสไลด์แผนการตลาด Q4 และช่วยสรุปประเด็นสำคัญกับคู่ค้าได้ชัดเจนครับ',
+@@ -186,7 +127,6 @@ export const initialEvaluationSessions = [
+     durationI18n: { th: '60 นาที', en: '60 min', ja: '60分' },
+     evaluated: false,
+     scores: { accuracy: 5, fluency: 4, terminology: 5, punctuality: 5 },
+-    strengths: ['เข้าใจศัพท์เทคนิค', 'ตรงต่อเวลา'],
+     improvements: [],
+     comment: '',
+     anonymous: true,
+@@ -212,7 +152,6 @@ export const initialEvaluationSessions = [
+     durationI18n: { th: '60 นาที', en: '60 min', ja: '60分' },
+     evaluated: false,
+     scores: { accuracy: 4, fluency: 5, terminology: 4, punctuality: 5 },
+-    strengths: ['สุภาพเป็นมืออาชีพ'],
+     improvements: [],
+     comment: '',
+     anonymous: true,
+@@ -238,7 +177,6 @@ export const initialEvaluationSessions = [
+     durationI18n: { th: '60 นาที', en: '60 min', ja: '60分' },
+     evaluated: true,
+     scores: { accuracy: 5, fluency: 5, terminology: 5, punctuality: 5 },
+-    strengths: ['แปลแม่นยำ', 'เข้าใจศัพท์เทคนิค'],
+     improvements: [],
+     comment: 'เข้าใจศัพท์สายผลิตและเครื่องจักรเป็นอย่างดี',
+     commentI18n: {
+@@ -269,7 +207,6 @@ export const initialEvaluationSessions = [
+     durationI18n: { th: '60 นาที', en: '60 min', ja: '60分' },
+     evaluated: true,
+     scores: { accuracy: 5, fluency: 4, terminology: 4, punctuality: 5 },
+-    strengths: ['สื่อสารเป็นธรรมชาติ', 'ตรงต่อเวลา'],
+     improvements: [],
+     comment: 'ประสานงานกับลูกค้าญี่ปุ่นได้ราบรื่นมาก',
+     commentI18n: {
+@@ -300,7 +237,6 @@ export const initialEvaluationSessions = [
+     durationI18n: { th: '60 นาที', en: '60 min', ja: '60分' },
+     evaluated: true,
+     scores: { accuracy: 5, fluency: 5, terminology: 4, punctuality: 4 },
+-    strengths: ['แปลแม่นยำ', 'แก้ไขสถานการณ์ได้ดี'],
+     improvements: [],
+     comment: '',
+     anonymous: true,
+@@ -326,8 +262,7 @@ export const initialEvaluationSessions = [
+     durationI18n: { th: '60 นาที', en: '60 min', ja: '60分' },
+     evaluated: true,
+     scores: { accuracy: 4, fluency: 4, terminology: 4, punctuality: 5 },
+-    strengths: ['ตรงต่อเวลา'],
+-    improvements: ['ความเร็วในการแปล'],
++    improvements: ['pace'],
+     comment: '',
+     anonymous: true,
+   },
+@@ -352,7 +287,6 @@ export const initialEvaluationSessions = [
+     durationI18n: { th: '30 นาที', en: '30 min', ja: '30分' },
+     evaluated: true,
+     scores: { accuracy: 5, fluency: 5, terminology: 5, punctuality: 5 },
+-    strengths: ['แปลแม่นยำ', 'สื่อสารเป็นธรรมชาติ', 'ตรงต่อเวลา'],
+     improvements: [],
+     comment: 'สรุปข้อตกลงได้ไวและแม่นยำ',
+     commentI18n: {
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-feedback/InterpreterFeedback.vue</code> [MOD] (+83 / -50)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-feedback/InterpreterFeedback.vue b/src/examples/customize/interpreter-feedback/InterpreterFeedback.vue
+index 362d62e..bc04b3b 100644
+--- a/src/examples/customize/interpreter-feedback/InterpreterFeedback.vue
++++ b/src/examples/customize/interpreter-feedback/InterpreterFeedback.vue
+@@ -3,25 +3,20 @@ import { computed, ref } from 'vue'
+ import Button from 'primevue/button'
+ import Skeleton from 'primevue/skeleton'
+ import { useToast } from 'primevue/usetoast'
+-import { createTranslator, pickLocale } from '../shared/customizeLocale.js'
++import { createTranslator, customizeLocale, pickLocale } from '../shared/customizeLocale.js'
+ import { staff } from '../shared/scheduleData.js'
+ import '../shared/tokens.css'
+ import FeedbackCommentsPanel from './FeedbackCommentsPanel.vue'
+-import FeedbackCriteriaPanel from './FeedbackCriteriaPanel.vue'
+ import FeedbackTable from './FeedbackTable.vue'
+-import { buildFeedbackCsv, scoreToneMeta } from './feedbackMetrics.js'
+-import {
+-  defaultFeedbackMonthIndex,
+-  feedbackLegend,
+-  feedbackMonths,
+-  localizeFeedbackMonthLabel,
+-} from './feedbackSeedData.js'
++import FeedbackTrendPanel from './FeedbackTrendPanel.vue'
++import { buildFeedbackCsv, formatPeriodRange, scoreToneMeta } from './feedbackMetrics.js'
++import { feedbackLegend, feedbackPeriods } from './feedbackSeedData.js'
+ 
+ const props = defineProps({
+-  /** ชุดข้อมูลผลประเมินแยกตามเดือน */
+-  months: { type: Array, default: () => feedbackMonths },
+-  /** index ของเดือนเริ่มต้นที่แสดง */
+-  initialMonthIndex: { type: Number, default: defaultFeedbackMonthIndex },
++  /** ชุดข้อมูลผลประเมินแยกตามช่วง (เก่าไปใหม่) */
++  periods: { type: Array, default: () => feedbackPeriods },
++  /** index ของช่วงเริ่มต้นที่แสดง (ไม่ส่งมา = ช่วงล่าสุด) */
++  initialPeriodIndex: { type: Number, default: -1 },
+   /** แสดงโครงร่าง Skeleton ระหว่างรอโหลดข้อมูลผลประเมินจาก API */
+   loading: { type: Boolean, default: false },
+ })
+@@ -29,34 +24,64 @@ const props = defineProps({
+ const t = createTranslator('InterpreterFeedback')
+ const toast = useToast()
+ 
+-// === สถานะเดือนที่เลือกและข้อมูลล่าม ===
++// === ช่วงเวลาที่เลือกและข้อมูลล่าม ===
+ const staffById = Object.fromEntries(staff.map(person => [person.id, person]))
+-const monthIndex = ref(props.initialMonthIndex)
++const periodStep = ref(props.initialPeriodIndex)
+ 
+-const currentMonth = computed(() => props.months[monthIndex.value] ?? props.months[0] ?? feedbackMonths[defaultFeedbackMonthIndex])
+-const currentMonthLabel = computed(() => localizeFeedbackMonthLabel(currentMonth.value))
+-const canPrev = computed(() => monthIndex.value > 0)
+-const canNext = computed(() => monthIndex.value < props.months.length - 1)
++// ใช้เมื่อ API ยังไม่มีข้อมูลช่วงใดเลย
++const emptyPeriod = {
++  key: 'empty',
++  months: [],
++  totalReviews: 0,
++  summary: { avg: 0, accuracy: 0, fluency: 0, terminology: 0, punctuality: 0 },
++  monthlyAvg: [],
++  improvements: [],
++  rows: [],
++  comments: [],
++}
++
++const lastPeriodIndex = computed(() => props.periods.length - 1)
++const periodIndex = computed(() => (
++  periodStep.value < 0 ? lastPeriodIndex.value : Math.min(periodStep.value, lastPeriodIndex.value)
++))
++const currentPeriod = computed(() => props.periods[periodIndex.value] ?? emptyPeriod)
++const periodLabel = computed(() => {
++  const { months } = currentPeriod.value
++  return months.length
++    ? t('periodLabel', { range: formatPeriodRange(months, customizeLocale.value), count: months.length })
++    : '–'
++})
++const canPrev = computed(() => periodIndex.value > 0)
++const canNext = computed(() => periodIndex.value < lastPeriodIndex.value)
+ 
+ const enrichedRows = computed(() =>
+-  currentMonth.value.rows
++  currentPeriod.value.rows
+     .map(row => ({ ...row, person: staffById[row.staffId] }))
+     .filter(row => row.person),
+ )
+ 
+-const enrichedComments = computed(() =>
+-  currentMonth.value.comments
++// === ล่ามที่เลือกจากตาราง (null = ภาพรวมทั้งทีม) ===
++const selectedStaffId = ref('')
++const selectedRow = computed(() => enrichedRows.value.find(row => row.staffId === selectedStaffId.value) ?? null)
++
++// ภาพรวมแสดงความคิดเห็นล่าสุด 4 รายการ ส่วนรายบุคคลแสดงทั้งหมดของคนนั้น
++const latestCommentCount = 4
++const visibleComments = computed(() => {
++  const comments = currentPeriod.value.comments
+     .map(item => ({ ...item, person: staffById[item.staffId] }))
+-    .filter(item => item.person),
+-)
++    .filter(item => item.person)
++  return selectedRow.value
++    ? comments.filter(item => item.staffId === selectedRow.value.staffId)
++    : comments.slice(0, latestCommentCount)
++})
+ 
+-function shiftMonth(step) {
+-  monthIndex.value = Math.min(Math.max(monthIndex.value + step, 0), props.months.length - 1)
++function shiftPeriod(step) {
++  periodStep.value = Math.min(Math.max(periodIndex.value + step, 0), lastPeriodIndex.value)
+ }
+ 
+ function exportCsv() {
+-  const csv = buildFeedbackCsv(currentMonth.value, staffById)
+-  const fileName = `interpreter-feedback-${currentMonth.value.key}.csv`
++  const csv = buildFeedbackCsv(currentPeriod.value, staffById)
++  const fileName = `interpreter-feedback-${currentPeriod.value.key}.csv`
+   const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }))
+   const link = document.createElement('a')
+   link.href = url
+@@ -73,7 +98,7 @@ function exportCsv() {
+ </script>
+ 
+ <template>
+-  <section class="interpreter-feedback indigo-theme w-100 d-grid gap-3" :aria-label="t('sectionAria', { month: currentMonthLabel })" :aria-busy="loading">
++  <section class="interpreter-feedback indigo-theme w-100 d-grid gap-3" :aria-label="t('sectionAria', { period: periodLabel })" :aria-busy="loading">
+     <template v-if="loading">
+       <div class="feedback-toolbar d-flex align-items-center justify-content-between flex-wrap gap-2 bg-white border rounded-3 p-2">
+         <Skeleton width="12rem" height="2rem" border-radius="0.45rem" />
+@@ -108,12 +133,11 @@ function exportCsv() {
+               <Skeleton width="8.5rem" height="1rem" border-radius="0.35rem" />
+               <Skeleton width="4rem" height="1.6rem" border-radius="0.4rem" />
+             </div>
+-            <div v-for="c in 4" :key="c" class="d-flex flex-column gap-1">
+-              <div class="d-flex justify-content-between">
+-                <Skeleton width="5.5rem" height="0.75rem" border-radius="0.3rem" />
+-                <Skeleton width="2.5rem" height="0.75rem" border-radius="0.3rem" />
+-              </div>
+-              <Skeleton width="100%" height="0.55rem" border-radius="999px" />
++            <div class="d-flex align-items-end justify-content-between gap-3" style="height: 12.5rem">
++              <Skeleton v-for="n in 6" :key="n" width="100%" :height="`${52 + n * 7}%`" border-radius="0.35rem 0.35rem 0 0" />
++            </div>
++            <div class="d-flex flex-wrap gap-2 pt-3 border-top">
++              <Skeleton v-for="n in 4" :key="n" width="6.5rem" height="1.4rem" border-radius="999px" />
+             </div>
+           </div>
+ 
+@@ -139,20 +163,20 @@ function exportCsv() {
+     </template>
+ 
+     <template v-else>
+-      <!-- Toolbar รายเดือน: ตัวเลื่อนเดือน, Legend เกณฑ์คะแนน และปุ่มส่งออก CSV -->
++      <!-- Toolbar: ตัวเลื่อนช่วงเวลา, Legend เกณฑ์คะแนน และปุ่มส่งออก CSV -->
+       <div class="feedback-toolbar d-flex align-items-center flex-wrap gap-2 bg-white border rounded-3 p-2">
+-        <div class="feedback-month-picker d-inline-flex align-items-center border rounded-2 bg-white" role="group" :aria-label="t('monthGroupAria')">
++        <div class="feedback-period-picker d-inline-flex align-items-center border rounded-2 bg-white" role="group" :aria-label="t('periodGroupAria')">
+           <Button
+             icon="bi bi-chevron-left"
+             text
+             severity="secondary"
+             size="small"
+             :disabled="!canPrev"
+-            :aria-label="t('prevMonth')"
+-            @click="shiftMonth(-1)"
++            :aria-label="t('prevPeriod')"
++            @click="shiftPeriod(-1)"
+           />
+-          <span class="feedback-month-label small fw-semibold text-body-emphasis text-center text-nowrap px-2 px-sm-3">
+-            {{ currentMonthLabel }}
++          <span class="feedback-period-label small fw-semibold text-body-emphasis text-center text-nowrap px-2 px-sm-3">
++            {{ periodLabel }}
+           </span>
+           <Button
+             icon="bi bi-chevron-right"
+@@ -160,8 +184,8 @@ function exportCsv() {
+             severity="secondary"
+             size="small"
+             :disabled="!canNext"
+-            :aria-label="t('nextMonth')"
+-            @click="shiftMonth(1)"
++            :aria-label="t('nextPeriod')"
++            @click="shiftPeriod(1)"
+           />
+         </div>
+ 
+@@ -183,14 +207,23 @@ function exportCsv() {
+         </Button>
+       </div>
+ 
+-      <!-- ตารางสรุปรายบุคคล + แผงคะแนนรายด้านและความคิดเห็นล่าสุด -->
++      <!-- ตารางสรุปรายบุคคล + กราฟแนวโน้มและความคิดเห็น (ตามล่ามที่เลือก) -->
+       <div class="feedback-main-grid">
+         <div class="min-w-0">
+-          <FeedbackTable :month="currentMonth" :rows="enrichedRows" />
++          <FeedbackTable
++            :period="currentPeriod"
++            :rows="enrichedRows"
++            :selected-staff-id="selectedRow?.staffId ?? ''"
++            @update:selected-staff-id="selectedStaffId = $event"
++          />
+         </div>
+         <div class="feedback-side-col d-grid gap-3 align-content-start min-w-0">
+-          <FeedbackCriteriaPanel :month="currentMonth" />
+-          <FeedbackCommentsPanel :comments="enrichedComments" :total-reviews="currentMonth.totalReviews" />
++          <FeedbackTrendPanel :period="currentPeriod" :row="selectedRow" />
++          <FeedbackCommentsPanel
++            :comments="visibleComments"
++            :total-reviews="selectedRow?.reviews ?? currentPeriod.totalReviews"
++            :person-name="selectedRow?.person.name ?? ''"
++          />
+         </div>
+       </div>
+     </template>
+@@ -228,8 +261,8 @@ section.interpreter-feedback {
+   }
+ }
+ 
+-.feedback-month-label {
+-  min-width: 9rem;
++.feedback-period-label {
++  min-width: 12rem;
+ }
+ 
+ .feedback-toolbar {
+@@ -242,7 +275,7 @@ section.interpreter-feedback {
+   background: var(--cz-bg, #ffffff) !important;
+ }
+ 
+-.feedback-month-picker {
++.feedback-period-picker {
+   border-color: var(--cz-border) !important;
+   background: var(--cz-bg-subtle) !important;
+ }
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-feedback/FeedbackTable.vue</code> [MOD] (+68 / -39)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-feedback/FeedbackTable.vue b/src/examples/customize/interpreter-feedback/FeedbackTable.vue
+index f897f7e..7ba08ba 100644
+--- a/src/examples/customize/interpreter-feedback/FeedbackTable.vue
++++ b/src/examples/customize/interpreter-feedback/FeedbackTable.vue
+@@ -1,35 +1,44 @@
+ <script setup>
+ import { computed, ref, watch } from 'vue'
+ import Avatar from 'primevue/avatar'
++import Button from 'primevue/button'
+ import Card from 'primevue/card'
+ import Column from 'primevue/column'
+ import ColumnGroup from 'primevue/columngroup'
+ import DataTable from 'primevue/datatable'
+ import Row from 'primevue/row'
+-import { createTranslator, overlayThemeClass } from '../shared/customizeLocale.js'
++import { createTranslator, customizeLocale, overlayThemeClass } from '../shared/customizeLocale.js'
+ import { staffAvatarStyle } from '../shared/scheduleData.js'
+-import { scoreTone, scoreToneMeta } from './feedbackMetrics.js'
+-import { localizeFeedbackMonthLabel, localizeFeedbackTag } from './feedbackSeedData.js'
++import { formatImprovement, formatPeriodRange, scoreTone, scoreToneMeta } from './feedbackMetrics.js'
+ 
+-// === Props ===
++// === Props & Events ===
+ const props = defineProps({
+-  month: { type: Object, required: true },
++  period: { type: Object, required: true },
+   rows: { type: Array, required: true },
++  /** id ของล่ามที่เลือกดูรายบุคคล ('' = ภาพรวมทั้งทีม) */
++  selectedStaffId: { type: String, default: '' },
+ })
+ 
++const emit = defineEmits(['update:selectedStaffId'])
++
+ const t = createTranslator('FeedbackTable')
+ 
+-const monthLabel = computed(() => localizeFeedbackMonthLabel(props.month))
++const range = computed(() => formatPeriodRange(props.period.months, customizeLocale.value))
+ 
+ const sortableRows = computed(() =>
+   props.rows.map(row => ({
+     ...row,
+     staffName: row.person?.name || '',
+-    localizedStrength: localizeFeedbackTag(row.topStrength),
+-    localizedImprovement: row.topImprovement ? localizeFeedbackTag(row.topImprovement) : '',
++    improvementLabel: formatImprovement(row.improvements[0], customizeLocale.value),
+   })),
+ )
+ 
++// คลิกแถวเพื่อดูรายบุคคล คลิกซ้ำเพื่อกลับไปภาพรวม
++const selectedRow = computed({
++  get: () => sortableRows.value.find(row => row.staffId === props.selectedStaffId) ?? null,
++  set: row => emit('update:selectedStaffId', row?.staffId ?? ''),
++})
++
+ // === สถานะ Pagination ของตาราง ===
+ const pageFirst = ref(0)
+ const pageSize = ref(5)
+@@ -42,7 +51,7 @@ const paginatorPt = computed(() => ({
+ }))
+ 
+ watch(
+-  () => props.month?.key,
++  () => props.period.key,
+   () => { pageFirst.value = 0 },
+ )
+ 
+@@ -74,20 +83,35 @@ const subScoreClass = (score) => (score < 4.0 ? 'fw-semibold sub-score-low' : 'f
+             <i class="bi bi-award"></i>
+           </span>
+           <div class="min-w-0">
+-            <h3 class="feedback-card-title fw-bold mb-1">{{ t('title', { month: monthLabel }) }}</h3>
++            <h3 class="feedback-card-title fw-bold mb-1">{{ t('title', { count: period.months.length }) }}</h3>
+             <p class="feedback-card-sub mb-0">
+-              {{ t('subtitle') }}
++              {{ t('subtitle', { range }) }}
+             </p>
+           </div>
+         </div>
+-        <span class="feedback-count-tag border rounded-2 fw-semibold text-nowrap px-2 py-1 flex-shrink-0">
+-          {{ t('totalEvaluations', { count: month.totalReviews }) }}
+-        </span>
++        <div class="d-flex align-items-center justify-content-end flex-wrap gap-2 flex-shrink-0">
++          <Button
++            v-if="selectedStaffId"
++            type="button"
++            size="small"
++            class="btn-soft-primary feedback-back-btn"
++            :label="t('backToTeam')"
++            @click="emit('update:selectedStaffId', '')"
++          >
++            <template #icon><i class="bi bi-chevron-left" aria-hidden="true"></i></template>
++          </Button>
++          <span class="feedback-count-tag border rounded-2 fw-semibold text-nowrap px-2 py-1">
++            {{ t('totalEvaluations', { count: period.totalReviews }) }}
++          </span>
++        </div>
+       </div>
+ 
+       <DataTable
+         v-model:first="pageFirst"
+         v-model:rows="pageSize"
++        v-model:selection="selectedRow"
++        selection-mode="single"
++        :meta-key-selection="false"
+         :value="sortableRows"
+         data-key="staffId"
+         size="small"
+@@ -155,22 +179,14 @@ const subScoreClass = (score) => (score < 4.0 ? 'fw-semibold sub-score-low' : 'f
+           </template>
+         </Column>
+ 
+-        <Column field="localizedStrength" :header="t('topStrength')" sortable>
+-          <template #body="{ data }">
+-            <span class="feedback-tag-chip d-inline-block border rounded-2 tone-load-normal fw-semibold text-nowrap px-2 py-1">
+-              {{ localizeFeedbackTag(data.topStrength) }}
+-            </span>
+-          </template>
+-        </Column>
+-
+-        <Column field="localizedImprovement" :header="t('colTopImprovement')" sortable>
++        <Column field="improvementLabel" :header="t('colTopImprovement')" sortable>
+           <template #body="{ data }">
+             <span
+-              v-if="data.topImprovement"
++              v-if="data.improvementLabel"
+               class="feedback-tag-chip d-inline-block border rounded-2 fw-semibold text-nowrap px-2 py-1"
+               :class="data.avg < 4.0 ? 'tone-load-high' : 'tone-load-low'"
+             >
+-              {{ localizeFeedbackTag(data.topImprovement) }}
++              {{ data.improvementLabel }}
+             </span>
+             <span v-else class="feedback-no-issue text-nowrap">{{ t('noIssues') }}</span>
+           </template>
+@@ -178,27 +194,22 @@ const subScoreClass = (score) => (score < 4.0 ? 'fw-semibold sub-score-low' : 'f
+ 
+         <ColumnGroup type="footer">
+           <Row>
+-            <Column :footer="t('teamFooter', { staffCount: rows.length, reviews: month.totalReviews })" footer-class="feedback-footer-label fw-semibold text-nowrap" />
++            <Column :footer="t('teamFooter', { staffCount: rows.length, reviews: period.totalReviews })" footer-class="feedback-footer-label fw-semibold text-nowrap" />
+             <Column footer-class="text-center">
+               <template #footer>
+                 <span class="feedback-score-chip d-inline-flex align-items-center justify-content-center gap-1 border rounded-2 tone-primary fw-bold text-nowrap py-1">
+                   <i class="bi bi-star-fill" style="font-size: 0.58rem" aria-hidden="true"></i>
+-                  {{ month.summary.avg.toFixed(2) }}
++                  {{ period.summary.avg.toFixed(2) }}
+                 </span>
+               </template>
+             </Column>
+-            <Column :footer="month.summary.accuracy.toFixed(2)" footer-class="text-center feedback-footer-num fw-bold" />
+-            <Column :footer="month.summary.fluency.toFixed(2)" footer-class="text-center feedback-footer-num fw-bold" />
+-            <Column :footer="month.summary.terminology.toFixed(2)" footer-class="text-center feedback-footer-num fw-bold" />
+-            <Column :footer="month.summary.punctuality.toFixed(2)" footer-class="text-center feedback-footer-num fw-bold" />
+-            <Column>
+-              <template #footer>
+-                <span class="fw-bold text-nowrap" style="font-size: 0.68rem; color: var(--load-normal-text)">{{ localizeFeedbackTag(month.summary.topStrength) }}</span>
+-              </template>
+-            </Column>
++            <Column :footer="period.summary.accuracy.toFixed(2)" footer-class="text-center feedback-footer-num fw-bold" />
++            <Column :footer="period.summary.fluency.toFixed(2)" footer-class="text-center feedback-footer-num fw-bold" />
++            <Column :footer="period.summary.terminology.toFixed(2)" footer-class="text-center feedback-footer-num fw-bold" />
++            <Column :footer="period.summary.punctuality.toFixed(2)" footer-class="text-center feedback-footer-num fw-bold" />
+             <Column>
+               <template #footer>
+-                <span class="fw-bold text-nowrap" style="font-size: 0.68rem; color: var(--load-high-text)">{{ localizeFeedbackTag(month.summary.topImprovement) }}</span>
++                <span v-if="period.improvements.length" class="fw-bold text-nowrap" style="font-size: 0.68rem; color: var(--load-high-text)">{{ t('footerTop', { tag: formatImprovement(period.improvements[0]) }) }}</span>
+               </template>
+             </Column>
+           </Row>
+@@ -231,6 +242,14 @@ const subScoreClass = (score) => (score < 4.0 ? 'fw-semibold sub-score-low' : 'f
+   font-size: 0.69rem;
+ }
+ 
++.feedback-back-btn.p-button {
++  gap: 0.25rem;
++  padding: 0.2rem 0.65rem;
++  border-radius: 999px;
++  font-size: 0.7rem;
++  white-space: nowrap;
++}
++
+ .feedback-person-name {
+   color: var(--cz-text, #0f172a);
+   font-size: 0.78rem;
+@@ -256,8 +275,8 @@ const subScoreClass = (score) => (score < 4.0 ? 'fw-semibold sub-score-low' : 'f
+ .sub-score-low { color: var(--load-high-text); }
+ .feedback-tag-chip { font-size: 0.63rem; line-height: 1.25; padding: 0.22rem 0.42rem !important; }
+ .feedback-no-issue { color: var(--cz-text-subtle, #94a3b8); font-size: 0.65rem; }
+-.feedback-footer-label { color: var(--cz-text, #0f172a); font-size: 0.7rem; }
+-.feedback-footer-num { color: var(--cz-text-body, #334155); font-size: 0.7rem; font-variant-numeric: tabular-nums; }
++.feedback-table :deep(.feedback-footer-label) { color: var(--cz-text, #0f172a); font-size: 0.7rem; }
++.feedback-table :deep(.feedback-footer-num) { color: var(--cz-text-body, #334155); font-size: 0.7rem; font-variant-numeric: tabular-nums; }
+ 
+ .feedback-table {
+   display: flex;
+@@ -308,6 +327,16 @@ const subScoreClass = (score) => (score < 4.0 ? 'fw-semibold sub-score-low' : 'f
+   background: var(--cz-bg-hover, #f8fafc);
+ }
+ 
++/* แถวล่ามที่เลือก: พื้น Indigo อ่อน + แถบซ้าย */
++.feedback-table :deep(.p-datatable-tbody > tr.p-datatable-row-selected) {
++  background: var(--cz-accent-soft, #eef2ff);
++  color: var(--cz-text, #0f172a);
++}
++
++.feedback-table :deep(.p-datatable-tbody > tr.p-datatable-row-selected > td:first-child) {
++  box-shadow: inset 3px 0 0 var(--p-primary-600, #4f46e5);
++}
++
+ .feedback-table :deep(.p-datatable-tbody > tr > td) {
+   padding: 0.68rem 0.26rem;
+   border-bottom: 1px solid var(--cz-bg-muted, #f1f5f9);
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-feedback/FeedbackTrendPanel.vue</code> [NEW] (+214 / -0)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-feedback/FeedbackTrendPanel.vue b/src/examples/customize/interpreter-feedback/FeedbackTrendPanel.vue
+new file mode 100644
+index 0000000..11b5f76
+--- /dev/null
++++ b/src/examples/customize/interpreter-feedback/FeedbackTrendPanel.vue
+@@ -0,0 +1,214 @@
++<script setup>
++import { computed, ref } from 'vue'
++import Card from 'primevue/card'
++import SelectButton from 'primevue/selectbutton'
++import { LineChart } from 'echarts/charts'
++import { use } from 'echarts/core'
++import { LabelLayout } from 'echarts/features'
++import ReportChart from '../interpreter-report/ReportChart.vue'
++import { createTranslator, customizeLocale, pickLocale } from '../shared/customizeLocale.js'
++import {
++  aspectStyles,
++  buildAspectLineOption,
++  buildAspectStackOption,
++  buildScoreBarOption,
++  legendOrder,
++} from './feedbackChartOptions.js'
++import { excellentScore, formatMonthShort, formatPeriodRange } from './feedbackMetrics.js'
++
++// ReportChart ลงทะเบียนกราฟแท่งไว้แล้ว จึงเพิ่มเฉพาะส่วนของกราฟเส้น
++use([LineChart, LabelLayout])
++
++// === Props ===
++const props = defineProps({
++  /** ช่วงผลประเมินที่แสดงอยู่ */
++  period: { type: Object, required: true },
++  /** แถวของล่ามที่เลือก (null = ภาพรวมทั้งทีม) */
++  row: { type: Object, default: null },
++})
++
++const t = createTranslator('FeedbackTrendPanel')
++
++// === มุมมองกราฟรายบุคคล: แท่ง / แท่งซ้อน 4 ด้าน / เส้นรายด้าน ===
++const chartView = ref('bar')
++const viewOptions = computed(() => [
++  { value: 'bar', label: t('viewBar') },
++  { value: 'stacked', label: t('viewStacked') },
++  { value: 'aspects', label: t('viewAspects') },
++])
++const view = computed(() => (props.row ? chartView.value : 'overview'))
++
++const monthCount = computed(() => props.period.months.length)
++const range = computed(() => formatPeriodRange(props.period.months, customizeLocale.value))
++const monthLabels = computed(() => props.period.months.map(key => formatMonthShort(key, customizeLocale.value)))
++const personName = computed(() => props.row?.person.name ?? '')
++
++const aspectNames = computed(() => ({
++  accuracy: t('accuracy'),
++  fluency: t('fluency'),
++  terminology: t('colTerminology'),
++  punctuality: t('colPunctuality'),
++}))
++const aspects = computed(() =>
++  legendOrder.map(key => ({ key, name: aspectNames.value[key], values: props.row?.monthly[key] ?? [] })),
++)
++const aspectTotal = computed(() => legendOrder.reduce((sum, key) => sum + (props.row?.[key] ?? 0), 0).toFixed(1))
++
++// === หัวการ์ด ===
++const title = computed(() => t(`title_${view.value}`, { name: personName.value, count: monthCount.value }))
++const subtitle = computed(() => t(`subtitle_${view.value}`, {
++  range: range.value,
++  reviews: props.row?.reviews ?? props.period.totalReviews,
++  avg: props.row?.avg.toFixed(2),
++  teamAvg: props.period.summary.avg.toFixed(2),
++}))
++
++// === ข้อมูลและ option ของกราฟ ===
++const scoreValues = computed(() => props.row?.monthly.avg ?? props.period.monthlyAvg)
++
++const referenceLines = computed(() => {
++  const excellent = { value: excellentScore, color: '#6ee7b7', label: t('excellentLine', { score: excellentScore.toFixed(1) }) }
++  if (view.value !== 'bar') return [excellent]
++  const teamAvg = props.period.summary.avg
++  return [{ value: teamAvg, color: '#6366f1', label: t('teamLine', { score: teamAvg.toFixed(2) }) }, excellent]
++})
++
++const buildOption = computed(() => {
++  const labels = monthLabels.value
++  const marks = referenceLines.value
++  if (view.value === 'stacked') {
++    const data = { labels, aspects: aspects.value, unitLabel: t('scoreUnit'), totalLabel: t('totalLabel') }
++    return palette => buildAspectStackOption(data, palette)
++  }
++  if (view.value === 'aspects') {
++    const data = { labels, aspects: aspects.value, marks }
++    return palette => buildAspectLineOption(data, palette)
++  }
++  const data = { labels, values: scoreValues.value, marks }
++  return palette => buildScoreBarOption(data, palette)
++})
++
++const chartAria = computed(() => {
++  const points = monthLabels.value.map((label, index) => `${label} ${scoreValues.value[index]?.toFixed(2) ?? '–'}`)
++  return `${title.value}: ${points.join(', ')}`
++})
++
++// === แถบล่าง: สิ่งที่ควรปรับปรุง หรือคะแนนเฉลี่ยรายด้าน ===
++const showAspectLegend = computed(() => view.value === 'stacked' || view.value === 'aspects')
++const stripTitle = computed(() => t(`strip_${view.value}`, {
++  name: personName.value,
++  count: monthCount.value,
++  total: aspectTotal.value,
++  avg: props.row?.avg.toFixed(2),
++}))
++const improvements = computed(() => (props.row ?? props.period).improvements)
++</script>
++
++<template>
++  <Card class="feedback-trend-card border shadow-none rounded-3" :pt="{ body: { class: 'p-3' } }">
++    <template #content>
++      <div class="d-flex align-items-start justify-content-between flex-wrap gap-2 mb-2">
++        <div class="trend-heading d-flex align-items-start gap-2 min-w-0">
++          <span class="cz-section-icon cz-section-icon-sm mt-1" data-tone="primary" aria-hidden="true">
++            <i class="bi bi-graph-up-arrow"></i>
++          </span>
++          <div class="min-w-0">
++            <h3 class="fs-6 fw-semibold text-body-emphasis mb-1">{{ title }}</h3>
++            <p class="text-body-secondary mb-0" style="font-size: 0.72rem">{{ subtitle }}</p>
++          </div>
++        </div>
++
++        <SelectButton
++          v-if="row"
++          v-model="chartView"
++          :options="viewOptions"
++          option-label="label"
++          option-value="value"
++          :allow-empty="false"
++          size="small"
++          class="trend-view-switch"
++          :aria-label="t('viewAria')"
++        />
++        <span
++          v-else
++          class="d-inline-flex align-items-center gap-1 border rounded-pill tone-load-normal fw-bold text-nowrap px-3 py-1"
++          style="font-size: 0.7rem"
++        >
++          <i class="bi bi-star-fill" style="font-size: 0.58rem" aria-hidden="true"></i>
++          {{ t('avgPill', { score: period.summary.avg.toFixed(2) }) }}
++        </span>
++      </div>
++
++      <!-- คำอธิบายเส้นอ้างอิง -->
++      <div class="trend-reference d-flex flex-wrap justify-content-end column-gap-3" aria-hidden="true">
++        <template v-if="view !== 'stacked'">
++          <span v-for="line in referenceLines" :key="line.label" class="d-inline-flex align-items-center gap-1 text-nowrap">
++            <span class="reference-dash" :style="{ borderColor: line.color }"></span>{{ line.label }}
++          </span>
++        </template>
++      </div>
++
++      <ReportChart :build-option="buildOption" height="12.5rem" :aria-label="chartAria" />
++
++      <div class="trend-strip border-top mt-3 pt-3">
++        <div class="trend-strip-title fw-semibold mb-2">{{ stripTitle }}</div>
++
++        <ul v-if="showAspectLegend" class="list-unstyled d-flex flex-wrap gap-2 mb-0">
++          <li
++            v-for="key in legendOrder"
++            :key="key"
++            class="trend-chip d-inline-flex align-items-center gap-2 border rounded-pill fw-semibold text-nowrap px-3 py-1"
++            :class="aspectStyles[key].toneClass"
++          >
++            <span :class="view === 'stacked' ? 'swatch-square' : 'swatch-line'" :style="{ background: aspectStyles[key].color }" aria-hidden="true"></span>
++            {{ aspectNames[key] }} · ★ {{ row[key].toFixed(1) }}
++          </li>
++        </ul>
++
++        <ul v-else-if="improvements.length" class="list-unstyled d-flex flex-wrap gap-2 mb-0">
++          <li
++            v-for="(item, index) in improvements"
++            :key="pickLocale(item.label)"
++            class="trend-chip border rounded-pill fw-semibold text-nowrap px-2 py-1"
++            :class="index === 0 ? 'tone-load-high' : 'tone-load-low'"
++          >
++            {{ pickLocale(item.label) }} · {{ item.count }}
++          </li>
++        </ul>
++        <span v-else class="text-body-secondary" style="font-size: 0.72rem">{{ t('noIssues') }}</span>
++      </div>
++    </template>
++  </Card>
++</template>
++
++<style scoped>
++.feedback-trend-card { min-width: 0; overflow: hidden; }
++.trend-heading { flex: 1 1 14rem; }
++
++.trend-view-switch :deep(.p-togglebutton) {
++  font-size: 0.7rem;
++  white-space: nowrap;
++}
++
++.trend-reference {
++  min-height: 1rem;
++  color: var(--cz-text-muted, #64748b);
++  font-size: 0.66rem;
++}
++
++.reference-dash {
++  width: 1.1rem;
++  border-top: 2px dashed;
++}
++
++.trend-strip { border-top-color: var(--cz-border, #e2e8f0) !important; }
++
++.trend-strip-title {
++  color: var(--cz-text-body, #475569);
++  font-size: 0.72rem;
++}
++
++.trend-chip { font-size: 0.68rem; }
++.swatch-square { width: 0.6rem; height: 0.6rem; border-radius: 2px; }
++.swatch-line { width: 0.9rem; height: 0.2rem; border-radius: 2px; }
++</style>
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-feedback/FeedbackCommentsPanel.vue</code> [MOD] (+24 / -23)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-feedback/FeedbackCommentsPanel.vue b/src/examples/customize/interpreter-feedback/FeedbackCommentsPanel.vue
+index 1c2a26d..b4a6efd 100644
+--- a/src/examples/customize/interpreter-feedback/FeedbackCommentsPanel.vue
++++ b/src/examples/customize/interpreter-feedback/FeedbackCommentsPanel.vue
+@@ -3,15 +3,16 @@ import { computed, ref, watch } from 'vue'
+ import Avatar from 'primevue/avatar'
+ import Card from 'primevue/card'
+ import Paginator from 'primevue/paginator'
+-import { createTranslator } from '../shared/customizeLocale.js'
++import { createTranslator, pickLocale } from '../shared/customizeLocale.js'
+ import { staffAvatarStyle } from '../shared/scheduleData.js'
+ import { formatCommentContext, formatCommentMeta, scoreTone, scoreToneMeta } from './feedbackMetrics.js'
+-import { localizeFeedbackCommentText, localizeFeedbackTag } from './feedbackSeedData.js'
+ 
+ // === Props ===
+ const props = defineProps({
+   comments: { type: Array, required: true },
+   totalReviews: { type: Number, required: true },
++  /** ชื่อล่ามเมื่อดูรายบุคคล ('' = ภาพรวมทั้งทีม) */
++  personName: { type: String, default: '' },
+ })
+ 
+ const t = createTranslator('FeedbackCommentsPanel')
+@@ -40,18 +41,22 @@ watch(
+             <i class="bi bi-chat-quote"></i>
+           </span>
+           <div class="min-w-0">
+-            <h3 class="fs-6 fw-semibold text-body-emphasis mb-1">{{ t('title') }}</h3>
++            <h3 class="fs-6 fw-semibold text-body-emphasis mb-1">{{ personName ? t('titlePerson', { name: personName }) : t('title') }}</h3>
+             <p class="text-body-secondary mb-0" style="font-size: 0.72rem">
+               {{ t('subtitle') }}
+             </p>
+           </div>
+         </div>
+         <span class="border rounded-2 tone-primary fw-semibold text-nowrap px-2 py-1" style="font-size: 0.7rem">
+-          {{ t('latestBadge', { shown: comments.length, total: totalReviews }) }}
++          {{ t(personName ? 'personBadge' : 'latestBadge', { name: personName, shown: comments.length, total: totalReviews }) }}
+         </span>
+       </div>
+ 
+-      <div class="feedback-comments-list d-grid gap-2">
++      <div v-if="!comments.length" class="feedback-comments-empty rounded-3 text-center py-4 px-2">
++        {{ personName ? t('emptyPerson', { name: personName }) : t('emptyTeam') }}
++      </div>
++
++      <div v-else class="feedback-comments-list d-grid gap-2">
+         <article
+           v-for="item in pagedComments"
+           :key="item.id"
+@@ -82,28 +87,19 @@ watch(
+           </div>
+ 
+           <p class="text-body mb-2" style="font-size: 0.78rem; line-height: 1.5">
+-            {{ t('quote', { text: localizeFeedbackCommentText(item) }) }}
++            {{ t('quote', { text: pickLocale(item.text) }) }}
+           </p>
+ 
+           <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+             <span class="text-body-secondary" style="font-size: 0.68rem">{{ formatCommentMeta(item) }}</span>
+-            <div class="d-flex flex-wrap gap-1">
+-              <span
+-                v-if="item.strengthTag"
+-                class="border rounded-2 tone-load-normal fw-semibold px-2 py-0"
+-                style="font-size: 0.66rem; line-height: 1.65"
+-              >
+-                ✓ {{ localizeFeedbackTag(item.strengthTag) }}
+-              </span>
+-              <span
+-                v-if="item.improvementTag"
+-                class="border rounded-2 fw-semibold px-2 py-0"
+-                :class="item.score < 4.0 ? 'tone-load-high' : 'tone-load-low'"
+-                style="font-size: 0.66rem; line-height: 1.65"
+-              >
+-                {{ t('improvePrefix', { tag: localizeFeedbackTag(item.improvementTag) }) }}
+-              </span>
+-            </div>
++            <span
++              v-if="item.improvement"
++              class="border rounded-2 fw-semibold px-2 py-0"
++              :class="item.score < 4.0 ? 'tone-load-high' : 'tone-load-low'"
++              style="font-size: 0.66rem; line-height: 1.65"
++            >
++              {{ t('improvePrefix', { tag: pickLocale(item.improvement) }) }}
++            </span>
+           </div>
+         </article>
+       </div>
+@@ -130,6 +126,11 @@ watch(
+ .feedback-comments-list {
+   grid-template-columns: minmax(0, 1fr);
+ }
++.feedback-comments-empty {
++  border: 1px dashed var(--cz-border-strong, #cbd5e1);
++  color: var(--cz-text-muted, #64748b);
++  font-size: 0.78rem;
++}
+ article.feedback-comment-item {
+   display: block;
+   min-width: 0;
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-feedback/FeedbackCriteriaPanel.vue</code> [DEL] (+0 / -107)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-feedback/FeedbackCriteriaPanel.vue b/src/examples/customize/interpreter-feedback/FeedbackCriteriaPanel.vue
+deleted file mode 100644
+index 99ba1c6..0000000
+--- a/src/examples/customize/interpreter-feedback/FeedbackCriteriaPanel.vue
++++ /dev/null
+@@ -1,107 +0,0 @@
+-<script setup>
+-import { computed } from 'vue'
+-import Card from 'primevue/card'
+-import ProgressBar from 'primevue/progressbar'
+-import { createTranslator } from '../shared/customizeLocale.js'
+-import { scoreTone, scoreToneMeta } from './feedbackMetrics.js'
+-import {
+-  localizeFeedbackCriterion,
+-  localizeFeedbackMonthLabel,
+-  localizeFeedbackTag,
+-} from './feedbackSeedData.js'
+-
+-// === Props ===
+-const props = defineProps({
+-  month: { type: Object, required: true },
+-})
+-
+-const t = createTranslator('FeedbackCriteriaPanel')
+-
+-const monthLabel = computed(() => localizeFeedbackMonthLabel(props.month))
+-
+-const barPt = (score) => ({
+-  value: { style: { background: scoreToneMeta[scoreTone(score)].solid } },
+-})
+-const scoreColor = (score) => scoreToneMeta[scoreTone(score)].solid
+-</script>
+-
+-<template>
+-  <Card class="feedback-criteria-card border shadow-none rounded-3" :pt="{ body: { class: 'p-3' } }">
+-    <template #content>
+-      <div class="d-flex align-items-start gap-2 mb-3">
+-        <span class="cz-section-icon cz-section-icon-sm mt-1" data-tone="primary" aria-hidden="true">
+-          <i class="bi bi-sliders2"></i>
+-        </span>
+-        <div class="min-w-0">
+-          <h3 class="fs-6 fw-semibold text-body-emphasis mb-1">{{ t('title') }}</h3>
+-          <p class="text-body-secondary mb-0" style="font-size: 0.72rem">
+-            {{ t('subtitle', { count: month.totalReviews, month: monthLabel }) }}
+-          </p>
+-        </div>
+-      </div>
+-
+-      <div class="d-grid gap-2 pb-3 border-bottom">
+-        <div v-for="item in month.criteria" :key="item.key" class="d-flex align-items-center gap-3">
+-          <span class="criterion-name text-body text-truncate" style="font-size: 0.75rem">{{ localizeFeedbackCriterion(item) }}</span>
+-          <ProgressBar
+-            :value="Math.round((item.score / 5) * 100)"
+-            :show-value="false"
+-            :pt="barPt(item.score)"
+-            class="feedback-progress flex-fill"
+-            style="height: 0.65rem"
+-            :aria-label="t('scoreAria', { label: localizeFeedbackCriterion(item), score: item.score.toFixed(2) })"
+-          />
+-          <span class="fw-bold text-end text-nowrap" style="min-width: 2.2rem; font-size: 0.78rem" :style="{ color: scoreColor(item.score) }">
+-            {{ item.score.toFixed(2) }}
+-          </span>
+-        </div>
+-      </div>
+-
+-      <div class="pt-3 d-grid gap-3">
+-        <div>
+-          <div class="d-flex align-items-center gap-1 fw-semibold mb-2" style="font-size: 0.74rem; color: var(--load-normal-text)">
+-            <i class="bi bi-hand-thumbs-up-fill" aria-hidden="true"></i>
+-            <span>{{ t('topStrengthsTitle') }}</span>
+-          </div>
+-          <div class="d-flex flex-wrap gap-1">
+-            <span
+-              v-for="tag in month.topStrengthTags"
+-              :key="tag.label"
+-              class="d-inline-flex align-items-center gap-1 border rounded-pill tone-load-normal fw-semibold px-2 py-1 text-nowrap"
+-              style="font-size: 0.68rem"
+-            >
+-              ✓ {{ localizeFeedbackTag(tag.label) }} · {{ tag.count }}
+-            </span>
+-          </div>
+-        </div>
+-
+-        <div>
+-          <div class="d-flex align-items-center gap-1 fw-semibold mb-2" style="font-size: 0.74rem; color: var(--load-high-text)">
+-            <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>
+-            <span>{{ t('topImprovementsTitle') }}</span>
+-          </div>
+-          <div class="d-flex flex-wrap gap-1">
+-            <span
+-              v-for="tag in month.topImprovementTags"
+-              :key="tag.label"
+-              class="d-inline-flex align-items-center gap-1 border rounded-pill fw-semibold px-2 py-1 text-nowrap"
+-              :class="tag.urgent ? 'tone-load-high' : 'tone-load-low'"
+-              style="font-size: 0.68rem"
+-            >
+-              {{ localizeFeedbackTag(tag.label) }} · {{ tag.count }}
+-            </span>
+-          </div>
+-        </div>
+-      </div>
+-    </template>
+-  </Card>
+-</template>
+-
+-<style scoped>
+-.criterion-name { width: 11.25rem; flex-shrink: 0; }
+-.feedback-progress :deep(.p-progressbar) { background: var(--cz-bg-muted); }
+-.feedback-criteria-card :deep(.p-progressbar) { background: var(--cz-bg-muted); }
+-@media (max-width: 576px) {
+-  .criterion-name { width: 8.5rem; }
+-}
+-</style>
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-feedback/feedbackChartOptions.js</code> [NEW] (+216 / -0)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-feedback/feedbackChartOptions.js b/src/examples/customize/interpreter-feedback/feedbackChartOptions.js
+new file mode 100644
+index 0000000..486e21b
+--- /dev/null
++++ b/src/examples/customize/interpreter-feedback/feedbackChartOptions.js
+@@ -0,0 +1,216 @@
++import { excellentScore, scoreTone } from './feedbackMetrics.js'
++
++// === สร้าง ECharts option ของกราฟแนวโน้มผลประเมิน (pure function, สีพื้นฐานอ่านจาก Design Token) ===
++
++// ด้านประเมิน: เรียงจากล่างขึ้นบนใน Stacked Bar
++// toneClass ใช้กับป้าย Legend ส่วน color ใช้กับแท่ง/เส้นในกราฟ (primary อ่านจากธีม)
++export const aspectStyles = {
++  terminology: { color: '#e11d48', toneClass: 'tone-load-high' },
++  fluency: { color: '#d97706', toneClass: 'tone-load-low' },
++  accuracy: { color: '#0d9488', toneClass: 'tone-ot' },
++  punctuality: { color: 'var(--p-primary-600, #4f46e5)', toneClass: 'tone-primary' },
++}
++
++export const stackOrder = ['terminology', 'fluency', 'accuracy', 'punctuality']
++export const legendOrder = ['punctuality', 'accuracy', 'fluency', 'terminology']
++
++const aspectColor = (key, palette) => (key === 'punctuality' ? palette.primary.solid : aspectStyles[key].color)
++
++// คะแนนยิ่งสูง เขียวยิ่งเข้ม · ต่ำกว่าเกณฑ์ดีมากเป็นเหลืองอำพัน · ต่ำกว่า 4.0 เป็นแดง
++function scoreBarColor(score) {
++  if (score >= 4.65) return '#059669'
++  if (score >= 4.6) return '#10b981'
++  if (score >= excellentScore) return '#34d399'
++  return scoreTone(score) === 'mid' ? '#f59e0b' : '#ef4444'
++}
++
++const toneTextKey = { high: 'normal', mid: 'low', low: 'high' }
++const scoreTextColor = (score, palette) => palette[toneTextKey[scoreTone(score)]].text
++
++const fixed = (value, digits) => (value == null ? '–' : value.toFixed(digits))
++
++// จุดเริ่มแกน Y ตามดีไซน์ แต่ลดลงทีละ 0.5 ถ้ามีคะแนนต่ำกว่านั้น
++const axisMin = (values, preferred) =>
++  Math.min(preferred, ...values.filter(value => value != null).map(value => Math.floor(value * 2) / 2))
++
++function baseOption(labels, palette) {
++  return {
++    animationDuration: 400,
++    textStyle: { fontFamily: palette.fontFamily, fontSize: 11, color: palette.labelText },
++    grid: { left: 2, right: 8, top: 20, bottom: 6, containLabel: true },
++    xAxis: {
++      type: 'category',
++      data: labels.map((value, index) => (
++        index === labels.length - 1
++          ? { value, textStyle: { fontWeight: 700, color: palette.labelText } }
++          : value
++      )),
++      axisTick: { show: false },
++      axisLine: { lineStyle: { color: palette.grid } },
++      axisLabel: { interval: 0, color: palette.axisText, fontSize: 11 },
++    },
++  }
++}
++
++function valueAxis(palette, min, max, interval, digits) {
++  return {
++    type: 'value',
++    min,
++    max,
++    interval,
++    axisLabel: { color: palette.axisText, fontSize: 10, formatter: value => value.toFixed(digits) },
++    splitLine: { lineStyle: { color: palette.grid } },
++  }
++}
++
++function tooltip(palette, formatter, pointer = 'shadow') {
++  return {
++    trigger: 'axis',
++    axisPointer: { type: pointer },
++    backgroundColor: palette.tooltipBg,
++    borderColor: palette.tooltipBorder,
++    borderWidth: 1,
++    textStyle: { color: palette.tooltipText, fontFamily: palette.fontFamily, fontSize: 12 },
++    formatter,
++  }
++}
++
++// เส้นอ้างอิงอยู่หลังแท่ง/เส้นและตัวเลข (ป้ายชื่อเส้นแสดงเหนือกราฟ)
++const markLine = marks => ({
++  z: 1,
++  symbol: 'none',
++  silent: true,
++  animation: false,
++  data: marks.map(mark => ({
++    yAxis: mark.value,
++    label: { show: false },
++    lineStyle: { color: mark.color, width: 1.5, type: 'dashed' },
++  })),
++})
++
++const tooltipRow = (marker, name, value) =>
++  `<div style="display:flex;gap:12px;justify-content:space-between"><span>${marker}${name}</span><b>${value}</b></div>`
++
++/** กราฟแท่งคะแนนเฉลี่ยรายเดือน พร้อมเส้นอ้างอิง (marks: { value, color }[]) */
++export function buildScoreBarOption({ labels, values, marks }, palette) {
++  return {
++    ...baseOption(labels, palette),
++    tooltip: tooltip(palette, params => `${params[0].name}<br/><b>★ ${fixed(values[params[0].dataIndex], 2)}</b>`),
++    yAxis: valueAxis(palette, axisMin(values, 3), 5, 0.5, 1),
++    series: [
++      {
++        type: 'bar',
++        z: 3,
++        barMaxWidth: 44,
++        data: values.map(value => ({
++          value,
++          itemStyle: { color: scoreBarColor(value ?? 0), borderRadius: [4, 4, 0, 0] },
++          label: {
++            show: value != null,
++            position: 'top',
++            formatter: fixed(value, 2),
++            color: scoreTextColor(value ?? 0, palette),
++            fontSize: 11,
++            fontWeight: 700,
++            backgroundColor: palette.labelBacking,
++            padding: [1, 3],
++            borderRadius: 3,
++          },
++        })),
++        markLine: markLine(marks),
++      },
++    ],
++  }
++}
++
++/** กราฟแท่งซ้อนคะแนน 4 ด้านต่อเดือน (เต็ม 20) aspects: { key, name, values }[] */
++export function buildAspectStackOption({ labels, aspects, unitLabel, totalLabel }, palette) {
++  const totals = labels.map((_, index) => aspects.reduce((sum, item) => sum + (item.values[index] ?? 0), 0))
++  const byKey = Object.fromEntries(aspects.map(item => [item.key, item]))
++  const base = baseOption(labels, palette)
++
++  return {
++    ...base,
++    grid: { ...base.grid, top: 26 },
++    tooltip: tooltip(palette, (params) => {
++      const rows = params.filter(item => item.seriesName !== totalLabel).reverse()
++      return [
++        params[0].name,
++        ...rows.map(item => tooltipRow(item.marker, item.seriesName, fixed(item.value, 1))),
++        tooltipRow('', totalLabel, `${totals[params[0].dataIndex].toFixed(1)} / 20`),
++      ].join('')
++    }),
++    yAxis: {
++      ...valueAxis(palette, 0, 20, 5, 0),
++      name: unitLabel,
++      nameGap: 10,
++      nameTextStyle: { color: palette.axisText, fontSize: 9, align: 'right' },
++    },
++    series: [
++      ...stackOrder.map((key, index) => ({
++        name: byKey[key].name,
++        type: 'bar',
++        stack: 'aspects',
++        barMaxWidth: 44,
++        data: byKey[key].values,
++        itemStyle: {
++          color: aspectColor(key, palette),
++          borderColor: palette.tooltipBg,
++          borderWidth: 1,
++          borderRadius: index === stackOrder.length - 1 ? [4, 4, 0, 0] : 0,
++        },
++        label: { show: true, color: '#ffffff', fontSize: 10, fontWeight: 600, formatter: item => fixed(item.value, 1) },
++      })),
++      // ชุดข้อมูลความสูง 0 สำหรับวางป้ายคะแนนรวมเหนือแท่ง
++      {
++        name: totalLabel,
++        type: 'bar',
++        stack: 'aspects',
++        data: totals.map(() => 0),
++        label: {
++          show: true,
++          position: 'top',
++          color: palette.labelText,
++          fontSize: 11,
++          fontWeight: 700,
++          formatter: item => totals[item.dataIndex].toFixed(1),
++        },
++      },
++    ],
++  }
++}
++
++/** กราฟเส้นเปรียบเทียบ 4 ด้านรายเดือน พร้อมป้ายคะแนนเดือนล่าสุดที่ปลายเส้น */
++export function buildAspectLineOption({ labels, aspects, marks }, palette) {
++  const base = baseOption(labels, palette)
++  const allValues = aspects.flatMap(item => item.values)
++
++  return {
++    ...base,
++    tooltip: tooltip(palette, params => [
++      params[0].name,
++      ...params.map(item => tooltipRow(item.marker, item.seriesName, fixed(item.value, 1))),
++    ].join(''), 'line'),
++    yAxis: valueAxis(palette, axisMin(allValues, 3.5), 5, 0.5, 1),
++    series: aspects.map((item, index) => ({
++      name: item.name,
++      type: 'line',
++      z: 3,
++      data: item.values,
++      symbol: 'circle',
++      symbolSize: 8,
++      lineStyle: { width: 2 },
++      itemStyle: { color: aspectColor(item.key, palette), borderColor: palette.tooltipBg, borderWidth: 1.5 },
++      endLabel: {
++        show: true,
++        distance: 6,
++        color: palette.labelText,
++        fontSize: 10,
++        fontWeight: 700,
++        formatter: point => fixed(point.value, 1),
++      },
++      labelLayout: { moveOverlap: 'shiftY' },
++      markLine: index === 0 ? markLine(marks) : undefined,
++    })),
++  }
++}
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-feedback/feedbackMetrics.js</code> [MOD] (+61 / -30)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-feedback/feedbackMetrics.js b/src/examples/customize/interpreter-feedback/feedbackMetrics.js
+index df268de..8c1fdba 100644
+--- a/src/examples/customize/interpreter-feedback/feedbackMetrics.js
++++ b/src/examples/customize/interpreter-feedback/feedbackMetrics.js
+@@ -1,22 +1,24 @@
+ import { createTranslator, customizeLocale, pickLocale } from '../shared/customizeLocale.js'
++import { getShortMonths, monthDayFormat, parseDateKey } from '../shared/dateUtils.js'
+ import { getLocalizedMeetingService } from '../shared/scheduleData.js'
+-import {
+-  localizeExtraFeedbackService,
+-  localizeFeedbackDate,
+-  localizeFeedbackTag,
+-} from './feedbackSeedData.js'
+ 
+ // === Pure helpers สำหรับสรุปผลประเมินล่าม (ไม่มี state, ทดสอบได้ตรงๆ) ===
+ 
+ const t = createTranslator('feedbackMetrics')
+ 
++// ด้านที่ให้คะแนน เรียงตามคอลัมน์ในตาราง
++export const aspectKeys = ['accuracy', 'fluency', 'terminology', 'punctuality']
++
++/** เกณฑ์ "ดีมาก" ที่ใช้เป็นเส้นอ้างอิงในกราฟ */
++export const excellentScore = 4.5
++
+ /**
+  * แปลงคะแนนเฉลี่ยเป็นโทนสี: high (≥ 4.5 เขียว) · mid (4.0–4.4 เหลืองอำพัน) · low (< 4.0 แดง)
+  * @param {number} score
+  * @returns {'high'|'mid'|'low'}
+  */
+ export function scoreTone(score) {
+-  if (score >= 4.5) return 'high'
++  if (score >= excellentScore) return 'high'
+   if (score >= 4.0) return 'mid'
+   return 'low'
+ }
+@@ -48,29 +50,67 @@ export function getScoreToneLabel(tone, locale = customizeLocale.value) {
+   return entry ? pickLocale(entry.labelI18n, locale) : ''
+ }
+ 
++// === ป้ายเดือนและช่วงเวลา (monthKey = 'YYYY-MM') ===
++const monthIndexOf = monthKey => Number(monthKey.slice(5, 7)) - 1
++
++function monthYearLabel(monthKey, locale) {
++  const year = Number(monthKey.slice(0, 4))
++  const month = getShortMonths(locale)[monthIndexOf(monthKey)]
++  if (locale === 'ja') return `${year}年${month}`
++  return `${month} ${locale === 'th' ? year + 543 : year}`
++}
++
++export function formatMonthShort(monthKey, locale = customizeLocale.value) {
++  return getShortMonths(locale)[monthIndexOf(monthKey)]
++}
++
++/** เช่น "มิ.ย. – พ.ย. 2569" (แสดงปีทั้งสองฝั่งเมื่อคร่อมปี) */
++export function formatPeriodRange(months, locale = customizeLocale.value) {
++  if (!months?.length) return ''
++  const first = months[0]
++  const last = months[months.length - 1]
++  if (first === last) return monthYearLabel(first, locale)
++  if (first.slice(0, 4) !== last.slice(0, 4)) {
++    return `${monthYearLabel(first, locale)} – ${monthYearLabel(last, locale)}`
++  }
++  return locale === 'ja'
++    ? `${monthYearLabel(first, locale)} – ${formatMonthShort(last, locale)}`
++    : `${formatMonthShort(first, locale)} – ${monthYearLabel(last, locale)}`
++}
++
++// === ความคิดเห็นจากลูกค้า ===
+ export function formatCommentMeta(comment, locale = customizeLocale.value) {
+   const who = comment.anonymous
+     ? `${t('anonymous', null, locale)} (${comment.department})`
+     : `${comment.evaluator} (${comment.department})`
+-  const date = localizeFeedbackDate(comment.dateLabel, locale)
++  const date = monthDayFormat.format(parseDateKey(comment.date), locale)
+   return t('evaluatorMeta', { who, date }, locale)
+ }
+ 
+ export function formatCommentContext(comment, locale = customizeLocale.value) {
+-  const service = localizeExtraFeedbackService(comment.service, locale)
+-    ?? getLocalizedMeetingService(comment.service, locale)
+-  return comment.anonymous ? `· ${service}` : `· ${service} (${comment.code})`
++  const service = typeof comment.service === 'object'
++    ? pickLocale(comment.service, locale)
++    : getLocalizedMeetingService(comment.service, locale)
++  return comment.anonymous || !comment.code ? `· ${service}` : `· ${service} (${comment.code})`
++}
++
++// === สิ่งที่ควรปรับปรุง ===
++/** เช่น "คำศัพท์เฉพาะทาง (96)" หรือ '' ถ้าไม่มีรายการ */
++export function formatImprovement(item, locale = customizeLocale.value) {
++  return item ? `${pickLocale(item.label, locale)} (${item.count})` : ''
+ }
+ 
++// === ส่งออก CSV ===
+ function csvEscape(value) {
+   const text = String(value ?? '')
+   return /[",\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text
+ }
+ 
+ /**
+- * สร้าง CSV (UTF-8 BOM) ของตารางสรุปผลประเมินรายบุคคลประจำเดือน
++ * สร้าง CSV (UTF-8 BOM) ของตารางสรุปผลประเมินรายบุคคลในช่วงที่เลือก
+  */
+-export function buildFeedbackCsv(month, staffById, locale = customizeLocale.value) {
++export function buildFeedbackCsv(period, staffById, locale = customizeLocale.value) {
++  const noIssues = t('noIssues', null, locale)
+   const header = [
+     t('interpreter', null, locale),
+     t('colReviews', null, locale),
+@@ -79,30 +119,21 @@ export function buildFeedbackCsv(month, staffById, locale = customizeLocale.valu
+     t('fluency', null, locale),
+     t('colTerminology', null, locale),
+     t('colPunctuality', null, locale),
+-    t('topStrength', null, locale),
+     t('colTopImprovement', null, locale),
+   ]
+-  const body = month.rows.map(row => [
++  const body = period.rows.map(row => [
+     staffById[row.staffId]?.name ?? row.staffId,
+     row.reviews,
+     row.avg.toFixed(2),
+-    row.accuracy.toFixed(1),
+-    row.fluency.toFixed(1),
+-    row.terminology.toFixed(1),
+-    row.punctuality.toFixed(1),
+-    localizeFeedbackTag(row.topStrength, locale),
+-    row.topImprovement ? localizeFeedbackTag(row.topImprovement, locale) : t('noIssues', null, locale),
++    ...aspectKeys.map(key => row[key].toFixed(1)),
++    formatImprovement(row.improvements[0], locale) || noIssues,
+   ])
+   const footer = [
+-    t('teamAvgCsv', { count: month.rows.length }, locale),
+-    month.totalReviews,
+-    month.summary.avg.toFixed(2),
+-    month.summary.accuracy.toFixed(2),
+-    month.summary.fluency.toFixed(2),
+-    month.summary.terminology.toFixed(2),
+-    month.summary.punctuality.toFixed(2),
+-    localizeFeedbackTag(month.summary.topStrength, locale),
+-    localizeFeedbackTag(month.summary.topImprovement, locale),
++    t('teamAvgCsv', { count: period.rows.length }, locale),
++    period.totalReviews,
++    period.summary.avg.toFixed(2),
++    ...aspectKeys.map(key => period.summary[key].toFixed(2)),
++    formatImprovement(period.improvements[0], locale) || noIssues,
+   ]
+-  return `\uFEFF${[header, ...body, footer].map(line => line.map(csvEscape).join(',')).join('\n')}`
++  return `﻿${[header, ...body, footer].map(line => line.map(csvEscape).join(',')).join('\n')}`
+ }
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-feedback/feedbackSeedData.js</code> [MOD] (+257 / -293)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-feedback/feedbackSeedData.js b/src/examples/customize/interpreter-feedback/feedbackSeedData.js
+index 21ab1e5..194847b 100644
+--- a/src/examples/customize/interpreter-feedback/feedbackSeedData.js
++++ b/src/examples/customize/interpreter-feedback/feedbackSeedData.js
+@@ -1,6 +1,5 @@
+-import { customizeLocale, pickLocale } from '../shared/customizeLocale.js'
+-
+ // === Seed data หน้าสรุปผลประเมินและ Feedback ล่าม (อ้างอิง Penpot: Manager · Feedback) ===
++// ข้อความทุกช่อง (label, service, text) ใส่เป็นข้อความธรรมดา หรือ { th, en, ja } ก็ได้
+ 
+ export const feedbackLegend = [
+   {
+@@ -20,286 +19,209 @@ export const feedbackLegend = [
+   },
+ ]
+ 
+-const FEEDBACK_MONTH_LABELS_I18N = {
+-  '2026-10': { th: 'ตุลาคม 2026', en: 'October 2026', ja: '2026年10月' },
+-  '2026-11': { th: 'พฤศจิกายน 2026', en: 'November 2026', ja: '2026年11月' },
+-}
+-
+-const FEEDBACK_CRITERIA_I18N = {
+-  punctuality: { th: '4. ตรงต่อเวลาและมารยาท', en: '4. Punctuality & Etiquette', ja: '4. 時間厳守・マナー' },
+-  accuracy: { th: '1. ความถูกต้องของเนื้อหา', en: '1. Content Accuracy', ja: '1. 内容の正確さ' },
+-  fluency: { th: '2. ความคล่องแคล่วในการสื่อสาร', en: '2. Communication Fluency', ja: '2. コミュニケーションの流暢さ' },
+-  terminology: { th: '3. ความเข้าใจศัพท์เฉพาะทาง', en: '3. Domain Terminology', ja: '3. 専門用語の理解' },
+-}
+-
+-const FEEDBACK_TAGS_I18N = {
+-  'แปลแม่นยำ': { th: 'แปลแม่นยำ', en: 'Accurate translation', ja: '正確な通訳' },
+-  'ตรงต่อเวลา': { th: 'ตรงต่อเวลา', en: 'Punctual', ja: '時間厳守' },
+-  'สุภาพเป็นมืออาชีพ': { th: 'สุภาพเป็นมืออาชีพ', en: 'Polite & professional', ja: '丁寧でプロフェッショナル' },
+-  'เข้าใจศัพท์เทคนิค': { th: 'เข้าใจศัพท์เทคนิค', en: 'Strong technical terms', ja: '技術用語に精通' },
+-  'สื่อสารเป็นธรรมชาติ': { th: 'สื่อสารเป็นธรรมชาติ', en: 'Natural communication', ja: '自然なコミュニケーション' },
+-  'แก้ไขสถานการณ์ได้ดี': { th: 'แก้ไขสถานการณ์ได้ดี', en: 'Great problem-solving', ja: '臨機応変な対応' },
+-  'คำศัพท์เฉพาะทาง': { th: 'คำศัพท์เฉพาะทาง', en: 'Specialized terminology', ja: '専門用語の強化' },
+-  'ความเร็วในการแปล': { th: 'ความเร็วในการแปล', en: 'Interpreting pace', ja: '通訳スピード' },
+-  'การเตรียมตัว': { th: 'การเตรียมตัว', en: 'Preparation', ja: '事前準備' },
+-  'การเตรียมตัวก่อนประชุม': { th: 'การเตรียมตัวก่อนประชุม', en: 'Pre-meeting preparation', ja: '会議前の準備' },
+-  'น้ำเสียงและชัดเจน': { th: 'น้ำเสียงและชัดเจน', en: 'Tone & clarity', ja: '声のトーンと明瞭さ' },
+-  'น้ำเสียงและความชัดเจน': { th: 'น้ำเสียงและความชัดเจน', en: 'Tone & clarity', ja: '声のトーンと明瞭さ' },
+-}
+-
+-const FEEDBACK_DATES_I18N = {
+-  '29 ต.ค.': { th: '29 ต.ค.', en: 'Oct 29', ja: '10月29日' },
+-  '24 ต.ค.': { th: '24 ต.ค.', en: 'Oct 24', ja: '10月24日' },
+-  '18 ต.ค.': { th: '18 ต.ค.', en: 'Oct 18', ja: '10月18日' },
+-  '12 ต.ค.': { th: '12 ต.ค.', en: 'Oct 12', ja: '10月12日' },
+-  '24 พ.ย.': { th: '24 พ.ย.', en: 'Nov 24', ja: '11月24日' },
+-  '22 พ.ย.': { th: '22 พ.ย.', en: 'Nov 22', ja: '11月22日' },
+-  '23 พ.ย.': { th: '23 พ.ย.', en: 'Nov 23', ja: '11月23日' },
+-  '20 พ.ย.': { th: '20 พ.ย.', en: 'Nov 20', ja: '11月20日' },
+-}
+-
+-const EXTRA_FEEDBACK_SERVICES_I18N = {
+-  'ตรวจเยี่ยมสายการผลิต': {
+-    th: 'ตรวจเยี่ยมสายการผลิต',
+-    en: 'Production Line Inspection',
+-    ja: '生産ライン視察',
+-  },
+-}
+-
+-const TOP_PREFIX_I18N = { th: 'Top', en: 'Top', ja: '最多' }
+-
+-export function localizeFeedbackMonthLabel(month, locale = customizeLocale.value) {
+-  if (!month) return ''
+-  if (month.labelI18n) return pickLocale(month.labelI18n, locale)
+-  const entry = FEEDBACK_MONTH_LABELS_I18N[month.key]
+-  return entry ? pickLocale(entry, locale) : (month.label ?? '')
+-}
+-
+-export function localizeFeedbackCriterion(item, locale = customizeLocale.value) {
+-  if (!item) return ''
+-  if (item.labelI18n) return pickLocale(item.labelI18n, locale)
+-  const entry = FEEDBACK_CRITERIA_I18N[item.key]
+-  return entry ? pickLocale(entry, locale) : (item.label ?? '')
+-}
+-
+-export function localizeFeedbackTag(value, locale = customizeLocale.value) {
+-  if (!value) return value
+-  const raw = String(value)
+-
+-  const direct = FEEDBACK_TAGS_I18N[raw]
+-  if (direct) return pickLocale(direct, locale)
+-
+-  const topMatch = raw.match(/^Top:\s*(.+?)\s*\((\d+)\)$/)
+-  if (topMatch) {
+-    const [, tag, count] = topMatch
+-    const translated = FEEDBACK_TAGS_I18N[tag] ? pickLocale(FEEDBACK_TAGS_I18N[tag], locale) : tag
+-    return `${pickLocale(TOP_PREFIX_I18N, locale)}: ${translated} (${count})`
+-  }
+-
+-  const countMatch = raw.match(/^(.+?)\s*\((\d+)\)$/)
+-  if (countMatch) {
+-    const [, tag, count] = countMatch
+-    const translated = FEEDBACK_TAGS_I18N[tag] ? pickLocale(FEEDBACK_TAGS_I18N[tag], locale) : tag
+-    return `${translated} (${count})`
+-  }
+-
+-  return raw
+-}
+-
+-export function localizeFeedbackDate(dateLabel, locale = customizeLocale.value) {
+-  if (!dateLabel) return ''
+-  const entry = FEEDBACK_DATES_I18N[dateLabel]
+-  return entry ? pickLocale(entry, locale) : dateLabel
+-}
++// === สิ่งที่ควรปรับปรุง (ชุดเดียวกับตัวเลือกในแบบประเมิน) ===
++const TERMINOLOGY = { th: 'คำศัพท์เฉพาะทาง', en: 'Specialized terminology', ja: '専門用語の強化' }
++const PACE = { th: 'ความเร็วในการแปล', en: 'Interpreting pace', ja: '通訳スピード' }
++const PREPARATION = { th: 'การเตรียมตัวก่อนประชุม', en: 'Pre-meeting preparation', ja: '会議前の準備' }
++const CLARITY = { th: 'น้ำเสียงและความชัดเจน', en: 'Tone & clarity', ja: '声のトーンと明瞭さ' }
+ 
+-export function localizeExtraFeedbackService(service, locale = customizeLocale.value) {
+-  const entry = EXTRA_FEEDBACK_SERVICES_I18N[service]
+-  return entry ? pickLocale(entry, locale) : null
+-}
+-
+-export function localizeFeedbackCommentText(comment, locale = customizeLocale.value) {
+-  if (!comment) return ''
+-  if (comment.textI18n) return pickLocale(comment.textI18n, locale)
+-  return comment.text ?? ''
+-}
+-
+-export const feedbackMonths = [
++// === ผลประเมินแยกตามช่วง (ช่วงละ 6 เดือน) ===
++// monthlyAvg และ monthly.* เรียงตาม months (เดือนที่ไม่มีแบบประเมินใส่ null)
++// improvements เรียงจากมากไปน้อย (ตัวแรกแสดงในตาราง)
++export const feedbackPeriods = [
+   {
+-    key: '2026-10',
+-    label: 'ตุลาคม 2026',
+-    labelI18n: FEEDBACK_MONTH_LABELS_I18N['2026-10'],
+-    totalReviews: 128,
+-    rows: [
+-      { staffId: 'maya', reviews: 16, avg: 4.84, accuracy: 4.9, fluency: 4.8, terminology: 4.7, punctuality: 4.9, topStrength: 'แปลแม่นยำ (12)', topImprovement: 'คำศัพท์เฉพาะทาง (2)' },
+-      { staffId: 'kai', reviews: 17, avg: 4.80, accuracy: 4.8, fluency: 4.8, terminology: 4.8, punctuality: 4.8, topStrength: 'สุภาพเป็นมืออาชีพ (12)', topImprovement: 'ความเร็วในการแปล (1)' },
+-      { staffId: 'iris', reviews: 14, avg: 4.76, accuracy: 4.8, fluency: 4.7, terminology: 4.8, punctuality: 4.8, topStrength: 'เข้าใจศัพท์เทคนิค (10)', topImprovement: null },
+-      { staffId: 'rosa', reviews: 14, avg: 4.71, accuracy: 4.7, fluency: 4.8, terminology: 4.5, punctuality: 4.8, topStrength: 'สื่อสารเป็นธรรมชาติ (10)', topImprovement: 'คำศัพท์เฉพาะทาง (2)' },
+-      { staffId: 'leah', reviews: 13, avg: 4.66, accuracy: 4.7, fluency: 4.6, terminology: 4.6, punctuality: 4.7, topStrength: 'ตรงต่อเวลา (9)', topImprovement: 'การเตรียมตัว (1)' },
+-      { staffId: 'theo', reviews: 12, avg: 4.62, accuracy: 4.6, fluency: 4.6, terminology: 4.5, punctuality: 4.8, topStrength: 'ตรงต่อเวลา (9)', topImprovement: 'คำศัพท์เฉพาะทาง (2)' },
+-      { staffId: 'nia', reviews: 12, avg: 4.54, accuracy: 4.5, fluency: 4.6, terminology: 4.4, punctuality: 4.7, topStrength: 'แก้ไขสถานการณ์ได้ดี (7)', topImprovement: 'คำศัพท์เฉพาะทาง (2)' },
+-      { staffId: 'leo', reviews: 11, avg: 4.38, accuracy: 4.4, fluency: 4.4, terminology: 4.2, punctuality: 4.5, topStrength: 'ตรงต่อเวลา (8)', topImprovement: 'ความเร็วในการแปล (3)' },
+-      { staffId: 'owen', reviews: 10, avg: 4.31, accuracy: 4.3, fluency: 4.3, terminology: 4.1, punctuality: 4.5, topStrength: 'สุภาพเป็นมืออาชีพ (6)', topImprovement: 'คำศัพท์เฉพาะทาง (3)' },
+-      { staffId: 'zara', reviews: 9, avg: 4.02, accuracy: 4.1, fluency: 4.0, terminology: 3.8, punctuality: 4.2, topStrength: 'สุภาพเป็นมืออาชีพ (5)', topImprovement: 'คำศัพท์เฉพาะทาง (3)' },
+-    ],
+-    summary: {
+-      avg: 4.62,
+-      accuracy: 4.64,
+-      fluency: 4.60,
+-      terminology: 4.45,
+-      punctuality: 4.79,
+-      topStrength: 'Top: แปลแม่นยำ (55)',
+-      topImprovement: 'Top: คำศัพท์เฉพาะทาง (16)',
+-    },
+-    criteria: [
+-      { key: 'punctuality', label: '4. ตรงต่อเวลาและมารยาท', score: 4.79 },
+-      { key: 'accuracy', label: '1. ความถูกต้องของเนื้อหา', score: 4.64 },
+-      { key: 'fluency', label: '2. ความคล่องแคล่วในการสื่อสาร', score: 4.60 },
+-      { key: 'terminology', label: '3. ความเข้าใจศัพท์เฉพาะทาง', score: 4.45 },
++    key: '2026-06_2026-11',
++    months: ['2026-06', '2026-07', '2026-08', '2026-09', '2026-10', '2026-11'],
++    totalReviews: 812,
++    summary: { avg: 4.68, accuracy: 4.69, fluency: 4.64, terminology: 4.47, punctuality: 4.85 },
++    monthlyAvg: [4.52, 4.56, 4.61, 4.64, 4.66, 4.68],
++    improvements: [
++      { label: TERMINOLOGY, count: 96 },
++      { label: PACE, count: 58 },
++      { label: PREPARATION, count: 39 },
++      { label: CLARITY, count: 24 },
+     ],
+-    topStrengthTags: [
+-      { label: 'แปลแม่นยำ', count: 55 },
+-      { label: 'ตรงต่อเวลา', count: 51 },
+-      { label: 'สุภาพเป็นมืออาชีพ', count: 44 },
+-      { label: 'เข้าใจศัพท์เทคนิค', count: 34 },
+-    ],
+-    topImprovementTags: [
+-      { label: 'คำศัพท์เฉพาะทาง', count: 16, urgent: true },
+-      { label: 'ความเร็วในการแปล', count: 9, urgent: false },
+-      { label: 'การเตรียมตัวก่อนประชุม', count: 6, urgent: false },
+-      { label: 'น้ำเสียงและชัดเจน', count: 3, urgent: false },
+-    ],
+-    comments: [
++    rows: [
++      {
++        staffId: 'maya',
++        reviews: 108,
++        avg: 4.88,
++        accuracy: 4.9,
++        fluency: 4.9,
++        terminology: 4.7,
++        punctuality: 5.0,
++        improvements: [{ label: TERMINOLOGY, count: 9 }, { label: PACE, count: 4 }, { label: PREPARATION, count: 2 }, { label: CLARITY, count: 1 }],
++        monthly: {
++          avg: [4.80, 4.86, 4.88, 4.88, 4.91, 4.96],
++          accuracy: [4.8, 4.9, 4.9, 4.9, 4.9, 5.0],
++          fluency: [4.8, 4.9, 4.9, 4.9, 4.9, 5.0],
++          terminology: [4.6, 4.6, 4.7, 4.7, 4.8, 4.8],
++          punctuality: [5.0, 5.0, 5.0, 5.0, 5.0, 5.0],
++        },
++      },
++      {
++        staffId: 'iris',
++        reviews: 92,
++        avg: 4.82,
++        accuracy: 4.9,
++        fluency: 4.8,
++        terminology: 4.8,
++        punctuality: 4.8,
++        improvements: [],
++        monthly: {
++          avg: [4.75, 4.77, 4.82, 4.85, 4.84, 4.90],
++          accuracy: [4.8, 4.9, 4.9, 4.9, 4.9, 5.0],
++          fluency: [4.8, 4.7, 4.8, 4.9, 4.8, 4.8],
++          terminology: [4.7, 4.7, 4.8, 4.8, 4.9, 4.9],
++          punctuality: [4.7, 4.8, 4.8, 4.8, 4.8, 4.9],
++        },
++      },
+       {
+-        id: 'fb-oct-1',
+         staffId: 'kai',
+-        service: 'ประชุมทีมวิศวกรรม',
+-        code: '#INT-2026-0761',
+-        score: 4.9,
+-        text: 'แปลศัพท์เทคนิคฝ่ายวิศวกรรมได้แม่นยำมาก ช่วยให้การตัดสินใจในห้องประชุมเดินหน้าได้เร็วครับ',
+-        textI18n: {
+-          th: 'แปลศัพท์เทคนิคฝ่ายวิศวกรรมได้แม่นยำมาก ช่วยให้การตัดสินใจในห้องประชุมเดินหน้าได้เร็วครับ',
+-          en: 'Translated engineering technical terms with high precision, helping the team reach decisions much faster.',
+-          ja: 'エンジニアリングの専門用語を非常に正確に訳していただき、会議での意思決定がスムーズに進みました。',
++        reviews: 104,
++        avg: 4.78,
++        accuracy: 4.8,
++        fluency: 4.8,
++        terminology: 4.7,
++        punctuality: 4.8,
++        improvements: [{ label: PACE, count: 8 }, { label: TERMINOLOGY, count: 2 }, { label: PREPARATION, count: 2 }, { label: CLARITY, count: 2 }],
++        monthly: {
++          avg: [4.68, 4.71, 4.78, 4.81, 4.83, 4.88],
++          accuracy: [4.7, 4.7, 4.8, 4.8, 4.9, 4.9],
++          fluency: [4.7, 4.8, 4.8, 4.8, 4.8, 4.9],
++          terminology: [4.5, 4.6, 4.7, 4.7, 4.8, 4.9],
++          punctuality: [4.8, 4.7, 4.8, 4.9, 4.8, 4.8],
+         },
+-        anonymous: false,
+-        evaluator: 'Morgan Tate',
+-        department: 'Engineering',
+-        dateLabel: '29 ต.ค.',
+-        strengthTag: 'เข้าใจศัพท์เทคนิค',
+-        improvementTag: null,
+       },
+       {
+-        id: 'fb-oct-2',
+-        staffId: 'maya',
+-        service: 'เจรจาสัญญาคู่ค้า',
+-        code: '#INT-2026-0754',
+-        score: 4.8,
+-        text: 'น้ำเสียงชัดเจน คุมจังหวะการแปลระหว่างสองฝ่ายได้อย่างเป็นธรรมชาติมากครับ',
+-        textI18n: {
+-          th: 'น้ำเสียงชัดเจน คุมจังหวะการแปลระหว่างสองฝ่ายได้อย่างเป็นธรรมชาติมากครับ',
+-          en: 'Clear voice and very natural pacing when mediating interpretation between both parties.',
+-          ja: '声が明瞭で、双方のやり取りのテンポをとても自然にコントロールしてくれました。',
++        staffId: 'rosa',
++        reviews: 88,
++        avg: 4.75,
++        accuracy: 4.8,
++        fluency: 4.8,
++        terminology: 4.5,
++        punctuality: 4.9,
++        improvements: [{ label: TERMINOLOGY, count: 10 }, { label: PACE, count: 4 }, { label: PREPARATION, count: 4 }, { label: CLARITY, count: 2 }],
++        monthly: {
++          avg: [4.63, 4.70, 4.75, 4.75, 4.80, 4.88],
++          accuracy: [4.7, 4.8, 4.8, 4.8, 4.8, 4.9],
++          fluency: [4.7, 4.7, 4.8, 4.8, 4.9, 4.9],
++          terminology: [4.3, 4.4, 4.5, 4.5, 4.6, 4.7],
++          punctuality: [4.8, 4.9, 4.9, 4.9, 4.9, 5.0],
++        },
++      },
++      {
++        staffId: 'leah',
++        reviews: 84,
++        avg: 4.70,
++        accuracy: 4.7,
++        fluency: 4.7,
++        terminology: 4.6,
++        punctuality: 4.8,
++        improvements: [{ label: PREPARATION, count: 6 }, { label: PACE, count: 3 }, { label: CLARITY, count: 2 }, { label: TERMINOLOGY, count: 1 }],
++        monthly: {
++          avg: [4.60, 4.62, 4.70, 4.73, 4.75, 4.80],
++          accuracy: [4.6, 4.6, 4.7, 4.7, 4.8, 4.8],
++          fluency: [4.5, 4.6, 4.7, 4.7, 4.8, 4.9],
++          terminology: [4.5, 4.6, 4.6, 4.6, 4.6, 4.7],
++          punctuality: [4.8, 4.7, 4.8, 4.9, 4.8, 4.8],
++        },
++      },
++      {
++        staffId: 'theo',
++        reviews: 78,
++        avg: 4.65,
++        accuracy: 4.7,
++        fluency: 4.6,
++        terminology: 4.5,
++        punctuality: 4.8,
++        improvements: [{ label: TERMINOLOGY, count: 13 }, { label: PACE, count: 4 }, { label: PREPARATION, count: 4 }, { label: CLARITY, count: 3 }],
++        monthly: {
++          avg: [4.53, 4.60, 4.65, 4.65, 4.70, 4.78],
++          accuracy: [4.6, 4.7, 4.7, 4.7, 4.7, 4.8],
++          fluency: [4.5, 4.5, 4.6, 4.6, 4.7, 4.7],
++          terminology: [4.3, 4.4, 4.5, 4.5, 4.6, 4.7],
++          punctuality: [4.7, 4.8, 4.8, 4.8, 4.8, 4.9],
++        },
++      },
++      {
++        staffId: 'nia',
++        reviews: 74,
++        avg: 4.58,
++        accuracy: 4.6,
++        fluency: 4.6,
++        terminology: 4.4,
++        punctuality: 4.7,
++        improvements: [{ label: TERMINOLOGY, count: 14 }, { label: PACE, count: 5 }, { label: PREPARATION, count: 5 }, { label: CLARITY, count: 4 }],
++        monthly: {
++          avg: [4.43, 4.50, 4.58, 4.58, 4.66, 4.73],
++          accuracy: [4.4, 4.5, 4.6, 4.6, 4.7, 4.8],
++          fluency: [4.5, 4.5, 4.6, 4.6, 4.7, 4.7],
++          terminology: [4.2, 4.3, 4.4, 4.4, 4.5, 4.6],
++          punctuality: [4.6, 4.7, 4.7, 4.7, 4.7, 4.8],
++        },
++      },
++      {
++        staffId: 'leo',
++        reviews: 68,
++        avg: 4.42,
++        accuracy: 4.5,
++        fluency: 4.4,
++        terminology: 4.2,
++        punctuality: 4.6,
++        improvements: [{ label: PACE, count: 16 }, { label: TERMINOLOGY, count: 7 }, { label: PREPARATION, count: 4 }],
++        monthly: {
++          avg: [4.18, 4.26, 4.34, 4.45, 4.54, 4.62],
++          accuracy: [4.3, 4.4, 4.5, 4.5, 4.6, 4.7],
++          fluency: [4.2, 4.2, 4.3, 4.4, 4.5, 4.6],
++          terminology: [3.9, 4.0, 4.1, 4.2, 4.4, 4.5],
++          punctuality: [4.5, 4.5, 4.6, 4.6, 4.7, 4.8],
+         },
+-        anonymous: true,
+-        evaluator: null,
+-        department: 'Legal',
+-        dateLabel: '24 ต.ค.',
+-        strengthTag: 'แปลแม่นยำ',
+-        improvementTag: null,
+       },
+       {
+-        id: 'fb-oct-3',
+         staffId: 'owen',
+-        service: 'ประชุมออนไลน์',
+-        code: '#INT-2026-0742',
+-        score: 4.2,
+-        text: 'เข้าประชุมตรงเวลาและสุภาพ หากเพิ่มความคุ้นเคยกับคำศัพท์เฉพาะสายขายจะดียิ่งขึ้นครับ',
+-        textI18n: {
+-          th: 'เข้าประชุมตรงเวลาและสุภาพ หากเพิ่มความคุ้นเคยกับคำศัพท์เฉพาะสายขายจะดียิ่งขึ้นครับ',
+-          en: 'Punctual and polite throughout. Greater familiarity with sales-specific terminology would make it even better.',
+-          ja: '時間厳守で丁寧な対応でした。営業特有の専門用語にさらに慣れていただけると一層良くなると思います。',
++        reviews: 62,
++        avg: 4.35,
++        accuracy: 4.4,
++        fluency: 4.3,
++        terminology: 4.1,
++        punctuality: 4.6,
++        improvements: [{ label: TERMINOLOGY, count: 18 }, { label: PACE, count: 6 }, { label: PREPARATION, count: 5 }, { label: CLARITY, count: 4 }],
++        monthly: {
++          avg: [4.25, 4.28, 4.35, 4.38, 4.40, 4.45],
++          accuracy: [4.3, 4.4, 4.4, 4.4, 4.4, 4.5],
++          fluency: [4.1, 4.2, 4.3, 4.3, 4.4, 4.5],
++          terminology: [4.0, 4.0, 4.1, 4.1, 4.2, 4.2],
++          punctuality: [4.6, 4.5, 4.6, 4.7, 4.6, 4.6],
+         },
+-        anonymous: false,
+-        evaluator: 'Tessa Chen',
+-        department: 'Sales',
+-        dateLabel: '18 ต.ค.',
+-        strengthTag: 'ตรงต่อเวลา',
+-        improvementTag: 'คำศัพท์เฉพาะทาง',
+       },
+       {
+-        id: 'fb-oct-4',
+         staffId: 'zara',
+-        service: 'ตรวจเยี่ยมโรงงาน',
+-        code: '#INT-2026-0730',
+-        score: 3.9,
+-        text: 'อัธยาศัยดี แต่บางช่วงหน้างานเสียงดังและคำศัพท์เครื่องจักรเฉพาะทางยังมีสะดุดเล็กน้อย',
+-        textI18n: {
+-          th: 'อัธยาศัยดี แต่บางช่วงหน้างานเสียงดังและคำศัพท์เครื่องจักรเฉพาะทางยังมีสะดุดเล็กน้อย',
+-          en: 'Friendly attitude, though noisy shop-floor sections and specialized machinery terms caused a few hesitations.',
+-          ja: '人当たりは良いのですが、現場の騒音が大きい場面や機械の専門用語で少し詰まる箇所がありました。',
++        reviews: 54,
++        avg: 3.92,
++        accuracy: 4.0,
++        fluency: 3.8,
++        terminology: 3.7,
++        punctuality: 4.2,
++        improvements: [{ label: TERMINOLOGY, count: 22 }, { label: PACE, count: 8 }, { label: PREPARATION, count: 7 }, { label: CLARITY, count: 6 }],
++        monthly: {
++          avg: [3.94, 3.95, 3.92, 3.95, 3.87, 3.89],
++          accuracy: [4.1, 4.1, 4.0, 4.0, 3.9, 3.9],
++          fluency: [3.8, 3.7, 3.8, 3.9, 3.8, 3.8],
++          terminology: [3.8, 3.8, 3.7, 3.7, 3.6, 3.6],
++          punctuality: [4.1, 4.2, 4.2, 4.2, 4.2, 4.3],
+         },
+-        anonymous: true,
+-        evaluator: null,
+-        department: 'Operations',
+-        dateLabel: '12 ต.ค.',
+-        strengthTag: null,
+-        improvementTag: 'คำศัพท์เฉพาะทาง',
+       },
+     ],
+-  },
+-  {
+-    key: '2026-11',
+-    label: 'พฤศจิกายน 2026',
+-    labelI18n: FEEDBACK_MONTH_LABELS_I18N['2026-11'],
+-    totalReviews: 142,
+-    rows: [
+-      { staffId: 'maya', reviews: 18, avg: 4.88, accuracy: 4.9, fluency: 4.9, terminology: 4.7, punctuality: 5.0, topStrength: 'แปลแม่นยำ (14)', topImprovement: 'คำศัพท์เฉพาะทาง (2)' },
+-      { staffId: 'iris', reviews: 15, avg: 4.82, accuracy: 4.9, fluency: 4.8, terminology: 4.8, punctuality: 4.8, topStrength: 'เข้าใจศัพท์เทคนิค (11)', topImprovement: null },
+-      { staffId: 'kai', reviews: 19, avg: 4.78, accuracy: 4.8, fluency: 4.8, terminology: 4.7, punctuality: 4.8, topStrength: 'สุภาพเป็นมืออาชีพ (13)', topImprovement: 'ความเร็วในการแปล (2)' },
+-      { staffId: 'rosa', reviews: 16, avg: 4.75, accuracy: 4.8, fluency: 4.8, terminology: 4.5, punctuality: 4.9, topStrength: 'สื่อสารเป็นธรรมชาติ (12)', topImprovement: 'คำศัพท์เฉพาะทาง (2)' },
+-      { staffId: 'leah', reviews: 15, avg: 4.70, accuracy: 4.7, fluency: 4.7, terminology: 4.6, punctuality: 4.8, topStrength: 'ตรงต่อเวลา (11)', topImprovement: 'การเตรียมตัว (1)' },
+-      { staffId: 'theo', reviews: 14, avg: 4.65, accuracy: 4.7, fluency: 4.6, terminology: 4.5, punctuality: 4.8, topStrength: 'ตรงต่อเวลา (10)', topImprovement: 'คำศัพท์เฉพาะทาง (3)' },
+-      { staffId: 'nia', reviews: 13, avg: 4.58, accuracy: 4.6, fluency: 4.6, terminology: 4.4, punctuality: 4.7, topStrength: 'แก้ไขสถานการณ์ได้ดี (8)', topImprovement: 'คำศัพท์เฉพาะทาง (3)' },
+-      { staffId: 'leo', reviews: 12, avg: 4.42, accuracy: 4.5, fluency: 4.4, terminology: 4.2, punctuality: 4.6, topStrength: 'ตรงต่อเวลา (9)', topImprovement: 'ความเร็วในการแปล (4)' },
+-      { staffId: 'owen', reviews: 11, avg: 4.35, accuracy: 4.4, fluency: 4.3, terminology: 4.1, punctuality: 4.6, topStrength: 'สุภาพเป็นมืออาชีพ (7)', topImprovement: 'คำศัพท์เฉพาะทาง (4)' },
+-      { staffId: 'zara', reviews: 9, avg: 3.92, accuracy: 4.0, fluency: 3.8, terminology: 3.7, punctuality: 4.2, topStrength: 'สุภาพเป็นมืออาชีพ (5)', topImprovement: 'คำศัพท์เฉพาะทาง (4)' },
+-    ],
+-    summary: {
+-      avg: 4.68,
+-      accuracy: 4.69,
+-      fluency: 4.64,
+-      terminology: 4.47,
+-      punctuality: 4.85,
+-      topStrength: 'Top: แปลแม่นยำ (64)',
+-      topImprovement: 'Top: คำศัพท์เฉพาะทาง (18)',
+-    },
+-    criteria: [
+-      { key: 'punctuality', label: '4. ตรงต่อเวลาและมารยาท', score: 4.85 },
+-      { key: 'accuracy', label: '1. ความถูกต้องของเนื้อหา', score: 4.69 },
+-      { key: 'fluency', label: '2. ความคล่องแคล่วในการสื่อสาร', score: 4.64 },
+-      { key: 'terminology', label: '3. ความเข้าใจศัพท์เฉพาะทาง', score: 4.47 },
+-    ],
+-    topStrengthTags: [
+-      { label: 'แปลแม่นยำ', count: 64 },
+-      { label: 'ตรงต่อเวลา', count: 58 },
+-      { label: 'สุภาพเป็นมืออาชีพ', count: 51 },
+-      { label: 'เข้าใจศัพท์เทคนิค', count: 39 },
+-    ],
+-    topImprovementTags: [
+-      { label: 'คำศัพท์เฉพาะทาง', count: 18, urgent: true },
+-      { label: 'ความเร็วในการแปล', count: 11, urgent: false },
+-      { label: 'การเตรียมตัวก่อนประชุม', count: 7, urgent: false },
+-      { label: 'น้ำเสียงและชัดเจน', count: 4, urgent: false },
+-    ],
++    // เรียงจากล่าสุดไปเก่าสุด
+     comments: [
+       {
+-        id: 'fb-nov-1',
++        id: 'fb-1',
+         staffId: 'maya',
+         service: 'ประชุมแผนการตลาด',
+         code: '#INT-2026-0842',
+         score: 4.8,
+-        text: 'ล่ามเตรียมตัวมาดีมาก เข้าใจสไลด์แผนการตลาด Q4 และช่วยสรุปประเด็นสำคัญกับคู่ค้าได้ชัดเจนครับ',
+-        textI18n: {
++        text: {
+           th: 'ล่ามเตรียมตัวมาดีมาก เข้าใจสไลด์แผนการตลาด Q4 และช่วยสรุปประเด็นสำคัญกับคู่ค้าได้ชัดเจนครับ',
+           en: 'Very well prepared—understood the Q4 marketing slides thoroughly and summarized key points clearly for our partner.',
+           ja: '事前準備がとても丁寧で、Q4マーケティング計画のスライドをしっかり理解し、取引先へ要点を明確に伝えてくれました。',
+@@ -307,37 +229,16 @@ export const feedbackMonths = [
+         anonymous: true,
+         evaluator: null,
+         department: 'Marketing',
+-        dateLabel: '24 พ.ย.',
+-        strengthTag: 'แปลแม่นยำ',
+-        improvementTag: 'คำศัพท์เฉพาะทาง',
++        date: '2026-11-24',
++        improvement: TERMINOLOGY,
+       },
+       {
+-        id: 'fb-nov-2',
+-        staffId: 'zara',
+-        service: 'ตรวจเยี่ยมสายการผลิต',
+-        code: '#INT-2026-0839',
+-        score: 3.8,
+-        text: 'สุภาพและให้ความร่วมมือดี แต่อยากให้ทบทวนคำศัพท์เทคนิคฝ่ายผลิตล่วงหน้าเพื่อลดการสะดุดระหว่างแปล',
+-        textI18n: {
+-          th: 'สุภาพและให้ความร่วมมือดี แต่อยากให้ทบทวนคำศัพท์เทคนิคฝ่ายผลิตล่วงหน้าเพื่อลดการสะดุดระหว่างแปล',
+-          en: 'Polite and cooperative, but reviewing production technical terms beforehand would help reduce pauses during interpretation.',
+-          ja: '丁寧で協力的でしたが、通訳中の途切れを減らすため、製造部門の技術用語を事前に予習していただけると助かります。',
+-        },
+-        anonymous: true,
+-        evaluator: null,
+-        department: 'Operations',
+-        dateLabel: '22 พ.ย.',
+-        strengthTag: null,
+-        improvementTag: 'คำศัพท์เฉพาะทาง',
+-      },
+-      {
+-        id: 'fb-nov-3',
++        id: 'fb-2',
+         staffId: 'leo',
+         service: 'ตรวจเยี่ยมโรงงาน',
+         code: '#INT-2026-0835',
+         score: 4.4,
+-        text: 'ตรงต่อเวลาและประสานงานหน้างานได้ดีมาก ถ้าเร่งจังหวะการสรุปช่วงถาม-ตอบได้อีกนิดจะสมบูรณ์แบบครับ',
+-        textI18n: {
++        text: {
+           th: 'ตรงต่อเวลาและประสานงานหน้างานได้ดีมาก ถ้าเร่งจังหวะการสรุปช่วงถาม-ตอบได้อีกนิดจะสมบูรณ์แบบครับ',
+           en: 'Punctual and great at on-site coordination. Slightly faster summarizing during Q&A would make it seamless.',
+           ja: '時間厳守で現場での連携も素晴らしかったです。質疑応答のまとめのテンポがもう少し速ければ完璧です。',
+@@ -345,18 +246,33 @@ export const feedbackMonths = [
+         anonymous: false,
+         evaluator: 'Drew Adams',
+         department: 'Operations',
+-        dateLabel: '23 พ.ย.',
+-        strengthTag: 'ตรงต่อเวลา',
+-        improvementTag: 'ความเร็วในการแปล',
++        date: '2026-11-23',
++        improvement: PACE,
+       },
+       {
+-        id: 'fb-nov-4',
++        id: 'fb-3',
++        staffId: 'zara',
++        service: { th: 'ตรวจเยี่ยมสายการผลิต', en: 'Production Line Inspection', ja: '生産ライン視察' },
++        code: '#INT-2026-0839',
++        score: 3.8,
++        text: {
++          th: 'สุภาพและให้ความร่วมมือดี แต่อยากให้ทบทวนคำศัพท์เทคนิคฝ่ายผลิตล่วงหน้าเพื่อลดการสะดุดระหว่างแปล',
++          en: 'Polite and cooperative, but reviewing production technical terms beforehand would help reduce pauses during interpretation.',
++          ja: '丁寧で協力的でしたが、通訳中の途切れを減らすため、製造部門の技術用語を事前に予習していただけると助かります。',
++        },
++        anonymous: true,
++        evaluator: null,
++        department: 'Operations',
++        date: '2026-11-22',
++        improvement: TERMINOLOGY,
++      },
++      {
++        id: 'fb-4',
+         staffId: 'nia',
+         service: 'เจรจาสัญญาคู่ค้า',
+         code: '#INT-2026-0821',
+         score: 4.6,
+-        text: 'คุมบรรยากาศการเจรจากับคู่ค้าได้ดี แก้ไขสถานการณ์เฉพาะหน้าได้คล่องแคล่วและเป็นมืออาชีพครับ',
+-        textI18n: {
++        text: {
+           th: 'คุมบรรยากาศการเจรจากับคู่ค้าได้ดี แก้ไขสถานการณ์เฉพาะหน้าได้คล่องแคล่วและเป็นมืออาชีพครับ',
+           en: 'Managed the negotiation tone with our partner well and handled unexpected turns smoothly and professionally.',
+           ja: '取引先との交渉の雰囲気を上手に保ち、突発的な場面でもプロらしく柔軟に対応してくれました。',
+@@ -364,12 +280,60 @@ export const feedbackMonths = [
+         anonymous: false,
+         evaluator: 'Elena Rossi',
+         department: 'Sales',
+-        dateLabel: '20 พ.ย.',
+-        strengthTag: 'แก้ไขสถานการณ์ได้ดี',
+-        improvementTag: 'คำศัพท์เฉพาะทาง',
++        date: '2026-11-20',
++        improvement: TERMINOLOGY,
++      },
++      {
++        id: 'fb-5',
++        staffId: 'leo',
++        service: { th: 'ประชุมทีมขายและคู่ค้า', en: 'Sales & Partner Meeting', ja: '営業・パートナー会議' },
++        code: '#INT-2026-0814',
++        score: 4.6,
++        text: {
++          th: 'แปลเนื้อหาการขายได้ลื่นไหลและชัดเจนมาก ช่วยสื่อสารเงื่อนไขราคากับลูกค้าต่างประเทศได้อย่างแม่นยำครับ',
++          en: 'Very smooth and clear on the sales content, and conveyed pricing terms to our overseas customer accurately.',
++          ja: '営業内容をとても滑らかで明瞭に訳し、海外のお客様へ価格条件を正確に伝えてくれました。',
++        },
++        anonymous: true,
++        evaluator: null,
++        department: 'Sales',
++        date: '2026-11-18',
++        improvement: PACE,
++      },
++      {
++        id: 'fb-6',
++        staffId: 'leo',
++        service: { th: 'ตรวจสายการผลิต Plant A', en: 'Plant A Line Inspection', ja: 'Plant A 生産ライン点検' },
++        code: '#INT-2026-0776',
++        score: 4.5,
++        text: {
++          th: 'มีความตั้งใจและปรับตัวเข้ากับทีมวิศวกรได้ดี หากทบทวนคำศัพท์เทคนิคเครื่องจักรล่วงหน้าจะดียิ่งขึ้นครับ',
++          en: 'Committed and worked well with the engineering team. Reviewing machinery terms beforehand would make it even better.',
++          ja: '意欲的でエンジニアチームにもよく馴染んでいました。機械の技術用語を事前に確認しておくとさらに良くなります。',
++        },
++        anonymous: true,
++        evaluator: null,
++        department: 'Operations',
++        date: '2026-11-06',
++        improvement: TERMINOLOGY,
++      },
++      {
++        id: 'fb-7',
++        staffId: 'leo',
++        service: { th: 'สรุปยอดขายประจำไตรมาส', en: 'Quarterly Sales Review', ja: '四半期売上報告' },
++        code: '#INT-2026-0742',
++        score: 4.2,
++        text: {
++          th: 'สื่อสารสุภาพและตรงเวลา แต่อยากให้ช่วยกระชับช่วงแปลรายงานตัวเลขเพื่อให้การประชุมจบตามเวลาครับ',
++          en: 'Polite and punctual. Tightening the interpretation of the figures would help the meeting finish on time.',
++          ja: '丁寧で時間も守っていました。数値報告の通訳をもう少し簡潔にすると、会議が時間通りに終わると思います。',
++        },
++        anonymous: false,
++        evaluator: 'Elena Rossi',
++        department: 'Sales',
++        date: '2026-10-28',
++        improvement: PREPARATION,
+       },
+     ],
+   },
+ ]
+-
+-export const defaultFeedbackMonthIndex = 1
+```
+
+</details>
+
+<details>
+<summary><code>appointment-calendar/AppointmentEditorDialog.vue</code> [MOD] (+119 / -138)</summary>
+
+```diff
+diff --git a/src/examples/customize/appointment-calendar/AppointmentEditorDialog.vue b/src/examples/customize/appointment-calendar/AppointmentEditorDialog.vue
+index 5cb0e88..65770bf 100644
+--- a/src/examples/customize/appointment-calendar/AppointmentEditorDialog.vue
++++ b/src/examples/customize/appointment-calendar/AppointmentEditorDialog.vue
+@@ -9,7 +9,7 @@ import SelectButton from 'primevue/selectbutton'
+ import Textarea from 'primevue/textarea'
+ import ToggleSwitch from 'primevue/toggleswitch'
+ import { createTranslator, customizeLocale, overlayThemeClass } from '../shared/customizeLocale'
+-import { addDays, dateKey, formatRange, formatTime, longThaiDate, parseDateKey, shortThaiDate } from '../shared/dateUtils'
++import { addDays, dateKey, formatDurationCompact, formatTime, longThaiDate, parseDateKey, shortThaiDate } from '../shared/dateUtils'
+ import {
+   bookingStatuses,
+   departments,
+@@ -40,8 +40,6 @@ const draft = ref(null)
+ const error = ref('')
+ 
+ const selectOverlayPt = computed(() => ({ overlay: { class: overlayThemeClass() } }))
+-const startTimeOptions = times.slice(0, -1).map(value => ({ label: formatTime(value), value }))
+-const endTimeOptions = times.slice(1).map(value => ({ label: formatTime(value), value }))
+ const statusOptions = computed(() =>
+   bookingStatuses.map(value => ({ label: getStatusLabel(value), value })),
+ )
+@@ -51,14 +49,12 @@ const staffOptions = computed(() =>
+     customerLabel: `${person.name} · ${getLocalizedRoleLabel(person.roleLabel)}`,
+   })),
+ )
+-const localizedMeetingTopics = computed(() => {
+-  const locale = customizeLocale.value
+-  const unit = locale === 'en' ? 'min' : locale === 'ja' ? '分' : 'นาที'
+-  return meetingTopics.map(item => ({
+-    ...item,
+-    label: `${getLocalizedMeetingService(item.service, locale)} · ${item.duration} ${unit}`,
+-  }))
+-})
++const topicOptions = computed(() =>
++  meetingTopics.map(item => ({
++    value: item.service,
++    label: getLocalizedMeetingService(item.service, customizeLocale.value),
++  })),
++)
+ 
+ watch(
+   () => [props.visible, props.initialDraft],
+@@ -110,35 +106,37 @@ const dateOptions = computed(() => {
+   })
+ })
+ 
+-// === ช่วงเวลาสำหรับฟอร์มลูกค้า (ตามระยะเวลาของหัวข้อ ไม่คร่อมพักเที่ยง) ===
+-const topicDuration = computed(() =>
+-  meetingTopics.find(item => item.service === draft.value?.service)?.duration ?? 60,
+-)
++// === เวลาเริ่ม / เวลาสิ้นสุด (เวลาสิ้นสุดอยู่หลังเวลาเริ่มเสมอ และไม่คร่อมพักเที่ยง) ===
++const latestEndFor = start => (start < lunchStart ? lunchStart : lastMinute)
+ 
+-const timeRangeOptions = computed(() => {
+-  const duration = topicDuration.value
+-  return times
+-    .filter(start => start % 30 === 0 && start + duration <= lastMinute)
+-    .filter(start => start + duration <= lunchStart || start >= lunchEnd)
+-    .map(start => ({ label: formatRange(start, start + duration), value: start }))
++// เวลาเดิมของรายการที่ไม่ลงช่องพอดียังต้องเลือกค้างไว้ได้ จึงรวมเข้าไปในตัวเลือกด้วย
++const withCurrent = (values, current) =>
++  [...new Set([...values, current])].filter(Number.isFinite).sort((a, b) => a - b)
++
++const startTimeOptions = computed(() => {
++  const values = times.filter(value => value < lastMinute && (value < lunchStart || value >= lunchEnd))
++  return withCurrent(values, draft.value?.start).map(value => ({ label: formatTime(value), value }))
+ })
+ 
+-function onTimeRangeChange(start) {
+-  draft.value.start = start
+-  draft.value.end = start + topicDuration.value
+-}
++const endTimeOptions = computed(() => {
++  if (!draft.value) return []
++  const { start, end } = draft.value
++  const values = times.filter(value => value > start && value <= latestEndFor(start))
++  return withCurrent(values, end).map(value => ({
++    label: formatTime(value),
++    duration: formatDurationCompact(value - start, customizeLocale.value),
++    value,
++  }))
++})
+ 
+-// === การส่งข้อมูลและปรับเวลาอัตโนมัติ ===
+-function onTopicChange(service) {
+-  if (!draft.value) return
+-  draft.value.service = service
+-  const match = meetingTopics.find(item => item.service === service)
+-  if (match) {
+-    const cap = draft.value.start < lunchStart ? lunchStart : lastMinute
+-    draft.value.end = Math.min(cap, draft.value.start + match.duration)
+-  }
++// เลื่อนเวลาเริ่มแล้วคงระยะเวลาเดิมไว้ (ไม่เกินพักเที่ยงหรือเวลาปิดให้บริการ)
++function onStartChange(start) {
++  const duration = draft.value.end - draft.value.start
++  draft.value.start = start
++  draft.value.end = Math.min(latestEndFor(start), start + duration)
+ }
+ 
++// === การส่งข้อมูล ===
+ function submit() {
+   if (!draft.value) return
+   const result = props.onSave({
+@@ -191,46 +189,108 @@ function submit() {
+         <label class="form-label" :for="`${uid}-topic`">{{ t('topicLabel') }}</label>
+         <Select
+           :input-id="`${uid}-topic`"
+-          :model-value="draft.service"
+-          :options="localizedMeetingTopics"
++          v-model="draft.service"
++          :options="topicOptions"
+           option-label="label"
+-          option-value="service"
++          option-value="value"
+           :pt="selectOverlayPt"
+           fluid
+-          @update:model-value="onTopicChange"
+         />
+       </div>
+ 
+-      <!-- ฟอร์มลูกค้า: วันที่ + ช่วงเวลา, ล่ามที่ต้องการ, หมายเหตุ -->
+-      <template v-if="isCustomerForm">
+-        <div class="row g-3">
++      <div v-if="!isBlock && !isCustomerForm">
++        <label class="form-label" :for="`${uid}-name`">{{ t('requesterNameLabel') }}</label>
++        <InputText
++          :id="`${uid}-name`"
++          v-model="draft.name"
++          fluid
++          :placeholder="t('requesterNamePlaceholder')"
++          required
++        />
++      </div>
++
++      <!-- วันที่ ล่าม และเวลา (ฟอร์มลูกค้า: วันที่เต็มแถว แล้วเลือกล่ามด้านล่าง) -->
++      <div class="row g-3">
++        <div :class="isCustomerForm ? 'col-12' : 'col-6'">
++          <label class="form-label" :for="`${uid}-date`">{{ t('date') }}</label>
++          <Select
++            :input-id="`${uid}-date`"
++            v-model="draft.date"
++            :options="dateOptions"
++            option-label="label"
++            option-value="value"
++            :pt="selectOverlayPt"
++            fluid
++          />
++        </div>
++        <div v-if="!isCustomerForm" class="col-6">
++          <label class="form-label" :for="`${uid}-staff`">{{ t('interpreter') }}</label>
++          <Select
++            :input-id="`${uid}-staff`"
++            v-model="draft.staffId"
++            :options="staff"
++            option-label="name"
++            option-value="id"
++            :pt="selectOverlayPt"
++            fluid
++          />
++        </div>
++        <div class="col-6">
++          <label class="form-label" :for="`${uid}-start`">{{ t('startTimeLabel') }}</label>
++          <Select
++            :input-id="`${uid}-start`"
++            :model-value="draft.start"
++            :options="startTimeOptions"
++            option-label="label"
++            option-value="value"
++            :pt="selectOverlayPt"
++            fluid
++            @update:model-value="onStartChange"
++          />
++        </div>
++        <div class="col-6">
++          <label class="form-label" :for="`${uid}-end`">{{ t('endTimeLabel') }}</label>
++          <Select
++            :input-id="`${uid}-end`"
++            v-model="draft.end"
++            :options="endTimeOptions"
++            option-label="label"
++            option-value="value"
++            :pt="selectOverlayPt"
++            fluid
++          >
++            <template #option="{ option, selected }">
++              <span class="d-flex align-items-center justify-content-between gap-3 w-100">
++                <span :class="{ 'fw-semibold': selected }">{{ option.label }}</span>
++                <span class="small" :class="selected ? 'fw-semibold' : 'text-body-secondary'">
++                  {{ option.duration }}
++                  <i v-if="selected" class="bi bi-check-lg ms-1" aria-hidden="true"></i>
++                </span>
++              </span>
++            </template>
++          </Select>
++        </div>
++
++        <template v-if="!isBlock && !isCustomerForm">
+           <div class="col-6">
+-            <label class="form-label" :for="`${uid}-date`">{{ t('date') }}</label>
++            <label class="form-label" :for="`${uid}-department`">{{ t('departmentLabel') }}</label>
+             <Select
+-              :input-id="`${uid}-date`"
+-              v-model="draft.date"
+-              :options="dateOptions"
+-              option-label="label"
+-              option-value="value"
++              :input-id="`${uid}-department`"
++              v-model="draft.department"
++              :options="departments"
+               :pt="selectOverlayPt"
+               fluid
+             />
+           </div>
+           <div class="col-6">
+-            <label class="form-label" :for="`${uid}-range`">{{ t('timeSlot') }}</label>
+-            <Select
+-              :input-id="`${uid}-range`"
+-              :model-value="draft.start"
+-              :options="timeRangeOptions"
+-              option-label="label"
+-              option-value="value"
+-              :pt="selectOverlayPt"
+-              fluid
+-              @update:model-value="onTimeRangeChange"
+-            />
++            <label class="form-label" :for="`${uid}-location`">{{ t('locationLabel') }}</label>
++            <InputText :id="`${uid}-location`" v-model="draft.location" fluid placeholder="ROOM101" />
+           </div>
+-        </div>
++        </template>
++      </div>
+ 
++      <!-- ฟอร์มลูกค้า: ล่ามที่ต้องการ และหมายเหตุ -->
++      <template v-if="isCustomerForm">
+         <div>
+           <label class="form-label" :for="`${uid}-staff`">{{ t('preferredStaffLabel') }}</label>
+           <Select
+@@ -257,85 +317,6 @@ function submit() {
+       </template>
+ 
+       <template v-else>
+-        <div v-if="!isBlock">
+-          <label class="form-label" :for="`${uid}-name`">{{ t('requesterNameLabel') }}</label>
+-          <InputText
+-            :id="`${uid}-name`"
+-            v-model="draft.name"
+-            fluid
+-            :placeholder="t('requesterNamePlaceholder')"
+-            required
+-          />
+-        </div>
+-
+-        <div class="row g-3">
+-          <div class="col-6">
+-            <label class="form-label" :for="`${uid}-date`">{{ t('date') }}</label>
+-            <Select
+-              :input-id="`${uid}-date`"
+-              v-model="draft.date"
+-              :options="dateOptions"
+-              option-label="label"
+-              option-value="value"
+-              :pt="selectOverlayPt"
+-              fluid
+-            />
+-          </div>
+-          <div class="col-6">
+-            <label class="form-label" :for="`${uid}-staff`">{{ t('interpreter') }}</label>
+-            <Select
+-              :input-id="`${uid}-staff`"
+-              v-model="draft.staffId"
+-              :options="staff"
+-              option-label="name"
+-              option-value="id"
+-              :pt="selectOverlayPt"
+-              fluid
+-            />
+-          </div>
+-          <div class="col-6">
+-            <label class="form-label" :for="`${uid}-start`">{{ t('startTimeLabel') }}</label>
+-            <Select
+-              :input-id="`${uid}-start`"
+-              v-model="draft.start"
+-              :options="startTimeOptions"
+-              option-label="label"
+-              option-value="value"
+-              :pt="selectOverlayPt"
+-              fluid
+-            />
+-          </div>
+-          <div class="col-6">
+-            <label class="form-label" :for="`${uid}-end`">{{ t('endTimeLabel') }}</label>
+-            <Select
+-              :input-id="`${uid}-end`"
+-              v-model="draft.end"
+-              :options="endTimeOptions"
+-              option-label="label"
+-              option-value="value"
+-              :pt="selectOverlayPt"
+-              fluid
+-            />
+-          </div>
+-
+-          <template v-if="!isBlock">
+-            <div class="col-6">
+-              <label class="form-label" :for="`${uid}-department`">{{ t('departmentLabel') }}</label>
+-              <Select
+-                :input-id="`${uid}-department`"
+-                v-model="draft.department"
+-                :options="departments"
+-                :pt="selectOverlayPt"
+-                fluid
+-              />
+-            </div>
+-            <div class="col-6">
+-              <label class="form-label" :for="`${uid}-location`">{{ t('locationLabel') }}</label>
+-              <InputText :id="`${uid}-location`" v-model="draft.location" fluid placeholder="ROOM101" />
+-            </div>
+-          </template>
+-        </div>
+-
+         <p v-if="isBlock" class="mb-0" style="color: var(--cz-text-muted); font-size: 0.69rem">
+           {{ t('blockHelpNote') }}
+         </p>
+```
+
+</details>
+
+<details>
+<summary><code>appointment-calendar/CalendarDayView.vue</code> [MOD] (+13 / -12)</summary>
+
+```diff
+diff --git a/src/examples/customize/appointment-calendar/CalendarDayView.vue b/src/examples/customize/appointment-calendar/CalendarDayView.vue
+index a11003d..8836f87 100644
+--- a/src/examples/customize/appointment-calendar/CalendarDayView.vue
++++ b/src/examples/customize/appointment-calendar/CalendarDayView.vue
+@@ -11,6 +11,7 @@ import {
+   elapsedRatio,
+   entryLabel,
+   formatHoursShort,
++  gridRowFor,
+   isElapsedFull,
+   isElapsedPartial,
+   localizeCalendarText,
+@@ -110,7 +111,7 @@ const balanceArrows = computed(() => {
+ 
+       // เลือกทิศโค้งหลบการ์ดด้านล่าง: คิวที่เริ่มติดหลังพักเที่ยงโค้งขึ้นสู่พื้นที่ว่างพักเที่ยง และคิวที่เวลาซ้อนกันโค้งคนละฝั่ง
+       let arcDir
+-      if (move.start >= lunchEnd && move.start <= lunchEnd + 15) {
++      if (move.start >= lunchEnd && move.start < lunchEnd + slotMinutes) {
+         arcDir = -1
+       } else if (move.start < prevEnd) {
+         arcDir = -prevDir
+@@ -282,7 +283,7 @@ const footerHint = computed(() => {
+           v-for="(band, bandIdx) in offShiftBandsFor(person, person.isToday)"
+           :key="`off-${bandIdx}`"
+           class="off-shift-band"
+-          :style="{ gridRow: `${rowAt(band.start)} / ${rowAt(band.end)}` }"
++          :style="{ gridRow: gridRowFor(band.start, band.end) }"
+           aria-hidden="true"
+         ></div>
+ 
+@@ -308,7 +309,7 @@ const footerHint = computed(() => {
+             type="button"
+             class="open-slot-target"
+             :class="{ 'is-drag-over': dragHoverTarget === `${person.id}-${slotStart}` }"
+-            :style="{ gridRow: `${rowAt(slotStart)} / ${rowAt(slotStart + slotMinutes)}` }"
++            :style="{ gridRow: gridRowFor(slotStart, slotStart + slotMinutes) }"
+             :aria-label="t('bookSlotAria', { name: person.name, time: formatTime(slotStart) })"
+             @click="!isDragDraft && emit('select-slot', person.id, slotStart)"
+             @dragover.prevent="roleMode === 'manager' && emit('drag-hover', `${person.id}-${slotStart}`)"
+@@ -322,7 +323,7 @@ const footerHint = computed(() => {
+           <div
+             v-if="isDragDraft"
+             class="balance-ghost is-drag-ghost d-flex flex-column align-items-center justify-content-center text-center px-1"
+-            :style="{ gridRow: `${rowAt(ghost.start)} / ${rowAt(ghost.end)}` }"
++            :style="{ gridRow: gridRowFor(ghost.start, ghost.end) }"
+             aria-hidden="true"
+           >
+             <span class="fw-semibold" style="font-size: 0.62rem; color: var(--cz-accent-text)">{{ t('previousSlot') }}</span>
+@@ -336,7 +337,7 @@ const footerHint = computed(() => {
+               'is-focused': activeMoveId === ghost.entryId,
+               'is-muted': activeMoveId && activeMoveId !== ghost.entryId,
+             }"
+-            :style="{ gridRow: `${rowAt(ghost.start)} / ${rowAt(ghost.end)}` }"
++            :style="{ gridRow: gridRowFor(ghost.start, ghost.end) }"
+             :aria-pressed="pinnedMoveId === ghost.entryId"
+             @mouseenter="hoveredMoveId = ghost.entryId"
+             @mouseleave="hoveredMoveId = null"
+@@ -365,7 +366,7 @@ const footerHint = computed(() => {
+           :data-status="displayStatus(entry)"
+           :data-masked="isMaskedForCustomer(entry) || null"
+           :data-own="isOwnEntry(entry) || null"
+-          :style="{ gridRow: `${rowAt(entry.start)} / ${rowAt(entry.end)}` }"
++          :style="{ gridRow: gridRowFor(entry.start, entry.end) }"
+           :aria-label="isMaskedForCustomer(entry) ? t('busyAria', { range: formatRange(entry.start, entry.end) }) : entryLabel(entry, todayKey, now)"
+           @click.stop="!isMaskedForCustomer(entry) && emit('inspect-entry', entry)"
+           @mouseenter="previewOverlay.active && previewOverlay.movedFrom[entry.id] && (hoveredMoveId = entry.id)"
+@@ -565,7 +566,7 @@ const footerHint = computed(() => {
+   display: grid;
+   grid-template-columns: minmax(0, 1fr);
+   /* แถวสุดท้ายคือแถวปิดท้าย 18:00 (นอกเวลาให้บริการ) */
+-  grid-template-rows: repeat(var(--slot-count), var(--sched-slot-height)) minmax(var(--sched-slot-height), auto);
++  grid-template-rows: repeat(var(--slot-count), var(--sched-slot-height)) minmax(calc(var(--sched-slot-height) / 2), auto);
+   border-right: 1px solid var(--p-surface-200, #e2e8f0);
+ }
+ 
+@@ -585,7 +586,7 @@ const footerHint = computed(() => {
+ 
+ .staff-lane {
+   background:
+-    repeating-linear-gradient(to bottom, var(--p-surface-200, #e2e8f0) 0 1px, transparent 1px calc(4 * var(--sched-slot-height))),
++    repeating-linear-gradient(to bottom, var(--p-surface-200, #e2e8f0) 0 1px, transparent 1px calc(2 * var(--sched-slot-height))),
+     repeating-linear-gradient(to bottom, var(--p-surface-100, #f1f5f9) 0 1px, transparent 1px var(--sched-slot-height)),
+     #fff;
+ }
+@@ -616,7 +617,7 @@ const footerHint = computed(() => {
+ }
+ 
+ .leave-full-band.is-customer {
+-  padding-top: calc(8 * var(--sched-slot-height)) !important;
++  padding-top: calc(4 * var(--sched-slot-height)) !important;
+   border-color: #fecaca;
+   background: rgb(254 242 242 / 0.95);
+ }
+@@ -629,14 +630,14 @@ const footerHint = computed(() => {
+ :global(.customize-dark .leave-customer-sub) { color: #fecaca; }
+ .customer-mini-avatar { color: #0f172a; }
+ 
+-/* === ช่วงพักเที่ยงและเส้นเวลาปัจจุบัน (เริ่ม 07:00 → พัก 12:00 ที่ช่อง 20) === */
++/* === ช่วงพักเที่ยงและเส้นเวลาปัจจุบัน (เริ่ม 07:00 → พัก 12:00 ที่ช่อง 10) === */
+ .lunch-break-band {
+   position: relative;
+   z-index: 2;
+   grid-row: 2;
+   align-self: start;
+-  margin-top: calc(20 * var(--sched-slot-height));
+-  height: calc(4 * var(--sched-slot-height));
++  margin-top: calc(10 * var(--sched-slot-height));
++  height: calc(2 * var(--sched-slot-height));
+   border-block: 1px solid #94a3b8;
+   border-left: 3px solid #475569;
+   background: repeating-linear-gradient(135deg, #e2e8f0 0 6px, var(--sched-hour-line) 6px 7px);
+```
+
+</details>
+
+<details>
+<summary><code>appointment-calendar/calendarSeedData.js</code> [MOD] (+2 / -2)</summary>
+
+```diff
+diff --git a/src/examples/customize/appointment-calendar/calendarSeedData.js b/src/examples/customize/appointment-calendar/calendarSeedData.js
+index ad2b3cf..7e7eae4 100644
+--- a/src/examples/customize/appointment-calendar/calendarSeedData.js
++++ b/src/examples/customize/appointment-calendar/calendarSeedData.js
+@@ -8,7 +8,7 @@ export const regularStartMinute = 8 * 60
+ export const regularEndMinute = 17 * 60
+ export const lunchStart = 12 * 60
+ export const lunchEnd = 13 * 60
+-export const slotMinutes = 15
++export const slotMinutes = 30
+ export const slots = (lastMinute - firstMinute) / slotMinutes
+ export const times = Array.from({ length: slots + 1 }, (_, index) => firstMinute + index * slotMinutes)
+ export const hourMarks = times.filter(time => time % 60 === 0 && time <= lastMinute)
+@@ -18,7 +18,7 @@ export const defaultSlotDuration = 60
+ // [staffId, start, end, name, service, status, department, location, phone, note, isPrivate, isOt]
+ export const todaySeedEntries = [
+   ['maya', 570, 630, 'Jordan Lee', 'ประชุมแผนการตลาด', 'confirmed', 'Marketing', 'ROOM101', '089-412-8831', 'ประชุมวางแผนการตลาดไตรมาส 4 มีสไลด์นำเสนอประกอบ', true, false],
+-  ['maya', 645, 675, 'Avery Shaw', 'ประชุมด่วนทีมขาย', 'confirmed', 'Sales', 'ROOM204', '081-234-5678', '', false, false],
++  ['maya', 660, 690, 'Avery Shaw', 'ประชุมด่วนทีมขาย', 'confirmed', 'Sales', 'ROOM204', '081-234-5678', '', false, false],
+   ['maya', 780, 840, 'Elena Rossi', 'นำเที่ยวชมเมือง', 'pending', 'Tourism', 'Lobby', '081-552-9041', 'พาแขกต่างชาติเที่ยวชมสถานที่สำคัญรอบเมือง', false, false],
+   ['maya', 900, 1020, 'Noah Banks', 'ประชุมแผนการตลาด', 'confirmed', 'Marketing', 'ROOM101', '082-991-4432', '', false, false],
+   ['leo', 480, 510, 'Charlie Kim', 'ประชุมด่วนทีมขาย', 'confirmed', 'Sales', 'ROOM105', '084-112-3345', '', false, false],
+```
+
+</details>
+
+<details>
+<summary><code>appointment-calendar/scheduleLayout.js</code> [MOD] (+7 / -1)</summary>
+
+```diff
+diff --git a/src/examples/customize/appointment-calendar/scheduleLayout.js b/src/examples/customize/appointment-calendar/scheduleLayout.js
+index b1b054c..f3b3b69 100644
+--- a/src/examples/customize/appointment-calendar/scheduleLayout.js
++++ b/src/examples/customize/appointment-calendar/scheduleLayout.js
+@@ -46,6 +46,11 @@ export function rowAt(minutes) {
+   return (minutes - firstMinute) / slotMinutes + 1
+ }
+ 
++/** ค่า grid-row ของช่วงเวลา (เวลาที่ไม่ลงช่องพอดีจะขยายให้เต็มช่อง) */
++export function gridRowFor(start, end) {
++  return `${Math.floor(rowAt(start))} / ${Math.ceil(rowAt(end))}`
++}
++
+ export function effectiveStatus(entry, todayKey, nowDate) {
+   if (entry.isOt) return 'ot'
+   if (entry.status === 'blocked') return 'blocked'
+@@ -106,7 +111,8 @@ export function openSlotsFor(person, isToday = false) {
+     taken.add(minute)
+   }
+   for (const item of person.entries) {
+-    for (let minute = item.start; minute < item.end; minute += slotMinutes) {
++    const firstSlot = firstMinute + Math.floor((item.start - firstMinute) / slotMinutes) * slotMinutes
++    for (let minute = firstSlot; minute < item.end; minute += slotMinutes) {
+       taken.add(minute)
+     }
+   }
+```
+
+</details>
+
+<details>
+<summary><code>appointment-calendar/useCalendarSchedule.js</code> [MOD] (+1 / -1)</summary>
+
+```diff
+diff --git a/src/examples/customize/appointment-calendar/useCalendarSchedule.js b/src/examples/customize/appointment-calendar/useCalendarSchedule.js
+index bb770cc..2a4b714 100644
+--- a/src/examples/customize/appointment-calendar/useCalendarSchedule.js
++++ b/src/examples/customize/appointment-calendar/useCalendarSchedule.js
+@@ -513,7 +513,7 @@ export function useCalendarSchedule({ initialRole = 'manager', initialView = 'da
+   }
+ 
+   // === สร้าง แก้ไข อนุมัติ และลบรายการจอง ===
+-  function buildNewDraft(status, staffId = staff[0].id, start = 645, end = 705) {
++  function buildNewDraft(status, staffId = staff[0].id, start = 660, end = 720) {
+     const targetStatus = roleMode.value === 'customer' ? 'pending' : status
+     const bounds = shiftBoundsFor(staffId, selectedDateKey.value, todayKey.value)
+     const safeStart = Math.max(bounds.start, start >= lunchStart && start < lunchEnd ? lunchEnd : start)
+```
+
+</details>
+
+<details>
+<summary><code>workspace-app-shell/shellSeedData.js</code> [MOD] (+9 / -0)</summary>
+
+```diff
+diff --git a/src/examples/customize/workspace-app-shell/shellSeedData.js b/src/examples/customize/workspace-app-shell/shellSeedData.js
+index c9272bc..b4776bd 100644
+--- a/src/examples/customize/workspace-app-shell/shellSeedData.js
++++ b/src/examples/customize/workspace-app-shell/shellSeedData.js
+@@ -11,6 +11,7 @@ export const managerNavItems = [
+ 
+ export const customerNavItems = [
+   { id: 'schedule', label: 'หน้าหลัก', icon: 'bi-house', breadcrumb: 'หน้าหลัก / ตารางจองล่าม' },
++  { id: 'bookings', label: 'รายการจอง', icon: 'bi-calendar2-check', breadcrumb: 'หน้าหลัก / การจองของฉัน' },
+   { id: 'evaluate', label: 'ประเมินล่าม', icon: 'bi-star-fill', badgeCount: 3, breadcrumb: 'หน้าหลัก / ประเมินล่าม' },
+ ]
+ 
+@@ -90,6 +91,14 @@ const NAV_I18N = {
+       ja: 'ホーム / システム設定',
+     },
+   },
++  bookings: {
++    label: { th: 'รายการจอง', en: 'Bookings', ja: '予約一覧' },
++    breadcrumb: {
++      th: 'หน้าหลัก / การจองของฉัน',
++      en: 'Home / My Bookings',
++      ja: 'ホーム / 自分の予約',
++    },
++  },
+   evaluate: {
+     label: { th: 'ประเมินล่าม', en: 'Evaluate', ja: '通訳評価' },
+     breadcrumb: {
+```
+
+</details>
+
+</details>
 
 ## 2026-12-24: เพิ่ม Pagination ด้วย PrimeVue ครบทุกตารางและรายการข้อมูลใน Customize
 

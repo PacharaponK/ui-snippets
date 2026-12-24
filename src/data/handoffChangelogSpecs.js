@@ -6,6 +6,8 @@ export const handoffChangelogSpecs = [
     id: 'penpot-sync-2026-12-24',
     date: '2026-12-24',
     title: 'อัปเดตตาม Penpot ล่าสุด: ตารางช่องละ 30 นาที, กราฟผลประเมินรายคน และจัดการคำถามแบบประเมิน',
+    baseCommit: 'b3f8017',
+    headCommit: 'fcaecd1',
     files: [
       'shared/tokens.css',
       'shared/locales/th.json',

@@ -58,6 +58,12 @@ test('parseUnifiedDiff tracks hunk headers, line numbers, additions, deletions, 
 
 test('collectChangelogDiffs extracts real per-file git diffs for changelog entries', () => {
   const diffs = collectChangelogDiffs(handoffChangelogSpecs)
+  const penpotEntry = diffs['penpot-sync-2026-12-24']
+  assert.ok(penpotEntry, 'Expected penpot-sync-2026-12-24 diff map')
+  assert.equal(Object.keys(penpotEntry).length, 25)
+  assert.equal(penpotEntry['interpreter-settings/EvaluationFormSettingsCard.vue'].status, 'added')
+  assert.equal(penpotEntry['interpreter-feedback/FeedbackCriteriaPanel.vue'].status, 'deleted')
+
   const paginationEntry = diffs['customize-pagination']
   assert.ok(paginationEntry, 'Expected customize-pagination diff map')
   assert.equal(Object.keys(paginationEntry).length, 13)
