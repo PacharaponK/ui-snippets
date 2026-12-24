@@ -60,6 +60,12 @@ export function formatShortDateRange(startKey, endKey, locale = customizeLocale.
   return `${fmt.format(s)} – ${fmt.format(e)}`
 }
 
+/** มีชื่อนี้อยู่ในรายการแล้วหรือไม่ (ไม่สนตัวพิมพ์เล็ก/ใหญ่ และข้ามรายการที่กำลังแก้ไข) */
+export function hasDuplicateText(list, field, text, ignoreId = '') {
+  const target = String(text).trim().toLowerCase()
+  return list.some(item => item.id !== ignoreId && resolveLocalizedText(item[field]).trim().toLowerCase() === target)
+}
+
 export function normalizeDateKey(date) {
   return date instanceof Date ? dateKey(date) : ''
 }

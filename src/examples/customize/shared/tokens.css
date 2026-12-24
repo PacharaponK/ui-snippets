@@ -1,7 +1,7 @@
 /* === ตัวแปรหลักของตาราง (.schedule-theme) === */
 .schedule-theme {
   --sched-accent: var(--p-primary-600, #4f46e5);
-  --sched-slot-height: 1.45rem;
+  --sched-slot-height: 2.9rem;
   --sched-hour-line: rgb(148 163 184 / 0.35);
   --sched-elapsed-fill: #f1f5f9;
   --sched-elapsed-border: #cbd5e1;
@@ -780,7 +780,7 @@
 /* Calendar grid dark mode — comfortable neutral graphite lines */
 .customize-dark .staff-lane {
   background:
-    repeating-linear-gradient(to bottom, rgba(255, 255, 255, 0.08) 0 1px, transparent 1px calc(4 * var(--sched-slot-height))),
+    repeating-linear-gradient(to bottom, rgba(255, 255, 255, 0.08) 0 1px, transparent 1px calc(2 * var(--sched-slot-height))),
     repeating-linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 0 1px, transparent 1px var(--sched-slot-height)),
     #181a20 !important;
   border-right-color: var(--cz-border) !important;
@@ -900,6 +900,9 @@
 }
 .customize-dark .p-datatable-tbody > tr:hover {
   background: #252832 !important;
+}
+.customize-dark .p-datatable-tbody > tr.p-datatable-row-selected {
+  background: var(--cz-accent-soft) !important;
 }
 .customize-dark .p-datatable-tbody > tr > td {
   border-color: rgba(255, 255, 255, 0.07) !important;

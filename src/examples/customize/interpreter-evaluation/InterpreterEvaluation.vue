@@ -7,11 +7,15 @@ import { getLocalizedMeetingService } from '../shared/scheduleData.js'
 import '../shared/tokens.css'
 import EvaluationFormCard from './EvaluationFormCard.vue'
 import MeetingQueuePanel from './MeetingQueuePanel.vue'
-import { initialEvaluationSessions } from './evaluationSeedData.js'
+import { evaluationCriteria, improvementOptions as defaultImprovementOptions, initialEvaluationSessions } from './evaluationSeedData.js'
 
 const props = defineProps({
   /** รายการประชุมเริ่มต้นสำหรับแสดงในคิวประเมิน */
   initialSessions: { type: Array, default: () => initialEvaluationSessions },
+  /** หัวข้อประเมินรายด้าน ({ id, title, description }[]) รูปแบบเดียวกับที่หน้าตั้งค่าบันทึก */
+  criteria: { type: Array, default: () => evaluationCriteria },
+  /** ตัวเลือกสิ่งที่ควรปรับปรุง ({ id, label }[]) รูปแบบเดียวกับที่หน้าตั้งค่าบันทึก */
+  improvementOptions: { type: Array, default: () => defaultImprovementOptions },
   /** แสดงโครงร่าง Skeleton ระหว่างรอโหลดคิวประเมินจาก API */
   loading: { type: Boolean, default: false },
 })
@@ -66,7 +70,6 @@ function submitEvaluation(payload) {
   sessions.value[index] = {
     ...current,
     scores: payload.scores,
-    strengths: payload.strengths,
     improvements: payload.improvements,
     comment: payload.comment,
     commentI18n: keepSeedComment ? current.commentI18n : null,
@@ -142,7 +145,7 @@ function skipToNext() {
           </div>
 
           <div class="d-flex flex-column gap-3">
-            <div v-for="c in 4" :key="c" class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+            <div v-for="c in criteria.length || 4" :key="c" class="d-flex align-items-center justify-content-between flex-wrap gap-2">
               <div class="d-flex flex-column gap-1">
                 <Skeleton width="9rem" height="0.88rem" border-radius="0.35rem" />
                 <Skeleton width="13rem" height="0.7rem" border-radius="0.3rem" />
@@ -195,6 +198,8 @@ function skipToNext() {
         <div class="min-w-0">
           <EvaluationFormCard
             :session="selectedSession"
+            :criteria="criteria"
+            :improvement-options="improvementOptions"
             @submit="submitEvaluation"
             @skip="skipToNext"
           />

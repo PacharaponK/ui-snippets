@@ -46,6 +46,11 @@ export function rowAt(minutes) {
   return (minutes - firstMinute) / slotMinutes + 1
 }
 
+/** ค่า grid-row ของช่วงเวลา (เวลาที่ไม่ลงช่องพอดีจะขยายให้เต็มช่อง) */
+export function gridRowFor(start, end) {
+  return `${Math.floor(rowAt(start))} / ${Math.ceil(rowAt(end))}`
+}
+
 export function effectiveStatus(entry, todayKey, nowDate) {
   if (entry.isOt) return 'ot'
   if (entry.status === 'blocked') return 'blocked'
@@ -106,7 +111,8 @@ export function openSlotsFor(person, isToday = false) {
     taken.add(minute)
   }
   for (const item of person.entries) {
-    for (let minute = item.start; minute < item.end; minute += slotMinutes) {
+    const firstSlot = firstMinute + Math.floor((item.start - firstMinute) / slotMinutes) * slotMinutes
+    for (let minute = firstSlot; minute < item.end; minute += slotMinutes) {
       taken.add(minute)
     }
   }

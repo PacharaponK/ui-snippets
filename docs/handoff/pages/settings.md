@@ -1,8 +1,8 @@
 # หน้า Settings (`interpreter-settings`)
 
-สถานะ: ✅ พร้อมย้าย (อัปเดต 2026-12-22)
+สถานะ: ✅ พร้อมย้าย (อัปเดต 2026-12-24)
 
-## 1. ไฟล์ที่ต้องก็อป (14 ไฟล์ · ไม่มี mock data)
+## 1. ไฟล์ที่ต้องก็อป (15 ไฟล์ · ไม่มี mock data)
 
 | ต้นทาง (ui-snippets) | ปลายทาง (เว็บ) |
 |---|---|
@@ -18,6 +18,7 @@
 | `src/examples/customize/interpreter-settings/SpecialHolidaysCard.vue` | `src/components/interpreter-settings/SpecialHolidaysCard.vue` |
 | `src/examples/customize/interpreter-settings/ActingManagerCard.vue` | `src/components/interpreter-settings/ActingManagerCard.vue` |
 | `src/examples/customize/interpreter-settings/ProfileSettingsCard.vue` | `src/components/interpreter-settings/ProfileSettingsCard.vue` |
+| `src/examples/customize/interpreter-settings/EvaluationFormSettingsCard.vue` | `src/components/interpreter-settings/EvaluationFormSettingsCard.vue` |
 | `src/examples/customize/interpreter-settings/settingsHelpers.js` | `src/components/interpreter-settings/settingsHelpers.js` |
 | `src/examples/customize/interpreter-settings/useInterpreterSettings.js` | `src/components/interpreter-settings/useInterpreterSettings.js` |
 
@@ -29,12 +30,14 @@
 
 | Prop | ชนิด | ความหมาย |
 |---|---|---|
-| `loading` | `boolean` | แสดงโครงร่าง PrimeVue Skeleton ทั้ง 4 การ์ดระหว่างดึงข้อมูล เมื่อเปลี่ยนจาก `true → false` จะซิงก์ `initial-*` อัตโนมัติ |
+| `loading` | `boolean` | แสดงโครงร่าง PrimeVue Skeleton ทั้ง 5 การ์ดระหว่างดึงข้อมูล เมื่อเปลี่ยนจาก `true → false` จะซิงก์ `initial-*` อัตโนมัติ |
 | `initial-lunch-slot-id` | `string` | id ของรอบพักกลางวันที่ใช้งานอยู่ (ต้องตรงกับ id ใน `lunch-slots`) |
 | `lunch-slots` | `LunchSlot[]` | ตัวเลือกรอบพักกลางวันทั้งหมด |
 | `initial-holidays` | `SpecialHoliday[]` | วันหยุดพิเศษ |
 | `initial-delegation` | `ActingDelegation \| null` | ผู้จัดการชั่วคราวที่กำลังมีผล (ส่ง `null` ถ้าไม่มี) |
 | `initial-profile` | `ManagerProfile` | โปรไฟล์ผู้ใช้ที่ล็อกอิน |
+| `initial-evaluation-form` | `EvaluationForm` | คำถามแบบประเมินล่ามที่ใช้อยู่ (หัวข้อให้ดาว + ตัวเลือกสิ่งที่ควรปรับปรุง) |
+| `default-evaluation-form` | `EvaluationForm \| null` | ไม่บังคับ — ชุดคำถามที่ใช้เมื่อกด "รีเซ็ตค่าเริ่มต้น" (ไม่ส่ง = ย้อนกลับเป็นค่าที่บันทึกล่าสุด) |
 | `staff-list` | `StaffMember[]` | ล่ามที่เลือกเป็นผู้จัดการชั่วคราวได้ |
 | `form-defaults` | `object` | ไม่บังคับ — ค่าเริ่มต้นคือ `{}` (ฟอร์มว่าง, วันหยุดใหม่ = วันนี้) |
 | `actions` | `SettingsActions` | ฟังก์ชัน async สำหรับบันทึก (ดูข้อ 3) |
@@ -53,6 +56,7 @@
 | `saveDelegation` | `{ staffId, startDateKey, endDateKey, startAtThaiIso, endAtThaiIso, startAtUtc, endAtUtc, note }` | `{ id }` (ถ้ามี) |
 | `revokeDelegation` | delegation เดิมทั้งก้อน (รวม `id`) | ไม่ต้องคืน |
 | `saveProfile` | `{ displayName, photoUrl, photoFile, updatedAtUtc, updatedAtThaiIso }` | `{ photoUrl, updatedAt }` เป็น URL และเวลา UTC จากเซิร์ฟเวอร์ |
+| `saveEvaluationForm` | `{ criteria: [{ id, title, description }], improvements: [{ id, label }] }` | `{ criteria, improvements }` ที่มี `id` จริงจาก DB |
 
 การทำงานของ component:
 - ระหว่างรอ ปุ่มที่เกี่ยวข้องจะแสดง loading และกดซ้ำไม่ได้
@@ -61,6 +65,7 @@
 - ถ้าสำเร็จ หน้าจอจะอัปเดตและแจ้งเตือน Toast สำเร็จ
 - วันเวลาเชื่อมหลังบ้าน: รับค่า UTC แบบไม่มี offset (เช่น `'2026-12-22T05:30:00'`) → แปลงเป็นเวลาไทย `+07:00` อัตโนมัติ และตอนส่งเข้า server มี `dateUtc` / `startAtUtc` / `endAtUtc` / `updatedAtUtc` (UTC no-offset) พร้อมส่งให้ทันที
 - `photoFile` เป็น `File` (หรือ `null` ถ้าไม่ได้เปลี่ยนรูป) ใช้กับ `FormData` ได้เลย ส่วน `photoUrl` ที่เป็น `data:...` ใช้แสดงตัวอย่างอย่างเดียว ไม่ควรบันทึกลง DB
+- คำถามแบบประเมินเป็นฉบับร่างจนกว่าจะกด "บันทึกแบบประเมิน" แล้วส่งทั้งชุดในครั้งเดียว รายการที่เพิ่มใหม่ใช้ `id` ชั่วคราวขึ้นต้นด้วย `crit-` / `imp-`
 
 ## 4. Events (ไม่บังคับใช้)
 
@@ -74,6 +79,7 @@
 | `save-delegation` | `ActingDelegation` หรือ `null` เมื่อยกเลิก |
 | `revoke-delegation` | `ActingDelegation` ที่ถูกยกเลิก |
 | `save-profile` | `ManagerProfile` ที่บันทึกแล้ว |
+| `save-evaluation-form` | `EvaluationForm` ที่บันทึกแล้ว |
 | `action-error` | `{ action, payload, error }` |
 
 ## 5. รูปแบบข้อมูลที่ mapper ต้องแปลงให้
@@ -97,6 +103,12 @@
   role: 'ผู้จัดการศูนย์ล่าม',      // string หรือ { th, en, ja }
   photoUrl: '',                     // URL รูป หรือ '' ถ้าไม่มี
   updatedTimeLabel: '20 ธ.ค. 2569 09:15',  // ข้อความเวลาอัปเดตล่าสุด
+}
+
+// EvaluationForm (ส่งต่อเป็น :criteria และ :improvement-options ของหน้าประเมินล่ามได้ทันที)
+{
+  criteria: [{ id: '1', title: 'ความถูกต้องของเนื้อหา', description: 'แปลความหมายได้ครบถ้วน ชัดเจน' }],
+  improvements: [{ id: '1', label: 'คำศัพท์เฉพาะทาง' }],
 }
 
 // StaffMember (เฉพาะฟิลด์ที่หน้า Settings ใช้)
@@ -168,6 +180,13 @@ export function toStaffMember(row) {
   }
 }
 
+export function toEvaluationForm(form) {
+  return {
+    criteria: form.criteria.map(row => ({ id: String(row.id), title: row.title, description: row.description ?? '' })),
+    improvements: form.improvements.map(row => ({ id: String(row.id), label: row.label })),
+  }
+}
+
 export function toProfile(row) {
   return {
     displayName: row.display_name,
@@ -184,16 +203,17 @@ export function toProfile(row) {
 
 ```js
 import api from '@/config/axios'   // เปลี่ยน path ให้ตรงกับไฟล์ axios config ของคุณ
-import { toDelegation, toHoliday, toLunchSlot, toProfile, toStaffMember } from './mappers/settingsMapper.js'
+import { toDelegation, toEvaluationForm, toHoliday, toLunchSlot, toProfile, toStaffMember } from './mappers/settingsMapper.js'
 
 // หมายเหตุ: ถ้า axios interceptor ของคุณ unwrap response.data ไว้แล้ว ให้ตัด .data ออกได้เลย
 export async function fetchSettings() {
-  const [settings, holidays, delegation, staff, profile] = await Promise.all([
+  const [settings, holidays, delegation, staff, profile, evaluationForm] = await Promise.all([
     api.get('/settings'),
     api.get('/holidays'),
     api.get('/acting-manager/active'),
     api.get('/interpreters'),
     api.get('/me'),
+    api.get('/evaluation-form'),
   ])
   return {
     lunchSlots: settings.data.lunch_slots.map(toLunchSlot),
@@ -202,6 +222,7 @@ export async function fetchSettings() {
     delegation: toDelegation(delegation.data),
     staff: staff.data.map(toStaffMember),
     profile: toProfile(profile.data),
+    evaluationForm: toEvaluationForm(evaluationForm.data),
   }
 }
 
@@ -243,6 +264,15 @@ export const settingsActions = {
     })
     return { photoUrl: res.data.photo_url ?? '', updatedAt: res.data.updated_at ?? '' }
   },
+  async saveEvaluationForm({ criteria, improvements }) {
+    // รายการที่เพิ่งเพิ่มมี id ชั่วคราวขึ้นต้นด้วย crit- / imp- → ส่ง null ให้หลังบ้านสร้าง id จริง
+    const dbId = id => (/^(crit|imp)-/.test(id) ? null : Number(id))
+    const res = await api.put('/evaluation-form', {
+      criteria: criteria.map(({ id, title, description }) => ({ id: dbId(id), title, description })),
+      improvements: improvements.map(({ id, label }) => ({ id: dbId(id), label })),
+    })
+    return toEvaluationForm(res.data)
+  },
 }
 ```
 
@@ -282,6 +312,7 @@ onMounted(async () => {
       :initial-holidays="data?.holidays"
       :initial-delegation="data?.delegation"
       :initial-profile="data?.profile"
+      :initial-evaluation-form="data?.evaluationForm"
       :staff-list="data?.staff"
       :actions="settingsActions"
     />
@@ -303,6 +334,7 @@ onMounted(async () => {
 - [ ] มอบหมายและยกเลิกผู้จัดการชั่วคราว
 - [ ] กดลบวันหยุดพิเศษ / ยกเลิกผู้จัดการชั่วคราว / ลบรูปโปรไฟล์ → มี Dialog ยืนยันก่อนดำเนินการทุกครั้ง
 - [ ] เปลี่ยนชื่อและรูปโปรไฟล์ → รูปแสดงจาก URL จริงหลังรีเฟรช
+- [ ] เพิ่ม แก้ไข และลบคำถามแบบประเมินแล้วกดบันทึก → รีเฟรชแล้วตรงกับ DB และหน้าประเมินล่ามแสดงชุดเดียวกัน
 - [ ] ปิด API หรือทำให้ API ตอบ error → เห็น Toast แจ้งเตือน "บันทึกไม่สำเร็จ" และค่าบนหน้าจอไม่เปลี่ยน
 - [ ] ทดสอบเวลาที่รับจากหลังบ้าน (UTC no offset) แสดงตรงตามเวลาไทย (+07:00) และค่าที่ส่งเข้า API เป็น UTC แบบไม่มี offset
 - [ ] สลับภาษา TH / EN / JA และธีมสว่าง / มืดของเว็บ → หน้า Settings เปลี่ยนตาม

@@ -11,6 +11,7 @@ import {
   elapsedRatio,
   entryLabel,
   formatHoursShort,
+  gridRowFor,
   isElapsedFull,
   isElapsedPartial,
   localizeCalendarText,
@@ -110,7 +111,7 @@ const balanceArrows = computed(() => {
 
       // เลือกทิศโค้งหลบการ์ดด้านล่าง: คิวที่เริ่มติดหลังพักเที่ยงโค้งขึ้นสู่พื้นที่ว่างพักเที่ยง และคิวที่เวลาซ้อนกันโค้งคนละฝั่ง
       let arcDir
-      if (move.start >= lunchEnd && move.start <= lunchEnd + 15) {
+      if (move.start >= lunchEnd && move.start < lunchEnd + slotMinutes) {
         arcDir = -1
       } else if (move.start < prevEnd) {
         arcDir = -prevDir
@@ -282,7 +283,7 @@ const footerHint = computed(() => {
           v-for="(band, bandIdx) in offShiftBandsFor(person, person.isToday)"
           :key="`off-${bandIdx}`"
           class="off-shift-band"
-          :style="{ gridRow: `${rowAt(band.start)} / ${rowAt(band.end)}` }"
+          :style="{ gridRow: gridRowFor(band.start, band.end) }"
           aria-hidden="true"
         ></div>
 
@@ -308,7 +309,7 @@ const footerHint = computed(() => {
             type="button"
             class="open-slot-target"
             :class="{ 'is-drag-over': dragHoverTarget === `${person.id}-${slotStart}` }"
-            :style="{ gridRow: `${rowAt(slotStart)} / ${rowAt(slotStart + slotMinutes)}` }"
+            :style="{ gridRow: gridRowFor(slotStart, slotStart + slotMinutes) }"
             :aria-label="t('bookSlotAria', { name: person.name, time: formatTime(slotStart) })"
             @click="!isDragDraft && emit('select-slot', person.id, slotStart)"
             @dragover.prevent="roleMode === 'manager' && emit('drag-hover', `${person.id}-${slotStart}`)"
@@ -322,7 +323,7 @@ const footerHint = computed(() => {
           <div
             v-if="isDragDraft"
             class="balance-ghost is-drag-ghost d-flex flex-column align-items-center justify-content-center text-center px-1"
-            :style="{ gridRow: `${rowAt(ghost.start)} / ${rowAt(ghost.end)}` }"
+            :style="{ gridRow: gridRowFor(ghost.start, ghost.end) }"
             aria-hidden="true"
           >
             <span class="fw-semibold" style="font-size: 0.62rem; color: var(--cz-accent-text)">{{ t('previousSlot') }}</span>
@@ -336,7 +337,7 @@ const footerHint = computed(() => {
               'is-focused': activeMoveId === ghost.entryId,
               'is-muted': activeMoveId && activeMoveId !== ghost.entryId,
             }"
-            :style="{ gridRow: `${rowAt(ghost.start)} / ${rowAt(ghost.end)}` }"
+            :style="{ gridRow: gridRowFor(ghost.start, ghost.end) }"
             :aria-pressed="pinnedMoveId === ghost.entryId"
             @mouseenter="hoveredMoveId = ghost.entryId"
             @mouseleave="hoveredMoveId = null"
@@ -365,7 +366,7 @@ const footerHint = computed(() => {
           :data-status="displayStatus(entry)"
           :data-masked="isMaskedForCustomer(entry) || null"
           :data-own="isOwnEntry(entry) || null"
-          :style="{ gridRow: `${rowAt(entry.start)} / ${rowAt(entry.end)}` }"
+          :style="{ gridRow: gridRowFor(entry.start, entry.end) }"
           :aria-label="isMaskedForCustomer(entry) ? t('busyAria', { range: formatRange(entry.start, entry.end) }) : entryLabel(entry, todayKey, now)"
           @click.stop="!isMaskedForCustomer(entry) && emit('inspect-entry', entry)"
           @mouseenter="previewOverlay.active && previewOverlay.movedFrom[entry.id] && (hoveredMoveId = entry.id)"
@@ -565,7 +566,7 @@ const footerHint = computed(() => {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   /* แถวสุดท้ายคือแถวปิดท้าย 18:00 (นอกเวลาให้บริการ) */
-  grid-template-rows: repeat(var(--slot-count), var(--sched-slot-height)) minmax(var(--sched-slot-height), auto);
+  grid-template-rows: repeat(var(--slot-count), var(--sched-slot-height)) minmax(calc(var(--sched-slot-height) / 2), auto);
   border-right: 1px solid var(--p-surface-200, #e2e8f0);
 }
 
@@ -585,7 +586,7 @@ const footerHint = computed(() => {
 
 .staff-lane {
   background:
-    repeating-linear-gradient(to bottom, var(--p-surface-200, #e2e8f0) 0 1px, transparent 1px calc(4 * var(--sched-slot-height))),
+    repeating-linear-gradient(to bottom, var(--p-surface-200, #e2e8f0) 0 1px, transparent 1px calc(2 * var(--sched-slot-height))),
     repeating-linear-gradient(to bottom, var(--p-surface-100, #f1f5f9) 0 1px, transparent 1px var(--sched-slot-height)),
     #fff;
 }
@@ -616,7 +617,7 @@ const footerHint = computed(() => {
 }
 
 .leave-full-band.is-customer {
-  padding-top: calc(8 * var(--sched-slot-height)) !important;
+  padding-top: calc(4 * var(--sched-slot-height)) !important;
   border-color: #fecaca;
   background: rgb(254 242 242 / 0.95);
 }
@@ -629,14 +630,14 @@ const footerHint = computed(() => {
 :global(.customize-dark .leave-customer-sub) { color: #fecaca; }
 .customer-mini-avatar { color: #0f172a; }
 
-/* === ช่วงพักเที่ยงและเส้นเวลาปัจจุบัน (เริ่ม 07:00 → พัก 12:00 ที่ช่อง 20) === */
+/* === ช่วงพักเที่ยงและเส้นเวลาปัจจุบัน (เริ่ม 07:00 → พัก 12:00 ที่ช่อง 10) === */
 .lunch-break-band {
   position: relative;
   z-index: 2;
   grid-row: 2;
   align-self: start;
-  margin-top: calc(20 * var(--sched-slot-height));
-  height: calc(4 * var(--sched-slot-height));
+  margin-top: calc(10 * var(--sched-slot-height));
+  height: calc(2 * var(--sched-slot-height));
   border-block: 1px solid #94a3b8;
   border-left: 3px solid #475569;
   background: repeating-linear-gradient(135deg, #e2e8f0 0 6px, var(--sched-hour-line) 6px 7px);

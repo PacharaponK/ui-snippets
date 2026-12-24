@@ -5,6 +5,7 @@ import ConfirmActionDialog from '../shared/ConfirmActionDialog.vue'
 import { createTranslator, customizeLocale } from '../shared/customizeLocale.js'
 import '../shared/tokens.css'
 import ActingManagerCard from './ActingManagerCard.vue'
+import EvaluationFormSettingsCard from './EvaluationFormSettingsCard.vue'
 import LunchSlotCard from './LunchSlotCard.vue'
 import ProfileSettingsCard from './ProfileSettingsCard.vue'
 import SpecialHolidaysCard from './SpecialHolidaysCard.vue'
@@ -25,6 +26,13 @@ const props = defineProps({
     type: Object,
     default: () => ({ displayName: '', email: '', role: '', photoUrl: '', updatedTimeLabel: '' }),
   },
+  /**
+   * แบบประเมินล่ามที่ใช้งานอยู่ { criteria: { id, title, description }[], improvements: { id, label }[] }
+   * (title / description / label เป็นข้อความธรรมดา หรือ { th, en, ja })
+   */
+  initialEvaluationForm: { type: Object, default: () => ({ criteria: [], improvements: [] }) },
+  /** แบบประเมินที่ใช้เมื่อกด "รีเซ็ตค่าเริ่มต้น" (ไม่ส่งมา = กลับไปเป็นค่าที่บันทึกล่าสุด) */
+  defaultEvaluationForm: { type: Object, default: null },
   /** รายชื่อล่ามที่สามารถมอบหมายเป็นผู้จัดการชั่วคราวได้ */
   staffList: { type: Array, default: () => [] },
   /**
@@ -35,7 +43,7 @@ const props = defineProps({
   /**
    * ฟังก์ชัน async สำหรับบันทึกจริง (ไม่บังคับ) — ถ้าส่งมา หน้าจอจะรอผลก่อนอัปเดต
    * และแสดงข้อความ "บันทึกไม่สำเร็จ" ถ้าฟังก์ชัน throw
-   * { saveLunchSlot, addHoliday, removeHoliday, saveDelegation, revokeDelegation, saveProfile }
+   * { saveLunchSlot, addHoliday, removeHoliday, saveDelegation, revokeDelegation, saveProfile, saveEvaluationForm }
    */
   actions: { type: Object, default: null },
   /** แสดงโครงร่าง Skeleton ระหว่างรอโหลดข้อมูลตั้งต้นจาก API */
@@ -50,6 +58,7 @@ const emit = defineEmits([
   'save-delegation',
   'revoke-delegation',
   'save-profile',
+  'save-evaluation-form',
   'action-error',
 ])
 
@@ -100,11 +109,27 @@ const {
   removeProfilePhoto,
   cancelProfileDraft,
   saveProfile,
+  evaluationDraft,
+  isEvaluationFormDirty,
+  newCriterionTitle,
+  newCriterionDescription,
+  newImprovementLabel,
+  addCriterion,
+  updateCriterion,
+  removeCriterion,
+  addImprovement,
+  updateImprovement,
+  removeImprovement,
+  evaluationResetForm,
+  resetEvaluationForm,
+  saveEvaluationForm,
 } = useInterpreterSettings({
   initialLunchSlotId: props.initialLunchSlotId,
   initialHolidays: props.initialHolidays,
   initialDelegation: props.initialDelegation,
   initialProfile: props.initialProfile,
+  initialEvaluationForm: props.initialEvaluationForm,
+  defaultEvaluationForm: toRef(props, 'defaultEvaluationForm'),
   staffList: toRef(props, 'staffList'),
   lunchSlots: toRef(props, 'lunchSlots'),
   formDefaults: props.formDefaults,
@@ -116,6 +141,7 @@ const {
   onSaveDelegation: payload => emit('save-delegation', payload),
   onRevokeDelegation: payload => emit('revoke-delegation', payload),
   onSaveProfile: payload => emit('save-profile', payload),
+  onSaveEvaluationForm: payload => emit('save-evaluation-form', payload),
   onActionError: payload => emit('action-error', payload),
 })
 
@@ -131,8 +157,8 @@ watch(notice, (next) => {
   clearNotice()
 })
 
-// === Dialog ยืนยันก่อนดำเนินการที่อันตราย (ลบวันหยุด / ยกเลิกผู้จัดการชั่วคราว / ลบรูปโปรไฟล์) ===
-const pendingConfirm = ref(null) // { kind: 'remove-holiday' | 'revoke-delegation' | 'remove-photo', id?, title, subtitle, targetTitle, targetMeta, targetIcon, warningDesc, confirmLabel }
+// === Dialog ยืนยันก่อนดำเนินการที่อันตราย (ลบวันหยุด / ยกเลิกผู้จัดการชั่วคราว / ลบรูปโปรไฟล์ / ลบคำถามหรือรีเซ็ตแบบประเมิน) ===
+const pendingConfirm = ref(null) // { kind, id?, title, subtitle, targetTitle, targetMeta, targetIcon, warningDesc, confirmLabel }
 const confirmVisible = computed({
   get: () => Boolean(pendingConfirm.value),
   set: (value) => {
@@ -196,6 +222,53 @@ function requestRemoveProfilePhoto() {
   }
 }
 
+function requestRemoveCriterion(id) {
+  const target = evaluationDraft.value.criteria.find(item => item.id === id)
+  if (!target) return
+  pendingConfirm.value = {
+    kind: 'remove-criterion',
+    id,
+    title: t('confirmRemoveCriterionTitle'),
+    subtitle: t('confirmRemoveCriterionSub'),
+    targetTitle: resolveLocalizedText(target.title),
+    targetMeta: resolveLocalizedText(target.description),
+    targetIcon: 'bi-star',
+    warningDesc: t('confirmEvaluationDraftDesc'),
+    confirmLabel: t('confirmRemoveCriterionBtn'),
+  }
+}
+
+function requestRemoveImprovement(id) {
+  const target = evaluationDraft.value.improvements.find(item => item.id === id)
+  if (!target) return
+  pendingConfirm.value = {
+    kind: 'remove-improvement',
+    id,
+    title: t('confirmRemoveImprovementTitle'),
+    subtitle: t('confirmRemoveImprovementSub'),
+    targetTitle: resolveLocalizedText(target.label),
+    targetIcon: 'bi-lightbulb',
+    warningDesc: t('confirmEvaluationDraftDesc'),
+    confirmLabel: t('confirmRemoveImprovementBtn'),
+  }
+}
+
+function requestResetEvaluationForm() {
+  pendingConfirm.value = {
+    kind: 'reset-evaluation-form',
+    title: t('confirmResetEvaluationTitle'),
+    subtitle: t('confirmResetEvaluationSub'),
+    targetTitle: t('confirmResetEvaluationTarget'),
+    targetMeta: t('confirmResetEvaluationMeta', {
+      criteria: evaluationResetForm.value.criteria.length,
+      improvements: evaluationResetForm.value.improvements.length,
+    }),
+    targetIcon: 'bi-arrow-counterclockwise',
+    warningDesc: t('confirmResetEvaluationDesc'),
+    confirmLabel: t('confirmResetEvaluationBtn'),
+  }
+}
+
 async function executePendingConfirm() {
   const current = pendingConfirm.value
   if (!current) return
@@ -205,6 +278,12 @@ async function executePendingConfirm() {
     await revokeDelegation()
   } else if (current.kind === 'remove-photo') {
     removeProfilePhoto()
+  } else if (current.kind === 'remove-criterion') {
+    removeCriterion(current.id)
+  } else if (current.kind === 'remove-improvement') {
+    removeImprovement(current.id)
+  } else if (current.kind === 'reset-evaluation-form') {
+    resetEvaluationForm()
   }
   pendingConfirm.value = null
 }
@@ -217,6 +296,7 @@ watch(() => props.loading, (isLoading, wasLoading) => {
       initialHolidays: props.initialHolidays,
       initialDelegation: props.initialDelegation,
       initialProfile: props.initialProfile,
+      initialEvaluationForm: props.initialEvaluationForm,
     })
   }
 })
@@ -283,6 +363,26 @@ watch(() => props.loading, (isLoading, wasLoading) => {
         />
       </div>
     </div>
+
+    <!-- การ์ดแบบประเมินล่ามเต็มความกว้างใต้กริดหลัก -->
+    <EvaluationFormSettingsCard
+      v-model:new-criterion-title="newCriterionTitle"
+      v-model:new-criterion-description="newCriterionDescription"
+      v-model:new-improvement-label="newImprovementLabel"
+      :criteria="evaluationDraft.criteria"
+      :improvements="evaluationDraft.improvements"
+      :dirty="isEvaluationFormDirty"
+      :saving="pending.evaluationForm"
+      :loading="loading"
+      @add-criterion="addCriterion"
+      @update-criterion="updateCriterion"
+      @remove-criterion="requestRemoveCriterion"
+      @add-improvement="addImprovement"
+      @update-improvement="updateImprovement"
+      @remove-improvement="requestRemoveImprovement"
+      @reset="requestResetEvaluationForm"
+      @save="saveEvaluationForm"
+    />
 
     <ConfirmActionDialog
       v-model:visible="confirmVisible"

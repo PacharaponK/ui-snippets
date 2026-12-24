@@ -6,23 +6,21 @@ import Checkbox from 'primevue/checkbox'
 import Rating from 'primevue/rating'
 import Tag from 'primevue/tag'
 import Textarea from 'primevue/textarea'
-import { createTranslator, customizeLocale } from '../shared/customizeLocale.js'
+import { createTranslator, customizeLocale, pickLocale } from '../shared/customizeLocale.js'
 import { getLocalizedMeetingService, staffAvatarStyle } from '../shared/scheduleData.js'
 import {
-  evaluationCriteria,
-  improvementTags,
-  localizeCriterionDescription,
-  localizeCriterionTitle,
-  localizeEvaluationTag,
   localizeSessionComment,
   localizeSessionDateLabel,
   localizeSessionDuration,
-  strengthTags,
 } from './evaluationSeedData.js'
 
 // === Props & Events ===
 const props = defineProps({
   session: { type: Object, required: true },
+  /** หัวข้อประเมินรายด้าน ({ id, title, description }[]) */
+  criteria: { type: Array, required: true },
+  /** ตัวเลือกสิ่งที่ควรปรับปรุง ({ id, label }[]) */
+  improvementOptions: { type: Array, required: true },
 })
 
 const emit = defineEmits(['submit', 'skip'])
@@ -31,8 +29,7 @@ const uid = useId()
 const t = createTranslator('EvaluationFormCard')
 
 const scores = ref({ ...props.session.scores })
-const selectedStrengths = ref([...props.session.strengths])
-const selectedImprovements = ref([...props.session.improvements])
+const selectedImprovements = ref([...(props.session.improvements ?? [])])
 const comment = ref(localizeSessionComment(props.session))
 const commentEdited = ref(false)
 const anonymous = ref(Boolean(props.session.anonymous))
@@ -41,8 +38,7 @@ watch(
   () => props.session,
   next => {
     scores.value = { ...next.scores }
-    selectedStrengths.value = [...next.strengths]
-    selectedImprovements.value = [...next.improvements]
+    selectedImprovements.value = [...(next.improvements ?? [])]
     comment.value = localizeSessionComment(next)
     commentEdited.value = false
     anonymous.value = Boolean(next.anonymous)
@@ -56,9 +52,14 @@ watch(customizeLocale, () => {
   }
 })
 
+const scoreOf = criterion => Number(scores.value[criterion.id]) || 0
+const isComplete = computed(() => props.criteria.every(item => scoreOf(item) > 0))
+
+// เฉลี่ยเฉพาะหัวข้อที่ให้คะแนนแล้ว
 const overallScore = computed(() => {
-  const vals = evaluationCriteria.map(item => Number(scores.value[item.key]) || 0)
-  const avg = vals.reduce((sum, value) => sum + value, 0) / vals.length
+  const rated = props.criteria.map(scoreOf).filter(value => value > 0)
+  if (!rated.length) return 0
+  const avg = rated.reduce((sum, value) => sum + value, 0) / rated.length
   return Number(avg.toFixed(1))
 })
 
@@ -70,13 +71,12 @@ const overallBadge = computed(() => {
   return { label: t('badgeImprove', { score }), tone: 'leave' }
 })
 
-function toggleTag(listRef, tag) {
-  const index = listRef.value.indexOf(tag)
-  if (index === -1) {
-    listRef.value.push(tag)
-  } else {
-    listRef.value.splice(index, 1)
-  }
+const isImprovementSelected = option => selectedImprovements.value.includes(option.id)
+
+function toggleImprovement(option) {
+  selectedImprovements.value = isImprovementSelected(option)
+    ? selectedImprovements.value.filter(id => id !== option.id)
+    : [...selectedImprovements.value, option.id]
 }
 
 function onCommentInput(val) {
@@ -88,7 +88,6 @@ function submitForm() {
   emit('submit', {
     id: props.session.id,
     scores: { ...scores.value },
-    strengths: [...selectedStrengths.value],
     improvements: [...selectedImprovements.value],
     comment: comment.value.trim(),
     commentCustom: commentEdited.value,
@@ -164,47 +163,26 @@ function submitForm() {
         </div>
       </div>
 
-      <!-- ประเมินรายด้าน 4 หัวข้อ -->
+      <!-- ประเมินรายด้าน -->
       <div>
         <div class="section-label d-flex align-items-center gap-2 mb-2">
           <i class="bi bi-ui-checks-grid text-primary" aria-hidden="true"></i>
           <span>{{ t('criteriaHeading') }}</span>
         </div>
         <div class="row g-3">
-          <div v-for="criterion in evaluationCriteria" :key="criterion.key" class="col-12 col-md-6">
+          <div v-for="(criterion, index) in criteria" :key="criterion.id" class="col-12 col-md-6">
             <div class="criterion-card h-100 rounded-3 px-3 py-3">
-              <div class="eval-heading fw-semibold" style="font-size: 0.8rem">{{ localizeCriterionTitle(criterion) }}</div>
-              <div class="eval-muted mt-1" style="font-size: 0.75rem">{{ localizeCriterionDescription(criterion) }}</div>
+              <div class="eval-heading fw-semibold" style="font-size: 0.8rem">{{ index + 1 }}. {{ pickLocale(criterion.title) }}</div>
+              <div class="eval-muted mt-1" style="font-size: 0.75rem">{{ pickLocale(criterion.description) }}</div>
               <div class="d-flex align-items-center gap-3 mt-3">
-                <Rating v-model="scores[criterion.key]" class="star-rating" :aria-label="localizeCriterionTitle(criterion)">
+                <Rating v-model="scores[criterion.id]" class="star-rating" :aria-label="pickLocale(criterion.title)">
                   <template #onicon><i class="bi bi-star-fill star-on" aria-hidden="true"></i></template>
                   <template #officon><i class="bi bi-star-fill star-off" aria-hidden="true"></i></template>
                 </Rating>
-                <span class="eval-heading fw-bold text-nowrap" style="font-size: 0.8rem">{{ scores[criterion.key] }} / 5</span>
+                <span class="eval-heading fw-bold text-nowrap" style="font-size: 0.8rem">{{ scoreOf(criterion) }} / 5</span>
               </div>
             </div>
           </div>
-        </div>
-      </div>
-
-      <!-- จุดเด่นที่ประทับใจ -->
-      <div>
-        <div class="section-label d-flex align-items-center gap-2 mb-2">
-          <i class="bi bi-hand-thumbs-up" style="color: var(--load-normal-solid)" aria-hidden="true"></i>
-          <span>{{ t('strengthsHeading') }}</span>
-        </div>
-        <div class="d-flex flex-wrap gap-2">
-          <Button
-            v-for="tag in strengthTags"
-            :key="tag"
-            type="button"
-            class="eval-chip"
-            data-tone="primary"
-            :data-selected="selectedStrengths.includes(tag)"
-            :aria-pressed="selectedStrengths.includes(tag)"
-            :label="selectedStrengths.includes(tag) ? `✓ ${localizeEvaluationTag(tag)}` : localizeEvaluationTag(tag)"
-            @click="toggleTag(selectedStrengths, tag)"
-          />
         </div>
       </div>
 
@@ -216,15 +194,14 @@ function submitForm() {
         </div>
         <div class="d-flex flex-wrap gap-2">
           <Button
-            v-for="tag in improvementTags"
-            :key="tag"
+            v-for="option in improvementOptions"
+            :key="option.id"
             type="button"
             class="eval-chip"
-            data-tone="warn"
-            :data-selected="selectedImprovements.includes(tag)"
-            :aria-pressed="selectedImprovements.includes(tag)"
-            :label="selectedImprovements.includes(tag) ? `✓ ${localizeEvaluationTag(tag)}` : localizeEvaluationTag(tag)"
-            @click="toggleTag(selectedImprovements, tag)"
+            :data-selected="isImprovementSelected(option)"
+            :aria-pressed="isImprovementSelected(option)"
+            :label="isImprovementSelected(option) ? `✓ ${pickLocale(option.label)}` : pickLocale(option.label)"
+            @click="toggleImprovement(option)"
           />
         </div>
       </div>
@@ -239,7 +216,7 @@ function submitForm() {
           <Textarea
             :id="`${uid}-comment`"
             :model-value="comment"
-            rows="3"
+            rows="5"
             maxlength="500"
             fluid
             class="comment-box"
@@ -263,6 +240,7 @@ function submitForm() {
             type="submit"
             class="footer-button"
             style="min-width: 9.5rem"
+            :disabled="!isComplete"
             :label="session.evaluated ? t('updateBtn') : t('submitBtn')"
           />
         </div>
@@ -288,7 +266,7 @@ function submitForm() {
 .star-on { color: #f59e0b; }
 .star-off { color: var(--cz-border-strong); }
 
-/* แท็กจุดเด่น/ข้อปรับปรุง: ทรงแคปซูล เลือกแล้วเป็นสี soft ตามโทน */
+/* แท็กสิ่งที่ควรปรับปรุง: ทรงแคปซูล เลือกแล้วเป็นสีเหลืองอำพันอ่อน */
 .eval-chip.p-button {
   min-height: 2rem;
   padding: 0.3rem 0.9rem;
@@ -304,13 +282,7 @@ function submitForm() {
   background: var(--cz-bg-hover);
   color: var(--cz-text);
 }
-.eval-chip[data-tone='primary'][data-selected='true'].p-button {
-  border-color: var(--cz-accent-border);
-  background: var(--cz-accent-soft);
-  color: var(--cz-accent-text);
-  font-weight: 600;
-}
-.eval-chip[data-tone='warn'][data-selected='true'].p-button {
+.eval-chip[data-selected='true'].p-button {
   border-color: var(--load-low-border);
   background: var(--load-low-fill);
   color: var(--load-low-text);
@@ -318,7 +290,7 @@ function submitForm() {
 }
 
 .comment-box.p-textarea {
-  min-height: 4.875rem;
+  min-height: 7.375rem;
   padding-bottom: 1.6rem;
   border-color: var(--cz-border-strong);
   border-radius: 0.5rem;

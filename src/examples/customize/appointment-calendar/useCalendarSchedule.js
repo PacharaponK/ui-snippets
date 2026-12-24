@@ -513,7 +513,7 @@ export function useCalendarSchedule({ initialRole = 'manager', initialView = 'da
   }
 
   // === สร้าง แก้ไข อนุมัติ และลบรายการจอง ===
-  function buildNewDraft(status, staffId = staff[0].id, start = 645, end = 705) {
+  function buildNewDraft(status, staffId = staff[0].id, start = 660, end = 720) {
     const targetStatus = roleMode.value === 'customer' ? 'pending' : status
     const bounds = shiftBoundsFor(staffId, selectedDateKey.value, todayKey.value)
     const safeStart = Math.max(bounds.start, start >= lunchStart && start < lunchEnd ? lunchEnd : start)

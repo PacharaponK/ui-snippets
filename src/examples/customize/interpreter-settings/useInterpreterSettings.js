@@ -15,6 +15,7 @@ import {
   calculateInclusiveDays,
   formatLunchRange,
   getLunchSlotById,
+  hasDuplicateText,
   normalizeDateKey,
   resolveLocalizedText,
   validateDelegationRange,
@@ -65,18 +66,26 @@ function normalizeDelegationRecord(item) {
   }
 }
 
+function normalizeEvaluationForm(form) {
+  return {
+    criteria: (form?.criteria ?? []).map(item => ({ ...item })),
+    improvements: (form?.improvements ?? []).map(item => ({ ...item })),
+  }
+}
+
 /**
  * State และการทำงานของหน้า Settings
  *
  * options (ทุกตัวไม่บังคับ):
- * - initialLunchSlotId, initialHolidays, initialDelegation, initialProfile: ค่าตั้งต้น
+ * - initialLunchSlotId, initialHolidays, initialDelegation, initialProfile, initialEvaluationForm: ค่าตั้งต้น
+ * - defaultEvaluationForm: แบบประเมินที่ใช้เมื่อกด "รีเซ็ตค่าเริ่มต้น" (ไม่ส่งมา = กลับไปเป็นค่าที่บันทึกล่าสุด)
  * - staffList (ref | array), lunchSlots (ref | array): ข้อมูลตัวเลือก
  * - formDefaults: ค่าเริ่มต้นของฟอร์ม ({ holidayDateKey, delegation: { staffId, startDateKey, endDateKey } })
  * - actions: ฟังก์ชัน async สำหรับบันทึกจริง (เช่นเรียก API) ถ้าส่งมา จะรอผลก่อนอัปเดตหน้าจอ
  *   ถ้า throw จะไม่อัปเดตหน้าจอและแสดงข้อความ "บันทึกไม่สำเร็จ"
- *   { saveLunchSlot, addHoliday, removeHoliday, saveDelegation, revokeDelegation, saveProfile }
+ *   { saveLunchSlot, addHoliday, removeHoliday, saveDelegation, revokeDelegation, saveProfile, saveEvaluationForm }
  * - onSaveLunchSlot, onChangeHolidays, onAddHoliday, onRemoveHoliday, onSaveDelegation,
- *   onRevokeDelegation, onSaveProfile, onActionError: callback หลังทำสำเร็จ / เมื่อผิดพลาด
+ *   onRevokeDelegation, onSaveProfile, onSaveEvaluationForm, onActionError: callback หลังทำสำเร็จ / เมื่อผิดพลาด
  */
 export function useInterpreterSettings(options = {}) {
   const t = createTranslator('InterpreterSettings')
@@ -105,6 +114,7 @@ export function useInterpreterSettings(options = {}) {
     holidayRemoveId: '',
     delegation: false,
     profile: false,
+    evaluationForm: false,
   })
 
   /**
@@ -391,6 +401,135 @@ export function useInterpreterSettings(options = {}) {
     return true
   }
 
+  // === 5. จัดการคำถามแบบประเมินล่าม (Evaluation Form) ===
+  // เพิ่ม/แก้/ลบเป็นฉบับร่างบนหน้าจอก่อน แล้วค่อยส่งทั้งชุดเมื่อกดบันทึก
+  const savedEvaluationForm = ref(normalizeEvaluationForm(options.initialEvaluationForm))
+  const evaluationDraft = ref(normalizeEvaluationForm(options.initialEvaluationForm))
+  const newCriterionTitle = ref('')
+  const newCriterionDescription = ref('')
+  const newImprovementLabel = ref('')
+
+  const isEvaluationFormDirty = computed(() =>
+    JSON.stringify(evaluationDraft.value) !== JSON.stringify(savedEvaluationForm.value),
+  )
+
+  // id ชั่วคราวของรายการใหม่ (action saveEvaluationForm คืน id จริงจาก server มาแทนได้)
+  let newItemSeq = 0
+  function nextItemId(prefix) {
+    newItemSeq += 1
+    return `${prefix}-${Date.now()}-${newItemSeq}`
+  }
+
+  /** ตรวจชื่อว่างและชื่อซ้ำ คืนข้อความที่ตัดช่องว่างแล้ว หรือ '' ถ้าใช้ไม่ได้ */
+  function checkEvaluationText(list, field, text, requiredKey, ignoreId) {
+    const clean = String(text).trim()
+    if (!clean) {
+      showNotice('warn', requiredKey)
+      return ''
+    }
+    if (hasDuplicateText(list, field, clean, ignoreId)) {
+      showNotice('warn', 'evaluationDuplicateNotice', { name: clean })
+      return ''
+    }
+    return clean
+  }
+
+  function addCriterion() {
+    const { criteria } = evaluationDraft.value
+    const title = checkEvaluationText(criteria, 'title', newCriterionTitle.value, 'criterionTitleRequired')
+    if (!title) return false
+    criteria.push({ id: nextItemId('crit'), title, description: newCriterionDescription.value.trim() })
+    newCriterionTitle.value = ''
+    newCriterionDescription.value = ''
+    return true
+  }
+
+  function updateCriterion({ id, title, description }) {
+    const { criteria } = evaluationDraft.value
+    const target = criteria.find(item => item.id === id)
+    if (!target) return false
+    const cleanTitle = checkEvaluationText(criteria, 'title', title, 'criterionTitleRequired', id)
+    if (!cleanTitle) return false
+    // ข้อความที่ไม่ได้แก้จะคงคำแปลเดิมไว้ ข้อความที่แก้แล้วใช้คำใหม่กับทุกภาษา
+    if (cleanTitle !== resolveLocalizedText(target.title)) target.title = cleanTitle
+    const cleanDescription = String(description ?? '').trim()
+    if (cleanDescription !== resolveLocalizedText(target.description)) target.description = cleanDescription
+    return true
+  }
+
+  function removeCriterion(id) {
+    const { criteria } = evaluationDraft.value
+    if (!criteria.some(item => item.id === id)) return false
+    if (criteria.length <= 1) {
+      showNotice('warn', 'evaluationLastCriterionNotice')
+      return false
+    }
+    evaluationDraft.value.criteria = criteria.filter(item => item.id !== id)
+    return true
+  }
+
+  function addImprovement() {
+    const { improvements } = evaluationDraft.value
+    const label = checkEvaluationText(improvements, 'label', newImprovementLabel.value, 'improvementLabelRequired')
+    if (!label) return false
+    improvements.push({ id: nextItemId('imp'), label })
+    newImprovementLabel.value = ''
+    return true
+  }
+
+  function updateImprovement({ id, label }) {
+    const { improvements } = evaluationDraft.value
+    const target = improvements.find(item => item.id === id)
+    if (!target) return false
+    const cleanLabel = checkEvaluationText(improvements, 'label', label, 'improvementLabelRequired', id)
+    if (!cleanLabel) return false
+    if (cleanLabel !== resolveLocalizedText(target.label)) target.label = cleanLabel
+    return true
+  }
+
+  function removeImprovement(id) {
+    const { improvements } = evaluationDraft.value
+    if (!improvements.some(item => item.id === id)) return false
+    evaluationDraft.value.improvements = improvements.filter(item => item.id !== id)
+    return true
+  }
+
+  const evaluationResetForm = computed(() =>
+    normalizeEvaluationForm(unref(options.defaultEvaluationForm) ?? savedEvaluationForm.value),
+  )
+
+  function resetEvaluationForm() {
+    evaluationDraft.value = normalizeEvaluationForm(evaluationResetForm.value)
+    newCriterionTitle.value = ''
+    newCriterionDescription.value = ''
+    newImprovementLabel.value = ''
+  }
+
+  async function saveEvaluationForm() {
+    if (pending.evaluationForm) return false
+    if (!evaluationDraft.value.criteria.length) {
+      showNotice('warn', 'evaluationLastCriterionNotice')
+      return false
+    }
+    const payload = normalizeEvaluationForm(evaluationDraft.value)
+
+    pending.evaluationForm = true
+    const { ok, result } = await runAction('saveEvaluationForm', payload)
+    pending.evaluationForm = false
+    if (!ok) return false
+
+    // action คืน { criteria, improvements } ที่มี id จริงจาก server ได้
+    const saved = normalizeEvaluationForm({ ...payload, ...(result && typeof result === 'object' ? result : {}) })
+    savedEvaluationForm.value = saved
+    evaluationDraft.value = normalizeEvaluationForm(saved)
+    showNotice('success', 'evaluationSavedNotice', {
+      criteria: saved.criteria.length,
+      improvements: saved.improvements.length,
+    })
+    options.onSaveEvaluationForm?.(normalizeEvaluationForm(saved))
+    return true
+  }
+
   /**
    * ซิงก์ค่าตั้งต้นใหม่หลังโหลดข้อมูลจาก API เสร็จ (ใช้เมื่อสลับ prop loading จาก true → false)
    */
@@ -411,6 +550,9 @@ export function useInterpreterSettings(options = {}) {
     draftPhotoUrl.value = savedProfile.value.photoUrl || ''
     draftPhotoFile.value = null
     lastUpdatedAt.value = null
+
+    savedEvaluationForm.value = normalizeEvaluationForm(next.initialEvaluationForm)
+    evaluationDraft.value = normalizeEvaluationForm(next.initialEvaluationForm)
   }
 
   return {
@@ -458,5 +600,21 @@ export function useInterpreterSettings(options = {}) {
     removeProfilePhoto,
     cancelProfileDraft,
     saveProfile,
+    // Evaluation Form
+    savedEvaluationForm,
+    evaluationDraft,
+    isEvaluationFormDirty,
+    newCriterionTitle,
+    newCriterionDescription,
+    newImprovementLabel,
+    addCriterion,
+    updateCriterion,
+    removeCriterion,
+    addImprovement,
+    updateImprovement,
+    removeImprovement,
+    evaluationResetForm,
+    resetEvaluationForm,
+    saveEvaluationForm,
   }
 }

@@ -159,7 +159,7 @@ watch(webTheme, value => setCustomizeTheme(value), { immediate: true })     // '
 }
 
 export const handoffPageStatus = [
-  { order: 1, name: 'Settings', folder: 'interpreter-settings/', ready: true, note: 'พร้อมย้ายแล้ว (14 ไฟล์ · ไม่มี mock data)' },
+  { order: 1, name: 'Settings', folder: 'interpreter-settings/', ready: true, note: 'พร้อมย้ายแล้ว (15 ไฟล์ · ไม่มี mock data)' },
   { order: 2, name: 'App Shell', folder: 'workspace-app-shell/', ready: false, note: 'ยังดึงข้อมูลแจ้งเตือน/ผู้ใช้จาก seed' },
   { order: 3, name: 'Management', folder: 'interpreter-management/', ready: false, note: 'รอเพิ่ม props และ async actions' },
   { order: 4, name: 'Evaluation', folder: 'interpreter-evaluation/', ready: false, note: 'รอรับรายชื่อล่ามผ่าน props' },
@@ -176,8 +176,8 @@ export const handoffChangelog = handoffChangelogSpecs.map(entry => ({
 export const customizeHandoffDocs = {
   'interpreter-settings': {
     status: 'ready',
-    updatedAt: '2026-12-22',
-    summary: 'พร้อมก็อปไปวางในเว็บจริงแล้วครบทั้ง 14 ไฟล์ (ไม่มีไฟล์ mock data ติดมาด้วย) — กดปุ่ม "เปิดโค้ด" ในแต่ละแถวเพื่อเปิดไฟล์แล้วกด Copy ได้ทันที',
+    updatedAt: '2026-12-24',
+    summary: 'พร้อมก็อปไปวางในเว็บจริงแล้วครบทั้ง 15 ไฟล์ (ไม่มีไฟล์ mock data ติดมาด้วย) — กดปุ่ม "เปิดโค้ด" ในแต่ละแถวเพื่อเปิดไฟล์แล้วกด Copy ได้ทันที',
     files: [
       { sourcePath: 'shared/ConfirmActionDialog.vue', destPath: 'src/components/shared/ConfirmActionDialog.vue' },
       { sourcePath: 'shared/customizeLocale.js', destPath: 'src/components/shared/customizeLocale.js' },
@@ -191,6 +191,7 @@ export const customizeHandoffDocs = {
       { sourcePath: 'interpreter-settings/SpecialHolidaysCard.vue', destPath: 'src/components/interpreter-settings/SpecialHolidaysCard.vue' },
       { sourcePath: 'interpreter-settings/ActingManagerCard.vue', destPath: 'src/components/interpreter-settings/ActingManagerCard.vue' },
       { sourcePath: 'interpreter-settings/ProfileSettingsCard.vue', destPath: 'src/components/interpreter-settings/ProfileSettingsCard.vue' },
+      { sourcePath: 'interpreter-settings/EvaluationFormSettingsCard.vue', destPath: 'src/components/interpreter-settings/EvaluationFormSettingsCard.vue' },
       { sourcePath: 'interpreter-settings/settingsHelpers.js', destPath: 'src/components/interpreter-settings/settingsHelpers.js' },
       { sourcePath: 'interpreter-settings/useInterpreterSettings.js', destPath: 'src/components/interpreter-settings/useInterpreterSettings.js' },
     ],
@@ -201,10 +202,11 @@ export const customizeHandoffDocs = {
       { name: 'saveDelegation', receives: '{ staffId, startDateKey, endDateKey, startAtThaiIso, endAtThaiIso, startAtUtc, endAtUtc, note }', returns: '{ id } (ถ้ามี)' },
       { name: 'revokeDelegation', receives: 'delegation เดิมทั้งก้อน (รวม id)', returns: 'ไม่ต้องคืน' },
       { name: 'saveProfile', receives: '{ displayName, photoUrl, photoFile, updatedAtUtc, updatedAtThaiIso }', returns: '{ photoUrl, updatedAt } เป็น URL และเวลา UTC จากเซิร์ฟเวอร์' },
+      { name: 'saveEvaluationForm', receives: '{ criteria: [{ id, title, description }], improvements: [{ id, label }] }', returns: '{ criteria, improvements } ที่มี id จริงจาก DB (ใช้แทน id ชั่วคราวของรายการใหม่)' },
     ],
     actionNotes: [
       'วันเวลาเชื่อมหลังบ้าน: รับค่า UTC แบบไม่มี offset (เช่น 2026-12-22T05:30:00) → แปลงเป็นเวลาไทย +07:00 อัตโนมัติผ่าน shared/dateUtils.js (fromServerUtcToThaiIso / fromServerUtcToThaiDateKey / formatServerUtcThaiDateTime) และตอนส่งเข้า server ใช้ dateUtc / startAtUtc / endAtUtc / updatedAtUtc (หรือ toServerUtcNoOffset) ที่แปลงเป็น UTC แบบไม่มี offset แล้ว',
-      'ส่ง :loading="isLoading" ขณะดึงข้อมูลจาก API เพื่อให้แสดง PrimeVue Skeleton ทั้ง 4 การ์ด และเมื่อ loading เปลี่ยนจาก true → false คอมโพเนนต์จะซิงก์ค่า initial-* ที่ได้รับจาก API เข้าสู่ state ให้อัตโนมัติ',
+      'ส่ง :loading="isLoading" ขณะดึงข้อมูลจาก API เพื่อให้แสดง PrimeVue Skeleton ทั้ง 5 การ์ด และเมื่อ loading เปลี่ยนจาก true → false คอมโพเนนต์จะซิงก์ค่า initial-* ที่ได้รับจาก API เข้าสู่ state ให้อัตโนมัติ',
       'ระบบแจ้งเตือนใช้ PrimeVue useToast() (ต้องติดตั้ง ToastService ใน main.js และวาง <Toast /> ใน App.vue)',
       'ค่า default ของ props ทั้งหมดเป็นค่าว่างเปล่า (ไม่มี mock data ภายใน และ formDefaults เริ่มเป็น {} อยู่แล้ว จึงไม่จำเป็นต้องส่ง :form-defaults="{}" เอง)',
       'ระหว่างรอ async action ปุ่มจะแสดง loading และกดซ้ำไม่ได้ ถ้าฟังก์ชัน throw หน้าจอจะไม่เปลี่ยนค่า แสดงข้อความ "บันทึกไม่สำเร็จ" และส่ง @action-error',
@@ -266,6 +268,13 @@ export function toStaffMember(row) {
   }
 }
 
+export function toEvaluationForm(form) {
+  return {
+    criteria: form.criteria.map(row => ({ id: String(row.id), title: row.title, description: row.description ?? '' })),
+    improvements: form.improvements.map(row => ({ id: String(row.id), label: row.label })),
+  }
+}
+
 export function toProfile(row) {
   return {
     displayName: row.display_name,
@@ -282,16 +291,17 @@ export function toProfile(row) {
         title: 'src/services/settingsService.js',
         summary: 'ดึงข้อมูลตั้งต้นและส่งค่ากลับไปหลังบ้านแบบ UTC with no offset ด้วย Axios instance',
         code: `import api from '@/config/axios'   // เปลี่ยน path ให้ตรงกับไฟล์ axios config ของคุณ
-import { toDelegation, toHoliday, toLunchSlot, toProfile, toStaffMember } from './mappers/settingsMapper.js'
+import { toDelegation, toEvaluationForm, toHoliday, toLunchSlot, toProfile, toStaffMember } from './mappers/settingsMapper.js'
 
 // หมายเหตุ: ถ้า axios interceptor ของคุณ unwrap response.data ไว้แล้ว ให้ตัด .data ออกได้เลย
 export async function fetchSettings() {
-  const [settings, holidays, delegation, staff, profile] = await Promise.all([
+  const [settings, holidays, delegation, staff, profile, evaluationForm] = await Promise.all([
     api.get('/settings'),
     api.get('/holidays'),
     api.get('/acting-manager/active'),
     api.get('/interpreters'),
     api.get('/me'),
+    api.get('/evaluation-form'),
   ])
   return {
     lunchSlots: settings.data.lunch_slots.map(toLunchSlot),
@@ -300,6 +310,7 @@ export async function fetchSettings() {
     delegation: toDelegation(delegation.data),
     staff: staff.data.map(toStaffMember),
     profile: toProfile(profile.data),
+    evaluationForm: toEvaluationForm(evaluationForm.data),
   }
 }
 
@@ -342,6 +353,15 @@ export const settingsActions = {
     })
     return { photoUrl: res.data.photo_url ?? '', updatedAt: res.data.updated_at ?? '' }
   },
+  async saveEvaluationForm({ criteria, improvements }) {
+    // รายการที่เพิ่งเพิ่มมี id ชั่วคราวขึ้นต้นด้วย crit- / imp- → ส่ง null ให้หลังบ้านสร้าง id จริง
+    const dbId = id => (/^(crit|imp)-/.test(id) ? null : Number(id))
+    const res = await api.put('/evaluation-form', {
+      criteria: criteria.map(({ id, title, description }) => ({ id: dbId(id), title, description })),
+      improvements: improvements.map(({ id, label }) => ({ id: dbId(id), label })),
+    })
+    return toEvaluationForm(res.data)
+  },
 }`,
       },
       {
@@ -379,6 +399,7 @@ onMounted(async () => {
       :initial-holidays="data?.holidays"
       :initial-delegation="data?.delegation"
       :initial-profile="data?.profile"
+      :initial-evaluation-form="data?.evaluationForm"
       :staff-list="data?.staff"
       :actions="settingsActions"
     />
@@ -398,6 +419,7 @@ onMounted(async () => {
       'เพิ่มและลบวันหยุดพิเศษ → รีเฟรชแล้วตรงกับ DB',
       'มอบหมายและยกเลิกผู้จัดการชั่วคราว',
       'เปลี่ยนชื่อและรูปโปรไฟล์ → รูปแสดงจาก URL จริงหลังรีเฟรช',
+      'เพิ่ม แก้ไข และลบคำถามแบบประเมินแล้วกดบันทึก → รีเฟรชแล้วตรงกับ DB และหน้าประเมินล่ามแสดงชุดเดียวกัน',
       'ทดสอบกรณี API ล้มเหลว → เห็นข้อความ "บันทึกไม่สำเร็จ" และค่าบนหน้าจอไม่เปลี่ยน',
       'สลับภาษา TH / EN / JA และธีมสว่าง / มืดของเว็บ → หน้า Settings เปลี่ยนตามครบ',
     ],

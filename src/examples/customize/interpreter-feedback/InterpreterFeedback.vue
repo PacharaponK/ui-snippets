@@ -3,25 +3,20 @@ import { computed, ref } from 'vue'
 import Button from 'primevue/button'
 import Skeleton from 'primevue/skeleton'
 import { useToast } from 'primevue/usetoast'
-import { createTranslator, pickLocale } from '../shared/customizeLocale.js'
+import { createTranslator, customizeLocale, pickLocale } from '../shared/customizeLocale.js'
 import { staff } from '../shared/scheduleData.js'
 import '../shared/tokens.css'
 import FeedbackCommentsPanel from './FeedbackCommentsPanel.vue'
-import FeedbackCriteriaPanel from './FeedbackCriteriaPanel.vue'
 import FeedbackTable from './FeedbackTable.vue'
-import { buildFeedbackCsv, scoreToneMeta } from './feedbackMetrics.js'
-import {
-  defaultFeedbackMonthIndex,
-  feedbackLegend,
-  feedbackMonths,
-  localizeFeedbackMonthLabel,
-} from './feedbackSeedData.js'
+import FeedbackTrendPanel from './FeedbackTrendPanel.vue'
+import { buildFeedbackCsv, formatPeriodRange, scoreToneMeta } from './feedbackMetrics.js'
+import { feedbackLegend, feedbackPeriods } from './feedbackSeedData.js'
 
 const props = defineProps({
-  /** ชุดข้อมูลผลประเมินแยกตามเดือน */
-  months: { type: Array, default: () => feedbackMonths },
-  /** index ของเดือนเริ่มต้นที่แสดง */
-  initialMonthIndex: { type: Number, default: defaultFeedbackMonthIndex },
+  /** ชุดข้อมูลผลประเมินแยกตามช่วง (เก่าไปใหม่) */
+  periods: { type: Array, default: () => feedbackPeriods },
+  /** index ของช่วงเริ่มต้นที่แสดง (ไม่ส่งมา = ช่วงล่าสุด) */
+  initialPeriodIndex: { type: Number, default: -1 },
   /** แสดงโครงร่าง Skeleton ระหว่างรอโหลดข้อมูลผลประเมินจาก API */
   loading: { type: Boolean, default: false },
 })
@@ -29,34 +24,64 @@ const props = defineProps({
 const t = createTranslator('InterpreterFeedback')
 const toast = useToast()
 
-// === สถานะเดือนที่เลือกและข้อมูลล่าม ===
+// === ช่วงเวลาที่เลือกและข้อมูลล่าม ===
 const staffById = Object.fromEntries(staff.map(person => [person.id, person]))
-const monthIndex = ref(props.initialMonthIndex)
+const periodStep = ref(props.initialPeriodIndex)
 
-const currentMonth = computed(() => props.months[monthIndex.value] ?? props.months[0] ?? feedbackMonths[defaultFeedbackMonthIndex])
-const currentMonthLabel = computed(() => localizeFeedbackMonthLabel(currentMonth.value))
-const canPrev = computed(() => monthIndex.value > 0)
-const canNext = computed(() => monthIndex.value < props.months.length - 1)
+// ใช้เมื่อ API ยังไม่มีข้อมูลช่วงใดเลย
+const emptyPeriod = {
+  key: 'empty',
+  months: [],
+  totalReviews: 0,
+  summary: { avg: 0, accuracy: 0, fluency: 0, terminology: 0, punctuality: 0 },
+  monthlyAvg: [],
+  improvements: [],
+  rows: [],
+  comments: [],
+}
+
+const lastPeriodIndex = computed(() => props.periods.length - 1)
+const periodIndex = computed(() => (
+  periodStep.value < 0 ? lastPeriodIndex.value : Math.min(periodStep.value, lastPeriodIndex.value)
+))
+const currentPeriod = computed(() => props.periods[periodIndex.value] ?? emptyPeriod)
+const periodLabel = computed(() => {
+  const { months } = currentPeriod.value
+  return months.length
+    ? t('periodLabel', { range: formatPeriodRange(months, customizeLocale.value), count: months.length })
+    : '–'
+})
+const canPrev = computed(() => periodIndex.value > 0)
+const canNext = computed(() => periodIndex.value < lastPeriodIndex.value)
 
 const enrichedRows = computed(() =>
-  currentMonth.value.rows
+  currentPeriod.value.rows
     .map(row => ({ ...row, person: staffById[row.staffId] }))
     .filter(row => row.person),
 )
 
-const enrichedComments = computed(() =>
-  currentMonth.value.comments
-    .map(item => ({ ...item, person: staffById[item.staffId] }))
-    .filter(item => item.person),
-)
+// === ล่ามที่เลือกจากตาราง (null = ภาพรวมทั้งทีม) ===
+const selectedStaffId = ref('')
+const selectedRow = computed(() => enrichedRows.value.find(row => row.staffId === selectedStaffId.value) ?? null)
 
-function shiftMonth(step) {
-  monthIndex.value = Math.min(Math.max(monthIndex.value + step, 0), props.months.length - 1)
+// ภาพรวมแสดงความคิดเห็นล่าสุด 4 รายการ ส่วนรายบุคคลแสดงทั้งหมดของคนนั้น
+const latestCommentCount = 4
+const visibleComments = computed(() => {
+  const comments = currentPeriod.value.comments
+    .map(item => ({ ...item, person: staffById[item.staffId] }))
+    .filter(item => item.person)
+  return selectedRow.value
+    ? comments.filter(item => item.staffId === selectedRow.value.staffId)
+    : comments.slice(0, latestCommentCount)
+})
+
+function shiftPeriod(step) {
+  periodStep.value = Math.min(Math.max(periodIndex.value + step, 0), lastPeriodIndex.value)
 }
 
 function exportCsv() {
-  const csv = buildFeedbackCsv(currentMonth.value, staffById)
-  const fileName = `interpreter-feedback-${currentMonth.value.key}.csv`
+  const csv = buildFeedbackCsv(currentPeriod.value, staffById)
+  const fileName = `interpreter-feedback-${currentPeriod.value.key}.csv`
   const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }))
   const link = document.createElement('a')
   link.href = url
@@ -73,7 +98,7 @@ function exportCsv() {
 </script>
 
 <template>
-  <section class="interpreter-feedback indigo-theme w-100 d-grid gap-3" :aria-label="t('sectionAria', { month: currentMonthLabel })" :aria-busy="loading">
+  <section class="interpreter-feedback indigo-theme w-100 d-grid gap-3" :aria-label="t('sectionAria', { period: periodLabel })" :aria-busy="loading">
     <template v-if="loading">
       <div class="feedback-toolbar d-flex align-items-center justify-content-between flex-wrap gap-2 bg-white border rounded-3 p-2">
         <Skeleton width="12rem" height="2rem" border-radius="0.45rem" />
@@ -108,12 +133,11 @@ function exportCsv() {
               <Skeleton width="8.5rem" height="1rem" border-radius="0.35rem" />
               <Skeleton width="4rem" height="1.6rem" border-radius="0.4rem" />
             </div>
-            <div v-for="c in 4" :key="c" class="d-flex flex-column gap-1">
-              <div class="d-flex justify-content-between">
-                <Skeleton width="5.5rem" height="0.75rem" border-radius="0.3rem" />
-                <Skeleton width="2.5rem" height="0.75rem" border-radius="0.3rem" />
-              </div>
-              <Skeleton width="100%" height="0.55rem" border-radius="999px" />
+            <div class="d-flex align-items-end justify-content-between gap-3" style="height: 12.5rem">
+              <Skeleton v-for="n in 6" :key="n" width="100%" :height="`${52 + n * 7}%`" border-radius="0.35rem 0.35rem 0 0" />
+            </div>
+            <div class="d-flex flex-wrap gap-2 pt-3 border-top">
+              <Skeleton v-for="n in 4" :key="n" width="6.5rem" height="1.4rem" border-radius="999px" />
             </div>
           </div>
 
@@ -139,20 +163,20 @@ function exportCsv() {
     </template>
 
     <template v-else>
-      <!-- Toolbar รายเดือน: ตัวเลื่อนเดือน, Legend เกณฑ์คะแนน และปุ่มส่งออก CSV -->
+      <!-- Toolbar: ตัวเลื่อนช่วงเวลา, Legend เกณฑ์คะแนน และปุ่มส่งออก CSV -->
       <div class="feedback-toolbar d-flex align-items-center flex-wrap gap-2 bg-white border rounded-3 p-2">
-        <div class="feedback-month-picker d-inline-flex align-items-center border rounded-2 bg-white" role="group" :aria-label="t('monthGroupAria')">
+        <div class="feedback-period-picker d-inline-flex align-items-center border rounded-2 bg-white" role="group" :aria-label="t('periodGroupAria')">
           <Button
             icon="bi bi-chevron-left"
             text
             severity="secondary"
             size="small"
             :disabled="!canPrev"
-            :aria-label="t('prevMonth')"
-            @click="shiftMonth(-1)"
+            :aria-label="t('prevPeriod')"
+            @click="shiftPeriod(-1)"
           />
-          <span class="feedback-month-label small fw-semibold text-body-emphasis text-center text-nowrap px-2 px-sm-3">
-            {{ currentMonthLabel }}
+          <span class="feedback-period-label small fw-semibold text-body-emphasis text-center text-nowrap px-2 px-sm-3">
+            {{ periodLabel }}
           </span>
           <Button
             icon="bi bi-chevron-right"
@@ -160,8 +184,8 @@ function exportCsv() {
             severity="secondary"
             size="small"
             :disabled="!canNext"
-            :aria-label="t('nextMonth')"
-            @click="shiftMonth(1)"
+            :aria-label="t('nextPeriod')"
+            @click="shiftPeriod(1)"
           />
         </div>
 
@@ -183,14 +207,23 @@ function exportCsv() {
         </Button>
       </div>
 
-      <!-- ตารางสรุปรายบุคคล + แผงคะแนนรายด้านและความคิดเห็นล่าสุด -->
+      <!-- ตารางสรุปรายบุคคล + กราฟแนวโน้มและความคิดเห็น (ตามล่ามที่เลือก) -->
       <div class="feedback-main-grid">
         <div class="min-w-0">
-          <FeedbackTable :month="currentMonth" :rows="enrichedRows" />
+          <FeedbackTable
+            :period="currentPeriod"
+            :rows="enrichedRows"
+            :selected-staff-id="selectedRow?.staffId ?? ''"
+            @update:selected-staff-id="selectedStaffId = $event"
+          />
         </div>
         <div class="feedback-side-col d-grid gap-3 align-content-start min-w-0">
-          <FeedbackCriteriaPanel :month="currentMonth" />
-          <FeedbackCommentsPanel :comments="enrichedComments" :total-reviews="currentMonth.totalReviews" />
+          <FeedbackTrendPanel :period="currentPeriod" :row="selectedRow" />
+          <FeedbackCommentsPanel
+            :comments="visibleComments"
+            :total-reviews="selectedRow?.reviews ?? currentPeriod.totalReviews"
+            :person-name="selectedRow?.person.name ?? ''"
+          />
         </div>
       </div>
     </template>
@@ -228,8 +261,8 @@ section.interpreter-feedback {
   }
 }
 
-.feedback-month-label {
-  min-width: 9rem;
+.feedback-period-label {
+  min-width: 12rem;
 }
 
 .feedback-toolbar {
@@ -242,7 +275,7 @@ section.interpreter-feedback {
   background: var(--cz-bg, #ffffff) !important;
 }
 
-.feedback-month-picker {
+.feedback-period-picker {
   border-color: var(--cz-border) !important;
   background: var(--cz-bg-subtle) !important;
 }

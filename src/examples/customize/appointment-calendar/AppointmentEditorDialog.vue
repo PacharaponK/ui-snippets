@@ -9,7 +9,7 @@ import SelectButton from 'primevue/selectbutton'
 import Textarea from 'primevue/textarea'
 import ToggleSwitch from 'primevue/toggleswitch'
 import { createTranslator, customizeLocale, overlayThemeClass } from '../shared/customizeLocale'
-import { addDays, dateKey, formatRange, formatTime, longThaiDate, parseDateKey, shortThaiDate } from '../shared/dateUtils'
+import { addDays, dateKey, formatDurationCompact, formatTime, longThaiDate, parseDateKey, shortThaiDate } from '../shared/dateUtils'
 import {
   bookingStatuses,
   departments,
@@ -40,8 +40,6 @@ const draft = ref(null)
 const error = ref('')
 
 const selectOverlayPt = computed(() => ({ overlay: { class: overlayThemeClass() } }))
-const startTimeOptions = times.slice(0, -1).map(value => ({ label: formatTime(value), value }))
-const endTimeOptions = times.slice(1).map(value => ({ label: formatTime(value), value }))
 const statusOptions = computed(() =>
   bookingStatuses.map(value => ({ label: getStatusLabel(value), value })),
 )
@@ -51,14 +49,12 @@ const staffOptions = computed(() =>
     customerLabel: `${person.name} · ${getLocalizedRoleLabel(person.roleLabel)}`,
   })),
 )
-const localizedMeetingTopics = computed(() => {
-  const locale = customizeLocale.value
-  const unit = locale === 'en' ? 'min' : locale === 'ja' ? '分' : 'นาที'
-  return meetingTopics.map(item => ({
-    ...item,
-    label: `${getLocalizedMeetingService(item.service, locale)} · ${item.duration} ${unit}`,
-  }))
-})
+const topicOptions = computed(() =>
+  meetingTopics.map(item => ({
+    value: item.service,
+    label: getLocalizedMeetingService(item.service, customizeLocale.value),
+  })),
+)
 
 watch(
   () => [props.visible, props.initialDraft],
@@ -110,35 +106,37 @@ const dateOptions = computed(() => {
   })
 })
 
-// === ช่วงเวลาสำหรับฟอร์มลูกค้า (ตามระยะเวลาของหัวข้อ ไม่คร่อมพักเที่ยง) ===
-const topicDuration = computed(() =>
-  meetingTopics.find(item => item.service === draft.value?.service)?.duration ?? 60,
-)
+// === เวลาเริ่ม / เวลาสิ้นสุด (เวลาสิ้นสุดอยู่หลังเวลาเริ่มเสมอ และไม่คร่อมพักเที่ยง) ===
+const latestEndFor = start => (start < lunchStart ? lunchStart : lastMinute)
 
-const timeRangeOptions = computed(() => {
-  const duration = topicDuration.value
-  return times
-    .filter(start => start % 30 === 0 && start + duration <= lastMinute)
-    .filter(start => start + duration <= lunchStart || start >= lunchEnd)
-    .map(start => ({ label: formatRange(start, start + duration), value: start }))
+// เวลาเดิมของรายการที่ไม่ลงช่องพอดียังต้องเลือกค้างไว้ได้ จึงรวมเข้าไปในตัวเลือกด้วย
+const withCurrent = (values, current) =>
+  [...new Set([...values, current])].filter(Number.isFinite).sort((a, b) => a - b)
+
+const startTimeOptions = computed(() => {
+  const values = times.filter(value => value < lastMinute && (value < lunchStart || value >= lunchEnd))
+  return withCurrent(values, draft.value?.start).map(value => ({ label: formatTime(value), value }))
 })
 
-function onTimeRangeChange(start) {
+const endTimeOptions = computed(() => {
+  if (!draft.value) return []
+  const { start, end } = draft.value
+  const values = times.filter(value => value > start && value <= latestEndFor(start))
+  return withCurrent(values, end).map(value => ({
+    label: formatTime(value),
+    duration: formatDurationCompact(value - start, customizeLocale.value),
+    value,
+  }))
+})
+
+// เลื่อนเวลาเริ่มแล้วคงระยะเวลาเดิมไว้ (ไม่เกินพักเที่ยงหรือเวลาปิดให้บริการ)
+function onStartChange(start) {
+  const duration = draft.value.end - draft.value.start
   draft.value.start = start
-  draft.value.end = start + topicDuration.value
+  draft.value.end = Math.min(latestEndFor(start), start + duration)
 }
 
-// === การส่งข้อมูลและปรับเวลาอัตโนมัติ ===
-function onTopicChange(service) {
-  if (!draft.value) return
-  draft.value.service = service
-  const match = meetingTopics.find(item => item.service === service)
-  if (match) {
-    const cap = draft.value.start < lunchStart ? lunchStart : lastMinute
-    draft.value.end = Math.min(cap, draft.value.start + match.duration)
-  }
-}
-
+// === การส่งข้อมูล ===
 function submit() {
   if (!draft.value) return
   const result = props.onSave({
@@ -191,46 +189,108 @@ function submit() {
         <label class="form-label" :for="`${uid}-topic`">{{ t('topicLabel') }}</label>
         <Select
           :input-id="`${uid}-topic`"
-          :model-value="draft.service"
-          :options="localizedMeetingTopics"
+          v-model="draft.service"
+          :options="topicOptions"
           option-label="label"
-          option-value="service"
+          option-value="value"
           :pt="selectOverlayPt"
           fluid
-          @update:model-value="onTopicChange"
         />
       </div>
 
-      <!-- ฟอร์มลูกค้า: วันที่ + ช่วงเวลา, ล่ามที่ต้องการ, หมายเหตุ -->
-      <template v-if="isCustomerForm">
-        <div class="row g-3">
-          <div class="col-6">
-            <label class="form-label" :for="`${uid}-date`">{{ t('date') }}</label>
-            <Select
-              :input-id="`${uid}-date`"
-              v-model="draft.date"
-              :options="dateOptions"
-              option-label="label"
-              option-value="value"
-              :pt="selectOverlayPt"
-              fluid
-            />
-          </div>
-          <div class="col-6">
-            <label class="form-label" :for="`${uid}-range`">{{ t('timeSlot') }}</label>
-            <Select
-              :input-id="`${uid}-range`"
-              :model-value="draft.start"
-              :options="timeRangeOptions"
-              option-label="label"
-              option-value="value"
-              :pt="selectOverlayPt"
-              fluid
-              @update:model-value="onTimeRangeChange"
-            />
-          </div>
+      <div v-if="!isBlock && !isCustomerForm">
+        <label class="form-label" :for="`${uid}-name`">{{ t('requesterNameLabel') }}</label>
+        <InputText
+          :id="`${uid}-name`"
+          v-model="draft.name"
+          fluid
+          :placeholder="t('requesterNamePlaceholder')"
+          required
+        />
+      </div>
+
+      <!-- วันที่ ล่าม และเวลา (ฟอร์มลูกค้า: วันที่เต็มแถว แล้วเลือกล่ามด้านล่าง) -->
+      <div class="row g-3">
+        <div :class="isCustomerForm ? 'col-12' : 'col-6'">
+          <label class="form-label" :for="`${uid}-date`">{{ t('date') }}</label>
+          <Select
+            :input-id="`${uid}-date`"
+            v-model="draft.date"
+            :options="dateOptions"
+            option-label="label"
+            option-value="value"
+            :pt="selectOverlayPt"
+            fluid
+          />
+        </div>
+        <div v-if="!isCustomerForm" class="col-6">
+          <label class="form-label" :for="`${uid}-staff`">{{ t('interpreter') }}</label>
+          <Select
+            :input-id="`${uid}-staff`"
+            v-model="draft.staffId"
+            :options="staff"
+            option-label="name"
+            option-value="id"
+            :pt="selectOverlayPt"
+            fluid
+          />
+        </div>
+        <div class="col-6">
+          <label class="form-label" :for="`${uid}-start`">{{ t('startTimeLabel') }}</label>
+          <Select
+            :input-id="`${uid}-start`"
+            :model-value="draft.start"
+            :options="startTimeOptions"
+            option-label="label"
+            option-value="value"
+            :pt="selectOverlayPt"
+            fluid
+            @update:model-value="onStartChange"
+          />
+        </div>
+        <div class="col-6">
+          <label class="form-label" :for="`${uid}-end`">{{ t('endTimeLabel') }}</label>
+          <Select
+            :input-id="`${uid}-end`"
+            v-model="draft.end"
+            :options="endTimeOptions"
+            option-label="label"
+            option-value="value"
+            :pt="selectOverlayPt"
+            fluid
+          >
+            <template #option="{ option, selected }">
+              <span class="d-flex align-items-center justify-content-between gap-3 w-100">
+                <span :class="{ 'fw-semibold': selected }">{{ option.label }}</span>
+                <span class="small" :class="selected ? 'fw-semibold' : 'text-body-secondary'">
+                  {{ option.duration }}
+                  <i v-if="selected" class="bi bi-check-lg ms-1" aria-hidden="true"></i>
+                </span>
+              </span>
+            </template>
+          </Select>
         </div>
 
+        <template v-if="!isBlock && !isCustomerForm">
+          <div class="col-6">
+            <label class="form-label" :for="`${uid}-department`">{{ t('departmentLabel') }}</label>
+            <Select
+              :input-id="`${uid}-department`"
+              v-model="draft.department"
+              :options="departments"
+              :pt="selectOverlayPt"
+              fluid
+            />
+          </div>
+          <div class="col-6">
+            <label class="form-label" :for="`${uid}-location`">{{ t('locationLabel') }}</label>
+            <InputText :id="`${uid}-location`" v-model="draft.location" fluid placeholder="ROOM101" />
+          </div>
+        </template>
+      </div>
+
+      <!-- ฟอร์มลูกค้า: ล่ามที่ต้องการ และหมายเหตุ -->
+      <template v-if="isCustomerForm">
         <div>
           <label class="form-label" :for="`${uid}-staff`">{{ t('preferredStaffLabel') }}</label>
           <Select
@@ -257,85 +317,6 @@ function submit() {
       </template>
 
       <template v-else>
-        <div v-if="!isBlock">
-          <label class="form-label" :for="`${uid}-name`">{{ t('requesterNameLabel') }}</label>
-          <InputText
-            :id="`${uid}-name`"
-            v-model="draft.name"
-            fluid
-            :placeholder="t('requesterNamePlaceholder')"
-            required
-          />
-        </div>
-
-        <div class="row g-3">
-          <div class="col-6">
-            <label class="form-label" :for="`${uid}-date`">{{ t('date') }}</label>
-            <Select
-              :input-id="`${uid}-date`"
-              v-model="draft.date"
-              :options="dateOptions"
-              option-label="label"
-              option-value="value"
-              :pt="selectOverlayPt"
-              fluid
-            />
-          </div>
-          <div class="col-6">
-            <label class="form-label" :for="`${uid}-staff`">{{ t('interpreter') }}</label>
-            <Select
-              :input-id="`${uid}-staff`"
-              v-model="draft.staffId"
-              :options="staff"
-              option-label="name"
-              option-value="id"
-              :pt="selectOverlayPt"
-              fluid
-            />
-          </div>
-          <div class="col-6">
-            <label class="form-label" :for="`${uid}-start`">{{ t('startTimeLabel') }}</label>
-            <Select
-              :input-id="`${uid}-start`"
-              v-model="draft.start"
-              :options="startTimeOptions"
-              option-label="label"
-              option-value="value"
-              :pt="selectOverlayPt"
-              fluid
-            />
-          </div>
-          <div class="col-6">
-            <label class="form-label" :for="`${uid}-end`">{{ t('endTimeLabel') }}</label>
-            <Select
-              :input-id="`${uid}-end`"
-              v-model="draft.end"
-              :options="endTimeOptions"
-              option-label="label"
-              option-value="value"
-              :pt="selectOverlayPt"
-              fluid
-            />
-          </div>
-
-          <template v-if="!isBlock">
-            <div class="col-6">
-              <label class="form-label" :for="`${uid}-department`">{{ t('departmentLabel') }}</label>
-              <Select
-                :input-id="`${uid}-department`"
-                v-model="draft.department"
-                :options="departments"
-                :pt="selectOverlayPt"
-                fluid
-              />
-            </div>
-            <div class="col-6">
-              <label class="form-label" :for="`${uid}-location`">{{ t('locationLabel') }}</label>
-              <InputText :id="`${uid}-location`" v-model="draft.location" fluid placeholder="ROOM101" />
-            </div>
-          </template>
-        </div>
-
         <p v-if="isBlock" class="mb-0" style="color: var(--cz-text-muted); font-size: 0.69rem">
           {{ t('blockHelpNote') }}
         </p>

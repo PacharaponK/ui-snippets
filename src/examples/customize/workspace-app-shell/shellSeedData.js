@@ -11,6 +11,7 @@ export const managerNavItems = [
 
 export const customerNavItems = [
   { id: 'schedule', label: 'หน้าหลัก', icon: 'bi-house', breadcrumb: 'หน้าหลัก / ตารางจองล่าม' },
+  { id: 'bookings', label: 'รายการจอง', icon: 'bi-calendar2-check', breadcrumb: 'หน้าหลัก / การจองของฉัน' },
   { id: 'evaluate', label: 'ประเมินล่าม', icon: 'bi-star-fill', badgeCount: 3, breadcrumb: 'หน้าหลัก / ประเมินล่าม' },
 ]
 
@@ -88,6 +89,14 @@ const NAV_I18N = {
       th: 'หน้าหลัก / ตั้งค่าระบบ',
       en: 'Home / System Settings',
       ja: 'ホーム / システム設定',
+    },
+  },
+  bookings: {
+    label: { th: 'รายการจอง', en: 'Bookings', ja: '予約一覧' },
+    breadcrumb: {
+      th: 'หน้าหลัก / การจองของฉัน',
+      en: 'Home / My Bookings',
+      ja: 'ホーム / 自分の予約',
     },
   },
   evaluate: {

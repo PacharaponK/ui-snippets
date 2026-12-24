@@ -156,7 +156,9 @@ test('collectWorkspaceFiles auto-traces only dependencies used by each customize
   for (const expected of [
     'interpreter-feedback/InterpreterFeedback.vue',
     'interpreter-feedback/FeedbackTable.vue',
-    'interpreter-feedback/FeedbackCriteriaPanel.vue',
+    'interpreter-feedback/FeedbackTrendPanel.vue',
+    'interpreter-feedback/feedbackChartOptions.js',
+    'interpreter-report/ReportChart.vue',
     'interpreter-feedback/FeedbackCommentsPanel.vue',
     'interpreter-feedback/feedbackMetrics.js',
     'interpreter-feedback/feedbackSeedData.js',
@@ -166,7 +168,8 @@ test('collectWorkspaceFiles auto-traces only dependencies used by each customize
     assert.ok(fbFiles.includes(expected), expected)
   }
   assert.ok(fbWs.externalDependencies.includes('primevue/datatable'))
-  assert.ok(fbWs.externalDependencies.includes('primevue/progressbar'))
+  assert.ok(fbWs.externalDependencies.includes('primevue/selectbutton'))
+  assert.ok(fbWs.externalDependencies.includes('echarts/core'))
 
   const schedPagePath = fileURLToPath(new URL('../src/examples/customize/interpreter-schedule/InterpreterSchedule.vue', import.meta.url))
   const schedPageWs = await collectWorkspaceFiles(schedPagePath)
@@ -193,6 +196,7 @@ test('collectWorkspaceFiles auto-traces only dependencies used by each customize
     'interpreter-settings/SpecialHolidaysCard.vue',
     'interpreter-settings/ActingManagerCard.vue',
     'interpreter-settings/ProfileSettingsCard.vue',
+    'interpreter-settings/EvaluationFormSettingsCard.vue',
     'interpreter-settings/settingsHelpers.js',
     'interpreter-settings/useInterpreterSettings.js',
     'shared/ConfirmActionDialog.vue',
@@ -205,9 +209,10 @@ test('collectWorkspaceFiles auto-traces only dependencies used by each customize
   ]) {
     assert.ok(settingsFiles.includes(expected), `Expected ${expected} in InterpreterSettings workspace`)
   }
-  assert.equal(settingsFiles.length, 14)
+  assert.equal(settingsFiles.length, 15)
   assert.equal(settingsFiles.includes('interpreter-settings/settingsSeedData.js'), false)
   assert.equal(settingsFiles.includes('shared/scheduleData.js'), false)
+  assert.equal(settingsFiles.some(file => file.startsWith('interpreter-evaluation/')), false)
 })
 
 test('collectWorkspaceFiles handles circular JS imports without infinite recursion', async () => {

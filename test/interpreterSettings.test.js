@@ -284,3 +284,81 @@ test('useInterpreterSettings converts backend UTC (no offset) ↔ Thailand time 
   assert.equal(state.savedProfile.value.updatedAtThaiIso, '2026-12-22T13:45:00+07:00')
   assert.match(state.updatedLabel.value, /13:45/)
 })
+
+test('useInterpreterSettings edits the evaluation form as a draft until it is saved', async () => {
+  setCustomizeLocale('th')
+  let emitted = null
+  const state = useInterpreterSettings({
+    ...settingsDemoProps,
+    onSaveEvaluationForm: payload => { emitted = payload },
+  })
+  const { criteria, improvements } = settingsDemoProps.initialEvaluationForm
+  assert.equal(state.isEvaluationFormDirty.value, false)
+
+  // เพิ่มหัวข้อ + กันชื่อว่างและชื่อซ้ำ (เทียบชื่อที่แปลแล้วด้วย)
+  assert.equal(state.addCriterion(), false)
+  state.newCriterionTitle.value = criteria[0].title.th
+  assert.equal(state.addCriterion(), false)
+  state.newCriterionTitle.value = '  การจัดการเวลา  '
+  assert.equal(state.addCriterion(), true)
+  assert.equal(state.evaluationDraft.value.criteria.at(-1).title, 'การจัดการเวลา')
+  assert.equal(state.newCriterionTitle.value, '')
+
+  state.newImprovementLabel.value = 'อุปกรณ์'
+  assert.equal(state.addImprovement(), true)
+  assert.equal(state.removeImprovement(improvements[0].id), true)
+  assert.equal(state.evaluationDraft.value.improvements.length, improvements.length)
+
+  // ยังไม่กดบันทึก ค่าที่ใช้งานอยู่ต้องไม่เปลี่ยน
+  assert.equal(state.isEvaluationFormDirty.value, true)
+  assert.equal(state.savedEvaluationForm.value.criteria.length, criteria.length)
+
+  assert.equal(await state.saveEvaluationForm(), true)
+  assert.equal(state.isEvaluationFormDirty.value, false)
+  assert.equal(emitted.criteria.length, criteria.length + 1)
+  assert.equal(emitted.improvements.at(-1).label, 'อุปกรณ์')
+
+  // รีเซ็ตกลับเป็นชุดเริ่มต้นแบบฉบับร่าง
+  state.resetEvaluationForm()
+  assert.equal(state.evaluationDraft.value.criteria.length, criteria.length)
+  assert.equal(state.isEvaluationFormDirty.value, true)
+})
+
+test('useInterpreterSettings keeps at least one criterion and uses ids returned by the server', async () => {
+  setCustomizeLocale('th')
+  const errors = []
+  let fail = true
+  const state = useInterpreterSettings({
+    initialEvaluationForm: { criteria: [{ id: '1', title: 'Accuracy', description: '' }], improvements: [] },
+    actions: {
+      saveEvaluationForm: async form => {
+        if (fail) throw new Error('500')
+        return { ...form, criteria: form.criteria.map((item, index) => ({ ...item, id: String(index + 1) })) }
+      },
+    },
+    onActionError: payload => errors.push(payload.action),
+  })
+
+  assert.equal(state.removeCriterion('1'), false)
+  assert.equal(state.updateCriterion({ id: '1', title: 'Accuracy of content', description: 'Clear' }), true)
+  state.newCriterionTitle.value = 'accuracy OF content'
+  assert.equal(state.addCriterion(), false)
+  state.newCriterionTitle.value = 'Fluency'
+  assert.equal(state.addCriterion(), true)
+  assert.match(state.evaluationDraft.value.criteria[1].id, /^crit-/)
+
+  // บันทึกไม่สำเร็จ: ฉบับร่างยังอยู่ และค่าที่ใช้งานไม่เปลี่ยน
+  assert.equal(await state.saveEvaluationForm(), false)
+  assert.deepEqual(errors, ['saveEvaluationForm'])
+  assert.equal(state.savedEvaluationForm.value.criteria.length, 1)
+  assert.equal(state.evaluationDraft.value.criteria.length, 2)
+  assert.equal(state.pending.evaluationForm, false)
+
+  fail = false
+  assert.equal(await state.saveEvaluationForm(), true)
+  assert.deepEqual(state.evaluationDraft.value.criteria.map(item => item.id), ['1', '2'])
+
+  state.hydrate({ initialEvaluationForm: { criteria: [{ id: '9', title: 'From API', description: '' }], improvements: [{ id: '3', label: 'Pace' }] } })
+  assert.equal(state.savedEvaluationForm.value.criteria[0].title, 'From API')
+  assert.equal(state.isEvaluationFormDirty.value, false)
+})

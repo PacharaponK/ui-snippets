@@ -3,15 +3,16 @@ import { computed, ref, watch } from 'vue'
 import Avatar from 'primevue/avatar'
 import Card from 'primevue/card'
 import Paginator from 'primevue/paginator'
-import { createTranslator } from '../shared/customizeLocale.js'
+import { createTranslator, pickLocale } from '../shared/customizeLocale.js'
 import { staffAvatarStyle } from '../shared/scheduleData.js'
 import { formatCommentContext, formatCommentMeta, scoreTone, scoreToneMeta } from './feedbackMetrics.js'
-import { localizeFeedbackCommentText, localizeFeedbackTag } from './feedbackSeedData.js'
 
 // === Props ===
 const props = defineProps({
   comments: { type: Array, required: true },
   totalReviews: { type: Number, required: true },
+  /** ชื่อล่ามเมื่อดูรายบุคคล ('' = ภาพรวมทั้งทีม) */
+  personName: { type: String, default: '' },
 })
 
 const t = createTranslator('FeedbackCommentsPanel')
@@ -40,18 +41,22 @@ watch(
             <i class="bi bi-chat-quote"></i>
           </span>
           <div class="min-w-0">
-            <h3 class="fs-6 fw-semibold text-body-emphasis mb-1">{{ t('title') }}</h3>
+            <h3 class="fs-6 fw-semibold text-body-emphasis mb-1">{{ personName ? t('titlePerson', { name: personName }) : t('title') }}</h3>
             <p class="text-body-secondary mb-0" style="font-size: 0.72rem">
               {{ t('subtitle') }}
             </p>
           </div>
         </div>
         <span class="border rounded-2 tone-primary fw-semibold text-nowrap px-2 py-1" style="font-size: 0.7rem">
-          {{ t('latestBadge', { shown: comments.length, total: totalReviews }) }}
+          {{ t(personName ? 'personBadge' : 'latestBadge', { name: personName, shown: comments.length, total: totalReviews }) }}
         </span>
       </div>
 
-      <div class="feedback-comments-list d-grid gap-2">
+      <div v-if="!comments.length" class="feedback-comments-empty rounded-3 text-center py-4 px-2">
+        {{ personName ? t('emptyPerson', { name: personName }) : t('emptyTeam') }}
+      </div>
+
+      <div v-else class="feedback-comments-list d-grid gap-2">
         <article
           v-for="item in pagedComments"
           :key="item.id"
@@ -82,28 +87,19 @@ watch(
           </div>
 
           <p class="text-body mb-2" style="font-size: 0.78rem; line-height: 1.5">
-            {{ t('quote', { text: localizeFeedbackCommentText(item) }) }}
+            {{ t('quote', { text: pickLocale(item.text) }) }}
           </p>
 
           <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
             <span class="text-body-secondary" style="font-size: 0.68rem">{{ formatCommentMeta(item) }}</span>
-            <div class="d-flex flex-wrap gap-1">
-              <span
-                v-if="item.strengthTag"
-                class="border rounded-2 tone-load-normal fw-semibold px-2 py-0"
-                style="font-size: 0.66rem; line-height: 1.65"
-              >
-                ✓ {{ localizeFeedbackTag(item.strengthTag) }}
-              </span>
-              <span
-                v-if="item.improvementTag"
-                class="border rounded-2 fw-semibold px-2 py-0"
-                :class="item.score < 4.0 ? 'tone-load-high' : 'tone-load-low'"
-                style="font-size: 0.66rem; line-height: 1.65"
-              >
-                {{ t('improvePrefix', { tag: localizeFeedbackTag(item.improvementTag) }) }}
-              </span>
-            </div>
+            <span
+              v-if="item.improvement"
+              class="border rounded-2 fw-semibold px-2 py-0"
+              :class="item.score < 4.0 ? 'tone-load-high' : 'tone-load-low'"
+              style="font-size: 0.66rem; line-height: 1.65"
+            >
+              {{ t('improvePrefix', { tag: pickLocale(item.improvement) }) }}
+            </span>
           </div>
         </article>
       </div>
@@ -129,6 +125,11 @@ watch(
 }
 .feedback-comments-list {
   grid-template-columns: minmax(0, 1fr);
+}
+.feedback-comments-empty {
+  border: 1px dashed var(--cz-border-strong, #cbd5e1);
+  color: var(--cz-text-muted, #64748b);
+  font-size: 0.78rem;
 }
 article.feedback-comment-item {
   display: block;

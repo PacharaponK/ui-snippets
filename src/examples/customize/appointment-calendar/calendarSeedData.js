@@ -8,7 +8,7 @@ export const regularStartMinute = 8 * 60
 export const regularEndMinute = 17 * 60
 export const lunchStart = 12 * 60
 export const lunchEnd = 13 * 60
-export const slotMinutes = 15
+export const slotMinutes = 30
 export const slots = (lastMinute - firstMinute) / slotMinutes
 export const times = Array.from({ length: slots + 1 }, (_, index) => firstMinute + index * slotMinutes)
 export const hourMarks = times.filter(time => time % 60 === 0 && time <= lastMinute)
@@ -18,7 +18,7 @@ export const defaultSlotDuration = 60
 // [staffId, start, end, name, service, status, department, location, phone, note, isPrivate, isOt]
 export const todaySeedEntries = [
   ['maya', 570, 630, 'Jordan Lee', 'ประชุมแผนการตลาด', 'confirmed', 'Marketing', 'ROOM101', '089-412-8831', 'ประชุมวางแผนการตลาดไตรมาส 4 มีสไลด์นำเสนอประกอบ', true, false],
-  ['maya', 645, 675, 'Avery Shaw', 'ประชุมด่วนทีมขาย', 'confirmed', 'Sales', 'ROOM204', '081-234-5678', '', false, false],
+  ['maya', 660, 690, 'Avery Shaw', 'ประชุมด่วนทีมขาย', 'confirmed', 'Sales', 'ROOM204', '081-234-5678', '', false, false],
   ['maya', 780, 840, 'Elena Rossi', 'นำเที่ยวชมเมือง', 'pending', 'Tourism', 'Lobby', '081-552-9041', 'พาแขกต่างชาติเที่ยวชมสถานที่สำคัญรอบเมือง', false, false],
   ['maya', 900, 1020, 'Noah Banks', 'ประชุมแผนการตลาด', 'confirmed', 'Marketing', 'ROOM101', '082-991-4432', '', false, false],
   ['leo', 480, 510, 'Charlie Kim', 'ประชุมด่วนทีมขาย', 'confirmed', 'Sales', 'ROOM105', '084-112-3345', '', false, false],

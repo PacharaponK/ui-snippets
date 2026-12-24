@@ -3,63 +3,41 @@ import { staff } from '../shared/scheduleData.js'
 
 const staffById = Object.fromEntries(staff.map(person => [person.id, person]))
 
-// === เกณฑ์ประเมินและแท็กตัวเลือกตาม FYP Penpot ===
+// === หัวข้อประเมินรายด้าน (ให้คะแนน 1–5 ดาว) ===
+// แสดงเลขลำดับตามตำแหน่งในรายการ และใช้ id เป็น key ของ scores
+// title / description / label ใส่เป็นข้อความธรรมดา หรือ { th, en, ja } ก็ได้
 export const evaluationCriteria = [
   {
-    key: 'accuracy',
-    title: '1. ความถูกต้องของเนื้อหา',
-    titleI18n: {
-      th: '1. ความถูกต้องของเนื้อหา',
-      en: '1. Content Accuracy',
-      ja: '1. 内容の正確さ',
-    },
-    description: 'แปลความหมายได้ครบถ้วน ชัดเจน ไม่คลาดเคลื่อน',
-    descriptionI18n: {
+    id: 'accuracy',
+    title: { th: 'ความถูกต้องของเนื้อหา', en: 'Content Accuracy', ja: '内容の正確さ' },
+    description: {
       th: 'แปลความหมายได้ครบถ้วน ชัดเจน ไม่คลาดเคลื่อน',
       en: 'Conveys meaning completely, clearly, and without distortion',
       ja: '意味を漏れなく明確かつ正確に伝えられている',
     },
   },
   {
-    key: 'fluency',
-    title: '2. ความคล่องแคล่วในการสื่อสาร',
-    titleI18n: {
-      th: '2. ความคล่องแคล่วในการสื่อสาร',
-      en: '2. Communication Fluency',
-      ja: '2. コミュニケーションの流暢さ',
-    },
-    description: 'ถ่ายทอดได้ลื่นไหล น้ำเสียงเหมาะสม คุมจังหวะประชุมได้ดี',
-    descriptionI18n: {
+    id: 'fluency',
+    title: { th: 'ความคล่องแคล่วในการสื่อสาร', en: 'Communication Fluency', ja: 'コミュニケーションの流暢さ' },
+    description: {
       th: 'ถ่ายทอดได้ลื่นไหล น้ำเสียงเหมาะสม คุมจังหวะประชุมได้ดี',
       en: 'Delivers smoothly with appropriate tone and steady meeting pacing',
       ja: '滑らかな伝達、適切なトーン、会議のテンポ調整ができている',
     },
   },
   {
-    key: 'terminology',
-    title: '3. ความเข้าใจศัพท์เฉพาะทาง',
-    titleI18n: {
-      th: '3. ความเข้าใจศัพท์เฉพาะทาง',
-      en: '3. Domain Terminology',
-      ja: '3. 専門用語の理解',
-    },
-    description: 'เข้าใจบริบทธุรกิจและคำศัพท์เฉพาะของแผนก',
-    descriptionI18n: {
+    id: 'terminology',
+    title: { th: 'ความเข้าใจศัพท์เฉพาะทาง', en: 'Domain Terminology', ja: '専門用語の理解' },
+    description: {
       th: 'เข้าใจบริบทธุรกิจและคำศัพท์เฉพาะของแผนก',
       en: 'Understands business context and department-specific terms',
       ja: 'ビジネス文脈や各部署特有の専門用語を理解している',
     },
   },
   {
-    key: 'punctuality',
-    title: '4. ความตรงต่อเวลาและมารยาท',
-    titleI18n: {
-      th: '4. ความตรงต่อเวลาและมารยาท',
-      en: '4. Punctuality & Etiquette',
-      ja: '4. 時間厳守とマナー',
-    },
-    description: 'เข้าประชุมตรงเวลา เตรียมพร้อม และรักษาความลับได้ดี',
-    descriptionI18n: {
+    id: 'punctuality',
+    title: { th: 'ความตรงต่อเวลาและมารยาท', en: 'Punctuality & Etiquette', ja: '時間厳守とマナー' },
+    description: {
       th: 'เข้าประชุมตรงเวลา เตรียมพร้อม และรักษาความลับได้ดี',
       en: 'Joins on time, comes prepared, and upholds confidentiality',
       ja: '時間通りに参加し、事前準備と守秘義務を徹底している',
@@ -67,49 +45,13 @@ export const evaluationCriteria = [
   },
 ]
 
-export const strengthTags = [
-  'แปลแม่นยำ',
-  'ตรงต่อเวลา',
-  'สุภาพเป็นมืออาชีพ',
-  'เข้าใจศัพท์เทคนิค',
-  'สื่อสารเป็นธรรมชาติ',
-  'แก้ไขสถานการณ์ได้ดี',
+// === ตัวเลือกสิ่งที่ควรปรับปรุง (แบบประเมินเก็บเป็น id) ===
+export const improvementOptions = [
+  { id: 'terminology', label: { th: 'คำศัพท์เฉพาะทาง', en: 'Specialized terminology', ja: '専門用語の強化' } },
+  { id: 'pace', label: { th: 'ความเร็วในการแปล', en: 'Interpreting pace', ja: '通訳スピード' } },
+  { id: 'preparation', label: { th: 'การเตรียมตัวก่อนประชุม', en: 'Pre-meeting preparation', ja: '会議前の準備' } },
+  { id: 'clarity', label: { th: 'น้ำเสียงและความชัดเจน', en: 'Tone & clarity', ja: '声のトーンと明瞭さ' } },
 ]
-
-export const improvementTags = [
-  'คำศัพท์เฉพาะทาง',
-  'ความเร็วในการแปล',
-  'การเตรียมตัวก่อนประชุม',
-  'น้ำเสียงและความชัดเจน',
-]
-
-const EVALUATION_TAGS_I18N = {
-  'แปลแม่นยำ': { th: 'แปลแม่นยำ', en: 'Accurate translation', ja: '正確な通訳' },
-  'ตรงต่อเวลา': { th: 'ตรงต่อเวลา', en: 'Punctual', ja: '時間厳守' },
-  'สุภาพเป็นมืออาชีพ': { th: 'สุภาพเป็นมืออาชีพ', en: 'Polite & professional', ja: '丁寧でプロフェッショナル' },
-  'เข้าใจศัพท์เทคนิค': { th: 'เข้าใจศัพท์เทคนิค', en: 'Strong technical terms', ja: '技術用語に精通' },
-  'สื่อสารเป็นธรรมชาติ': { th: 'สื่อสารเป็นธรรมชาติ', en: 'Natural communication', ja: '自然なコミュニケーション' },
-  'แก้ไขสถานการณ์ได้ดี': { th: 'แก้ไขสถานการณ์ได้ดี', en: 'Great problem-solving', ja: '臨機応変な対応' },
-  'คำศัพท์เฉพาะทาง': { th: 'คำศัพท์เฉพาะทาง', en: 'Specialized terminology', ja: '専門用語の強化' },
-  'ความเร็วในการแปล': { th: 'ความเร็วในการแปล', en: 'Interpreting pace', ja: '通訳スピード' },
-  'การเตรียมตัวก่อนประชุม': { th: 'การเตรียมตัวก่อนประชุม', en: 'Pre-meeting preparation', ja: '会議前の準備' },
-  'น้ำเสียงและความชัดเจน': { th: 'น้ำเสียงและความชัดเจน', en: 'Tone & clarity', ja: '声のトーンと明瞭さ' },
-}
-
-export function localizeEvaluationTag(tag, locale = customizeLocale.value) {
-  const entry = EVALUATION_TAGS_I18N[tag]
-  return entry ? pickLocale(entry, locale) : tag
-}
-
-export function localizeCriterionTitle(criterion, locale = customizeLocale.value) {
-  if (!criterion) return ''
-  return criterion.titleI18n ? pickLocale(criterion.titleI18n, locale) : (criterion.title ?? '')
-}
-
-export function localizeCriterionDescription(criterion, locale = customizeLocale.value) {
-  if (!criterion) return ''
-  return criterion.descriptionI18n ? pickLocale(criterion.descriptionI18n, locale) : (criterion.description ?? '')
-}
 
 export function localizeSessionDateLabel(session, locale = customizeLocale.value) {
   if (!session) return ''
@@ -155,8 +97,7 @@ export const initialEvaluationSessions = [
     durationI18n: { th: '60 นาที', en: '60 min', ja: '60分' },
     evaluated: false,
     scores: { accuracy: 5, fluency: 5, terminology: 4, punctuality: 5 },
-    strengths: ['แปลแม่นยำ', 'ตรงต่อเวลา', 'สุภาพเป็นมืออาชีพ'],
-    improvements: ['คำศัพท์เฉพาะทาง'],
+    improvements: ['terminology', 'preparation'],
     comment: 'ล่ามเตรียมตัวมาดีมาก เข้าใจสไลด์แผนการตลาด Q4 และช่วยสรุปประเด็นสำคัญกับคู่ค้าได้ชัดเจนครับ',
     commentI18n: {
       th: 'ล่ามเตรียมตัวมาดีมาก เข้าใจสไลด์แผนการตลาด Q4 และช่วยสรุปประเด็นสำคัญกับคู่ค้าได้ชัดเจนครับ',
@@ -186,7 +127,6 @@ export const initialEvaluationSessions = [
     durationI18n: { th: '60 นาที', en: '60 min', ja: '60分' },
     evaluated: false,
     scores: { accuracy: 5, fluency: 4, terminology: 5, punctuality: 5 },
-    strengths: ['เข้าใจศัพท์เทคนิค', 'ตรงต่อเวลา'],
     improvements: [],
     comment: '',
     anonymous: true,
@@ -212,7 +152,6 @@ export const initialEvaluationSessions = [
     durationI18n: { th: '60 นาที', en: '60 min', ja: '60分' },
     evaluated: false,
     scores: { accuracy: 4, fluency: 5, terminology: 4, punctuality: 5 },
-    strengths: ['สุภาพเป็นมืออาชีพ'],
     improvements: [],
     comment: '',
     anonymous: true,
@@ -238,7 +177,6 @@ export const initialEvaluationSessions = [
     durationI18n: { th: '60 นาที', en: '60 min', ja: '60分' },
     evaluated: true,
     scores: { accuracy: 5, fluency: 5, terminology: 5, punctuality: 5 },
-    strengths: ['แปลแม่นยำ', 'เข้าใจศัพท์เทคนิค'],
     improvements: [],
     comment: 'เข้าใจศัพท์สายผลิตและเครื่องจักรเป็นอย่างดี',
     commentI18n: {
@@ -269,7 +207,6 @@ export const initialEvaluationSessions = [
     durationI18n: { th: '60 นาที', en: '60 min', ja: '60分' },
     evaluated: true,
     scores: { accuracy: 5, fluency: 4, terminology: 4, punctuality: 5 },
-    strengths: ['สื่อสารเป็นธรรมชาติ', 'ตรงต่อเวลา'],
     improvements: [],
     comment: 'ประสานงานกับลูกค้าญี่ปุ่นได้ราบรื่นมาก',
     commentI18n: {
@@ -300,7 +237,6 @@ export const initialEvaluationSessions = [
     durationI18n: { th: '60 นาที', en: '60 min', ja: '60分' },
     evaluated: true,
     scores: { accuracy: 5, fluency: 5, terminology: 4, punctuality: 4 },
-    strengths: ['แปลแม่นยำ', 'แก้ไขสถานการณ์ได้ดี'],
     improvements: [],
     comment: '',
     anonymous: true,
@@ -326,8 +262,7 @@ export const initialEvaluationSessions = [
     durationI18n: { th: '60 นาที', en: '60 min', ja: '60分' },
     evaluated: true,
     scores: { accuracy: 4, fluency: 4, terminology: 4, punctuality: 5 },
-    strengths: ['ตรงต่อเวลา'],
-    improvements: ['ความเร็วในการแปล'],
+    improvements: ['pace'],
     comment: '',
     anonymous: true,
   },
@@ -352,7 +287,6 @@ export const initialEvaluationSessions = [
     durationI18n: { th: '30 นาที', en: '30 min', ja: '30分' },
     evaluated: true,
     scores: { accuracy: 5, fluency: 5, terminology: 5, punctuality: 5 },
-    strengths: ['แปลแม่นยำ', 'สื่อสารเป็นธรรมชาติ', 'ตรงต่อเวลา'],
     improvements: [],
     comment: 'สรุปข้อตกลงได้ไวและแม่นยำ',
     commentI18n: {

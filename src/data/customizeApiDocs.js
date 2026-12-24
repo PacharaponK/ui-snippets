@@ -91,7 +91,7 @@ import AppointmentCalendar from './appointment-calendar/AppointmentCalendar.vue'
     notes: [
       'ส่ง :show-role-switch="false" ในเว็บจริงเพื่อซ่อนปุ่มสลับ ผู้จัดการ/ลูกค้า และยุบแถบเครื่องมือเป็น 1 แถวสมดุลบนจอใหญ่โดยอัตโนมัติ',
       'เวลา start, end, shiftStart และ shiftEnd เก็บเป็นตัวเลขนาทีตั้งแต่ 00:00 (เช่น 480 = 08:00, 720 = 12:00)',
-      'ช่วงเวลาทำงาน (07:00–18:00), slot 15 นาที และพักเที่ยง กำหนดไว้ใน calendarSeedData.js',
+      'ช่วงเวลาทำงาน (07:00–18:00), slot 30 นาที และพักเที่ยง กำหนดไว้ใน calendarSeedData.js',
       'โหมดผู้จัดการสามารถลากวางย้ายคิวและกดปรับสมดุลอัตโนมัติ (ก่อน/หลัง) ได้ในมุมมอง Day',
       'shared/tokens.css ถูก import อัตโนมัติแล้ว ใช้ควบคุมสีสถานะ [data-status]',
     ],
@@ -328,15 +328,17 @@ function handleNavigate(navId) {
 
   'interpreter-evaluation': {
     mode: 'props',
-    modeNote: 'ส่งรายการประชุมเข้าผ่าน :initial-sessions และรับข้อมูลแบบประเมินที่ผู้ใช้ส่งผ่าน event @submit',
+    modeNote: 'ส่งรายการประชุมผ่าน :initial-sessions และคำถามแบบประเมินผ่าน :criteria / :improvement-options แล้วรับผลที่ผู้ใช้ส่งผ่าน event @submit',
     props: {
       initialSessions: { type: 'EvaluationSession[]', defaultLabel: 'initialEvaluationSessions' },
+      criteria: { type: 'EvaluationCriterion[]', defaultLabel: 'evaluationCriteria' },
+      improvementOptions: { type: 'ImprovementOption[]', defaultLabel: 'improvementOptions' },
       loading: { type: 'boolean', defaultLabel: 'false' },
     },
     emits: {
       submit: {
-        payload: '{ id, scores, strengths, improvements, comment, anonymous }',
-        description: 'ส่งผลคะแนนและข้อเสนอแนะเมื่อผู้ใช้กดส่งแบบประเมิน',
+        payload: '{ id, scores, improvements, comment, commentCustom, anonymous }',
+        description: 'ส่งผลคะแนน (key = id ของหัวข้อ) และ improvements (id ของตัวเลือก) เมื่อผู้ใช้กดส่งแบบประเมิน',
       },
     },
     usageWithProps: `<script setup>
@@ -356,7 +358,8 @@ async function onSubmit(payload) {
 </template>`,
     notes: [
       'component จะ copy array initialSessions มาเก็บเป็น state ภายใน และย้ายรายการไปยังแท็บ "ประเมินแล้ว" อัตโนมัติเมื่อกดส่ง',
-      'เกณฑ์ให้คะแนน 4 ด้าน และแท็กจุดเด่น/ควรปรับปรุง กำหนดไว้ใน evaluationSeedData.js',
+      'criteria และ improvementOptions ใช้รูปแบบเดียวกับที่หน้าตั้งค่าบันทึก (saveEvaluationForm) จึงส่งต่อเข้ามาได้ทันที ถ้าไม่ส่งจะใช้ค่าใน evaluationSeedData.js',
+      'ปุ่มส่งแบบประเมินจะกดได้เมื่อให้คะแนนครบทุกหัวข้อ คะแนนรวมเฉลี่ยจากหัวข้อที่ให้คะแนนแล้ว',
     ],
     dataShapes: [
       {
@@ -377,11 +380,20 @@ async function onSubmit(payload) {
   duration: '60 นาที',
   evaluated: false,
   scores: { accuracy: 5, fluency: 5, terminology: 4, punctuality: 5 },
-  strengths: ['แปลแม่นยำ'],
-  improvements: [],
+  improvements: ['terminology', 'preparation'],   // id ของ ImprovementOption
   comment: '',
   anonymous: true,
 }`,
+      },
+      {
+        name: 'EvaluationCriterion / ImprovementOption',
+        file: 'interpreter-evaluation/evaluationSeedData.js',
+        summary: 'คำถามในแบบประเมิน (ข้อความเป็น string ธรรมดา หรือ { th, en, ja } ก็ได้)',
+        example: `// EvaluationCriterion
+{ id: 'accuracy', title: 'ความถูกต้องของเนื้อหา', description: 'แปลความหมายได้ครบถ้วน ชัดเจน ไม่คลาดเคลื่อน' }
+
+// ImprovementOption
+{ id: 'pace', label: 'ความเร็วในการแปล' }`,
       },
     ],
   },
@@ -444,10 +456,10 @@ import InterpreterReport from './interpreter-report/InterpreterReport.vue'
 
   'interpreter-feedback': {
     mode: 'props',
-    modeNote: 'ส่งข้อมูลผลประเมินรายเดือนผ่าน prop :months ได้ทันที (จับคู่ข้อมูลล่ามด้วย staffId จาก shared/scheduleData.js)',
+    modeNote: 'ส่งข้อมูลผลประเมินแยกตามช่วง (เช่น ช่วงละ 6 เดือน) ผ่าน prop :periods ได้ทันที (จับคู่ข้อมูลล่ามด้วย staffId จาก shared/scheduleData.js)',
     props: {
-      months: { type: 'FeedbackMonth[]', defaultLabel: 'feedbackMonths' },
-      initialMonthIndex: { type: 'number', defaultLabel: 'defaultFeedbackMonthIndex' },
+      periods: { type: 'FeedbackPeriod[]', defaultLabel: 'feedbackPeriods' },
+      initialPeriodIndex: { type: 'number', defaultLabel: '-1 (ช่วงล่าสุด)' },
       loading: { type: 'boolean', defaultLabel: 'false' },
     },
     usageWithProps: `<script setup>
@@ -455,40 +467,62 @@ import InterpreterFeedback from './interpreter-feedback/InterpreterFeedback.vue'
 </script>
 
 <template>
-  <InterpreterFeedback :months="myMonths" :initial-month-index="0" />
+  <!-- เรียง periods จากเก่าไปใหม่ ถ้าไม่ส่ง :initial-period-index จะเปิดช่วงล่าสุด -->
+  <InterpreterFeedback :periods="myPeriods" />
 </template>`,
     notes: [
       'เกณฑ์สีคะแนนใน feedbackMetrics.js: ≥ 4.5 (ดีมาก), 4.0–4.4 (ดี), < 4.0 (ติดตาม)',
       'ความคิดเห็นที่ตั้ง anonymous: true จะซ่อนชื่อผู้ประเมินและรหัสงานอัตโนมัติ',
       'แต่ละแถวต้องมี staffId ที่ตรงกับ id ใน shared/scheduleData.js เพื่อแสดงชื่อและ Avatar',
+      'monthlyAvg และ monthly.* ต้องเรียงและมีจำนวนเท่ากับ months (เดือนที่ไม่มีแบบประเมินให้ใส่ null)',
+      'กราฟใช้แพ็กเกจ echarts ผ่าน interpreter-report/ReportChart.vue (ตัวเดียวกับหน้ารายงาน)',
     ],
     dataShapes: [
       {
-        name: 'FeedbackMonth',
+        name: 'FeedbackPeriod',
         file: 'interpreter-feedback/feedbackSeedData.js',
-        summary: 'ข้อมูลผลประเมิน 1 เดือน (ตารางรายคน, สรุปทีม, รายด้าน และคอมเมนต์)',
+        summary: 'ข้อมูลผลประเมิน 1 ช่วง (ตารางรายคน, สรุปทีม, แนวโน้มรายเดือน และคอมเมนต์)',
         example: `{
-  key: '2026-10',
-  label: 'ตุลาคม 2026',
-  totalReviews: 128,
+  key: '2026-06_2026-11',
+  months: ['2026-06', '2026-07', '2026-08', '2026-09', '2026-10', '2026-11'],
+  totalReviews: 812,
+  summary: { avg: 4.68, accuracy: 4.69, fluency: 4.64, terminology: 4.47, punctuality: 4.85 },
+  monthlyAvg: [4.52, 4.56, 4.61, 4.64, 4.66, 4.68],            // เรียงตาม months
+  improvements: [{ label: 'คำศัพท์เฉพาะทาง', count: 96 }],        // เรียงจากมากไปน้อย
   rows: [
     {
       staffId: 'maya',
-      reviews: 16,
-      avg: 4.84,
+      reviews: 108,
+      avg: 4.88,
       accuracy: 4.9,
-      fluency: 4.8,
+      fluency: 4.9,
       terminology: 4.7,
-      punctuality: 4.9,
-      topStrength: 'แปลแม่นยำ (12)',
-      topImprovement: 'คำศัพท์เฉพาะทาง (2)',
+      punctuality: 5.0,
+      improvements: [{ label: 'คำศัพท์เฉพาะทาง', count: 9 }],
+      monthly: {
+        avg: [4.80, 4.86, 4.88, 4.88, 4.91, 4.96],
+        accuracy: [4.8, 4.9, 4.9, 4.9, 4.9, 5.0],
+        fluency: [4.8, 4.9, 4.9, 4.9, 4.9, 5.0],
+        terminology: [4.6, 4.6, 4.7, 4.7, 4.8, 4.8],
+        punctuality: [5.0, 5.0, 5.0, 5.0, 5.0, 5.0],
+      },
     },
   ],
-  summary: { avg: 4.62, accuracy: 4.64, fluency: 4.6, terminology: 4.45, punctuality: 4.79 },
-  criteria: [{ key: 'accuracy', label: '1. ความถูกต้องของเนื้อหา', score: 4.64 }],
-  topStrengthTags: [],
-  topImprovementTags: [],
-  comments: [],
+  comments: [
+    {
+      id: 'fb-1',
+      staffId: 'maya',
+      service: 'ประชุมแผนการตลาด',
+      code: '#INT-2026-0842',
+      score: 5.0,
+      text: 'เข้าใจสไลด์ได้ดีมาก',
+      anonymous: false,
+      evaluator: 'Jordan Lee',        // null เมื่อ anonymous
+      department: 'Marketing',
+      date: '2026-11-24',
+      improvement: 'คำศัพท์เฉพาะทาง',   // null ถ้าไม่ได้เลือก
+    },
+  ],
 }`,
       },
     ],
@@ -496,13 +530,15 @@ import InterpreterFeedback from './interpreter-feedback/InterpreterFeedback.vue'
 
   'interpreter-settings': {
     mode: 'props',
-    modeNote: 'ส่งข้อมูลจริงทั้ง 4 ส่วนผ่าน props และส่งฟังก์ชันบันทึก (เรียก API) ผ่าน :actions — หน้าจอจะรอผลก่อนอัปเดต และแสดง "บันทึกไม่สำเร็จ" ถ้าฟังก์ชัน throw',
+    modeNote: 'ส่งข้อมูลจริงทั้ง 5 ส่วนผ่าน props และส่งฟังก์ชันบันทึก (เรียก API) ผ่าน :actions — หน้าจอจะรอผลก่อนอัปเดต และแสดง "บันทึกไม่สำเร็จ" ถ้าฟังก์ชัน throw',
     props: {
       initialLunchSlotId: { type: 'string', defaultLabel: "''" },
       lunchSlots: { type: 'LunchSlot[]', defaultLabel: '[]' },
       initialHolidays: { type: 'SpecialHoliday[]', defaultLabel: '[]' },
       initialDelegation: { type: 'ActingDelegation | null', defaultLabel: 'null' },
       initialProfile: { type: 'ManagerProfile', defaultLabel: "{ displayName: '', email: '', ... }" },
+      initialEvaluationForm: { type: 'EvaluationForm', defaultLabel: '{ criteria: [], improvements: [] }' },
+      defaultEvaluationForm: { type: 'EvaluationForm | null', defaultLabel: 'null' },
       staffList: { type: 'StaffMember[]', defaultLabel: '[]' },
       formDefaults: { type: '{ holidayDateKey?, delegation? }', defaultLabel: '{}' },
       actions: { type: 'SettingsActions | null', defaultLabel: 'null' },
@@ -537,6 +573,10 @@ import InterpreterFeedback from './interpreter-feedback/InterpreterFeedback.vue'
         payload: 'ManagerProfile',
         description: 'บันทึกโปรไฟล์สำเร็จ (ชื่อแสดงผล, สีอวาตาร์, รูปโปรไฟล์)',
       },
+      'save-evaluation-form': {
+        payload: 'EvaluationForm',
+        description: 'บันทึกแบบประเมินล่ามสำเร็จ (หัวข้อให้ดาวและตัวเลือกสิ่งที่ควรปรับปรุงชุดล่าสุด)',
+      },
       'action-error': {
         payload: '{ action, payload, error }',
         description: 'ฟังก์ชันใน actions throw (ใช้ log หรือแจ้งเตือนเพิ่มเติม)',
@@ -565,6 +605,7 @@ const actions = {
   saveDelegation: settingsService.saveDelegation,
   revokeDelegation: settingsService.revokeDelegation,
   saveProfile: settingsService.saveProfile,     // payload มี photoFile, คืน { photoUrl }
+  saveEvaluationForm: settingsService.saveEvaluationForm, // คืน { criteria, improvements } พร้อม id จริง
 }
 </script>
 
@@ -577,6 +618,7 @@ const actions = {
     :initial-holidays="data?.holidays"
     :initial-delegation="data?.delegation"
     :initial-profile="data?.profile"
+    :initial-evaluation-form="data?.evaluationForm"
     :staff-list="data?.staff"
     :actions="actions"
   />
@@ -585,6 +627,8 @@ const actions = {
       'ไม่มี mock data ภายในคอมโพเนนต์ — ค่า default ของทุก prop เป็นค่าว่างเปล่า ([] / null / "" / {}) เพื่อความปลอดภัยบนเว็บจริง',
       'ระหว่างรอ actions ปุ่มที่เกี่ยวข้องจะแสดง loading และกดซ้ำไม่ได้',
       'เลือกรูปโปรไฟล์แล้วแสดงตัวอย่างทันที (Data URL) และส่งไฟล์จริงไปที่ actions.saveProfile ใน payload.photoFile',
+      'การเพิ่ม/แก้ไข/ลบ/รีเซ็ตคำถามแบบประเมินเป็นฉบับร่าง จะมีผลเมื่อกด "บันทึกแบบประเมิน" เท่านั้น',
+      'defaultEvaluationForm คือชุดคำถามที่ใช้เมื่อกด "รีเซ็ตค่าเริ่มต้น" ถ้าไม่ส่งจะย้อนกลับเป็นค่าที่บันทึกล่าสุด',
       'รองรับ Dark Theme (.customize-dark) และ 3 ภาษา (TH / EN / JA) เต็มรูปแบบ',
     ],
     dataShapes: [
@@ -611,6 +655,21 @@ const actions = {
   saveDelegation: async ({ staffId, startDateKey, endDateKey, startAtUtc, endAtUtc, note }) => ({ id }),
   revokeDelegation: async (delegation) => {},
   saveProfile: async ({ displayName, photoUrl, photoFile, updatedAtUtc }) => ({ photoUrl, updatedAt }),
+  saveEvaluationForm: async ({ criteria, improvements }) => ({ criteria, improvements }),
+}`,
+      },
+      {
+        name: 'EvaluationForm',
+        file: 'interpreter-settings/useInterpreterSettings.js',
+        summary: 'คำถามแบบประเมินล่าม (ส่งต่อเป็น :criteria และ :improvement-options ของหน้าประเมินล่ามได้ทันที)',
+        example: `{
+  criteria: [
+    { id: 'accuracy', title: 'ความถูกต้องของเนื้อหา', description: 'แปลความหมายได้ครบถ้วน ชัดเจน' },
+    { id: 'crit-1766566800000-1', title: 'การจัดการเวลา', description: '' },   // รายการใหม่ใช้ id ชั่วคราวขึ้นต้นด้วย crit- / imp-
+  ],
+  improvements: [
+    { id: 'pace', label: 'ความเร็วในการแปล' },
+  ],
 }`,
       },
       {

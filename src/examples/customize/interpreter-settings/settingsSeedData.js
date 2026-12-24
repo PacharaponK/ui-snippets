@@ -1,3 +1,4 @@
+import { evaluationCriteria, improvementOptions } from '../interpreter-evaluation/evaluationSeedData.js'
 import { staff } from '../shared/scheduleData.js'
 
 // ข้อมูลตัวอย่างสำหรับพรีวิวในแกลเลอรี ui-snippets เท่านั้น
@@ -71,6 +72,12 @@ export const defaultManagerProfile = {
   },
 }
 
+// === แบบประเมินล่ามเริ่มต้น (ชุดเดียวกับที่หน้าประเมินล่ามใช้) ===
+export const defaultEvaluationForm = {
+  criteria: evaluationCriteria,
+  improvements: improvementOptions,
+}
+
 // === ชุด props สำเร็จรูปสำหรับแสดงพรีวิวใน ui-snippets ===
 export const settingsDemoProps = {
   initialLunchSlotId: defaultLunchSlotId,
@@ -78,6 +85,8 @@ export const settingsDemoProps = {
   initialHolidays: defaultSpecialHolidays,
   initialDelegation: defaultActiveDelegation,
   initialProfile: defaultManagerProfile,
+  initialEvaluationForm: defaultEvaluationForm,
+  defaultEvaluationForm,
   staffList: staff,
   formDefaults: defaultFormValues,
 }
