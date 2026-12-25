@@ -7,63 +7,65 @@ path ในรายการเทียบจาก `src/components/` ขอ�
 
 ## 2026-12-24: ทุกหน้าพร้อมย้าย: รับข้อมูลผ่าน props บันทึกผ่าน actions และไม่มี mock data ในไฟล์ที่ก็อป
 
+Commit: `741e4d4..fe42dee` · รวม `+3776 / -2340` (55 ไฟล์)
+
 **ไฟล์ที่เปลี่ยน (55 ไฟล์)**
 
-- `shared/dateUtils.js`
-- `shared/locales/en.json`
-- `shared/locales/ja.json`
-- `shared/locales/th.json`
-- `shared/scheduleData.js`
-- `shared/scheduleHelpers.js`
-- `shared/tokens.css`
-- `shared/usePageData.js`
-- `appointment-calendar/AppointmentCalendar.vue`
-- `appointment-calendar/AppointmentDetailsDialog.vue`
-- `appointment-calendar/AppointmentEditorDialog.vue`
-- `appointment-calendar/CalendarDayView.vue`
-- `appointment-calendar/CalendarMonthView.vue`
-- `appointment-calendar/CalendarOverviewView.vue`
-- `appointment-calendar/CalendarWeekView.vue`
-- `appointment-calendar/scheduleConstants.js`
-- `appointment-calendar/scheduleLayout.js`
-- `appointment-calendar/useCalendarSchedule.js`
-- `appointment-calendar/useScheduleDrag.js`
-- `interpreter-evaluation/EvaluationFormCard.vue`
-- `interpreter-evaluation/InterpreterEvaluation.vue`
-- `interpreter-evaluation/MeetingQueuePanel.vue`
-- `interpreter-evaluation/evaluationHelpers.js`
-- `interpreter-feedback/FeedbackCommentsPanel.vue`
-- `interpreter-feedback/FeedbackTable.vue`
-- `interpreter-feedback/FeedbackTrendPanel.vue`
-- `interpreter-feedback/InterpreterFeedback.vue`
-- `interpreter-feedback/feedbackMetrics.js`
-- `interpreter-management/DeleteInterpreterDialog.vue`
-- `interpreter-management/DirectoryTabPanel.vue`
-- `interpreter-management/InterpreterFormDialog.vue`
-- `interpreter-management/InterpreterManagement.vue`
-- `interpreter-management/LeaveTabPanel.vue`
-- `interpreter-management/ManagementKpiCards.vue`
-- `interpreter-management/OtFlexTabPanel.vue`
-- `interpreter-management/ShiftLeaveDialog.vue`
-- `interpreter-management/managementHelpers.js`
-- `interpreter-management/useInterpreterManagement.js`
-- `interpreter-report/InterpreterActionsDrawer.vue`
-- `interpreter-report/InterpreterReport.vue`
-- `interpreter-report/ReportHoursTable.vue`
-- `interpreter-report/ReportToolbar.vue`
-- `interpreter-report/reportChartOptions.js`
-- `interpreter-report/reportHelpers.js`
-- `interpreter-report/reportLabels.js`
-- `interpreter-report/reportMetrics.js`
-- `interpreter-report/useInterpreterReport.js`
-- `interpreter-schedule/InterpreterSchedule.vue`
-- `interpreter-schedule/scheduleStats.js`
-- `mini-calendar/MiniCalendar.vue`
-- `schedule-filter-panel/ScheduleFilterPanel.vue`
-- `schedule-kpi-cards/ScheduleKpiCards.vue`
-- `workspace-app-shell/NotificationPopover.vue`
-- `workspace-app-shell/WorkspaceAppShell.vue`
-- `workspace-app-shell/shellNavigation.js`
+- `shared/dateUtils.js` (`+19 / -26`)
+- `shared/locales/en.json` (`+163 / -60`)
+- `shared/locales/ja.json` (`+163 / -60`)
+- `shared/locales/th.json` (`+163 / -60`)
+- `shared/scheduleData.js` _(ลบ)_ (`+0 / -372`)
+- `shared/scheduleHelpers.js` _(ใหม่)_ (`+177 / -0`)
+- `shared/tokens.css` (`+2 / -0`)
+- `shared/usePageData.js` _(ใหม่)_ (`+43 / -0`)
+- `appointment-calendar/AppointmentCalendar.vue` (`+74 / -47`)
+- `appointment-calendar/AppointmentDetailsDialog.vue` (`+9 / -8`)
+- `appointment-calendar/AppointmentEditorDialog.vue` (`+61 / -33`)
+- `appointment-calendar/CalendarDayView.vue` (`+23 / -24`)
+- `appointment-calendar/CalendarMonthView.vue` (`+2 / -2`)
+- `appointment-calendar/CalendarOverviewView.vue` (`+19 / -11`)
+- `appointment-calendar/CalendarWeekView.vue` (`+21 / -9`)
+- `appointment-calendar/scheduleConstants.js` _(ใหม่)_ (`+20 / -0`)
+- `appointment-calendar/scheduleLayout.js` (`+120 / -94`)
+- `appointment-calendar/useCalendarSchedule.js` (`+260 / -194`)
+- `appointment-calendar/useScheduleDrag.js` (`+8 / -7`)
+- `interpreter-evaluation/EvaluationFormCard.vue` (`+35 / -22`)
+- `interpreter-evaluation/InterpreterEvaluation.vue` (`+69 / -43`)
+- `interpreter-evaluation/MeetingQueuePanel.vue` (`+7 / -5`)
+- `interpreter-evaluation/evaluationHelpers.js` _(ใหม่)_ (`+52 / -0`)
+- `interpreter-feedback/FeedbackCommentsPanel.vue` (`+1 / -1`)
+- `interpreter-feedback/FeedbackTable.vue` (`+13 / -8`)
+- `interpreter-feedback/FeedbackTrendPanel.vue` (`+1 / -1`)
+- `interpreter-feedback/InterpreterFeedback.vue` (`+34 / -35`)
+- `interpreter-feedback/feedbackMetrics.js` (`+72 / -6`)
+- `interpreter-management/DeleteInterpreterDialog.vue` (`+6 / -5`)
+- `interpreter-management/DirectoryTabPanel.vue` (`+20 / -20`)
+- `interpreter-management/InterpreterFormDialog.vue` (`+35 / -33`)
+- `interpreter-management/InterpreterManagement.vue` (`+87 / -56`)
+- `interpreter-management/LeaveTabPanel.vue` (`+25 / -13`)
+- `interpreter-management/ManagementKpiCards.vue` (`+21 / -17`)
+- `interpreter-management/OtFlexTabPanel.vue` (`+34 / -26`)
+- `interpreter-management/ShiftLeaveDialog.vue` (`+95 / -140`)
+- `interpreter-management/managementHelpers.js` _(ใหม่)_ (`+241 / -0`)
+- `interpreter-management/useInterpreterManagement.js` (`+203 / -261`)
+- `interpreter-report/InterpreterActionsDrawer.vue` (`+10 / -8`)
+- `interpreter-report/InterpreterReport.vue` (`+30 / -18`)
+- `interpreter-report/ReportHoursTable.vue` (`+5 / -1`)
+- `interpreter-report/ReportToolbar.vue` (`+2 / -1`)
+- `interpreter-report/reportChartOptions.js` (`+6 / -3`)
+- `interpreter-report/reportHelpers.js` _(ใหม่)_ (`+70 / -0`)
+- `interpreter-report/reportLabels.js` _(ใหม่)_ (`+117 / -0`)
+- `interpreter-report/reportMetrics.js` (`+337 / -287`)
+- `interpreter-report/useInterpreterReport.js` (`+192 / -151`)
+- `interpreter-schedule/InterpreterSchedule.vue` (`+170 / -75`)
+- `interpreter-schedule/scheduleStats.js` _(ใหม่)_ (`+198 / -0`)
+- `mini-calendar/MiniCalendar.vue` (`+5 / -7`)
+- `schedule-filter-panel/ScheduleFilterPanel.vue` (`+16 / -8`)
+- `schedule-kpi-cards/ScheduleKpiCards.vue` (`+12 / -9`)
+- `workspace-app-shell/NotificationPopover.vue` (`+15 / -8`)
+- `workspace-app-shell/WorkspaceAppShell.vue` (`+145 / -65`)
+- `workspace-app-shell/shellNavigation.js` _(ใหม่)_ (`+48 / -0`)
 
 **มีอะไรใหม่**
 
@@ -75,6 +77,10497 @@ path ในรายการเทียบจาก `src/components/` ขอ�
 - แท็บ Setup มีปุ่มคัดลอกรายไฟล์ จำว่าไฟล์ไหนก็อปแล้ว และมีตัวอย่าง mapper / service / view / router ครบทุกหน้า
 
 **ต้องแก้ฝั่งเว็บ:** ถ้าย้ายหน้า Settings ไปแล้ว: ก็อป shared/dateUtils.js, shared/tokens.css และ shared/locales/ ทั้ง 3 ไฟล์ไปวางทับ (ไฟล์ใน interpreter-settings/ ไม่เปลี่ยน) แล้วแก้ src/App.vue ให้ใส่ class customize-dark และ data-bs-theme ที่ <html> ตามตัวอย่างใหม่ ไม่เช่นนั้นโหมดมืดจะไม่ขึ้น · shared/scheduleData.js เปลี่ยนเป็น shared/scheduleHelpers.js ลบไฟล์เดิมได้
+
+<details>
+<summary>ดู Git Diff รายไฟล์ (+3776 / -2340 · 55 ไฟล์)</summary>
+
+<details>
+<summary><code>shared/dateUtils.js</code> [MOD] (+19 / -26)</summary>
+
+```diff
+diff --git a/src/examples/customize/shared/dateUtils.js b/src/examples/customize/shared/dateUtils.js
+index 5f5a929..d98cbd9 100644
+--- a/src/examples/customize/shared/dateUtils.js
++++ b/src/examples/customize/shared/dateUtils.js
+@@ -145,32 +145,6 @@ export function isWeekend(date) {
+   return day === 0 || day === 6
+ }
+ 
+-// === วันหยุดพิเศษประจำเดือน ===
+-export function getSpecialHolidayKeys(year, month, today, { preferCurrentWeekThursday = false } = {}) {
+-  const daysInMonth = new Date(year, month + 1, 0).getDate()
+-  const todayStr = dateKey(today)
+-  const result = new Set()
+-
+-  if (preferCurrentWeekThursday) {
+-    const thursday = addDays(startOfWeek(today), 3)
+-    if (thursday.getFullYear() === year && thursday.getMonth() === month && dateKey(thursday) !== todayStr) {
+-      result.add(dateKey(thursday))
+-    }
+-  }
+-
+-  for (const candidateDay of [11, 26, 15, 22]) {
+-    if (result.size >= 2) break
+-    if (candidateDay > daysInMonth) continue
+-    const candidate = new Date(year, month, candidateDay)
+-    const key = dateKey(candidate)
+-    if (!isWeekend(candidate) && key !== todayStr) {
+-      result.add(key)
+-    }
+-  }
+-
+-  return result
+-}
+-
+ // === วันที่แบบย่อตามภาษา เช่น "อ. 24 พ.ย. 2569" / "Tue, Nov 24, 2026" / "2026年11月24日(火)" ===
+ export function shortThaiDate(date, locale = customizeLocale.value) {
+   const wd = (SHORT_WEEKDAYS_SUN[locale] || SHORT_WEEKDAYS_SUN.th)[date.getDay()]
+@@ -194,6 +168,25 @@ export function weekdayDayLabel(date, locale = customizeLocale.value) {
+   return `${wd} ${date.getDate()}`
+ }
+ 
++/**
++ * ช่วงวันที่แบบย่อจาก 'YYYY-MM-DD' สองค่า เช่น "จ. 23 – ศ. 27 พ.ย." / "Mon 23 – Fri 27 Nov" / "11月23日(月) – 27日(金)"
++ * วันเดียวกัน (หรือไม่ส่ง endKey) แสดงเป็นวันที่เต็มวันเดียว
++ */
++export function shortDateRange(startKey, endKey = startKey, locale = customizeLocale.value) {
++  const start = parseDateKey(startKey)
++  const end = parseDateKey(endKey || startKey)
++  if (dateKey(start) === dateKey(end)) return shortThaiDate(start, locale)
++  const months = getShortMonths(locale)
++  const sameMonth = start.getMonth() === end.getMonth() && start.getFullYear() === end.getFullYear()
++  const startMonth = months[start.getMonth()]
++  const endMonth = months[end.getMonth()]
++  if (locale === 'ja') {
++    return `${startMonth}${weekdayDayLabel(start, locale)} – ${sameMonth ? '' : endMonth}${weekdayDayLabel(end, locale)}`
++  }
++  const startText = weekdayDayLabel(start, locale) + (sameMonth ? '' : ` ${startMonth}`)
++  return `${startText} – ${weekdayDayLabel(end, locale)} ${endMonth}`
++}
++
+ // =====================================================================
+ // แปลงวันเวลาระหว่าง Server (UTC with no offset) ↔ เวลาไทย (Asia/Bangkok, +07:00)
+ // - รับจากหลังบ้าน: '2026-12-22T05:30:00' (UTC no offset) → '2026-12-22T12:30:00+07:00'
+```
+
+</details>
+
+<details>
+<summary><code>shared/locales/en.json</code> [MOD] (+163 / -60)</summary>
+
+```diff
+diff --git a/src/examples/customize/shared/locales/en.json b/src/examples/customize/shared/locales/en.json
+index 4f0f0f8..fed3db1 100644
+--- a/src/examples/customize/shared/locales/en.json
++++ b/src/examples/customize/shared/locales/en.json
+@@ -30,9 +30,9 @@
+     "toastSuccess": "Success",
+     "toastWarn": "Warning",
+     "today": "Today",
+-    "underFiveHoursPerDay": "< 5 hrs/day",
+     "viewFullSchedule": "View full booking schedule →",
+-    "withinNormal": "Within normal range"
++    "withinNormal": "Within normal range",
++    "actionFailedNotice": "Could not save. Please try again."
+   },
+   "AppointmentCalendar": {
+     "calendarRegion": "Interpreter Schedule, {date}",
+@@ -137,14 +137,17 @@
+     "blockHelpNote": "Blocked slots appear shaded and prevent overlapping bookings.",
+     "statusLabel": "Booking Status",
+     "privacyTitle": "Hide booking details on schedule",
+-    "privacyDesc": "Other users only see “Busy” (managers and the interpreter still see full details)."
++    "privacyDesc": "Other users only see “Busy” (managers and the interpreter still see full details).",
++    "staffPlaceholder": "Select interpreter",
++    "topicPlaceholder": "Enter the meeting topic",
++    "departmentPlaceholder": "Select department"
+   },
+   "CalendarDayView": {
+     "regionAria": "Daily interpreter schedule",
+     "leave": "On Leave",
+     "leaveAllDay": "On Leave All Day",
+     "unavailable": "Unavailable",
+-    "lunchBreak": "Blocked · Lunch Break 12:00 – 13:00",
++    "lunchBreak": "Blocked · Lunch Break {range}",
+     "bookSlotAria": "Book {name} at {time}",
+     "previousSlot": "Previous slot",
+     "busyAria": "Busy {range}",
+@@ -152,7 +155,6 @@
+     "busy": "Busy",
+     "movedFrom": "From {name}",
+     "timeMoved": "Rescheduled",
+-    "justMoved": "Moved",
+     "hoursSummaryAria": "Total working hours today",
+     "totalHoursLine1": "Total",
+     "totalHoursLine2": "Today",
+@@ -179,7 +181,7 @@
+     "bannerSubtitle": "Detailed daily grids across 5 weekdays/row (Mon–Fri) for all {weeks} weeks · Click any day header to open Day view",
+     "regionAria": "Full-month daily schedule overview",
+     "holidayNote": "Interpreter booking is closed all day",
+-    "lunchLabel": "Lunch · 12:00–13:00",
++    "lunchLabel": "Lunch · {range}",
+     "leave": "On Leave",
+     "prevMonth": "Prev month",
+     "completedCount": "{n} done",
+@@ -210,7 +212,7 @@
+     "errEndAfterStart": "End time must be later than start time.",
+     "errOnLeave": "This interpreter is on leave on the selected date.",
+     "errOutOfShift": "Outside the interpreter’s working hours ({range}).",
+-    "errLunchOverlap": "Cannot overlap the lunch break (12:00 – 13:00).",
++    "errLunchOverlap": "Cannot overlap the lunch break ({range}).",
+     "errConflict": "This interpreter already has a booking during that time.",
+     "toastEditSaved": "Changes saved",
+     "toastBlockCreated": "Blocked time saved",
+@@ -224,9 +226,7 @@
+     "toastBalanceNone": "No bookings needed to be moved",
+     "toastDragSaved": "Schedule moves saved",
+     "toastDragSavedDetail": "Saved {count} moved bookings · Hours recalculated automatically",
+-    "toastMovedToStaff": "Moved booking to {name}",
+-    "toastTimeUpdated": "Booking time updated",
+-    "toastMoveSubtitle": "{label} ({range}) · Hours recalculated automatically"
++    "errStaffRequired": "Please select an interpreter"
+   },
+   "EvaluationFormCard": {
+     "completedTag": "Completed",
+@@ -247,11 +247,14 @@
+     "anonymousLabel": "Submit anonymously (hides evaluator name and booking code from both interpreter and manager)",
+     "skipBtn": "Skip to Next",
+     "updateBtn": "Update Evaluation",
+-    "submitBtn": "Submit Evaluation"
++    "submitBtn": "Submit Evaluation",
++    "badgeEmpty": "Not rated yet"
+   },
+   "InterpreterEvaluation": {
+     "sectionAria": "Interpreter evaluation system",
+-    "submittedBanner": "Submitted evaluation for \"{service}\" ({staff})"
++    "submittedBanner": "Submitted evaluation for \"{service}\" ({staff})",
++    "emptyTitle": "No meetings to evaluate yet",
++    "emptyHint": "Meetings with an interpreter will appear here once they are completed."
+   },
+   "MeetingQueuePanel": {
+     "title": "My Meetings",
+@@ -265,7 +268,9 @@
+     "interpreterLabel": "Interpreter: {name}",
+     "emptySearch": "No meetings match your search",
+     "hintRemaining": "{count} meetings awaiting evaluation",
+-    "hintHistory": "View past scores in the \"Evaluated ({count})\" tab"
++    "hintHistory": "View past scores in the \"Evaluated ({count})\" tab",
++    "emptyPending": "Nothing waiting for evaluation",
++    "emptyEvaluated": "No submitted evaluations yet"
+   },
+   "FeedbackCommentsPanel": {
+     "title": "Latest Client Comments (Feedback)",
+@@ -289,7 +294,8 @@
+     "noIssues": "— No issues",
+     "teamFooter": "Team avg ({staffCount} interpreters · {reviews} reviews)",
+     "backToTeam": "Team overview",
+-    "footerTop": "Top: {tag}"
++    "footerTop": "Top: {tag}",
++    "emptyRows": "No evaluations in this period yet"
+   },
+   "InterpreterFeedback": {
+     "sectionAria": "Interpreter Evaluation & Feedback Summary ({period})",
+@@ -345,7 +351,7 @@
+     "annualLeaveLabel": "Annual Leave",
+     "personalLeaveLabel": "Personal Leave",
+     "daysRemaining": "{left} / {total} days",
+-    "todayQueuesTitle": "Today's Queues (Tue, Nov 24)",
++    "todayQueuesTitle": "Today's Queues ({date})",
+     "noQueuesToday": "No queues scheduled today",
+     "btnManageShift": "Manage OT / Flex / Leave",
+     "btnDelete": "Remove Interpreter"
+@@ -360,7 +366,9 @@
+     "labelEnd": "End Time",
+     "labelNote": "Additional Notes",
+     "notePlaceholder": "Available for document translation and factory meetings...",
+-    "btnSaveAdd": "Add Interpreter"
++    "btnSaveAdd": "Add Interpreter",
++    "namePlaceholder": "Interpreter's full name",
++    "patternCustom": "Custom hours"
+   },
+   "InterpreterManagement": {
+     "sectionAria": "Interpreter, Shift, OT and Leave Management",
+@@ -377,7 +385,7 @@
+     "btnEdit": "Edit Leave",
+     "emptyRows": "No leave entries recorded yet",
+     "footerHint": "Manager-recorded leave automatically prevents double-booking by clients and managers.",
+-    "overviewTitle": "Team Leave Overview · November 2026",
++    "overviewTitle": "Team Leave Overview · {month}",
+     "capacityLine": "Available staff: {available} / {total} · Schedule blocked",
+     "emptyOverview": "No leave recorded this month",
+     "syncTitle": "Booking Schedule Integration",
+@@ -401,7 +409,9 @@
+     "leaveCount": "{count} entries",
+     "leavePill": "Schedule blocked",
+     "leaveNoteToday": "Today: {name} ({type})",
+-    "leaveNoteEmpty": "No leave recorded this month"
++    "leaveNoteEmpty": "No leave recorded this month",
++    "otNoteNoneToday": "No overtime today",
++    "leaveNoteNoneToday": "No one on leave today"
+   },
+   "ManagementTabs": {
+     "tabsAria": "Interpreter management categories",
+@@ -435,7 +445,11 @@
+     "labelStaff": "Select Interpreter",
+     "labelType": "Setting Type",
+     "labelReason": "Reason / Note",
+-    "btnSave": "Save Settings"
++    "btnSave": "Save Settings",
++    "labelDateRange": "Start – End Date",
++    "reasonPlaceholder_ot": "e.g. Evening meeting with international partners",
++    "reasonPlaceholder_flex": "e.g. Adjusted hours for an early assignment",
++    "reasonPlaceholder_leave": "e.g. Personal / Annual leave"
+   },
+   "useInterpreterManagement": {
+     "regularGroupLabel": "Regular ({count})",
+@@ -476,6 +490,7 @@
+     "sectionAria": "Interpreter Hours Report ({suffix})"
+   },
+   "ReportHoursTable": {
++    "emptyRows": "No interpreter data for this period",
+     "ratioAria": "Share {value}"
+   },
+   "ReportInsightPanel": {
+@@ -511,18 +526,18 @@
+     "statusLeave": "Below Target (Leave)",
+     "manage": "Manage",
+     "avgPrefix": "Avg {val}",
+-    "legendDailyLow": "< 5 hrs · Below Target",
+-    "legendDailyNormal": "5–<7 hrs · Normal",
+-    "legendDailyHigh": "≥ 7 hrs · High Load",
+-    "legendWeeklyLow": "WL < 80% · Below 80%",
+-    "legendWeeklyHigh": "WL ≥ 80% · High Load",
+-    "legendCombinedNormal": "5–<7 hrs/day",
+-    "legendCombinedHigh": "≥ 7 hrs / WL ≥ 80%",
++    "legendDailyLow": "< {min} hrs · Below Target",
++    "legendDailyNormal": "{min}–<{max} hrs · Normal",
++    "legendDailyHigh": "≥ {max} hrs · High Load",
++    "legendWeeklyLow": "WL < {wlMax}% · Below {wlMax}%",
++    "legendWeeklyHigh": "WL ≥ {wlMax}% · High Load",
++    "legendCombinedNormal": "{min}–<{max} hrs/day",
++    "legendCombinedHigh": "≥ {max} hrs / WL ≥ {wlMax}%",
+     "colShift": "Shift",
+     "colQueues": "Queues",
+     "colHoursToday": "Hours Today",
+     "colHoursWork": "Working Hours",
+-    "colRatio8h": "Share / 8 hrs",
++    "colRatio": "Share / {dayBase} hrs",
+     "colStatus": "Status",
+     "colAvgDay": "Avg/Day",
+     "colAvgWl": "Avg WL",
+@@ -533,46 +548,46 @@
+     "dailyKpiTotalToday": "Total Hours Today",
+     "dailyKpiTotalDay": "Total Daily Hours",
+     "dailyKpiTotalSub": "Working {working}/{total} · On Leave {leave} ({day})",
+-    "dailyKpiLow": "Below Target (< 5 hrs/day)",
+-    "dailyKpiNormal": "Normal Range (5 – <7 hrs/day)",
+-    "dailyKpiHigh": "High Workload (≥ 7 hrs/day)",
++    "dailyKpiLow": "Below Target (< {min} hrs/day)",
++    "dailyKpiNormal": "Normal Range ({min} – <{max} hrs/day)",
++    "dailyKpiHigh": "High Workload (≥ {max} hrs/day)",
+     "dailyTableTitle": "Individual Working Hours (Daily)",
+     "dailyTableSubtitle": "Daily hours and workload status per interpreter for {day}",
+     "dailyFooterLabel": "Total ({count} interpreters) · Active avg {avg} hrs/person",
+     "dailyBarTitle": "Working Hours by Interpreter",
+-    "dailyBarSubtitle": "Compare individual daily hours against 5 hr and 7 hr thresholds",
++    "dailyBarSubtitle": "Compare individual daily hours against {min} hr and {max} hr thresholds",
+     "dailyBarAria": "Individual working hours bar chart for {day}",
+     "axisHoursSuffix": "h",
+-    "mark5h": "5h target",
+-    "mark7h": "7h high",
++    "markMin": "{min}h target",
++    "markMax": "{max}h high",
+     "dailyInsightTitle": "Daily Workload Distribution",
+     "dailyInsightSubtitle": "Count and share of all {count} interpreters by daily hours tier",
+     "tierLowCaption": "Below standard threshold",
+-    "tierNormalTitle": "5 – <7 hrs/day",
+-    "tierHighTitle": "≥ 7 hrs/day",
++    "tierNormalTitle": "{min} – <{max} hrs/day",
++    "tierHighTitle": "≥ {max} hrs/day",
+     "tierHighCaption": "Above workload threshold",
+     "weeklySuffix": "Weekly",
+     "weeklyRangeLabel": "Week {week} · {range}",
+     "weeklyKpiTotal": "Weekly Total Hours (Hr/Week)",
+     "weeklyKpiTotalSub": "Week {week} ({range}) · {base} hrs/week base",
+     "weeklyKpiWl": "Team Average Workload (WL/Week)",
+-    "weeklyKpiHigh": "High Load (WL/Week ≥ 80%)",
+-    "weeklyKpiLow": "Below 80% (WL/Week < 80%)",
++    "weeklyKpiHigh": "High Load (WL/Week ≥ {wlMax}%)",
++    "weeklyKpiLow": "Below {wlMax}% (WL/Week < {wlMax}%)",
+     "weeklyTableTitle": "Weekly Hours & Workload (Hr/Week & WL/Week)",
+-    "weeklyTableSubtitle": "Daily breakdown (Mon–Fri) with weekly total Hr/Week and workload ratio WL/Week",
++    "weeklyTableSubtitle": "Daily breakdown ({dayRange}) with weekly total Hr/Week and workload ratio WL/Week",
+     "weeklyTableTag": "Base {base} hrs/week",
+     "weeklyFooterLabel": "Team Total / Avg ({count} interpreters)",
+     "weeklyBarTitle": "Individual Hr/Week & WL/Week",
+-    "weeklyBarSubtitle": "Compare individual workload against the 80% threshold ({target} hrs/week)",
++    "weeklyBarSubtitle": "Compare individual workload against the {wlMax}% threshold ({target} hrs/week)",
+     "weeklyBarAria": "Individual WL/Week bar chart",
+     "barHoursWithWl": "{hours}h ({wl}%)",
+-    "markWl80Hours": "80% limit ({target}h)",
+-    "weeklyInsightTitle": "Daily Team Hours (Mon–Fri) & WL/Week Summary",
++    "markWlHours": "{wlMax}% limit ({target}h)",
++    "weeklyInsightTitle": "Daily Team Hours ({dayRange}) & WL/Week Summary",
+     "weeklyInsightSubtitle": "Team daily total hours and interpreter share by WL/Week threshold",
+     "weeklyInsightAria": "Daily team total hours chart",
+-    "weeklyInsightRef": "Team target 5h/staff ({target}h)",
+-    "weeklyGroupHigh": "WL/Week ≥ 80% · High Load",
+-    "weeklyGroupLow": "WL/Week < 80% · Below 80%",
++    "weeklyInsightRef": "Team target {min}h/staff ({target}h)",
++    "weeklyGroupHigh": "WL/Week ≥ {wlMax}% · High Load",
++    "weeklyGroupLow": "WL/Week < {wlMax}% · Below {wlMax}%",
+     "monthlySuffix": "Monthly",
+     "monthlyRangeLabel": "{month} ({weeks} weeks)",
+     "monthlyFooterLabel": "Team Total / Avg ({short})",
+@@ -581,20 +596,20 @@
+     "monthlyKpiTotalSub": "{month} ({days} working days) · Avg {avg} hrs/person",
+     "monthlyKpiAvg": "Team Daily Average",
+     "monthlyKpiAvgSub": "{status} · Avg workload {wl}",
+-    "monthlyKpiHigh": "Interpreters with Avg WL ≥ 80%",
++    "monthlyKpiHigh": "Interpreters with Avg WL ≥ {wlMax}%",
+     "monthlyKpiTop": "Highest Monthly Hours",
+     "monthlyKpiTopSub": "Avg {avgDay} hrs/day · {avgWeek} hrs/week (WL {wl})",
+     "monthlyTableTitle": "Monthly Working Hours Summary ({month})",
+-    "monthlyTableSubtitle": "Weekly breakdown (W1–W4), monthly total, daily average, and average WL",
++    "monthlyTableSubtitle": "Weekly breakdown ({weekRange}), monthly total, daily average, and average WL",
+     "monthlyBarTitle": "Total Monthly Hours by Interpreter",
+-    "monthlyBarSubtitle": "Compare monthly hours against 5 hrs/day ({daily}h) and 80% WL ({wl}h) targets",
++    "monthlyBarSubtitle": "Compare monthly hours against {min} hrs/day ({daily}h) and {wlMax}% WL ({wl}h) targets",
+     "monthlyBarAria": "Individual monthly hours bar chart for {month}",
+-    "mark5hDay": "5h/day ({val})",
+-    "markWl80Val": "WL 80% ({val})",
++    "markMinDay": "{min}h/day ({val})",
++    "markWlVal": "WL {wlMax}% ({val})",
+     "monthlyInsightTitle": "Weekly Hours Trend ({short})",
+     "monthlyInsightSubtitle": "Compare team Hr/Week and average WL/Week across Weeks 1 – {weeks}",
+     "monthlyInsightAria": "Weekly total hours trend chart",
+-    "monthlyInsightRef": "Team 80% target ({val}h)",
++    "monthlyInsightRef": "Team {wlMax}% target ({val}h)",
+     "allSuffix": "All Time",
+     "allRangeLabel": "All Time · {range}",
+     "allFooterLabel": "Cumulative Total ({range})",
+@@ -605,26 +620,31 @@
+     "allKpiAvgSub": "{status} · {avgWeek} hrs/week per person",
+     "allKpiWl": "Cumulative Avg Workload (WL)",
+     "allKpiTop": "Highest Annual Hours",
+-    "allKpiTopSub": "Avg {avgDay} hrs/day · Avg WL/Week {wl} ({cmp} 80%)",
++    "allKpiTopSub": "Avg {avgDay} hrs/day · Avg WL/Week {wl} ({cmp} {wlMax}%)",
+     "allTableTitle": "Cumulative Working Hours Table ({range})",
+     "allTableSubtitle": "Quarterly hours (Q1–Q4), cumulative total, daily average, and average WL/Week",
+     "allBarTitle": "Cumulative Hours by Interpreter",
+-    "allBarSubtitle": "Compare cumulative hours ({range}) against 5 hrs/day ({daily}h) and 80% WL ({wl}h)",
++    "allBarSubtitle": "Compare cumulative hours ({range}) against {min} hrs/day ({daily}h) and {wlMax}% WL ({wl}h)",
+     "allBarAria": "Individual cumulative hours bar chart",
+     "allInsightTitle": "Monthly Team Hours Across {year}",
+     "allInsightSubtitle": "Monthly total across all {count} interpreters from {range} (Total {total} hrs)",
+     "allInsightAria": "Monthly team total hours chart",
+-    "allInsightRef": "Team 5h/day target ({val})"
++    "allInsightRef": "Team {min}h/day target ({val})",
++    "underMinPerDay": "< {min} hrs/day",
++    "tone_high": "High Load",
++    "tone_normal": "Normal",
++    "tone_low": "Below Target",
++    "toneRange_high": "≥ {max} hrs",
++    "toneRange_normal": "Target {min}–<{max} hrs",
++    "toneRange_low": "< {min} hrs",
++    "leaveFullDay": "Full-day Leave"
+   },
+   "useInterpreterReport": {
+     "totalQueues": "{count} total queues",
+     "completedQueues": "{count} completed",
+     "upcomingQueues": "{count} upcoming",
+     "reassignedMsg": "Reassigned \"{service}\" ({hours} hrs) from {from} to {to}",
+-    "openedBalanceMsg": "Opened workload balancer for {name}",
+-    "alreadyBalancedMsg": "Schedule is already balanced (no interpreter above 7 hrs)",
+-    "quickShiftMsg": "Navigated to Shift / OT / Leave settings for {name}",
+-    "quickScheduleMsg": "Opened full-screen daily schedule for {range}",
++    "alreadyBalancedMsg": "Schedule is already balanced (no interpreter above {max} hrs)",
+     "exportedMsg": "Exported {fileName} ({rows} rows)"
+   },
+   "InterpreterSchedule": {
+@@ -670,7 +690,8 @@
+     "closeAria": "Close notifications",
+     "unreadSuffix": " (unread)",
+     "markAllRead": "Mark all read",
+-    "viewAll": "View all management items →"
++    "viewAll": "View all management items →",
++    "empty": "No notifications yet"
+   },
+   "WorkspaceAppShell": {
+     "sectionAria": "Workspace application shell",
+@@ -688,9 +709,26 @@
+     "customerCapabilities": "Check availability, book interpreters, submit evaluations",
+     "selectedMenuHeading": "Selected menu",
+     "selectedMenuHint": "{label} — Click icons on the left rail or the notification bell above to test navigation",
+-    "footerSync": "Auto-synced · Updated 2s ago · HQ Interpreter Center",
+     "footerShortcuts": "Shortcuts (?)",
+-    "footerHelpCenter": "Help Center"
++    "footerHelpCenter": "Help Center",
++    "navSchedule": "Home",
++    "navManage": "Manage",
++    "navReports": "Reports",
++    "navFeedback": "Feedback",
++    "navSettings": "Settings",
++    "navBookings": "Bookings",
++    "navEvaluate": "Evaluate",
++    "crumbSchedule": "Home / Interpreter Schedule",
++    "crumbManage": "Manage / Interpreters & Shift Schedule",
++    "crumbReports": "Reports / Interpreter Working Hours Report",
++    "crumbFeedback": "Feedback / Interpreter Evaluation Summary",
++    "crumbSettings": "Home / System Settings",
++    "crumbBookings": "Home / My Bookings",
++    "crumbEvaluate": "Home / Interpreter Evaluation",
++    "shortcutHelp": "Open keyboard shortcuts & help center",
++    "shortcutToday": "Jump back to today’s schedule",
++    "shortcutNew": "Open new interpreter booking dialog",
++    "shortcutClose": "Close active dialog or notification popover"
+   },
+   "InterpreterSettings": {
+     "sectionAria": "Manager system and profile settings",
+@@ -856,5 +894,70 @@
+     "colTerminology": "Terms",
+     "colPunctuality": "Punctual",
+     "noIssues": "No improvement areas reported"
++  },
++  "managementHelpers": {
++    "shiftFilterAll": "Shift: All",
++    "statusFilterAll": "Status: All",
++    "patternRegular": "Regular ({range})",
++    "patternFlexEarly": "Early Flex ({range})",
++    "patternFlexLate": "Late Flex ({range})",
++    "typeFlex": "Flex Time",
++    "typeLeave": "Leave",
++    "otRange": "{range} (+{hours} hr)",
++    "leaveRangeFull": "Full day ({range})",
++    "leaveRangeAm": "Morning half ({range})",
++    "leaveRangePm": "Afternoon half ({range})",
++    "leaveRecorded": "Manager-recorded Leave",
++    "blocked_full": "Full day blocked",
++    "blocked_am": "Morning blocked",
++    "blocked_pm": "Afternoon blocked"
++  },
++  "evaluationHelpers": {
++    "durationMinutes": "{count} min",
++    "yesterday": "Yesterday"
++  },
++  "reportLabels": {
++    "week": "Week {index}",
++    "weekShort": "W{index}",
++    "period_daily": "Daily",
++    "period_weekly": "Weekly",
++    "period_monthly": "Monthly",
++    "period_all": "All Time"
++  },
++  "scheduleStats": {
++    "bookings_day": "Bookings Today",
++    "bookings_week": "Bookings This Week",
++    "bookings_month": "Bookings This Month",
++    "bookings_range": "Bookings · {range}",
++    "hours_day": "Total Hours Today",
++    "hours_week": "Total Hours This Week",
++    "hours_month": "Total Hours This Month",
++    "hours_range": "Total Hours · {range}",
++    "pending_day": "Pending Today",
++    "pending_week": "Pending This Week",
++    "pending_month": "Pending This Month",
++    "pending_range": "Pending · {range}",
++    "utilization": "Interpreter Utilization",
++    "avgUtilization": "Avg. Utilization",
++    "change": "{pct}% {comparedTo}",
++    "lastWeekday": "vs last {weekday}",
++    "lastWeek": "vs last week",
++    "lastMonth": "vs last month",
++    "workdays": "{days} workdays",
++    "workdaysWithHoliday": "{days} workdays · {holidays} holiday(s)",
++    "statusSummary": "Confirmed {confirmed} · Pending {pending} · Done {completed}",
++    "staffReady": "Available {count} / {total}",
++    "staffReadyWithLeave": "Available {count} / {total} · Leave {leave}",
++    "staffBusy": "Active {count} / {total}",
++    "hoursText": "{hours} hrs",
++    "avgPerBooking": "Avg {minutes} min/session · of {capacity} hrs",
++    "itemCount": "{count} items",
++    "urgent": "{count} urgent",
++    "startsSoon": "{count} start within {hours}h",
++    "pendingOfTotal": "of {total} bookings",
++    "pendingToday": "{count} today",
++    "pendingTomorrow": "Tomorrow {tomorrow} · Other days {rest}",
++    "pendingThisWeek": "{count} this week",
++    "pendingLater": "Outside this week: {count}"
+   }
+ }
+```
+
+</details>
+
+<details>
+<summary><code>shared/locales/ja.json</code> [MOD] (+163 / -60)</summary>
+
+```diff
+diff --git a/src/examples/customize/shared/locales/ja.json b/src/examples/customize/shared/locales/ja.json
+index 0ece2ef..53776f7 100644
+--- a/src/examples/customize/shared/locales/ja.json
++++ b/src/examples/customize/shared/locales/ja.json
+@@ -30,9 +30,9 @@
+     "toastSuccess": "完了",
+     "toastWarn": "注意",
+     "today": "今日",
+-    "underFiveHoursPerDay": "5時間未満/日",
+     "viewFullSchedule": "予約スケジュール全体を見る →",
+-    "withinNormal": "適正範囲内"
++    "withinNormal": "適正範囲内",
++    "actionFailedNotice": "保存できませんでした。もう一度お試しください。"
+   },
+   "AppointmentCalendar": {
+     "calendarRegion": "通訳スケジュール、{date}",
+@@ -137,14 +137,17 @@
+     "blockHelpNote": "ブロック時間は網掛けで表示され、重複予約を防ぎます。",
+     "statusLabel": "予約ステータス",
+     "privacyTitle": "スケジュール上の詳細を非表示にする",
+-    "privacyDesc": "他のユーザーには「予定あり」のみ表示されます（管理者と担当通訳者は全詳細を閲覧可能）。"
++    "privacyDesc": "他のユーザーには「予定あり」のみ表示されます（管理者と担当通訳者は全詳細を閲覧可能）。",
++    "staffPlaceholder": "通訳者を選択",
++    "topicPlaceholder": "会議の件名を入力",
++    "departmentPlaceholder": "部署を選択"
+   },
+   "CalendarDayView": {
+     "regionAria": "日別通訳スケジュール",
+     "leave": "休暇",
+     "leaveAllDay": "終日休暇",
+     "unavailable": "対応不可",
+-    "lunchBreak": "ブロック · 昼休憩 12:00 – 13:00",
++    "lunchBreak": "ブロック · 昼休憩 {range}",
+     "bookSlotAria": "{name}を{time}に予約",
+     "previousSlot": "移動前",
+     "busyAria": "予定あり {range}",
+@@ -152,7 +155,6 @@
+     "busy": "予定あり",
+     "movedFrom": "{name}から",
+     "timeMoved": "時間変更",
+-    "justMoved": "移動済み",
+     "hoursSummaryAria": "本日の合計稼働時間",
+     "totalHoursLine1": "合計",
+     "totalHoursLine2": "本日",
+@@ -179,7 +181,7 @@
+     "bannerSubtitle": "全{weeks}週間の平日5日（月〜金）を詳細タイムラインで表示 · 日付ヘッダーをクリックして日表示へ",
+     "regionAria": "月間日別スケジュール一覧",
+     "holidayNote": "終日、通訳予約の受付を休止しています",
+-    "lunchLabel": "昼休憩 · 12:00–13:00",
++    "lunchLabel": "昼休憩 · {range}",
+     "leave": "休暇",
+     "prevMonth": "前月",
+     "completedCount": "完了 {n}",
+@@ -210,7 +212,7 @@
+     "errEndAfterStart": "終了時刻は開始時刻より後に設定してください。",
+     "errOnLeave": "この通訳者は選択日に休暇中のため予約できません。",
+     "errOutOfShift": "通訳者の勤務時間外です（{range}）。",
+-    "errLunchOverlap": "昼休憩（12:00 – 13:00）と重複する予約はできません。",
++    "errLunchOverlap": "昼休憩（{range}）と重複する予約はできません。",
+     "errConflict": "この通訳者はその時間帯に既に予定が入っています。",
+     "toastEditSaved": "変更を保存しました",
+     "toastBlockCreated": "ブロック時間を保存しました",
+@@ -224,9 +226,7 @@
+     "toastBalanceNone": "移動が必要な予約はありませんでした",
+     "toastDragSaved": "スケジュールの移動を保存しました",
+     "toastDragSavedDetail": "{count}件の移動を保存 · 稼働時間を自動再計算しました",
+-    "toastMovedToStaff": "{name}へ予約を移動しました",
+-    "toastTimeUpdated": "予約時間を更新しました",
+-    "toastMoveSubtitle": "{label}（{range}）· 稼働時間を自動再計算しました"
++    "errStaffRequired": "通訳者を選択してください"
+   },
+   "EvaluationFormCard": {
+     "completedTag": "会議終了",
+@@ -247,11 +247,14 @@
+     "anonymousLabel": "匿名で評価を送信する（通訳者・管理者の双方に評価者名と予約コードを非表示にします）",
+     "skipBtn": "次の会議へスキップ",
+     "updateBtn": "評価を更新",
+-    "submitBtn": "評価を送信"
++    "submitBtn": "評価を送信",
++    "badgeEmpty": "未評価"
+   },
+   "InterpreterEvaluation": {
+     "sectionAria": "通訳評価システム",
+-    "submittedBanner": "「{service}」（{staff}）の評価を送信しました"
++    "submittedBanner": "「{service}」（{staff}）の評価を送信しました",
++    "emptyTitle": "評価対象の会議はまだありません",
++    "emptyHint": "通訳を予約した会議が終了すると、ここに表示されます。"
+   },
+   "MeetingQueuePanel": {
+     "title": "自分の会議一覧",
+@@ -265,7 +268,9 @@
+     "interpreterLabel": "通訳: {name}",
+     "emptySearch": "条件に一致する会議が見つかりません",
+     "hintRemaining": "未評価の会議が残り {count} 件あります",
+-    "hintHistory": "過去の履歴とスコアは「評価済み ({count})」タブで確認できます"
++    "hintHistory": "過去の履歴とスコアは「評価済み ({count})」タブで確認できます",
++    "emptyPending": "評価待ちの会議はありません",
++    "emptyEvaluated": "評価済みの会議はまだありません"
+   },
+   "FeedbackCommentsPanel": {
+     "title": "クライアントからの最新コメント（フィードバック）",
+@@ -289,7 +294,8 @@
+     "noIssues": "— 特になし",
+     "teamFooter": "チーム平均（{staffCount}名 · {reviews}件）",
+     "backToTeam": "チーム全体",
+-    "footerTop": "最多: {tag}"
++    "footerTop": "最多: {tag}",
++    "emptyRows": "この期間の評価はまだありません"
+   },
+   "InterpreterFeedback": {
+     "sectionAria": "通訳評価・フィードバック集計（{period}）",
+@@ -345,7 +351,7 @@
+     "annualLeaveLabel": "年次有給",
+     "personalLeaveLabel": "私用休暇",
+     "daysRemaining": "{left} / {total}日",
+-    "todayQueuesTitle": "本日の予定（11月24日・火）",
++    "todayQueuesTitle": "本日の予定（{date}）",
+     "noQueuesToday": "本日の予定はありません",
+     "btnManageShift": "残業・フレックス・休暇を設定",
+     "btnDelete": "通訳をシステムから削除"
+@@ -360,7 +366,9 @@
+     "labelEnd": "終業時間",
+     "labelNote": "補足メモ",
+     "notePlaceholder": "書類翻訳・工場会議の通訳対応可能...",
+-    "btnSaveAdd": "通訳を追加"
++    "btnSaveAdd": "通訳を追加",
++    "namePlaceholder": "通訳の氏名",
++    "patternCustom": "時間を個別設定"
+   },
+   "InterpreterManagement": {
+     "sectionAria": "通訳・シフト・残業・休暇管理",
+@@ -377,7 +385,7 @@
+     "btnEdit": "休暇を編集",
+     "emptyRows": "登録済みの休暇はありません",
+     "footerHint": "管理者が登録した休暇は、顧客・管理者による重複予約を自動的に防止します。",
+-    "overviewTitle": "チーム休暇概要 · 2026年11月",
++    "overviewTitle": "チーム休暇概要 · {month}",
+     "capacityLine": "稼働可能人員：{available} / {total}名 · ブロック済",
+     "emptyOverview": "今月の休暇登録はありません",
+     "syncTitle": "予約スケジュールとの連携",
+@@ -401,7 +409,9 @@
+     "leaveCount": "{count}件",
+     "leavePill": "スケジュールブロック済",
+     "leaveNoteToday": "本日：{name} ({type})",
+-    "leaveNoteEmpty": "今月の休暇登録はありません"
++    "leaveNoteEmpty": "今月の休暇登録はありません",
++    "otNoteNoneToday": "本日の残業はありません",
++    "leaveNoteNoneToday": "本日の休暇者はいません"
+   },
+   "ManagementTabs": {
+     "tabsAria": "通訳管理カテゴリ",
+@@ -435,7 +445,11 @@
+     "labelStaff": "通訳を選択",
+     "labelType": "設定タイプ",
+     "labelReason": "理由・備考",
+-    "btnSave": "設定を保存"
++    "btnSave": "設定を保存",
++    "labelDateRange": "開始日 – 終了日",
++    "reasonPlaceholder_ot": "例：夕方の海外パートナー商談",
++    "reasonPlaceholder_flex": "例：早朝業務に合わせた勤務時間調整",
++    "reasonPlaceholder_leave": "例：私用休暇・年次有給休暇"
+   },
+   "useInterpreterManagement": {
+     "regularGroupLabel": "通常シフト ({count}名)",
+@@ -476,6 +490,7 @@
+     "sectionAria": "通訳者稼働時間レポート ({suffix})"
+   },
+   "ReportHoursTable": {
++    "emptyRows": "この期間の通訳者データはありません",
+     "ratioAria": "比率 {value}"
+   },
+   "ReportInsightPanel": {
+@@ -511,18 +526,18 @@
+     "statusLeave": "基準未満 (休暇)",
+     "manage": "管理",
+     "avgPrefix": "平均 {val}",
+-    "legendDailyLow": "5時間未満 · 基準未満",
+-    "legendDailyNormal": "5〜7時間未満 · 適正",
+-    "legendDailyHigh": "7時間以上 · 高負荷",
+-    "legendWeeklyLow": "WL 80%未満 · 基準未満",
+-    "legendWeeklyHigh": "WL 80%以上 · 高負荷",
+-    "legendCombinedNormal": "5〜7時間未満/日",
+-    "legendCombinedHigh": "7時間以上 / WL 80%以上",
++    "legendDailyLow": "{min}時間未満 · 基準未満",
++    "legendDailyNormal": "{min}〜{max}時間未満 · 適正",
++    "legendDailyHigh": "{max}時間以上 · 高負荷",
++    "legendWeeklyLow": "WL {wlMax}%未満 · 基準未満",
++    "legendWeeklyHigh": "WL {wlMax}%以上 · 高負荷",
++    "legendCombinedNormal": "{min}〜{max}時間未満/日",
++    "legendCombinedHigh": "{max}時間以上 / WL {wlMax}%以上",
+     "colShift": "シフト",
+     "colQueues": "件数",
+     "colHoursToday": "本日の時間",
+     "colHoursWork": "稼働時間",
+-    "colRatio8h": "8時間比率",
++    "colRatio": "{dayBase}時間比率",
+     "colStatus": "負荷状態",
+     "colAvgDay": "日平均",
+     "colAvgWl": "平均WL",
+@@ -533,46 +548,46 @@
+     "dailyKpiTotalToday": "本日の合計稼働時間",
+     "dailyKpiTotalDay": "日次合計稼働時間",
+     "dailyKpiTotalSub": "稼働 {working}/{total}名 · 休暇 {leave}名 ({day})",
+-    "dailyKpiLow": "基準未満 (5時間未満/日)",
+-    "dailyKpiNormal": "適正範囲 (5〜7時間未満/日)",
+-    "dailyKpiHigh": "高負荷 (7時間以上/日)",
++    "dailyKpiLow": "基準未満 ({min}時間未満/日)",
++    "dailyKpiNormal": "適正範囲 ({min}〜{max}時間未満/日)",
++    "dailyKpiHigh": "高負荷 ({max}時間以上/日)",
+     "dailyTableTitle": "通訳者別 稼働時間一覧 (日次)",
+     "dailyTableSubtitle": "{day} の通訳者別稼働時間と負荷ステータス",
+     "dailyFooterLabel": "合計 ({count}名) · 稼働者平均 {avg}時間/人",
+     "dailyBarTitle": "通訳者別 稼働時間",
+-    "dailyBarSubtitle": "5時間・7時間基準に対する個人の稼働時間比較",
++    "dailyBarSubtitle": "{min}時間・{max}時間基準に対する個人の稼働時間比較",
+     "dailyBarAria": "{day} の通訳者別稼働時間グラフ",
+     "axisHoursSuffix": "時間",
+-    "mark5h": "基準 5時間",
+-    "mark7h": "高負荷 7時間",
++    "markMin": "基準 {min}時間",
++    "markMax": "高負荷 {max}時間",
+     "dailyInsightTitle": "日次負荷区分の内訳",
+     "dailyInsightSubtitle": "全{count}名の稼働時間レベル別人数と割合",
+     "tierLowCaption": "標準基準未満",
+-    "tierNormalTitle": "5〜7時間未満/日",
+-    "tierHighTitle": "7時間以上/日",
++    "tierNormalTitle": "{min}〜{max}時間未満/日",
++    "tierHighTitle": "{max}時間以上/日",
+     "tierHighCaption": "基準超過の高負荷",
+     "weeklySuffix": "週次",
+     "weeklyRangeLabel": "第{week}週 · {range}",
+     "weeklyKpiTotal": "今週の合計時間 (Hr/Week)",
+     "weeklyKpiTotalSub": "第{week}週 ({range}) · 基準 {base}時間/週",
+     "weeklyKpiWl": "チーム平均負荷率 (WL/Week)",
+-    "weeklyKpiHigh": "高負荷 (WL/Week 80%以上)",
+-    "weeklyKpiLow": "80%未満 (WL/Week 80%未満)",
++    "weeklyKpiHigh": "高負荷 (WL/Week {wlMax}%以上)",
++    "weeklyKpiLow": "{wlMax}%未満 (WL/Week {wlMax}%未満)",
+     "weeklyTableTitle": "週次稼働時間・負荷率一覧 (Hr/Week & WL/Week)",
+-    "weeklyTableSubtitle": "曜日別稼働時間 (月〜金)、週間合計 Hr/Week および負荷率 WL/Week",
++    "weeklyTableSubtitle": "曜日別稼働時間 ({dayRange})、週間合計 Hr/Week および負荷率 WL/Week",
+     "weeklyTableTag": "基準 {base}時間/週",
+     "weeklyFooterLabel": "チーム合計 / 平均 ({count}名)",
+     "weeklyBarTitle": "個人別 Hr/Week・WL/Week",
+-    "weeklyBarSubtitle": "負荷基準 80% ({target}時間/週) に対する個人比較",
++    "weeklyBarSubtitle": "負荷基準 {wlMax}% ({target}時間/週) に対する個人比較",
+     "weeklyBarAria": "個人別 WL/Week 棒グラフ",
+     "barHoursWithWl": "{hours}時間 ({wl}%)",
+-    "markWl80Hours": "基準 80% ({target}時間)",
+-    "weeklyInsightTitle": "曜日別チーム合計時間 (月〜金) と WL/Week 要約",
++    "markWlHours": "基準 {wlMax}% ({target}時間)",
++    "weeklyInsightTitle": "曜日別チーム合計時間 ({dayRange}) と WL/Week 要約",
+     "weeklyInsightSubtitle": "各曜日のチーム稼働合計と WL/Week 基準別の人数割合",
+     "weeklyInsightAria": "曜日別チーム合計時間グラフ",
+-    "weeklyInsightRef": "チーム基準 5時間/人 ({target}時間)",
+-    "weeklyGroupHigh": "WL/Week 80%以上 · 高負荷",
+-    "weeklyGroupLow": "WL/Week 80%未満 · 基準未満",
++    "weeklyInsightRef": "チーム基準 {min}時間/人 ({target}時間)",
++    "weeklyGroupHigh": "WL/Week {wlMax}%以上 · 高負荷",
++    "weeklyGroupLow": "WL/Week {wlMax}%未満 · 基準未満",
+     "monthlySuffix": "月次",
+     "monthlyRangeLabel": "{month} ({weeks}週間)",
+     "monthlyFooterLabel": "チーム合計 / 平均 ({short})",
+@@ -581,20 +596,20 @@
+     "monthlyKpiTotalSub": "{month} ({days}営業日) · 平均 {avg}時間/人",
+     "monthlyKpiAvg": "チーム日次平均時間",
+     "monthlyKpiAvgSub": "{status} · 平均負荷率 {wl}",
+-    "monthlyKpiHigh": "平均WL 80%以上の通訳者",
++    "monthlyKpiHigh": "平均WL {wlMax}%以上の通訳者",
+     "monthlyKpiTop": "月間最多稼働時間",
+     "monthlyKpiTopSub": "平均 {avgDay}時間/日 · {avgWeek}時間/週 (WL {wl})",
+     "monthlyTableTitle": "月次稼働時間サマリー ({month})",
+-    "monthlyTableSubtitle": "週別内訳 (W1〜W4)、月間合計、日平均、平均負荷率",
++    "monthlyTableSubtitle": "週別内訳 ({weekRange})、月間合計、日平均、平均負荷率",
+     "monthlyBarTitle": "通訳者別 月間合計稼働時間",
+-    "monthlyBarSubtitle": "5時間/日基準 ({daily}時間) と WL 80% ({wl}時間) に対する月間合計比較",
++    "monthlyBarSubtitle": "{min}時間/日基準 ({daily}時間) と WL {wlMax}% ({wl}時間) に対する月間合計比較",
+     "monthlyBarAria": "{month} の通訳者別月間稼働時間グラフ",
+-    "mark5hDay": "5時間/日 ({val})",
+-    "markWl80Val": "WL 80% ({val})",
++    "markMinDay": "{min}時間/日 ({val})",
++    "markWlVal": "WL {wlMax}% ({val})",
+     "monthlyInsightTitle": "週別稼働時間の推移 ({short})",
+     "monthlyInsightSubtitle": "第1週〜第{weeks}週のチーム Hr/Week と平均 WL/Week の比較",
+     "monthlyInsightAria": "週別合計稼働時間推移グラフ",
+-    "monthlyInsightRef": "チーム基準 80% ({val}時間)",
++    "monthlyInsightRef": "チーム基準 {wlMax}% ({val}時間)",
+     "allSuffix": "全期間",
+     "allRangeLabel": "全期間 · {range}",
+     "allFooterLabel": "累計合計 ({range})",
+@@ -605,26 +620,31 @@
+     "allKpiAvgSub": "{status} · {avgWeek}時間/週・人",
+     "allKpiWl": "累計平均負荷率 (WL)",
+     "allKpiTop": "年間最多累計時間",
+-    "allKpiTopSub": "平均 {avgDay}時間/日 · 平均 WL/Week {wl} ({cmp} 80%)",
++    "allKpiTopSub": "平均 {avgDay}時間/日 · 平均 WL/Week {wl} ({cmp} {wlMax}%)",
+     "allTableTitle": "累計稼働時間一覧 ({range})",
+     "allTableSubtitle": "四半期別 (Q1〜Q4)、累計時間、日平均、平均 WL/Week の集計",
+     "allBarTitle": "通訳者別 累計稼働時間",
+-    "allBarSubtitle": "{range} の累計時間を 5時間/日 ({daily}時間)・WL 80% ({wl}時間) と比較",
++    "allBarSubtitle": "{range} の累計時間を {min}時間/日 ({daily}時間)・WL {wlMax}% ({wl}時間) と比較",
+     "allBarAria": "通訳者別累計稼働時間グラフ",
+     "allInsightTitle": "{year}年 月別チーム合計稼働時間",
+     "allInsightSubtitle": "{range} の全{count}名月別合計比較 (合計 {total}時間)",
+     "allInsightAria": "月別チーム合計時間グラフ",
+-    "allInsightRef": "チーム基準 5時間/日 ({val})"
++    "allInsightRef": "チーム基準 {min}時間/日 ({val})",
++    "underMinPerDay": "{min}時間未満/日",
++    "tone_high": "高負荷",
++    "tone_normal": "適正範囲",
++    "tone_low": "基準未満",
++    "toneRange_high": "{max}時間以上",
++    "toneRange_normal": "基準 {min}〜{max}時間未満",
++    "toneRange_low": "{min}時間未満",
++    "leaveFullDay": "終日休暇"
+   },
+   "useInterpreterReport": {
+     "totalQueues": "全{count}件",
+     "completedQueues": "完了 {count}",
+     "upcomingQueues": "予定 {count}",
+     "reassignedMsg": "「{service}」({hours}時間) を {from} から {to} に引き継ぎました",
+-    "openedBalanceMsg": "{name} の負荷調整パネルを開きました",
+-    "alreadyBalancedMsg": "スケジュールはすでに均衡しています (7時間超の通訳者なし)",
+-    "quickShiftMsg": "{name} のシフト・残業・休暇管理へ移動しました",
+-    "quickScheduleMsg": "{range} の日次スケジュールを全画面で開きました",
++    "alreadyBalancedMsg": "スケジュールはすでに均衡しています ({max}時間超の通訳者なし)",
+     "exportedMsg": "{fileName} を出力しました ({rows}行)"
+   },
+   "InterpreterSchedule": {
+@@ -670,7 +690,8 @@
+     "closeAria": "通知を閉じる",
+     "unreadSuffix": " (未読)",
+     "markAllRead": "すべて既読にする",
+-    "viewAll": "管理一覧をすべて見る →"
++    "viewAll": "管理一覧をすべて見る →",
++    "empty": "通知はまだありません"
+   },
+   "WorkspaceAppShell": {
+     "sectionAria": "ワークスペースアプリシェル",
+@@ -688,9 +709,26 @@
+     "customerCapabilities": "空き状況確認・通訳予約・評価提出",
+     "selectedMenuHeading": "選択中のメニュー",
+     "selectedMenuHint": "{label} — 左サイドバーのアイコンまたは上部の通知ベルをクリックして画面切替を試せます",
+-    "footerSync": "自動同期中 · 2秒前に更新 · 本社通訳センター",
+     "footerShortcuts": "ショートカット (?)",
+-    "footerHelpCenter": "ヘルプセンター"
++    "footerHelpCenter": "ヘルプセンター",
++    "navSchedule": "ホーム",
++    "navManage": "管理",
++    "navReports": "レポート",
++    "navFeedback": "評価結果",
++    "navSettings": "設定",
++    "navBookings": "予約一覧",
++    "navEvaluate": "通訳評価",
++    "crumbSchedule": "ホーム / 通訳スケジュール",
++    "crumbManage": "管理 / 通訳者・シフト管理",
++    "crumbReports": "レポート / 通訳稼働時間レポート",
++    "crumbFeedback": "評価結果 / 通訳評価・フィードバック集計",
++    "crumbSettings": "ホーム / システム設定",
++    "crumbBookings": "ホーム / 自分の予約",
++    "crumbEvaluate": "ホーム / 通訳評価",
++    "shortcutHelp": "ショートカットとヘルプセンターを開く",
++    "shortcutToday": "本日のスケジュールに戻る",
++    "shortcutNew": "新規通訳予約ダイアログを開く",
++    "shortcutClose": "開いているダイアログや通知ポップオーバーを閉じる"
+   },
+   "InterpreterSettings": {
+     "sectionAria": "管理者システム・プロフィール設定",
+@@ -856,5 +894,70 @@
+     "colTerminology": "専門用語",
+     "colPunctuality": "時間厳守",
+     "noIssues": "特に改善点はありません"
++  },
++  "managementHelpers": {
++    "shiftFilterAll": "シフト：すべて",
++    "statusFilterAll": "ステータス：すべて",
++    "patternRegular": "通常 ({range})",
++    "patternFlexEarly": "早番フレックス ({range})",
++    "patternFlexLate": "遅番フレックス ({range})",
++    "typeFlex": "フレックス",
++    "typeLeave": "休暇",
++    "otRange": "{range} (+{hours}時間)",
++    "leaveRangeFull": "終日 ({range})",
++    "leaveRangeAm": "午前半休 ({range})",
++    "leaveRangePm": "午後半休 ({range})",
++    "leaveRecorded": "管理者登録の休暇",
++    "blocked_full": "終日ブロック済み",
++    "blocked_am": "午前ブロック済み",
++    "blocked_pm": "午後ブロック済み"
++  },
++  "evaluationHelpers": {
++    "durationMinutes": "{count}分",
++    "yesterday": "昨日"
++  },
++  "reportLabels": {
++    "week": "第{index}週",
++    "weekShort": "W{index}",
++    "period_daily": "日次",
++    "period_weekly": "週次",
++    "period_monthly": "月次",
++    "period_all": "全期間"
++  },
++  "scheduleStats": {
++    "bookings_day": "本日の予約",
++    "bookings_week": "今週の予約",
++    "bookings_month": "今月の予約",
++    "bookings_range": "予約 · {range}",
++    "hours_day": "本日の総稼働時間",
++    "hours_week": "今週の総稼働時間",
++    "hours_month": "今月の総稼働時間",
++    "hours_range": "総稼働時間 · {range}",
++    "pending_day": "本日の承認待ち",
++    "pending_week": "今週の承認待ち",
++    "pending_month": "今月の承認待ち",
++    "pending_range": "承認待ち · {range}",
++    "utilization": "通訳稼働率",
++    "avgUtilization": "平均通訳稼働率",
++    "change": "{comparedTo} {pct}%",
++    "lastWeekday": "先週{weekday}曜比",
++    "lastWeek": "先週比",
++    "lastMonth": "先月比",
++    "workdays": "{days}営業日",
++    "workdaysWithHoliday": "{days}営業日 · 特別休日 {holidays}日",
++    "statusSummary": "確定 {confirmed} · 承認待ち {pending} · 完了 {completed}",
++    "staffReady": "稼働可 {count} / {total}名",
++    "staffReadyWithLeave": "稼働可 {count} / {total}名 · 休暇 {leave}",
++    "staffBusy": "稼働 {count} / {total}名",
++    "hoursText": "{hours}時間",
++    "avgPerBooking": "平均 {minutes}分/回 · 総枠 {capacity}時間",
++    "itemCount": "{count}件",
++    "urgent": "緊急 {count}件",
++    "startsSoon": "{hours}時間以内開始 {count}件",
++    "pendingOfTotal": "全予約 {total}件中",
++    "pendingToday": "本日 {count}件",
++    "pendingTomorrow": "明日 {tomorrow}件 · その他 {rest}件",
++    "pendingThisWeek": "今週 {count}件",
++    "pendingLater": "今週以外 {count}件"
+   }
+ }
+```
+
+</details>
+
+<details>
+<summary><code>shared/locales/th.json</code> [MOD] (+163 / -60)</summary>
+
+```diff
+diff --git a/src/examples/customize/shared/locales/th.json b/src/examples/customize/shared/locales/th.json
+index 51b868c..be6d19b 100644
+--- a/src/examples/customize/shared/locales/th.json
++++ b/src/examples/customize/shared/locales/th.json
+@@ -30,9 +30,9 @@
+     "toastSuccess": "สำเร็จ",
+     "toastWarn": "แจ้งเตือน",
+     "today": "วันนี้",
+-    "underFiveHoursPerDay": "< 5 ชม./วัน",
+     "viewFullSchedule": "ดูตารางจองล่ามทั้งหมด →",
+-    "withinNormal": "อยู่ในเกณฑ์ปกติ"
++    "withinNormal": "อยู่ในเกณฑ์ปกติ",
++    "actionFailedNotice": "บันทึกไม่สำเร็จ กรุณาลองใหม่อีกครั้ง"
+   },
+   "AppointmentCalendar": {
+     "calendarRegion": "ตารางจองล่าม, {date}",
+@@ -137,14 +137,17 @@
+     "blockHelpNote": "ช่วงเวลาที่ปิดจะแสดงเป็นแถบสีเทาและไม่สามารถจองซ้อนได้",
+     "statusLabel": "สถานะการจอง",
+     "privacyTitle": "ซ่อนรายละเอียดของงานในตาราง",
+-    "privacyDesc": "ผู้ใช้อื่นจะเห็นเพียงสถานะ \"ไม่ว่าง\" (ผู้จัดการและล่ามยังเห็นรายละเอียดเต็ม)"
++    "privacyDesc": "ผู้ใช้อื่นจะเห็นเพียงสถานะ \"ไม่ว่าง\" (ผู้จัดการและล่ามยังเห็นรายละเอียดเต็ม)",
++    "staffPlaceholder": "เลือกล่าม",
++    "topicPlaceholder": "ระบุหัวข้อการประชุม",
++    "departmentPlaceholder": "เลือกแผนก"
+   },
+   "CalendarDayView": {
+     "regionAria": "ตารางจองล่ามรายวัน",
+     "leave": "ลางาน",
+     "leaveAllDay": "ลางานทั้งวัน",
+     "unavailable": "ไม่พร้อมให้บริการ",
+-    "lunchBreak": "ปิดช่วงเวลา · พักเที่ยง 12:00 – 13:00",
++    "lunchBreak": "ปิดช่วงเวลา · พักเที่ยง {range}",
+     "bookSlotAria": "จองล่าม {name} เวลา {time}",
+     "previousSlot": "ตำแหน่งเดิม",
+     "busyAria": "ไม่ว่าง {range}",
+@@ -152,7 +155,6 @@
+     "busy": "ไม่ว่าง",
+     "movedFrom": "จาก {name}",
+     "timeMoved": "ย้ายเวลาใหม่",
+-    "justMoved": "ย้ายมาใหม่",
+     "hoursSummaryAria": "รวมชั่วโมงปฏิบัติงานวันนี้",
+     "totalHoursLine1": "รวม ชม.",
+     "totalHoursLine2": "วันนี้",
+@@ -179,7 +181,7 @@
+     "bannerSubtitle": "แสดงตารางรายวันแบบละเอียด 5 วันทำการ/แถว (จ.–ศ.) ครบทั้ง {weeks} สัปดาห์ · คลิกหัววันเพื่อเจาะดูหน้ารายวัน",
+     "regionAria": "ภาพรวมตารางรายวันทั้งเดือน",
+     "holidayNote": "ไม่เปิดให้บริการจองล่ามตลอดทั้งวัน",
+-    "lunchLabel": "พักเที่ยง · 12:00–13:00",
++    "lunchLabel": "พักเที่ยง · {range}",
+     "leave": "ลางาน",
+     "prevMonth": "เดือนก่อนหน้า",
+     "completedCount": "เสร็จสิ้น {n}",
+@@ -210,7 +212,7 @@
+     "errEndAfterStart": "เวลาสิ้นสุดต้องมากกว่าเวลาเริ่มต้น",
+     "errOnLeave": "ล่ามท่านนี้ลางานในวันที่เลือก ไม่สามารถลงคิวได้",
+     "errOutOfShift": "อยู่นอกเวลาปฏิบัติงานของล่าม ({range})",
+-    "errLunchOverlap": "ไม่สามารถจองทับช่วงพักเที่ยง (12:00 – 13:00) ได้",
++    "errLunchOverlap": "ไม่สามารถจองทับช่วงพักเที่ยง ({range}) ได้",
+     "errConflict": "ล่ามท่านนี้มีตารางงานในช่วงเวลาดังกล่าวแล้ว",
+     "toastEditSaved": "บันทึกการแก้ไขเรียบร้อยแล้ว",
+     "toastBlockCreated": "บันทึกช่วงเวลาปิดรับจองแล้ว",
+@@ -224,9 +226,7 @@
+     "toastBalanceNone": "ไม่พบรายการที่ต้องย้าย",
+     "toastDragSaved": "บันทึกการย้ายคิวเรียบร้อยแล้ว",
+     "toastDragSavedDetail": "บันทึกการย้ายทั้งหมด {count} รายการ · คำนวณชั่วโมงใหม่อัตโนมัติ",
+-    "toastMovedToStaff": "ย้ายงานไปยัง {name} แล้ว",
+-    "toastTimeUpdated": "อัปเดตเวลาการจองแล้ว",
+-    "toastMoveSubtitle": "{label} ({range}) · คำนวณชั่วโมงใหม่อัตโนมัติ"
++    "errStaffRequired": "กรุณาเลือกล่าม"
+   },
+   "EvaluationFormCard": {
+     "completedTag": "ประชุมเสร็จสิ้น",
+@@ -247,11 +247,14 @@
+     "anonymousLabel": "ส่งแบบประเมินแบบไม่ระบุตัวตน (ซ่อนชื่อผู้ประเมินและรหัสงานต่อทั้งล่ามและผู้จัดการ)",
+     "skipBtn": "ข้ามไปงานถัดไป",
+     "updateBtn": "อัปเดตแบบประเมิน",
+-    "submitBtn": "ส่งแบบประเมิน"
++    "submitBtn": "ส่งแบบประเมิน",
++    "badgeEmpty": "ยังไม่ได้ให้คะแนน"
+   },
+   "InterpreterEvaluation": {
+     "sectionAria": "ระบบประเมินผลงานล่าม",
+-    "submittedBanner": "ส่งแบบประเมิน \"{service}\" ({staff}) เรียบร้อยแล้ว"
++    "submittedBanner": "ส่งแบบประเมิน \"{service}\" ({staff}) เรียบร้อยแล้ว",
++    "emptyTitle": "ยังไม่มีการประชุมให้ประเมิน",
++    "emptyHint": "เมื่อการประชุมที่คุณจองล่ามเสร็จสิ้น รายการจะแสดงที่หน้านี้"
+   },
+   "MeetingQueuePanel": {
+     "title": "รายการประชุมของฉัน",
+@@ -265,7 +268,9 @@
+     "interpreterLabel": "ล่าม: {name}",
+     "emptySearch": "ไม่พบรายการประชุมที่ตรงกับคำค้นหา",
+     "hintRemaining": "เหลือ {count} รายการที่รอการประเมิน",
+-    "hintHistory": "ดูประวัติและคะแนนย้อนหลังได้ในแท็บ \"ประเมินแล้ว ({count})\""
++    "hintHistory": "ดูประวัติและคะแนนย้อนหลังได้ในแท็บ \"ประเมินแล้ว ({count})\"",
++    "emptyPending": "ไม่มีรายการที่รอประเมิน",
++    "emptyEvaluated": "ยังไม่มีรายการที่ประเมินแล้ว"
+   },
+   "FeedbackCommentsPanel": {
+     "title": "ความคิดเห็นล่าสุดจากลูกค้า (Feedback)",
+@@ -289,7 +294,8 @@
+     "noIssues": "— ไม่มีประเด็น",
+     "teamFooter": "เฉลี่ยทั้งทีม ({staffCount} ล่าม · {reviews} รีวิว)",
+     "backToTeam": "ภาพรวมทั้งทีม",
+-    "footerTop": "Top: {tag}"
++    "footerTop": "Top: {tag}",
++    "emptyRows": "ยังไม่มีผลประเมินในช่วงนี้"
+   },
+   "InterpreterFeedback": {
+     "sectionAria": "สรุปผลประเมินและ Feedback ล่าม ({period})",
+@@ -345,7 +351,7 @@
+     "annualLeaveLabel": "ลาพักร้อน",
+     "personalLeaveLabel": "ลากิจ",
+     "daysRemaining": "{left} / {total} วัน",
+-    "todayQueuesTitle": "คิวงานวันนี้ (อ. 24 พ.ย.)",
++    "todayQueuesTitle": "คิวงานวันนี้ ({date})",
+     "noQueuesToday": "ไม่มีคิวงานในวันนี้",
+     "btnManageShift": "ตั้งค่า OT / Flex / บันทึกวันลา",
+     "btnDelete": "ลบรายชื่อล่ามออกจากระบบ"
+@@ -360,7 +366,9 @@
+     "labelEnd": "เวลาเลิกงาน",
+     "labelNote": "หมายเหตุเพิ่มเติม",
+     "notePlaceholder": "พร้อมรับงานแปลเอกสารและประชุมโรงงาน...",
+-    "btnSaveAdd": "เพิ่มล่ามใหม่"
++    "btnSaveAdd": "เพิ่มล่ามใหม่",
++    "namePlaceholder": "ชื่อและนามสกุลของล่าม",
++    "patternCustom": "กำหนดเวลาเอง"
+   },
+   "InterpreterManagement": {
+     "sectionAria": "หน้าจัดการล่าม กะงาน OT และวันลา",
+@@ -377,7 +385,7 @@
+     "btnEdit": "แก้ไขวันลา",
+     "emptyRows": "ยังไม่มีรายการวันลาที่บันทึกไว้",
+     "footerHint": "วันลาที่ผู้จัดการบันทึกจะป้องกันไม่ให้ลูกค้าและผู้จัดการจองซ้อนในตารางโดยอัตโนมัติ",
+-    "overviewTitle": "ภาพรวมวันลาทีม · พฤศจิกายน 2569",
++    "overviewTitle": "ภาพรวมวันลาทีม · {month}",
+     "capacityLine": "กำลังพลพร้อมงาน: {available} / {total} คน · บล็อกตารางแล้ว",
+     "emptyOverview": "ไม่มีวันลาที่บันทึกในเดือนนี้",
+     "syncTitle": "การเชื่อมต่อกับตารางจองล่าม",
+@@ -401,7 +409,9 @@
+     "leaveCount": "{count} รายการ",
+     "leavePill": "บล็อกตารางแล้ว",
+     "leaveNoteToday": "วันนี้: {name} ({type})",
+-    "leaveNoteEmpty": "ไม่มีวันลาในเดือนนี้"
++    "leaveNoteEmpty": "ไม่มีวันลาในเดือนนี้",
++    "otNoteNoneToday": "วันนี้ไม่มีล่ามทำ OT",
++    "leaveNoteNoneToday": "วันนี้ไม่มีล่ามลางาน"
+   },
+   "ManagementTabs": {
+     "tabsAria": "หมวดหมู่การจัดการล่าม",
+@@ -435,7 +445,11 @@
+     "labelStaff": "เลือกล่าม",
+     "labelType": "ประเภทการตั้งค่า",
+     "labelReason": "เหตุผล / หมายเหตุ",
+-    "btnSave": "บันทึกการตั้งค่า"
++    "btnSave": "บันทึกการตั้งค่า",
++    "labelDateRange": "วันที่เริ่ม – สิ้นสุด",
++    "reasonPlaceholder_ot": "เช่น ประชุมคู่ค้าต่างประเทศรอบเย็น",
++    "reasonPlaceholder_flex": "เช่น ปรับเวลาเข้า-ออกงานเพื่อรับงานรอบเช้า",
++    "reasonPlaceholder_leave": "เช่น ลากิจ / ลาพักร้อน"
+   },
+   "useInterpreterManagement": {
+     "regularGroupLabel": "กะปกติ ({count} คน)",
+@@ -476,6 +490,7 @@
+     "sectionAria": "รายงานชั่วโมงปฏิบัติงานล่าม ({suffix})"
+   },
+   "ReportHoursTable": {
++    "emptyRows": "ไม่มีข้อมูลล่ามในช่วงนี้",
+     "ratioAria": "สัดส่วน {value}"
+   },
+   "ReportInsightPanel": {
+@@ -511,18 +526,18 @@
+     "statusLeave": "ต่ำกว่าเกณฑ์ (ลา)",
+     "manage": "จัดการ",
+     "avgPrefix": "เฉลี่ย {val}",
+-    "legendDailyLow": "< 5 ชม. · ต่ำกว่าเกณฑ์",
+-    "legendDailyNormal": "5–<7 ชม. · เกณฑ์ปกติ",
+-    "legendDailyHigh": "≥ 7 ชม. · ภาระงานสูง",
+-    "legendWeeklyLow": "WL < 80% · ต่ำกว่าเกณฑ์",
+-    "legendWeeklyHigh": "WL ≥ 80% · ภาระงานสูง",
+-    "legendCombinedNormal": "5–<7 ชม./วัน",
+-    "legendCombinedHigh": "≥ 7 ชม. / WL ≥ 80%",
++    "legendDailyLow": "< {min} ชม. · ต่ำกว่าเกณฑ์",
++    "legendDailyNormal": "{min}–<{max} ชม. · เกณฑ์ปกติ",
++    "legendDailyHigh": "≥ {max} ชม. · ภาระงานสูง",
++    "legendWeeklyLow": "WL < {wlMax}% · ต่ำกว่าเกณฑ์",
++    "legendWeeklyHigh": "WL ≥ {wlMax}% · ภาระงานสูง",
++    "legendCombinedNormal": "{min}–<{max} ชม./วัน",
++    "legendCombinedHigh": "≥ {max} ชม. / WL ≥ {wlMax}%",
+     "colShift": "กะปฏิบัติงาน",
+     "colQueues": "จำนวนคิว",
+     "colHoursToday": "ชั่วโมงวันนี้ (ชม.)",
+     "colHoursWork": "ชั่วโมงทำงาน (ชม.)",
+-    "colRatio8h": "สัดส่วน / 8 ชม.",
++    "colRatio": "สัดส่วน / {dayBase} ชม.",
+     "colStatus": "สถานะเกณฑ์",
+     "colAvgDay": "เฉลี่ย/วัน",
+     "colAvgWl": "WL เฉลี่ย",
+@@ -533,46 +548,46 @@
+     "dailyKpiTotalToday": "ชั่วโมงปฏิบัติงานรวมวันนี้",
+     "dailyKpiTotalDay": "ชั่วโมงปฏิบัติงานรวมประจำวัน",
+     "dailyKpiTotalSub": "ปฏิบัติงาน {working}/{total} คน · ลางาน {leave} คน ({day})",
+-    "dailyKpiLow": "ต่ำกว่าเกณฑ์ (< 5 ชม./วัน)",
+-    "dailyKpiNormal": "อยู่ในเกณฑ์ปกติ (5 – <7 ชม./วัน)",
+-    "dailyKpiHigh": "ภาระงานสูง (≥ 7 ชม./วัน)",
++    "dailyKpiLow": "ต่ำกว่าเกณฑ์ (< {min} ชม./วัน)",
++    "dailyKpiNormal": "อยู่ในเกณฑ์ปกติ ({min} – <{max} ชม./วัน)",
++    "dailyKpiHigh": "ภาระงานสูง (≥ {max} ชม./วัน)",
+     "dailyTableTitle": "ตารางชั่วโมงปฏิบัติงานรายบุคคล (รายวัน)",
+     "dailyTableSubtitle": "สรุปชั่วโมงและสถานะภาระงานของล่ามแต่ละคน ประจำวัน {day}",
+     "dailyFooterLabel": "รวมทั้งหมด ({count} ล่าม) · เฉลี่ยผู้ปฏิบัติงาน {avg} ชม./คน",
+     "dailyBarTitle": "ชั่วโมงปฏิบัติงานรายบุคคล",
+-    "dailyBarSubtitle": "เปรียบเทียบชั่วโมงทำงานรายบุคคลเทียบกับเกณฑ์มาตรฐาน 5 ชม. และ 7 ชม.",
++    "dailyBarSubtitle": "เปรียบเทียบชั่วโมงทำงานรายบุคคลเทียบกับเกณฑ์มาตรฐาน {min} ชม. และ {max} ชม.",
+     "dailyBarAria": "กราฟแท่งชั่วโมงปฏิบัติงานรายบุคคล {day}",
+     "axisHoursSuffix": " ชม.",
+-    "mark5h": "เกณฑ์ 5 ชม.",
+-    "mark7h": "เกณฑ์ 7 ชม.",
++    "markMin": "เกณฑ์ {min} ชม.",
++    "markMax": "เกณฑ์ {max} ชม.",
+     "dailyInsightTitle": "สรุปสัดส่วนภาระงานตามเกณฑ์รายวัน",
+     "dailyInsightSubtitle": "จำนวนและสัดส่วนล่ามทั้ง {count} คน แยกตามระดับชั่วโมงปฏิบัติงาน",
+     "tierLowCaption": "ต่ำกว่าเกณฑ์มาตรฐาน",
+-    "tierNormalTitle": "5 – <7 ชม./วัน",
+-    "tierHighTitle": "≥ 7 ชม./วัน",
++    "tierNormalTitle": "{min} – <{max} ชม./วัน",
++    "tierHighTitle": "≥ {max} ชม./วัน",
+     "tierHighCaption": "ภาระงานสูงกว่าเกณฑ์",
+     "weeklySuffix": "รายสัปดาห์",
+     "weeklyRangeLabel": "สัปดาห์ {week} · {range}",
+     "weeklyKpiTotal": "ชั่วโมงรวมสัปดาห์นี้ (Hr/Week)",
+     "weeklyKpiTotalSub": "สัปดาห์ที่ {week} ({range}) · ฐาน {base} ชม./สัปดาห์",
+     "weeklyKpiWl": "ภาระงานเฉลี่ยทั้งทีม (WL/Week)",
+-    "weeklyKpiHigh": "ภาระงานสูง (WL/Week ≥ 80%)",
+-    "weeklyKpiLow": "ต่ำกว่า 80% (WL/Week < 80%)",
++    "weeklyKpiHigh": "ภาระงานสูง (WL/Week ≥ {wlMax}%)",
++    "weeklyKpiLow": "ต่ำกว่า {wlMax}% (WL/Week < {wlMax}%)",
+     "weeklyTableTitle": "ตารางชั่วโมงและภาระงานรายสัปดาห์ (Hr/Week & WL/Week)",
+-    "weeklyTableSubtitle": "สรุปชั่วโมงปฏิบัติงานรายวัน (จ.–ศ.) พร้อมชั่วโมงรวม Hr/Week และอัตราภาระงาน WL/Week",
++    "weeklyTableSubtitle": "สรุปชั่วโมงปฏิบัติงานรายวัน ({dayRange}) พร้อมชั่วโมงรวม Hr/Week และอัตราภาระงาน WL/Week",
+     "weeklyTableTag": "ฐาน {base} ชม./สัปดาห์",
+     "weeklyFooterLabel": "รวม / เฉลี่ยทั้งทีม ({count} ล่าม)",
+     "weeklyBarTitle": "Hr/Week และ WL/Week รายบุคคล",
+-    "weeklyBarSubtitle": "เทียบชั่วโมงปฏิบัติงานรายบุคคลกับเกณฑ์ภาระงาน 80% ({target} ชม./สัปดาห์)",
++    "weeklyBarSubtitle": "เทียบชั่วโมงปฏิบัติงานรายบุคคลกับเกณฑ์ภาระงาน {wlMax}% ({target} ชม./สัปดาห์)",
+     "weeklyBarAria": "กราฟแท่ง WL/Week รายบุคคล",
+     "barHoursWithWl": "{hours} ชม. ({wl}%)",
+-    "markWl80Hours": "เกณฑ์ 80% ({target} ชม.)",
+-    "weeklyInsightTitle": "ชั่วโมงรวมรายวัน (จ.–ศ.) และสรุปเกณฑ์ WL/Week",
++    "markWlHours": "เกณฑ์ {wlMax}% ({target} ชม.)",
++    "weeklyInsightTitle": "ชั่วโมงรวมรายวัน ({dayRange}) และสรุปเกณฑ์ WL/Week",
+     "weeklyInsightSubtitle": "ภาพรวมชั่วโมงปฏิบัติงานทั้งทีมในแต่ละวัน และสัดส่วนล่ามตามเกณฑ์ WL/Week",
+     "weeklyInsightAria": "กราฟชั่วโมงรวมทั้งทีมรายวัน",
+-    "weeklyInsightRef": "เกณฑ์ทีม 5 ชม./คน ({target} ชม.)",
+-    "weeklyGroupHigh": "WL/Week ≥ 80% · ภาระงานสูง",
+-    "weeklyGroupLow": "WL/Week < 80% · ต่ำกว่าเกณฑ์",
++    "weeklyInsightRef": "เกณฑ์ทีม {min} ชม./คน ({target} ชม.)",
++    "weeklyGroupHigh": "WL/Week ≥ {wlMax}% · ภาระงานสูง",
++    "weeklyGroupLow": "WL/Week < {wlMax}% · ต่ำกว่าเกณฑ์",
+     "monthlySuffix": "รายเดือน",
+     "monthlyRangeLabel": "{month} ({weeks} สัปดาห์)",
+     "monthlyFooterLabel": "รวม / เฉลี่ยทั้งทีม ({short})",
+@@ -581,20 +596,20 @@
+     "monthlyKpiTotalSub": "{month} ({days} วันทำการ) · เฉลี่ย {avg} ชม./คน",
+     "monthlyKpiAvg": "เฉลี่ยชั่วโมง/วัน ทั้งทีม",
+     "monthlyKpiAvgSub": "{status} · อัตราภาระงานเฉลี่ย {wl}",
+-    "monthlyKpiHigh": "ล่ามที่ WL เฉลี่ย ≥ 80%",
++    "monthlyKpiHigh": "ล่ามที่ WL เฉลี่ย ≥ {wlMax}%",
+     "monthlyKpiTop": "ชั่วโมงสูงสุดประจำเดือน",
+     "monthlyKpiTopSub": "เฉลี่ย {avgDay} ชม./วัน · {avgWeek} ชม./สัปดาห์ (WL {wl})",
+     "monthlyTableTitle": "ตารางสรุปชั่วโมงปฏิบัติงานรายเดือน ({month})",
+-    "monthlyTableSubtitle": "สรุปชั่วโมงรายสัปดาห์ (ส.1–ส.4), ชั่วโมงรวมทั้งเดือน, เฉลี่ยต่อวัน และ WL เฉลี่ย",
++    "monthlyTableSubtitle": "สรุปชั่วโมงรายสัปดาห์ ({weekRange}), ชั่วโมงรวมทั้งเดือน, เฉลี่ยต่อวัน และ WL เฉลี่ย",
+     "monthlyBarTitle": "ชั่วโมงปฏิบัติงานรวมรายเดือน",
+-    "monthlyBarSubtitle": "เปรียบเทียบชั่วโมงรวมรายบุคคลเทียบกับเกณฑ์ 5 ชม./วัน ({daily} ชม.) และ WL 80% ({wl} ชม.)",
++    "monthlyBarSubtitle": "เปรียบเทียบชั่วโมงรวมรายบุคคลเทียบกับเกณฑ์ {min} ชม./วัน ({daily} ชม.) และ WL {wlMax}% ({wl} ชม.)",
+     "monthlyBarAria": "กราฟแท่งชั่วโมงรวมรายบุคคล {month}",
+-    "mark5hDay": "5 ชม./วัน ({val})",
+-    "markWl80Val": "WL 80% ({val})",
++    "markMinDay": "{min} ชม./วัน ({val})",
++    "markWlVal": "WL {wlMax}% ({val})",
+     "monthlyInsightTitle": "แนวโน้มชั่วโมงรวมรายสัปดาห์ ({short})",
+     "monthlyInsightSubtitle": "เปรียบเทียบ Hr/Week และ WL/Week เฉลี่ยทั้งทีม สัปดาห์ที่ 1 – {weeks}",
+     "monthlyInsightAria": "กราฟแนวโน้มชั่วโมงรวมรายสัปดาห์",
+-    "monthlyInsightRef": "เกณฑ์ทีม 80% ({val} ชม.)",
++    "monthlyInsightRef": "เกณฑ์ทีม {wlMax}% ({val} ชม.)",
+     "allSuffix": "ทั้งหมด",
+     "allRangeLabel": "ทั้งหมด · {range}",
+     "allFooterLabel": "รวมสะสมทั้งหมด ({range})",
+@@ -605,26 +620,31 @@
+     "allKpiAvgSub": "{status} · {avgWeek} ชม./สัปดาห์ต่อคน",
+     "allKpiWl": "อัตราภาระงานเฉลี่ยสะสม (WL)",
+     "allKpiTop": "ชั่วโมงสะสมสูงสุดตลอดปี",
+-    "allKpiTopSub": "เฉลี่ย {avgDay} ชม./วัน · WL/Week เฉลี่ย {wl} ({cmp} 80%)",
++    "allKpiTopSub": "เฉลี่ย {avgDay} ชม./วัน · WL/Week เฉลี่ย {wl} ({cmp} {wlMax}%)",
+     "allTableTitle": "ตารางชั่วโมงปฏิบัติงานสะสมทั้งหมด ({range})",
+     "allTableSubtitle": "สรุปชั่วโมงปฏิบัติงานรายไตรมาส (Q1–Q4), ชั่วโมงสะสม, เฉลี่ยต่อวัน และ WL/Week เฉลี่ย",
+     "allBarTitle": "ชั่วโมงปฏิบัติงานสะสมรายบุคคล",
+-    "allBarSubtitle": "เทียบชั่วโมงสะสม {range} กับเกณฑ์ 5 ชม./วัน ({daily} ชม.) และ WL 80% ({wl} ชม.)",
++    "allBarSubtitle": "เทียบชั่วโมงสะสม {range} กับเกณฑ์ {min} ชม./วัน ({daily} ชม.) และ WL {wlMax}% ({wl} ชม.)",
+     "allBarAria": "กราฟแท่งชั่วโมงสะสมรายบุคคล",
+     "allInsightTitle": "ชั่วโมงปฏิบัติงานรวมรายเดือนตลอดปี {year}",
+     "allInsightSubtitle": "เปรียบเทียบชั่วโมงรวมทั้งทีม {count} ล่าม ตั้งแต่ {range} (รวม {total} ชม.)",
+     "allInsightAria": "กราฟชั่วโมงรวมทั้งทีมรายเดือน",
+-    "allInsightRef": "เกณฑ์ทีม 5 ชม./วัน ({val})"
++    "allInsightRef": "เกณฑ์ทีม {min} ชม./วัน ({val})",
++    "underMinPerDay": "< {min} ชม./วัน",
++    "tone_high": "ภาระงานสูง",
++    "tone_normal": "เกณฑ์ปกติ",
++    "tone_low": "ต่ำกว่าเกณฑ์",
++    "toneRange_high": "≥ {max} ชม.",
++    "toneRange_normal": "เกณฑ์ {min}–<{max} ชม.",
++    "toneRange_low": "< {min} ชม.",
++    "leaveFullDay": "ลางานทั้งวัน"
+   },
+   "useInterpreterReport": {
+     "totalQueues": "{count} คิวทั้งหมด",
+     "completedQueues": "เสร็จสิ้น {count}",
+     "upcomingQueues": "กำลังจะเริ่ม {count}",
+     "reassignedMsg": "ย้ายคิว \"{service}\" ({hours} ชม.) จาก {from} ให้ {to} แล้ว",
+-    "openedBalanceMsg": "เปิดหน้าต่างปรับสมดุลคิวของ {name} แล้ว",
+-    "alreadyBalancedMsg": "ตารางปฏิบัติงานอยู่ในเกณฑ์สมดุลแล้ว (ไม่มีล่ามภาระงานสูงเกิน 7 ชม.)",
+-    "quickShiftMsg": "ไปยังหน้าจัดการกะ / OT / วันลาของ {name}",
+-    "quickScheduleMsg": "เปิดตารางรายวันเต็มจอสำหรับ {range}",
++    "alreadyBalancedMsg": "ตารางปฏิบัติงานอยู่ในเกณฑ์สมดุลแล้ว (ไม่มีล่ามภาระงานสูงเกิน {max} ชม.)",
+     "exportedMsg": "ส่งออก {fileName} แล้ว ({rows} แถว)"
+   },
+   "InterpreterSchedule": {
+@@ -670,7 +690,8 @@
+     "closeAria": "ปิดรายการแจ้งเตือน",
+     "unreadSuffix": " (ยังไม่อ่าน)",
+     "markAllRead": "อ่านทั้งหมด",
+-    "viewAll": "ดูรายการจัดการทั้งหมด →"
++    "viewAll": "ดูรายการจัดการทั้งหมด →",
++    "empty": "ยังไม่มีการแจ้งเตือน"
+   },
+   "WorkspaceAppShell": {
+     "sectionAria": "โครงสร้างระบบหลัก",
+@@ -688,9 +709,26 @@
+     "customerCapabilities": "ดูตารางว่าง, จองล่าม, ประเมินผลงาน",
+     "selectedMenuHeading": "เมนูที่เลือกอยู่",
+     "selectedMenuHint": "{label} — คลิกไอคอนแถบด้านซ้ายหรือกระดิ่งแจ้งเตือนด้านบนเพื่อทดสอบการสลับหน้า",
+-    "footerSync": "ซิงค์ข้อมูลอัตโนมัติ · อัปเดตเมื่อ 2 วินาทีก่อน · ศูนย์ล่ามสำนักงานใหญ่",
+     "footerShortcuts": "คีย์ลัด (?)",
+-    "footerHelpCenter": "ศูนย์ช่วยเหลือ"
++    "footerHelpCenter": "ศูนย์ช่วยเหลือ",
++    "navSchedule": "หน้าหลัก",
++    "navManage": "จัดการ",
++    "navReports": "รายงาน",
++    "navFeedback": "ผลประเมิน",
++    "navSettings": "ตั้งค่า",
++    "navBookings": "รายการจอง",
++    "navEvaluate": "ประเมินล่าม",
++    "crumbSchedule": "หน้าหลัก / ตารางจองล่าม",
++    "crumbManage": "จัดการ / จัดการล่ามและตารางปฏิบัติงาน",
++    "crumbReports": "รายงาน / รายงานชั่วโมงปฏิบัติงานล่าม",
++    "crumbFeedback": "ผลประเมิน / สรุปผลประเมินและ Feedback ล่าม",
++    "crumbSettings": "หน้าหลัก / ตั้งค่าระบบ",
++    "crumbBookings": "หน้าหลัก / การจองของฉัน",
++    "crumbEvaluate": "หน้าหลัก / ประเมินล่าม",
++    "shortcutHelp": "เปิดหน้าต่างคีย์ลัดและศูนย์ช่วยเหลือ",
++    "shortcutToday": "กระโดดกลับไปที่ตารางวันนี้",
++    "shortcutNew": "เปิดหน้าต่างจองล่ามใหม่",
++    "shortcutClose": "ปิดหน้าต่างหรือแถบแจ้งเตือนที่เปิดอยู่"
+   },
+   "InterpreterSettings": {
+     "sectionAria": "ตั้งค่าระบบและโปรไฟล์ผู้จัดการ",
+@@ -856,5 +894,70 @@
+     "colTerminology": "ศัพท์",
+     "colPunctuality": "ตรงเวลา",
+     "noIssues": "ไม่มีประเด็นที่ควรปรับปรุง"
++  },
++  "managementHelpers": {
++    "shiftFilterAll": "กะงาน: ทั้งหมด",
++    "statusFilterAll": "สถานะ: ทั้งหมด",
++    "patternRegular": "ปกติ ({range})",
++    "patternFlexEarly": "Flex เช้า ({range})",
++    "patternFlexLate": "Flex บ่าย ({range})",
++    "typeFlex": "เวลา Flex",
++    "typeLeave": "ลางาน (Leave)",
++    "otRange": "{range} (+{hours} ชม.)",
++    "leaveRangeFull": "เต็มวัน ({range})",
++    "leaveRangeAm": "ครึ่งเช้า ({range})",
++    "leaveRangePm": "ครึ่งบ่าย ({range})",
++    "leaveRecorded": "ลางานที่ผู้จัดการบันทึก",
++    "blocked_full": "บล็อกตารางทั้งวันแล้ว",
++    "blocked_am": "บล็อกตารางช่วงเช้าแล้ว",
++    "blocked_pm": "บล็อกตารางช่วงบ่ายแล้ว"
++  },
++  "evaluationHelpers": {
++    "durationMinutes": "{count} นาที",
++    "yesterday": "เมื่อวาน"
++  },
++  "reportLabels": {
++    "week": "สัปดาห์ {index}",
++    "weekShort": "ส. {index}",
++    "period_daily": "รายวัน",
++    "period_weekly": "รายสัปดาห์",
++    "period_monthly": "รายเดือน",
++    "period_all": "ทั้งหมด"
++  },
++  "scheduleStats": {
++    "bookings_day": "การจองล่ามวันนี้",
++    "bookings_week": "การจองล่ามสัปดาห์นี้",
++    "bookings_month": "การจองล่ามเดือนนี้",
++    "bookings_range": "การจองล่าม · {range}",
++    "hours_day": "ชั่วโมงล่ามรวมวันนี้",
++    "hours_week": "ชั่วโมงล่ามรวมสัปดาห์นี้",
++    "hours_month": "ชั่วโมงล่ามรวมเดือนนี้",
++    "hours_range": "ชั่วโมงล่ามรวม · {range}",
++    "pending_day": "รายการรอยืนยันวันนี้",
++    "pending_week": "รายการรอยืนยันสัปดาห์นี้",
++    "pending_month": "รายการรอยืนยันเดือนนี้",
++    "pending_range": "รายการรอยืนยัน · {range}",
++    "utilization": "อัตราการใช้งานล่าม",
++    "avgUtilization": "อัตราการใช้งานล่ามเฉลี่ย",
++    "change": "{pct}% {comparedTo}",
++    "lastWeekday": "จาก{weekday}ก่อน",
++    "lastWeek": "จากสัปดาห์ก่อน",
++    "lastMonth": "จากเดือนก่อน",
++    "workdays": "{days} วันทำการ",
++    "workdaysWithHoliday": "{days} วันทำการ · หยุดพิเศษ {holidays} วัน",
++    "statusSummary": "ยืนยัน {confirmed} · รอยืนยัน {pending} · เสร็จสิ้น {completed}",
++    "staffReady": "พร้อมปฏิบัติงาน {count} / {total} คน",
++    "staffReadyWithLeave": "พร้อมปฏิบัติงาน {count} / {total} คน · ลา {leave}",
++    "staffBusy": "ปฏิบัติงาน {count} / {total} คน",
++    "hoursText": "{hours} ชม.",
++    "avgPerBooking": "เฉลี่ย {minutes} นาทีต่อรอบ · จาก {capacity} ชม.",
++    "itemCount": "{count} รายการ",
++    "urgent": "เร่งด่วน {count} รายการ",
++    "startsSoon": "{count} รายการเริ่มใน {hours} ชม.",
++    "pendingOfTotal": "จากการจองทั้งหมด {total} รายการ",
++    "pendingToday": "วันนี้ {count} รายการ",
++    "pendingTomorrow": "พรุ่งนี้ {tomorrow} · วันอื่น {rest} รายการ",
++    "pendingThisWeek": "สัปดาห์นี้ {count} รายการ",
++    "pendingLater": "นอกสัปดาห์นี้ {count} รายการ"
+   }
+ }
+```
+
+</details>
+
+<details>
+<summary><code>shared/scheduleData.js</code> [DEL] (+0 / -372)</summary>
+
+```diff
+diff --git a/src/examples/customize/shared/scheduleData.js b/src/examples/customize/shared/scheduleData.js
+deleted file mode 100644
+index b96c2ba..0000000
+--- a/src/examples/customize/shared/scheduleData.js
++++ /dev/null
+@@ -1,372 +0,0 @@
+-import { customizeLocale, pickLocale } from './customizeLocale.js'
+-
+-// === รายชื่อล่ามและข้อมูลตัวเลือก ===
+-export const staff = [
+-  {
+-    id: 'maya',
+-    code: '#INT-001',
+-    name: 'Maya Patel',
+-    initials: 'MP',
+-    color: '#dcfce7',
+-    textColor: '#166534',
+-    ring: '#86efac',
+-    dot: '#10b981',
+-    count: 4,
+-    shiftStart: 480,
+-    shiftEnd: 1020,
+-    shiftType: 'regular',
+-    shiftLabel: '08:00 – 17:00',
+-    status: 'available',
+-    hoursToday: 4.5,
+-    roleLabel: 'ล่ามภาษาอังกฤษ–ไทย',
+-    annualLeave: { left: 9, total: 10 },
+-    personalLeave: { left: 5, total: 6 },
+-  },
+-  {
+-    id: 'leo',
+-    code: '#INT-002',
+-    name: 'Leo Brooks',
+-    initials: 'LB',
+-    color: '#e0e7ff',
+-    textColor: '#3730a3',
+-    ring: '#a5b4fc',
+-    dot: '#6366f1',
+-    count: 3,
+-    shiftStart: 480,
+-    shiftEnd: 1020,
+-    shiftType: 'regular',
+-    shiftLabel: '08:00 – 17:00',
+-    status: 'available',
+-    hoursToday: 3.5,
+-    roleLabel: 'ล่ามภาษาญี่ปุ่น–ไทย',
+-    annualLeave: { left: 7, total: 10 },
+-    personalLeave: { left: 6, total: 6 },
+-  },
+-  {
+-    id: 'nia',
+-    code: '#INT-003',
+-    name: 'Nia Reed',
+-    initials: 'NR',
+-    color: '#fef3c7',
+-    textColor: '#92400e',
+-    ring: '#fcd34d',
+-    dot: '#f59e0b',
+-    count: 3,
+-    shiftStart: 480,
+-    shiftEnd: 1020,
+-    shiftType: 'regular',
+-    shiftLabel: '08:00 – 17:00',
+-    status: 'available',
+-    hoursToday: 4.0,
+-    roleLabel: 'ล่ามภาษาอังกฤษ–ไทย',
+-    annualLeave: { left: 8, total: 10 },
+-    personalLeave: { left: 5, total: 6 },
+-  },
+-  {
+-    id: 'kai',
+-    code: '#INT-004',
+-    name: 'Kai Morgan',
+-    initials: 'KM',
+-    color: '#ccfbf1',
+-    textColor: '#115e59',
+-    ring: '#5eead4',
+-    dot: '#14b8a6',
+-    count: 4,
+-    shiftStart: 480,
+-    shiftEnd: 1020,
+-    shiftType: 'ot',
+-    shiftLabel: '08:00 – 17:00',
+-    status: 'available',
+-    hoursToday: 5.0,
+-    roleLabel: 'ล่ามภาษาญี่ปุ่น/จีน–ไทย',
+-    otInfo: {
+-      start: 1020,
+-      end: 1080,
+-      title: 'OT · ประชุมคู่ค้า',
+-      note: 'อนุมัติแล้ว · ประชุมคู่ค้าต่างประเทศรอบเย็น',
+-      hours: 1,
+-    },
+-    annualLeave: { left: 8, total: 10 },
+-    personalLeave: { left: 4, total: 6 },
+-  },
+-  {
+-    id: 'rosa',
+-    code: '#INT-005',
+-    name: 'Rosa Alvarez',
+-    initials: 'RA',
+-    color: '#ffe4e6',
+-    textColor: '#9f1239',
+-    ring: '#fda4af',
+-    dot: '#f43f5e',
+-    count: 4,
+-    shiftStart: 480,
+-    shiftEnd: 1020,
+-    shiftType: 'regular',
+-    shiftLabel: '08:00 – 17:00',
+-    status: 'available',
+-    hoursToday: 4.5,
+-    roleLabel: 'ล่ามภาษาจีน–ไทย',
+-    annualLeave: { left: 10, total: 10 },
+-    personalLeave: { left: 6, total: 6 },
+-  },
+-  {
+-    id: 'iris',
+-    code: '#INT-006',
+-    name: 'Iris Chen',
+-    initials: 'IC',
+-    color: '#e0f2fe',
+-    textColor: '#075985',
+-    ring: '#7dd3fc',
+-    dot: '#0ea5e9',
+-    count: 4,
+-    shiftStart: 540,
+-    shiftEnd: 1080,
+-    shiftType: 'flex',
+-    shiftLabel: '09:00 – 18:00',
+-    status: 'available',
+-    hoursToday: 4.0,
+-    roleLabel: 'ล่ามภาษาญี่ปุ่น–ไทย',
+-    annualLeave: { left: 9, total: 10 },
+-    personalLeave: { left: 4, total: 6 },
+-  },
+-  {
+-    id: 'owen',
+-    code: '#INT-007',
+-    name: 'Owen Park',
+-    initials: 'OP',
+-    color: '#f3e8ff',
+-    textColor: '#6b21a8',
+-    ring: '#d8b4fe',
+-    dot: '#a855f7',
+-    count: 3,
+-    shiftStart: 480,
+-    shiftEnd: 1020,
+-    shiftType: 'regular',
+-    shiftLabel: '08:00 – 17:00',
+-    status: 'available',
+-    hoursToday: 4.0,
+-    roleLabel: 'ล่ามภาษาอังกฤษ–ไทย',
+-    annualLeave: { left: 6, total: 10 },
+-    personalLeave: { left: 5, total: 6 },
+-  },
+-  {
+-    id: 'leah',
+-    code: '#INT-008',
+-    name: 'Leah Stone',
+-    initials: 'LS',
+-    color: '#ffedd5',
+-    textColor: '#9a3412',
+-    ring: '#fdba74',
+-    dot: '#f97316',
+-    count: 3,
+-    shiftStart: 480,
+-    shiftEnd: 1020,
+-    shiftType: 'regular',
+-    shiftLabel: '08:00 – 17:00',
+-    status: 'available',
+-    hoursToday: 3.5,
+-    roleLabel: 'ล่ามภาษาญี่ปุ่น–ไทย',
+-    annualLeave: { left: 8, total: 10 },
+-    personalLeave: { left: 3, total: 6 },
+-  },
+-  {
+-    id: 'theo',
+-    code: '#INT-009',
+-    name: 'Theo Grant',
+-    initials: 'TG',
+-    color: '#cffafe',
+-    textColor: '#155e75',
+-    ring: '#67e8f9',
+-    dot: '#06b6d4',
+-    count: 3,
+-    shiftStart: 420,
+-    shiftEnd: 960,
+-    shiftType: 'flex',
+-    shiftLabel: '07:00 – 16:00',
+-    status: 'available',
+-    hoursToday: 4.0,
+-    roleLabel: 'ล่ามภาษาจีน–ไทย',
+-    annualLeave: { left: 7, total: 10 },
+-    personalLeave: { left: 5, total: 6 },
+-  },
+-  {
+-    id: 'zara',
+-    code: '#INT-010',
+-    name: 'Zara Singh',
+-    initials: 'ZS',
+-    color: '#fae8ff',
+-    textColor: '#86198f',
+-    ring: '#f0abfc',
+-    dot: '#d946ef',
+-    count: 0,
+-    shiftStart: 480,
+-    shiftEnd: 1020,
+-    shiftType: 'leave',
+-    shiftLabel: '08:00 – 17:00',
+-    status: 'leave',
+-    leaveLabel: 'ลากิจเต็มวัน',
+-    hoursToday: 0,
+-    roleLabel: 'ล่ามภาษาอังกฤษ–ไทย',
+-    annualLeave: { left: 8, total: 10 },
+-    personalLeave: { left: 3, total: 6 },
+-  },
+-]
+-
+-export const meetingTopics = [
+-  { label: 'ประชุมแผนการตลาด · 60 นาที', service: 'ประชุมแผนการตลาด', duration: 60 },
+-  { label: 'ประชุมทีมวิศวกรรม · 60 นาที', service: 'ประชุมทีมวิศวกรรม', duration: 60 },
+-  { label: 'เจรจาสัญญาคู่ค้า · 60 นาที', service: 'เจรจาสัญญาคู่ค้า', duration: 60 },
+-  { label: 'ตรวจเยี่ยมโรงงาน · 60 นาที', service: 'ตรวจเยี่ยมโรงงาน', duration: 60 },
+-  { label: 'นำเที่ยวชมเมือง · 60 นาที', service: 'นำเที่ยวชมเมือง', duration: 60 },
+-  { label: 'ประชุมด่วนทีมขาย · 30 นาที', service: 'ประชุมด่วนทีมขาย', duration: 30 },
+-  { label: 'ประชุมออนไลน์ · 60 นาที', service: 'ประชุมออนไลน์', duration: 60 },
+-]
+-
+-export const departments = ['Marketing', 'Engineering', 'Sales', 'Operations', 'Tourism', 'HR', 'Legal']
+-export const customerSwatches = ['#e0e7ff', '#dcfce7', '#fef3c7', '#f3e8ff', '#ffe4e6', '#ccfbf1']
+-
+-// === สถานะการจอง ===
+-export const statuses = {
+-  confirmed: 'ยืนยันแล้ว',
+-  pending: 'รอยืนยัน',
+-  completed: 'เสร็จสิ้น',
+-  blocked: 'ไม่ว่าง',
+-  ot: 'OT ล่วงเวลา',
+-  leave: 'ลางาน',
+-}
+-
+-export const statusSeverities = {
+-  confirmed: 'success',
+-  pending: 'warn',
+-  completed: 'secondary',
+-  blocked: 'contrast',
+-  ot: 'info',
+-  leave: 'danger',
+-}
+-
+-export const statusItems = [
+-  { key: 'confirmed', label: statuses.confirmed, dot: '#059669', count: 13 },
+-  { key: 'pending', label: statuses.pending, dot: '#d97706', count: 7 },
+-  { key: 'completed', label: statuses.completed, dot: '#94a3b8', count: 11 },
+-  { key: 'blocked', label: statuses.blocked, dot: '#475569', count: 5 },
+-]
+-
+-export const bookingStatuses = ['confirmed', 'pending']
+-
+-// === ยูทิลิตี้สร้างตัวย่อและสีอวาตาร์ ===
+-export function initialsFor(name) {
+-  return name
+-    .trim()
+-    .split(/\s+/)
+-    .slice(0, 2)
+-    .map(part => (Array.from(part)[0] ?? '').toUpperCase())
+-    .join('')
+-}
+-
+-export function avatarColorFor(name) {
+-  let hash = 0
+-  for (let index = 0; index < name.length; index += 1) {
+-    hash = (hash * 31 + name.charCodeAt(index)) >>> 0
+-  }
+-  return customerSwatches[hash % customerSwatches.length]
+-}
+-
+-// === สไตล์อวาตาร์ล่าม (สีพื้น ตัวอักษร และขอบประจำตัว) ใช้คู่กับ class="staff-avatar" ===
+-export function staffAvatarStyle(person, size = '1.75rem', fontSize = '0.62rem') {
+-  return {
+-    '--avatar-fill': person?.color,
+-    '--avatar-text': person?.textColor,
+-    '--avatar-ring': person?.ring,
+-    width: size,
+-    height: size,
+-    fontSize,
+-  }
+-}
+-
+-// === คำแปล 3 ภาษา (TH / EN / JA) สำหรับสถานะ, ตำแหน่งล่าม, ประเภทลา และหัวข้อประชุม ===
+-const STATUS_LABELS_I18N = {
+-  confirmed: { th: 'ยืนยันแล้ว', en: 'Confirmed', ja: '確定済み' },
+-  pending: { th: 'รอยืนยัน', en: 'Pending', ja: '承認待ち' },
+-  completed: { th: 'เสร็จสิ้น', en: 'Completed', ja: '完了' },
+-  blocked: { th: 'ไม่ว่าง', en: 'Unavailable', ja: '対応不可' },
+-  blockedCustomer: { th: 'ปิดช่วงเวลา', en: 'Blocked', ja: '受付停止' },
+-  ot: { th: 'OT ล่วงเวลา', en: 'Overtime (OT)', ja: '残業 (OT)' },
+-  leave: { th: 'ลางาน', en: 'On Leave', ja: '休暇中' },
+-  available: { th: 'พร้อมปฏิบัติงาน', en: 'Available', ja: '対応可能' },
+-}
+-
+-const ROLE_LABEL_I18N = {
+-  'ล่ามภาษาอังกฤษ–ไทย': { th: 'ล่ามภาษาอังกฤษ–ไทย', en: 'EN–TH Interpreter', ja: '英・タイ通訳' },
+-  'ล่ามภาษาญี่ปุ่น–ไทย': { th: 'ล่ามภาษาญี่ปุ่น–ไทย', en: 'JA–TH Interpreter', ja: '日・タイ通訳' },
+-  'ล่ามภาษาญี่ปุ่น/จีน–ไทย': { th: 'ล่ามภาษาญี่ปุ่น/จีน–ไทย', en: 'JA/ZH–TH Interpreter', ja: '日・中・タイ通訳' },
+-  'ล่ามภาษาจีน–ไทย': { th: 'ล่ามภาษาจีน–ไทย', en: 'ZH–TH Interpreter', ja: '中・タイ通訳' },
+-  'ล่ามภาษาเกาหลี–ไทย': { th: 'ล่ามภาษาเกาหลี–ไทย', en: 'KO–TH Interpreter', ja: '韓・タイ通訳' },
+-  'ล่ามภาษาอังกฤษ/ญี่ปุ่น–ไทย': { th: 'ล่ามภาษาอังกฤษ/ญี่ปุ่น–ไทย', en: 'EN/JA–TH Interpreter', ja: '英・日・タイ通訳' },
+-}
+-
+-const LEAVE_LABEL_I18N = {
+-  'ลากิจเต็มวัน': { th: 'ลากิจเต็มวัน', en: 'Full-day Personal Leave', ja: '終日私用休暇' },
+-  'ลาพักร้อน': { th: 'ลาพักร้อน', en: 'Annual Leave', ja: '年次有給休暇' },
+-  'ลาป่วย': { th: 'ลาป่วย', en: 'Sick Leave', ja: '病気休暇' },
+-  'ลากิจ': { th: 'ลากิจ', en: 'Personal Leave', ja: '私用休暇' },
+-  'ลางาน': { th: 'ลางาน', en: 'On Leave', ja: '休暇中' },
+-}
+-
+-const MEETING_SERVICE_I18N = {
+-  'ประชุมแผนการตลาด': { th: 'ประชุมแผนการตลาด', en: 'Marketing Strategy Meeting', ja: 'マーケティング戦略会議' },
+-  'ประชุมทีมวิศวกรรม': { th: 'ประชุมทีมวิศวกรรม', en: 'Engineering Team Sync', ja: 'エンジニアリング定例会議' },
+-  'เจรจาสัญญาคู่ค้า': { th: 'เจรจาสัญญาคู่ค้า', en: 'Partner Contract Negotiation', ja: 'パートナー契約交渉' },
+-  'ตรวจเยี่ยมโรงงาน': { th: 'ตรวจเยี่ยมโรงงาน', en: 'Factory Site Visit', ja: '工場視察アテンド' },
+-  'นำเที่ยวชมเมือง': { th: 'นำเที่ยวชมเมือง', en: 'City Tour Briefing', ja: '市内視察ガイド' },
+-  'ประชุมด่วนทีมขาย': { th: 'ประชุมด่วนทีมขาย', en: 'Urgent Sales Huddle', ja: '営業緊急ミーティング' },
+-  'ประชุมออนไลน์': { th: 'ประชุมออนไลน์', en: 'Online Conference', ja: 'オンライン会議' },
+-  'ประชุมออนไลน์กับลูกค้าญี่ปุ่น': { th: 'ประชุมออนไลน์กับลูกค้าญี่ปุ่น', en: 'Online Call with JP Client', ja: '日本顧客オンライン会議' },
+-  'ประชุมวางแผนโครงการใหม่': { th: 'ประชุมวางแผนโครงการใหม่', en: 'New Project Kickoff', ja: '新規プロジェクト企画会議' },
+-  'อบรมคำศัพท์เฉพาะทาง': { th: 'อบรมคำศัพท์เฉพาะทาง', en: 'Terminology Workshop', ja: '専門用語研修' },
+-  'เตรียมคำศัพท์และเอกสาร': { th: 'เตรียมคำศัพท์และเอกสาร', en: 'Glossary & Doc Prep', ja: '用語集・資料準備' },
+-  'แปลเอกสารสัญญา': { th: 'แปลเอกสารสัญญา', en: 'Contract Translation', ja: '契約書翻訳' },
+-  'พักกลางวัน': { th: 'พักกลางวัน', en: 'Lunch Break', ja: '昼休憩' },
+-  'ปิดช่วงเวลา': { th: 'ปิดช่วงเวลา', en: 'Blocked Time', ja: 'ブロック時間' },
+-  'ประชุมสรุปผลไตรมาส': { th: 'ประชุมสรุปผลไตรมาส', en: 'Quarterly Review Meeting', ja: '四半期レビュー会議' },
+-  'ประชุมทีมออกแบบผลิตภัณฑ์': { th: 'ประชุมทีมออกแบบผลิตภัณฑ์', en: 'Product Design Review', ja: '製品デザイン会議' },
+-}
+-
+-export function getStatusLabel(key, { roleMode = 'manager', locale = customizeLocale.value } = {}) {
+-  if (key === 'blocked' && roleMode === 'customer') {
+-    return pickLocale(STATUS_LABELS_I18N.blockedCustomer, locale)
+-  }
+-  const entry = STATUS_LABELS_I18N[key]
+-  return entry ? pickLocale(entry, locale) : (statuses[key] ?? key)
+-}
+-
+-export function getLocalizedRoleLabel(roleLabel, locale = customizeLocale.value) {
+-  const entry = ROLE_LABEL_I18N[roleLabel]
+-  return entry ? pickLocale(entry, locale) : roleLabel
+-}
+-
+-export function getLocalizedLeaveLabel(leaveLabel, locale = customizeLocale.value) {
+-  const entry = LEAVE_LABEL_I18N[leaveLabel]
+-  return entry ? pickLocale(entry, locale) : leaveLabel
+-}
+-
+-export function getLocalizedMeetingService(service, locale = customizeLocale.value) {
+-  if (!service) return ''
+-  const entry = MEETING_SERVICE_I18N[service]
+-  if (entry) return pickLocale(entry, locale)
+-  if (service.startsWith('OT · ')) {
+-    return `OT · ${getLocalizedMeetingService(service.slice(5), locale)}`
+-  }
+-  return service
+-}
+-
+-export function getLocalizedMeetingTopics(locale = customizeLocale.value) {
+-  const unit = locale === 'en' ? 'min' : locale === 'ja' ? '分' : 'นาที'
+-  return meetingTopics.map(item => {
+-    const localized = getLocalizedMeetingService(item.service, locale)
+-    return {
+-      ...item,
+-      service: localized,
+-      label: `${localized} · ${item.duration} ${unit}`,
+-    }
+-  })
+-}
+```
+
+</details>
+
+<details>
+<summary><code>shared/scheduleHelpers.js</code> [NEW] (+177 / -0)</summary>
+
+```diff
+diff --git a/src/examples/customize/shared/scheduleHelpers.js b/src/examples/customize/shared/scheduleHelpers.js
+new file mode 100644
+index 0000000..e9ff9a7
+--- /dev/null
++++ b/src/examples/customize/shared/scheduleHelpers.js
+@@ -0,0 +1,177 @@
++import { shallowReactive } from 'vue'
++import { customizeLocale, pickLocale } from './customizeLocale.js'
++
++// === Helper เรื่องล่าม สถานะการจอง และหัวข้อประชุมที่ใช้ร่วมกันหลายหน้า (ไม่มี mock data) ===
++
++// === ตัวเลือกสถานะการจอง (ใช้ในตัวกรองและฟอร์ม) ===
++export const statusItems = [
++  { key: 'confirmed', dot: '#059669' },
++  { key: 'pending', dot: '#d97706' },
++  { key: 'completed', dot: '#94a3b8' },
++  { key: 'blocked', dot: '#475569' },
++]
++
++export const bookingStatuses = ['confirmed', 'pending']
++
++// === ชุดสีประจำตัวล่าม (ใช้เมื่อข้อมูลจาก API ไม่มีสีมาให้) ===
++const STAFF_THEMES = [
++  { color: '#dcfce7', textColor: '#166534', ring: '#86efac', dot: '#10b981' },
++  { color: '#e0e7ff', textColor: '#3730a3', ring: '#a5b4fc', dot: '#6366f1' },
++  { color: '#fef3c7', textColor: '#92400e', ring: '#fcd34d', dot: '#f59e0b' },
++  { color: '#ccfbf1', textColor: '#115e59', ring: '#5eead4', dot: '#14b8a6' },
++  { color: '#ffe4e6', textColor: '#9f1239', ring: '#fda4af', dot: '#f43f5e' },
++  { color: '#e0f2fe', textColor: '#075985', ring: '#7dd3fc', dot: '#0ea5e9' },
++  { color: '#f3e8ff', textColor: '#6b21a8', ring: '#d8b4fe', dot: '#a855f7' },
++  { color: '#ffedd5', textColor: '#9a3412', ring: '#fdba74', dot: '#f97316' },
++  { color: '#cffafe', textColor: '#155e75', ring: '#67e8f9', dot: '#06b6d4' },
++  { color: '#fae8ff', textColor: '#86198f', ring: '#f0abfc', dot: '#d946ef' },
++]
++
++const CUSTOMER_SWATCHES = ['#e0e7ff', '#dcfce7', '#fef3c7', '#f3e8ff', '#ffe4e6', '#ccfbf1']
++
++function hashText(text) {
++  let hash = 0
++  for (let index = 0; index < text.length; index += 1) {
++    hash = (hash * 31 + text.charCodeAt(index)) >>> 0
++  }
++  return hash
++}
++
++/** เทียบ id โดยไม่สนว่าเป็นตัวเลขหรือข้อความ (API ส่ง 12 หรือ '12' ก็ได้) */
++export function sameId(a, b) {
++  return a != null && b != null && String(a) === String(b)
++}
++
++export function initialsFor(name) {
++  return String(name ?? '')
++    .trim()
++    .split(/\s+/)
++    .slice(0, 2)
++    .map(part => (Array.from(part)[0] ?? '').toUpperCase())
++    .join('')
++}
++
++export function avatarColorFor(name) {
++  return CUSTOMER_SWATCHES[hashText(String(name ?? '')) % CUSTOMER_SWATCHES.length]
++}
++
++/** แปลงเวลาเป็นนาทีของวัน รองรับ 570, '09:30', '09.30' และ '09:30:00' */
++export function toMinutes(value, fallback = null) {
++  if (typeof value === 'number' && Number.isFinite(value)) return value
++  const match = /^(\d{1,2})[:.](\d{2})/.exec(String(value ?? '').trim())
++  return match ? Number(match[1]) * 60 + Number(match[2]) : fallback
++}
++
++/** แปลงนาทีของวันเป็นข้อความ 'HH:mm' เช่น 570 → '09:30' */
++export function toClock(minutes) {
++  return `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`
++}
++
++/**
++ * เติมค่าที่ขาดของข้อมูลล่าม 1 คน ให้ API ส่งมาแค่ { id, name } ก็แสดงผลได้
++ * (ชื่อย่อ, สีประจำตัว, กะ 08:00–17:00) เวลากะส่งเป็นนาทีหรือ 'HH:mm' ก็ได้
++ */
++export function withStaffDefaults(person) {
++  const theme = STAFF_THEMES[hashText(String(person.id ?? person.name)) % STAFF_THEMES.length]
++  const provided = Object.fromEntries(
++    Object.entries(person).filter(([, value]) => value !== undefined && value !== null && value !== ''),
++  )
++  const shiftStart = toMinutes(person.shiftStart, 8 * 60)
++  const shiftEnd = toMinutes(person.shiftEnd, 17 * 60)
++  return {
++    ...theme,
++    initials: initialsFor(person.name),
++    shiftType: 'regular',
++    shiftLabel: `${toClock(shiftStart)} – ${toClock(shiftEnd)}`,
++    status: 'available',
++    ...provided,
++    shiftStart,
++    shiftEnd,
++  }
++}
++
++// === สไตล์อวาตาร์ล่าม (สีพื้น ตัวอักษร และขอบประจำตัว) ใช้คู่กับ class="staff-avatar" ===
++export function staffAvatarStyle(person, size = '1.75rem', fontSize = '0.62rem') {
++  return {
++    '--avatar-fill': person?.color,
++    '--avatar-text': person?.textColor,
++    '--avatar-ring': person?.ring,
++    width: size,
++    height: size,
++    fontSize,
++  }
++}
++
++// === คำแปล 3 ภาษา (TH / EN / JA) สำหรับสถานะ ตำแหน่งล่าม และประเภทลา ===
++const STATUS_LABELS_I18N = {
++  confirmed: { th: 'ยืนยันแล้ว', en: 'Confirmed', ja: '確定済み' },
++  pending: { th: 'รอยืนยัน', en: 'Pending', ja: '承認待ち' },
++  completed: { th: 'เสร็จสิ้น', en: 'Completed', ja: '完了' },
++  blocked: { th: 'ไม่ว่าง', en: 'Unavailable', ja: '対応不可' },
++  blockedCustomer: { th: 'ปิดช่วงเวลา', en: 'Blocked', ja: '受付停止' },
++  ot: { th: 'OT ล่วงเวลา', en: 'Overtime (OT)', ja: '残業 (OT)' },
++  leave: { th: 'ลางาน', en: 'On Leave', ja: '休暇中' },
++  available: { th: 'พร้อมปฏิบัติงาน', en: 'Available', ja: '対応可能' },
++}
++
++const ROLE_LABEL_I18N = {
++  'ล่ามภาษาอังกฤษ–ไทย': { th: 'ล่ามภาษาอังกฤษ–ไทย', en: 'EN–TH Interpreter', ja: '英・タイ通訳' },
++  'ล่ามภาษาญี่ปุ่น–ไทย': { th: 'ล่ามภาษาญี่ปุ่น–ไทย', en: 'JA–TH Interpreter', ja: '日・タイ通訳' },
++  'ล่ามภาษาญี่ปุ่น/จีน–ไทย': { th: 'ล่ามภาษาญี่ปุ่น/จีน–ไทย', en: 'JA/ZH–TH Interpreter', ja: '日・中・タイ通訳' },
++  'ล่ามภาษาจีน–ไทย': { th: 'ล่ามภาษาจีน–ไทย', en: 'ZH–TH Interpreter', ja: '中・タイ通訳' },
++  'ล่ามภาษาเกาหลี–ไทย': { th: 'ล่ามภาษาเกาหลี–ไทย', en: 'KO–TH Interpreter', ja: '韓・タイ通訳' },
++  'ล่ามภาษาอังกฤษ/ญี่ปุ่น–ไทย': { th: 'ล่ามภาษาอังกฤษ/ญี่ปุ่น–ไทย', en: 'EN/JA–TH Interpreter', ja: '英・日・タイ通訳' },
++}
++
++const LEAVE_LABEL_I18N = {
++  'ลากิจเต็มวัน': { th: 'ลากิจเต็มวัน', en: 'Full-day Personal Leave', ja: '終日私用休暇' },
++  'ลาพักร้อน': { th: 'ลาพักร้อน', en: 'Annual Leave', ja: '年次有給休暇' },
++  'ลาป่วย': { th: 'ลาป่วย', en: 'Sick Leave', ja: '病気休暇' },
++  'ลากิจ': { th: 'ลากิจ', en: 'Personal Leave', ja: '私用休暇' },
++  'ลางาน': { th: 'ลางาน', en: 'On Leave', ja: '休暇中' },
++}
++
++export function getStatusLabel(key, { roleMode = 'manager', locale = customizeLocale.value } = {}) {
++  if (key === 'blocked' && roleMode === 'customer') {
++    return pickLocale(STATUS_LABELS_I18N.blockedCustomer, locale)
++  }
++  const entry = STATUS_LABELS_I18N[key]
++  return entry ? pickLocale(entry, locale) : key
++}
++
++/** roleLabel เป็นข้อความธรรมดา หรือ { th, en, ja } ก็ได้ */
++export function getLocalizedRoleLabel(roleLabel, locale = customizeLocale.value) {
++  if (roleLabel && typeof roleLabel === 'object') return pickLocale(roleLabel, locale)
++  const entry = ROLE_LABEL_I18N[roleLabel]
++  return entry ? pickLocale(entry, locale) : roleLabel
++}
++
++/** leaveLabel เป็นข้อความธรรมดา หรือ { th, en, ja } ก็ได้ */
++export function getLocalizedLeaveLabel(leaveLabel, locale = customizeLocale.value) {
++  if (leaveLabel && typeof leaveLabel === 'object') return pickLocale(leaveLabel, locale)
++  const entry = LEAVE_LABEL_I18N[leaveLabel]
++  return entry ? pickLocale(entry, locale) : leaveLabel
++}
++
++// === คำแปลหัวข้อประชุม ===
++const meetingServiceLabels = shallowReactive({})
++
++/**
++ * ลงทะเบียนคำแปลของหัวข้อประชุม เช่น { 'ประชุมออนไลน์': { th, en, ja } }
++ * ไม่จำเป็นต้องเรียก: หัวข้อที่ไม่มีคำแปลจะแสดงตามข้อความเดิมจาก API
++ */
++export function registerMeetingServiceLabels(labels) {
++  Object.assign(meetingServiceLabels, labels)
++}
++
++/** service เป็นข้อความธรรมดา หรือ { th, en, ja } ก็ได้ */
++export function getLocalizedMeetingService(service, locale = customizeLocale.value) {
++  if (!service) return ''
++  if (typeof service === 'object') return pickLocale(service, locale)
++  const entry = meetingServiceLabels[service]
++  if (entry) return pickLocale(entry, locale)
++  if (service.startsWith('OT · ')) {
++    return `OT · ${getLocalizedMeetingService(service.slice(5), locale)}`
++  }
++  return service
++}
+```
+
+</details>
+
+<details>
+<summary><code>shared/tokens.css</code> [MOD] (+2 / -0)</summary>
+
+```diff
+diff --git a/src/examples/customize/shared/tokens.css b/src/examples/customize/shared/tokens.css
+index 9c4d6f0..1210840 100644
+--- a/src/examples/customize/shared/tokens.css
++++ b/src/examples/customize/shared/tokens.css
+@@ -414,6 +414,8 @@
+    ใส่ class "indigo-theme" ที่ root ของคอมโพเนนต์ (Dialog ใช้ .sched-dialog ซึ่งรวมไว้แล้ว) */
+ .indigo-theme,
+ .sched-dialog {
++  /* ขนาดตัวอักษรพื้นฐาน 14px ให้เท่ากันทุกเว็บ ไม่ขึ้นกับ font-size ของ body */
++  font-size: 0.875rem;
+   --bs-primary: #4f46e5;
+   --bs-primary-rgb: 79, 70, 229;
+   --bs-primary-text-emphasis: #3730a3;
+```
+
+</details>
+
+<details>
+<summary><code>shared/usePageData.js</code> [NEW] (+43 / -0)</summary>
+
+```diff
+diff --git a/src/examples/customize/shared/usePageData.js b/src/examples/customize/shared/usePageData.js
+new file mode 100644
+index 0000000..9449501
+--- /dev/null
++++ b/src/examples/customize/shared/usePageData.js
+@@ -0,0 +1,43 @@
++import { reactive, toValue, watch } from 'vue'
++
++// === ตัวช่วยเชื่อมหน้าจอกับ API: เรียก actions แบบรอผล และซิงก์ข้อมูลเมื่อโหลดเสร็จ ===
++
++/**
++ * เรียกฟังก์ชันบันทึกจาก prop `actions` แบบรอผล
++ * - pending[name] เป็น true ระหว่างรอ (ใช้กับ :loading ของปุ่ม) และการกดซ้ำระหว่างรอจะถูกข้าม
++ * - ไม่ได้ส่งฟังก์ชันชื่อนั้นมา = ถือว่าสำเร็จทันที (ใช้ในพรีวิว)
++ * - ฟังก์ชัน throw = คืน ok: false และเรียก onError ({ action, payload, error })
++ *
++ * @param {object | (() => object | null)} actions
++ * @param {string[]} names
++ * @param {(detail: { action: string, payload: any, error: any }) => void} [onError]
++ */
++export function useActionRunner(actions, names, onError) {
++  const pending = reactive(Object.fromEntries(names.map(name => [name, false])))
++
++  async function runAction(name, payload) {
++    if (pending[name]) return { ok: false, result: undefined }
++    const action = toValue(actions)?.[name]
++    if (typeof action !== 'function') return { ok: true, result: undefined }
++    pending[name] = true
++    try {
++      return { ok: true, result: await action(payload) }
++    } catch (error) {
++      onError?.({ action: name, payload, error })
++      return { ok: false, result: undefined }
++    } finally {
++      pending[name] = false
++    }
++  }
++
++  return { pending, runAction }
++}
++
++/**
++ * เรียก hydrate() เมื่อ loading เปลี่ยนจาก true → false หรือเมื่อหน้าเว็บส่งข้อมูลชุดใหม่เข้ามาใน props ที่ระบุ
++ */
++export function useHydrate(props, keys, hydrate) {
++  watch([() => props.loading, ...keys.map(key => () => props[key])], ([loading]) => {
++    if (!loading) hydrate()
++  })
++}
+```
+
+</details>
+
+<details>
+<summary><code>appointment-calendar/AppointmentCalendar.vue</code> [MOD] (+74 / -47)</summary>
+
+```diff
+diff --git a/src/examples/customize/appointment-calendar/AppointmentCalendar.vue b/src/examples/customize/appointment-calendar/AppointmentCalendar.vue
+index 7b99d74..540c22a 100644
+--- a/src/examples/customize/appointment-calendar/AppointmentCalendar.vue
++++ b/src/examples/customize/appointment-calendar/AppointmentCalendar.vue
+@@ -33,6 +33,20 @@ const previewStageOptions = computed(() => [
+ ])
+ 
+ const props = defineProps({
++  /** รายการจองทั้งหมดในช่วงที่โหลด ({ id, code, dateKey, start, end, staffId, name, service, status, … }[]) */
++  entries: { type: Array, default: () => [] },
++  /** รายชื่อล่าม ส่งแค่ { id, name } ก็ได้ ({ id, name, shiftStart, shiftEnd, status, otInfo, dayShifts, … }[]) */
++  staffList: { type: Array, default: () => [] },
++  /** วันหยุดพิเศษ ({ dateKey, name }[]) */
++  holidays: { type: Array, default: () => [] },
++  /** ช่วงพักเที่ยง ({ start: '12:00', end: '13:00' }) ส่ง null = ไม่มีพักเที่ยง */
++  lunchBreak: { type: Object, default: () => ({ start: '12:00', end: '13:00' }) },
++  /** ตัวเลือกหัวข้อการประชุม ({ id, service }[]) */
++  topics: { type: Array, default: () => [] },
++  /** ตัวเลือกแผนก (ข้อความ หรือ { id, name }) */
++  departments: { type: Array, default: () => [] },
++  /** ผู้ใช้ที่ล็อกอิน ({ id, name, phone, department }) ใช้เติมฟอร์มและหาคิวของตัวเองในมุมมองลูกค้า */
++  currentUser: { type: Object, default: null },
+   /** บทบาทเริ่มต้น ('manager' | 'customer') */
+   initialRole: { type: String, default: 'manager' },
+   /** มุมมองปฏิทินเริ่มต้น ('day' | 'week' | 'month' | 'overview') */
+@@ -43,21 +57,42 @@ const props = defineProps({
+   date: { type: Date, default: null },
+   /** ตัวกรองจากภายนอก ({ searchQuery, selectedStatuses, selectedStaffIds }) */
+   filters: { type: Object, default: null },
++  /** ให้ปรับสมดุลอัตโนมัติจากคิวที่ผ่านเวลาไปแล้วได้ (เปิดเฉพาะตัวอย่าง) */
++  balancePastEntries: { type: Boolean, default: false },
++  /** ฟังก์ชันบันทึกแบบ async ({ createEntry, updateEntry, approveEntry, rejectEntry, deleteEntry, saveMoves }) */
++  actions: { type: Object, default: null },
+   /** แสดงโครงร่าง Skeleton ระหว่างรอโหลดตารางนัดหมายจาก API */
+   loading: { type: Boolean, default: false },
+ })
+ 
+-const emit = defineEmits(['update:date', 'update:role', 'update:view', 'update:balance-preview'])
++const emit = defineEmits([
++  'update:date',
++  'update:role',
++  'update:view',
++  'update:entries',
++  'update:balance-preview',
++  'entry-created',
++  'entry-updated',
++  'entry-approved',
++  'entry-rejected',
++  'entry-deleted',
++  'moves-saved',
++  'action-error',
++])
+ 
+-const filtersRef = computed(() => props.filters)
++// แจ้งผลการบันทึกผ่าน PrimeVue Toast
++function notify(severity, title, detail) {
++  toast.add({
++    severity,
++    summary: severity === 'error' ? t('toastError') : title,
++    detail: severity === 'error' ? title : detail,
++    life: 3500,
++  })
++}
+ 
+-const { state, views, drag, actions } = useCalendarSchedule({
+-  initialRole: props.initialRole,
+-  initialView: props.initialView,
+-  filters: filtersRef,
+-})
+-const { selectedDate, viewMode, roleMode, currentCustomerName, todayKey, currentMinute, now, staffMap, toastMessage, lastMove, balancePreview, previewStage, hasPendingDrag, pendingDragCount } = state
+-const { dateLabel, weekDays, visibleStaff, staffSchedule, weekSummary, previewOverlay, monthCells, overviewWeeks, isSpecialHoliday, weekCellData } = views
++const { state, views, drag, commands } = useCalendarSchedule(props, { emit, notify })
++const { selectedDate, viewMode, roleMode, todayKey, currentMinute, now, pending, balancePreview, previewStage, hasPendingDrag, pendingDragCount } = state
++const { entries: allEntries, people, staffMap, lunch, dateLabel, weekDays, visibleStaff, staffSchedule, weekSummary, previewOverlay, monthCells, overviewWeeks, isSpecialHoliday, holidayLabel, weekCellData } = views
+ const { dragHoverTarget, onDragStart, onDragEnd, onDropSlot } = drag
+ const {
+   selectDate,
+@@ -70,25 +105,13 @@ const {
+   approveEntry,
+   rejectEntry,
+   deleteEntry,
+-  dismissToast,
+   undoDragStep,
+   discardDragDraft,
+   applyDragDraft,
+   startAutoBalance,
+   cancelAutoBalance,
+   applyAutoBalance,
+-} = actions
+-
+-watch(toastMessage, (next) => {
+-  if (!next) return
+-  toast.add({
+-    severity: 'success',
+-    summary: next.title,
+-    detail: next.subtitle,
+-    life: 3500,
+-  })
+-  dismissToast()
+-})
++} = commands
+ 
+ watch(() => props.initialRole, next => {
+   if (next && next !== roleMode.value) roleMode.value = next
+@@ -122,8 +145,9 @@ const viewModes = computed(() => {
+ 
+ // === การควบคุม Dialog รายละเอียดและฟอร์มแก้ไข ===
+ const detailsVisible = ref(false)
+-const inspectedEntry = ref(null)
+-const inspectedStaff = computed(() => staffMap[inspectedEntry.value?.staffId])
++const inspectedId = ref(null)
++const inspectedEntry = computed(() => allEntries.value.find(entry => entry.id === inspectedId.value) ?? null)
++const inspectedStaff = computed(() => staffMap.value[inspectedEntry.value?.staffId])
+ const inspectedStatus = computed(() =>
+   inspectedEntry.value ? effectiveStatus(inspectedEntry.value, todayKey.value, now.value) : 'confirmed',
+ )
+@@ -132,7 +156,7 @@ const editorVisible = ref(false)
+ const editorDraft = ref(null)
+ 
+ function inspectEntry(entry) {
+-  inspectedEntry.value = entry
++  inspectedId.value = entry.id
+   detailsVisible.value = true
+ }
+ 
+@@ -152,10 +176,8 @@ function editFromDetails(entry) {
+   editorVisible.value = true
+ }
+ 
+-function approveFromDetails(id) {
+-  approveEntry(id)
+-  detailsVisible.value = false
+-  inspectedEntry.value = null
++async function approveFromDetails(id) {
++  if (await approveEntry(id)) detailsVisible.value = false
+ }
+ 
+ // === Dialog ยืนยันก่อนดำเนินการที่อันตราย (ยกเลิกการจอง / ลบช่วงไม่ว่าง / ปฏิเสธคำขอ / ยกเลิกการย้ายคิว) ===
+@@ -170,7 +192,7 @@ const confirmVisible = computed({
+ function entryConfirmSummary(entry) {
+   const isBlock = entry?.status === 'blocked'
+   const title = localizeCalendarText(isBlock ? entry.name : (entry.service || entry.name))
+-  const person = staffMap[entry.staffId]?.name
++  const person = staffMap.value[entry.staffId]?.name
+   const timeRange = formatRange(entry.start, entry.end)
+   const meta = [person, timeRange, entry.code].filter(Boolean).join(' · ')
+   return { isBlock, title, meta }
+@@ -225,19 +247,16 @@ function requestDiscardDragDraft() {
+   }
+ }
+ 
+-function executePendingConfirm() {
++// บันทึกไม่สำเร็จ = Dialog ยังเปิดอยู่ให้ลองใหม่
++async function executePendingConfirm() {
+   const current = pendingConfirm.value
+   if (!current) return
+-  if (current.kind === 'reject') {
+-    rejectEntry(current.id)
+-    detailsVisible.value = false
+-    inspectedEntry.value = null
+-  } else if (current.kind === 'delete') {
+-    deleteEntry(current.id)
+-    detailsVisible.value = false
+-    inspectedEntry.value = null
+-  } else if (current.kind === 'discard-drag') {
++  if (current.kind === 'discard-drag') {
+     discardDragDraft()
++  } else {
++    const isDone = await (current.kind === 'reject' ? rejectEntry(current.id) : deleteEntry(current.id))
++    if (!isDone) return
++    detailsVisible.value = false
+   }
+   pendingConfirm.value = null
+ }
+@@ -324,8 +343,8 @@ function executePendingConfirm() {
+           class="view-switch"
+           :aria-label="t('previewSwitchAria')"
+         />
+-        <Button class="btn-plain" size="small" :label="t('discard')" @click="cancelAutoBalance" />
+-        <Button size="small" class="fw-bold px-4" :label="t('saveSchedule')" @click="applyAutoBalance" />
++        <Button class="btn-plain" size="small" :label="t('discard')" :disabled="pending.saveMoves" @click="cancelAutoBalance" />
++        <Button size="small" class="fw-bold px-4" :label="t('saveSchedule')" :loading="pending.saveMoves" @click="applyAutoBalance" />
+       </div>
+     </div>
+ 
+@@ -345,11 +364,11 @@ function executePendingConfirm() {
+       </div>
+ 
+       <div class="d-flex align-items-center flex-wrap gap-2 ms-auto">
+-        <Button class="btn-plain" size="small" :label="t('undo')" @click="undoDragStep">
++        <Button class="btn-plain" size="small" :label="t('undo')" :disabled="pending.saveMoves" @click="undoDragStep">
+           <template #icon><i class="bi bi-arrow-counterclockwise me-1" aria-hidden="true"></i></template>
+         </Button>
+-        <Button class="btn-plain" size="small" :label="t('discard')" @click="requestDiscardDragDraft" />
+-        <Button size="small" class="fw-bold px-4" :label="t('saveSchedule')" @click="applyDragDraft" />
++        <Button class="btn-plain" size="small" :label="t('discard')" :disabled="pending.saveMoves" @click="requestDiscardDragDraft" />
++        <Button size="small" class="fw-bold px-4" :label="t('saveSchedule')" :loading="pending.saveMoves" @click="applyDragDraft" />
+       </div>
+     </div>
+ 
+@@ -481,8 +500,7 @@ function executePendingConfirm() {
+       :current-minute="currentMinute"
+       :drag-hover-target="dragHoverTarget"
+       :role-mode="roleMode"
+-      :current-customer-name="currentCustomerName"
+-      :last-moved-id="lastMove?.entryId ?? null"
++      :lunch="lunch"
+       :preview-overlay="previewOverlay"
+       @select-slot="openSlotDialog"
+       @inspect-entry="inspectEntry"
+@@ -498,8 +516,10 @@ function executePendingConfirm() {
+       :week-days="weekDays"
+       :today-key="todayKey"
+       :is-special-holiday="isSpecialHoliday"
++      :holiday-label="holidayLabel"
+       :week-cell-data="weekCellData"
+       :week-summary="weekSummary"
++      :lunch="lunch"
+       :role-mode="roleMode"
+       :staff-list="visibleStaff"
+       @open-day="openDayFromOverview"
+@@ -518,6 +538,7 @@ function executePendingConfirm() {
+       :overview-weeks="overviewWeeks"
+       :today-key="todayKey"
+       :now="now"
++      :lunch="lunch"
+       @open-day="openDayFromOverview"
+       @inspect-entry="inspectEntry"
+     />
+@@ -528,6 +549,7 @@ function executePendingConfirm() {
+       :status="inspectedStatus"
+       :staff-member="inspectedStaff"
+       :role-mode="roleMode"
++      :approving="pending.approveEntry"
+       @edit="editFromDetails"
+       @approve="approveFromDetails"
+       @reject="rejectFromDetails"
+@@ -539,6 +561,10 @@ function executePendingConfirm() {
+       :initial-draft="editorDraft"
+       :on-save="saveEntry"
+       :role-mode="roleMode"
++      :staff-list="people"
++      :topics="topics"
++      :departments="departments"
++      :lunch="lunch"
+     />
+ 
+     <ConfirmActionDialog
+@@ -551,6 +577,7 @@ function executePendingConfirm() {
+       :warning-desc="pendingConfirm?.warningDesc || ''"
+       :confirm-label="pendingConfirm?.confirmLabel || ''"
+       :severity="pendingConfirm?.severity || 'danger'"
++      :loading="pending.rejectEntry || pending.deleteEntry"
+       @confirm="executePendingConfirm"
+     />
+     </template>
+```
+
+</details>
+
+<details>
+<summary><code>appointment-calendar/AppointmentDetailsDialog.vue</code> [MOD] (+9 / -8)</summary>
+
+```diff
+diff --git a/src/examples/customize/appointment-calendar/AppointmentDetailsDialog.vue b/src/examples/customize/appointment-calendar/AppointmentDetailsDialog.vue
+index 5b0f965..83a2ae5 100644
+--- a/src/examples/customize/appointment-calendar/AppointmentDetailsDialog.vue
++++ b/src/examples/customize/appointment-calendar/AppointmentDetailsDialog.vue
+@@ -6,7 +6,7 @@ import Dialog from 'primevue/dialog'
+ import Tag from 'primevue/tag'
+ import { createTranslator, overlayThemeClass } from '../shared/customizeLocale'
+ import { formatRange, fullDateFormat, parseDateKey } from '../shared/dateUtils'
+-import { getStatusLabel, staffAvatarStyle } from '../shared/scheduleData'
++import { getStatusLabel, staffAvatarStyle } from '../shared/scheduleHelpers.js'
+ import { localizeCalendarText } from './scheduleLayout'
+ 
+ // === Props & Events ===
+@@ -16,6 +16,7 @@ const props = defineProps({
+   status: { type: String, default: 'confirmed' },
+   staffMember: { type: Object, default: null },
+   roleMode: { type: String, default: 'manager' },
++  approving: { type: Boolean, default: false },
+ })
+ 
+ const emit = defineEmits(['update:visible', 'edit', 'delete', 'approve', 'reject'])
+@@ -33,7 +34,7 @@ const dialogTitle = computed(() => {
+ })
+ 
+ const dialogSubtitle = computed(() => {
+-  if (!props.entry) return ''
++  if (!props.entry?.code) return ''
+   if (isPendingApproval.value) return t('subtitlePending', { code: props.entry.code })
+   return t('subtitleCode', { code: props.entry.code })
+ })
+@@ -60,7 +61,7 @@ const accentColors = {
+       <div class="d-flex align-items-center justify-content-between gap-2 flex-fill pe-3">
+         <div>
+           <div class="dialog-title">{{ dialogTitle }}</div>
+-          <div v-if="entry" class="dialog-subtitle mt-1">{{ dialogSubtitle }}</div>
++          <div v-if="dialogSubtitle" class="dialog-subtitle mt-1">{{ dialogSubtitle }}</div>
+         </div>
+         <Tag v-if="entry" :value="getStatusLabel(status, { roleMode })" class="status-pill" :data-tone="status" />
+       </div>
+@@ -84,7 +85,7 @@ const accentColors = {
+       <div class="row g-3">
+         <div class="col-6">
+           <div class="detail-label">{{ t('date') }}</div>
+-          <div class="detail-value">{{ fullDateFormat.format(parseDateKey(entry.date)) }}</div>
++          <div class="detail-value">{{ fullDateFormat.format(parseDateKey(entry.dateKey)) }}</div>
+         </div>
+         <div class="col-6">
+           <div class="detail-label">{{ t('timeAndDuration') }}</div>
+@@ -102,7 +103,7 @@ const accentColors = {
+               class="staff-avatar"
+               :style="staffAvatarStyle(staffMember, '1.625rem', '0.62rem')"
+             />
+-            <span>{{ staffMember?.name }}</span>
++            <span>{{ staffMember?.name ?? '—' }}</span>
+           </div>
+         </div>
+         <div v-if="!isBlock" class="col-6">
+@@ -142,10 +143,10 @@ const accentColors = {
+ 
+     <template #footer>
+       <div v-if="entry && isPendingApproval" class="d-flex align-items-center justify-content-between gap-2 w-100">
+-        <Button type="button" size="small" class="btn-soft-danger" :label="t('reject')" @click="emit('reject', entry.id)" />
++        <Button type="button" size="small" class="btn-soft-danger" :label="t('reject')" :disabled="approving" @click="emit('reject', entry.id)" />
+         <div class="d-flex gap-2">
+-          <Button type="button" size="small" class="btn-plain" :label="t('edit')" @click="emit('edit', entry)" />
+-          <Button type="button" size="small" class="btn-solid-success" :label="t('approve')" @click="emit('approve', entry.id)" />
++          <Button type="button" size="small" class="btn-plain" :label="t('edit')" :disabled="approving" @click="emit('edit', entry)" />
++          <Button type="button" size="small" class="btn-solid-success" :label="t('approve')" :loading="approving" @click="emit('approve', entry.id)" />
+         </div>
+       </div>
+```
+
+</details>
+
+<details>
+<summary><code>appointment-calendar/AppointmentEditorDialog.vue</code> [MOD] (+61 / -33)</summary>
+
+```diff
+diff --git a/src/examples/customize/appointment-calendar/AppointmentEditorDialog.vue b/src/examples/customize/appointment-calendar/AppointmentEditorDialog.vue
+index 65770bf..8239cf5 100644
+--- a/src/examples/customize/appointment-calendar/AppointmentEditorDialog.vue
++++ b/src/examples/customize/appointment-calendar/AppointmentEditorDialog.vue
+@@ -12,21 +12,23 @@ import { createTranslator, customizeLocale, overlayThemeClass } from '../shared/
+ import { addDays, dateKey, formatDurationCompact, formatTime, longThaiDate, parseDateKey, shortThaiDate } from '../shared/dateUtils'
+ import {
+   bookingStatuses,
+-  departments,
+   getLocalizedMeetingService,
+   getLocalizedRoleLabel,
+   getStatusLabel,
+-  meetingTopics,
+-  staff,
+-} from '../shared/scheduleData'
+-import { lastMinute, lunchEnd, lunchStart, times } from './calendarSeedData'
++} from '../shared/scheduleHelpers.js'
++import { lastMinute, times } from './scheduleConstants'
+ 
+ // === Props & Events ===
+ const props = defineProps({
+   visible: { type: Boolean, required: true },
+   initialDraft: { type: Object, default: null },
++  /** async (draft) => ({ ok, error }) — Dialog ปิดเมื่อ ok เท่านั้น */
+   onSave: { type: Function, required: true },
+   roleMode: { type: String, default: 'manager' },
++  staffList: { type: Array, default: () => [] },
++  topics: { type: Array, default: () => [] },
++  departments: { type: Array, default: () => [] },
++  lunch: { type: Object, required: true },
+ })
+ 
+ const emit = defineEmits(['update:visible'])
+@@ -38,23 +40,31 @@ const uid = useId()
+ const formId = `${uid}-editor-form`
+ const draft = ref(null)
+ const error = ref('')
++const saving = ref(false)
+ 
+ const selectOverlayPt = computed(() => ({ overlay: { class: overlayThemeClass() } }))
+ const statusOptions = computed(() =>
+   bookingStatuses.map(value => ({ label: getStatusLabel(value), value })),
+ )
+ const staffOptions = computed(() =>
+-  staff.map(person => ({
++  props.staffList.map(person => ({
+     ...person,
+-    customerLabel: `${person.name} · ${getLocalizedRoleLabel(person.roleLabel)}`,
++    customerLabel: [person.name, getLocalizedRoleLabel(person.roleLabel)].filter(Boolean).join(' · '),
+   })),
+ )
++
++// ค่าเดิมของรายการที่ไม่มีในตัวเลือกแล้วยังต้องแสดงและบันทึกต่อได้
++const withCurrentText = (values, current) => [...new Set([...values, current].filter(Boolean))]
++
+ const topicOptions = computed(() =>
+-  meetingTopics.map(item => ({
+-    value: item.service,
+-    label: getLocalizedMeetingService(item.service, customizeLocale.value),
++  withCurrentText(props.topics.map(item => item.service), draft.value?.service).map(value => ({
++    value,
++    label: getLocalizedMeetingService(value, customizeLocale.value),
+   })),
+ )
++const departmentOptions = computed(() =>
++  withCurrentText(props.departments.map(item => item?.name ?? item), draft.value?.department),
++)
+ 
+ watch(
+   () => [props.visible, props.initialDraft],
+@@ -62,14 +72,14 @@ watch(
+     if (!isOpen || !nextDraft) return
+     const isBlockedDraft = nextDraft.status === 'blocked'
+     draft.value = {
+-      department: isBlockedDraft ? '' : 'Marketing',
+-      location: isBlockedDraft ? '' : 'ROOM101',
++      department: '',
++      location: '',
+       phone: '',
+       note: '',
+       isPrivate: false,
+       ...nextDraft,
+       status: isBlockedDraft ? 'blocked' : (nextDraft.status === 'pending' ? 'pending' : 'confirmed'),
+-      service: isBlockedDraft ? '' : nextDraft.service || meetingTopics[0].service,
++      service: isBlockedDraft ? '' : nextDraft.service || props.topics[0]?.service || '',
+     }
+     error.value = ''
+   },
+@@ -97,8 +107,8 @@ const saveLabel = computed(() => {
+ // === ตัวเลือกวันที่แบบ 3 ภาษา ±30 วันรอบวันที่ของรายการ ===
+ const dateOptions = computed(() => {
+   const locale = customizeLocale.value
+-  if (!draft.value?.date) return []
+-  const center = parseDateKey(draft.value.date)
++  if (!draft.value?.dateKey) return []
++  const center = parseDateKey(draft.value.dateKey)
+   const format = isCustomerForm.value ? longThaiDate : shortThaiDate
+   return Array.from({ length: 61 }, (_, index) => {
+     const date = addDays(center, index - 30)
+@@ -107,14 +117,14 @@ const dateOptions = computed(() => {
+ })
+ 
+ // === เวลาเริ่ม / เวลาสิ้นสุด (เวลาสิ้นสุดอยู่หลังเวลาเริ่มเสมอ และไม่คร่อมพักเที่ยง) ===
+-const latestEndFor = start => (start < lunchStart ? lunchStart : lastMinute)
++const latestEndFor = start => (start < props.lunch.start ? props.lunch.start : lastMinute)
+ 
+ // เวลาเดิมของรายการที่ไม่ลงช่องพอดียังต้องเลือกค้างไว้ได้ จึงรวมเข้าไปในตัวเลือกด้วย
+ const withCurrent = (values, current) =>
+   [...new Set([...values, current])].filter(Number.isFinite).sort((a, b) => a - b)
+ 
+ const startTimeOptions = computed(() => {
+-  const values = times.filter(value => value < lastMinute && (value < lunchStart || value >= lunchEnd))
++  const values = times.filter(value => value < lastMinute && (value < props.lunch.start || value >= props.lunch.end))
+   return withCurrent(values, draft.value?.start).map(value => ({ label: formatTime(value), value }))
+ })
+ 
+@@ -137,9 +147,11 @@ function onStartChange(start) {
+ }
+ 
+ // === การส่งข้อมูล ===
+-function submit() {
+-  if (!draft.value) return
+-  const result = props.onSave({
++async function submit() {
++  if (!draft.value || saving.value) return
++  saving.value = true
++  error.value = ''
++  const result = await props.onSave({
+     ...draft.value,
+     name: draft.value.name.trim(),
+     service: (draft.value.service ?? '').trim(),
+@@ -147,11 +159,14 @@ function submit() {
+     location: (draft.value.location ?? '').trim(),
+     note: (draft.value.note ?? '').trim(),
+   })
+-  if (!result.ok) {
+-    error.value = result.error
+-    return
+-  }
+-  emit('update:visible', false)
++  saving.value = false
++  if (result.ok) emit('update:visible', false)
++  else error.value = result.error
++}
++
++function setVisible(next) {
++  if (!next && saving.value) return
++  emit('update:visible', next)
+ }
+ </script>
+ 
+@@ -160,8 +175,9 @@ function submit() {
+     :visible="visible"
+     modal
+     :class="['sched-dialog', { 'sched-dialog--customer': isCustomerForm }, overlayThemeClass()]"
++    :closable="!saving"
+     :style="{ width: 'min(30rem, 94vw)' }"
+-    @update:visible="emit('update:visible', $event)"
++    @update:visible="setVisible"
+   >
+     <template #header>
+       <div>
+@@ -187,7 +203,16 @@ function submit() {
+       <!-- หัวข้อการประชุม (ทั้งผู้จัดการและลูกค้า) -->
+       <div v-else>
+         <label class="form-label" :for="`${uid}-topic`">{{ t('topicLabel') }}</label>
++        <InputText
++          v-if="!topics.length"
++          :id="`${uid}-topic`"
++          v-model="draft.service"
++          fluid
++          :placeholder="t('topicPlaceholder')"
++          required
++        />
+         <Select
++          v-else
+           :input-id="`${uid}-topic`"
+           v-model="draft.service"
+           :options="topicOptions"
+@@ -215,7 +240,7 @@ function submit() {
+           <label class="form-label" :for="`${uid}-date`">{{ t('date') }}</label>
+           <Select
+             :input-id="`${uid}-date`"
+-            v-model="draft.date"
++            v-model="draft.dateKey"
+             :options="dateOptions"
+             option-label="label"
+             option-value="value"
+@@ -228,9 +253,10 @@ function submit() {
+           <Select
+             :input-id="`${uid}-staff`"
+             v-model="draft.staffId"
+-            :options="staff"
++            :options="staffList"
+             option-label="name"
+             option-value="id"
++            :placeholder="t('staffPlaceholder')"
+             :pt="selectOverlayPt"
+             fluid
+           />
+@@ -272,17 +298,18 @@ function submit() {
+         </div>
+ 
+         <template v-if="!isBlock && !isCustomerForm">
+-          <div class="col-6">
++          <div v-if="departmentOptions.length" class="col-6">
+             <label class="form-label" :for="`${uid}-department`">{{ t('departmentLabel') }}</label>
+             <Select
+               :input-id="`${uid}-department`"
+               v-model="draft.department"
+-              :options="departments"
++              :options="departmentOptions"
++              :placeholder="t('departmentPlaceholder')"
+               :pt="selectOverlayPt"
+               fluid
+             />
+           </div>
+-          <div class="col-6">
++          <div :class="departmentOptions.length ? 'col-6' : 'col-12'">
+             <label class="form-label" :for="`${uid}-location`">{{ t('locationLabel') }}</label>
+             <InputText :id="`${uid}-location`" v-model="draft.location" fluid placeholder="ROOM101" />
+           </div>
+@@ -299,6 +326,7 @@ function submit() {
+             :options="staffOptions"
+             option-label="customerLabel"
+             option-value="id"
++            :placeholder="t('staffPlaceholder')"
+             :pt="selectOverlayPt"
+             fluid
+           />
+@@ -359,8 +387,8 @@ function submit() {
+     </form>
+ 
+     <template #footer>
+-      <Button type="button" size="small" class="btn-plain" :label="t('cancel')" @click="emit('update:visible', false)" />
+-      <Button type="submit" size="small" :form="formId" :label="saveLabel" />
++      <Button type="button" size="small" class="btn-plain" :label="t('cancel')" :disabled="saving" @click="setVisible(false)" />
++      <Button type="submit" size="small" :form="formId" :label="saveLabel" :loading="saving" />
+     </template>
+   </Dialog>
+ </template>
+```
+
+</details>
+
+<details>
+<summary><code>appointment-calendar/CalendarDayView.vue</code> [MOD] (+23 / -24)</summary>
+
+```diff
+diff --git a/src/examples/customize/appointment-calendar/CalendarDayView.vue b/src/examples/customize/appointment-calendar/CalendarDayView.vue
+index 8836f87..3d99e6c 100644
+--- a/src/examples/customize/appointment-calendar/CalendarDayView.vue
++++ b/src/examples/customize/appointment-calendar/CalendarDayView.vue
+@@ -3,8 +3,8 @@ import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+ import Avatar from 'primevue/avatar'
+ import { createTranslator } from '../shared/customizeLocale'
+ import { formatRange, formatTime } from '../shared/dateUtils'
+-import { avatarColorFor, getStatusLabel, initialsFor, staffAvatarStyle } from '../shared/scheduleData'
+-import { firstMinute, hourMarks, lunchEnd, slotMinutes, slots } from './calendarSeedData'
++import { avatarColorFor, getStatusLabel, initialsFor, staffAvatarStyle } from '../shared/scheduleHelpers.js'
++import { firstMinute, hourMarks, hoursPerDay, slotMinutes, slots } from './scheduleConstants'
+ import {
+   dailyHoursTone,
+   effectiveStatus,
+@@ -31,8 +31,7 @@ const props = defineProps({
+   currentMinute: { type: Number, default: null },
+   dragHoverTarget: { type: String, default: null },
+   roleMode: { type: String, default: 'manager' },
+-  currentCustomerName: { type: String, default: 'Jordan Lee' },
+-  lastMovedId: { type: Number, default: null },
++  lunch: { type: Object, required: true },
+   previewOverlay: { type: Object, default: () => ({ active: false, ghosts: [], moves: [], movedFrom: {}, deltas: {} }) },
+ })
+ 
+@@ -111,7 +110,7 @@ const balanceArrows = computed(() => {
+ 
+       // เลือกทิศโค้งหลบการ์ดด้านล่าง: คิวที่เริ่มติดหลังพักเที่ยงโค้งขึ้นสู่พื้นที่ว่างพักเที่ยง และคิวที่เวลาซ้อนกันโค้งคนละฝั่ง
+       let arcDir
+-      if (move.start >= lunchEnd && move.start < lunchEnd + slotMinutes) {
++      if (move.start >= props.lunch.end && move.start < props.lunch.end + slotMinutes) {
+         arcDir = -1
+       } else if (move.start < prevEnd) {
+         arcDir = -prevDir
+@@ -154,12 +153,17 @@ const balanceArrows = computed(() => {
+ })
+ 
+ // แถบพักเที่ยงไม่พาดทับคอลัมน์ของล่ามที่ลางาน
+-const lunchSegments = computed(() => lunchSegmentsFor(props.staffSchedule))
++const hasLunch = computed(() => props.lunch.end > props.lunch.start)
++const lunchSegments = computed(() => (hasLunch.value ? lunchSegmentsFor(props.staffSchedule) : []))
++const lunchBandStyle = computed(() => ({
++  '--lunch-row': rowAt(props.lunch.start) - 1,
++  '--lunch-span': (props.lunch.end - props.lunch.start) / slotMinutes,
++}))
+ 
+ function isMaskedForCustomer(entry) {
+   if (props.roleMode !== 'customer') return false
+   if (entry.status === 'blocked') return false
+-  return entry.name !== props.currentCustomerName
++  return !entry.isMine
+ }
+ 
+ function displayStatus(entry) {
+@@ -171,12 +175,12 @@ function displayStatus(entry) {
+ function staffSubtitle(person) {
+   if (person.onLeave) return { text: t('leave'), color: 'var(--cz-text-muted)' }
+   if (person.shiftType === 'flex') return { text: person.shiftLabel.replace(/\s*–\s*/, '–'), color: '#0284c7' }
+-  if (person.isToday && person.otInfo) return { text: 'OT 18:00', color: 'var(--ot-solid)' }
++  if (person.bounds.otEnd) return { text: `OT ${formatTime(person.bounds.otEnd)}`, color: 'var(--ot-solid)' }
+   return null
+ }
+ 
+ function isOwnEntry(entry) {
+-  return props.roleMode === 'customer' && entry.status !== 'blocked' && entry.name === props.currentCustomerName
++  return props.roleMode === 'customer' && entry.status !== 'blocked' && entry.isMine
+ }
+ 
+ const isDragDraft = computed(() => props.previewOverlay.mode === 'drag')
+@@ -206,7 +210,7 @@ function deltaInfo(staffId) {
+ }
+ 
+ function percentText(person) {
+-  const pct = Math.round((person.totalHours / 8) * 100)
++  const pct = Math.round((person.totalHours / hoursPerDay) * 100)
+   return person.hasOt ? `${pct}%·OT` : `${pct}%`
+ }
+ 
+@@ -257,16 +261,16 @@ const footerHint = computed(() => {
+         </span>
+       </div>
+ 
+-      <!-- แถบพักเที่ยง 12:00 – 13:00 (ข้ามคอลัมน์ล่ามที่ลางาน) -->
++      <!-- แถบพักเที่ยง (ข้ามคอลัมน์ล่ามที่ลางาน) -->
+       <div
+         v-for="segment in lunchSegments"
+         :key="`lunch-${segment.start}`"
+         class="lunch-break-band d-flex align-items-center justify-content-center"
+-        :style="{ gridColumn: `${segment.start + 2} / span ${segment.span}` }"
++        :style="{ gridColumn: `${segment.start + 2} / span ${segment.span}`, ...lunchBandStyle }"
+       >
+         <span v-if="segment.showLabel" class="d-inline-flex align-items-center gap-2 px-3 py-1 border rounded-pill bg-white shadow-sm fw-semibold" style="font-size: 0.72rem; color: var(--cz-text)">
+           <span class="rounded-circle bg-secondary" style="width: 0.4rem; height: 0.4rem"></span>
+-          {{ t('lunchBreak') }}
++          {{ t('lunchBreak', { range: formatRange(lunch.start, lunch.end) }) }}
+         </span>
+       </div>
+ 
+@@ -280,7 +284,7 @@ const footerHint = computed(() => {
+       >
+         <!-- ช่วงนอกเวลากะของล่าม (เช่น ก่อน 08:00, กะ Flex หรือหลัง 17:00) -->
+         <div
+-          v-for="(band, bandIdx) in offShiftBandsFor(person, person.isToday)"
++          v-for="(band, bandIdx) in offShiftBandsFor(person.bounds)"
+           :key="`off-${bandIdx}`"
+           class="off-shift-band"
+           :style="{ gridRow: gridRowFor(band.start, band.end) }"
+@@ -304,7 +308,7 @@ const footerHint = computed(() => {
+ 
+         <template v-else>
+           <button
+-            v-for="slotStart in openSlotsFor(person, person.isToday)"
++            v-for="slotStart in openSlotsFor(person, lunch)"
+             :key="slotStart"
+             type="button"
+             class="open-slot-target"
+@@ -361,7 +365,6 @@ const footerHint = computed(() => {
+             'is-preview-moved': previewOverlay.active && Boolean(previewOverlay.movedFrom[entry.id]),
+             'is-preview-focused': previewOverlay.active && activeMoveId === entry.id,
+             'is-draft-moved': isDraftMoved(entry.id),
+-            'is-just-moved': !previewOverlay.active && !isDragDraft && entry.id === lastMovedId,
+           }"
+           :data-status="displayStatus(entry)"
+           :data-masked="isMaskedForCustomer(entry) || null"
+@@ -415,9 +418,6 @@ const footerHint = computed(() => {
+             <span v-else-if="isDraftMoved(entry.id)" class="move-pill is-draft-pill">
+               {{ previewOverlay.movedFrom[entry.id] ? t('movedFrom', { name: previewOverlay.movedFrom[entry.id] }) : t('timeMoved') }}
+             </span>
+-            <span v-else-if="!previewOverlay.active && entry.id === lastMovedId" class="move-pill">
+-              {{ t('justMoved') }}
+-            </span>
+           </template>
+         </button>
+       </div>
+@@ -508,7 +508,7 @@ const footerHint = computed(() => {
+             <span
+               class="hours-bar-fill"
+               :style="{
+-                width: `${Math.min(100, Math.round((person.totalHours / 8) * 100))}%`,
++                width: `${Math.min(100, Math.round((person.totalHours / hoursPerDay) * 100))}%`,
+                 background: `var(--load-${dailyHoursTone(person.totalHours)}-solid)`,
+               }"
+             ></span>
+@@ -630,14 +630,14 @@ const footerHint = computed(() => {
+ :global(.customize-dark .leave-customer-sub) { color: #fecaca; }
+ .customer-mini-avatar { color: #0f172a; }
+ 
+-/* === ช่วงพักเที่ยงและเส้นเวลาปัจจุบัน (เริ่ม 07:00 → พัก 12:00 ที่ช่อง 10) === */
++/* === ช่วงพักเที่ยงและเส้นเวลาปัจจุบัน === */
+ .lunch-break-band {
+   position: relative;
+   z-index: 2;
+   grid-row: 2;
+   align-self: start;
+-  margin-top: calc(10 * var(--sched-slot-height));
+-  height: calc(2 * var(--sched-slot-height));
++  margin-top: calc(var(--lunch-row) * var(--sched-slot-height));
++  height: calc(var(--lunch-span) * var(--sched-slot-height));
+   border-block: 1px solid #94a3b8;
+   border-left: 3px solid #475569;
+   background: repeating-linear-gradient(135deg, #e2e8f0 0 6px, var(--sched-hour-line) 6px 7px);
+@@ -765,7 +765,6 @@ const footerHint = computed(() => {
+ .appointment-entry.is-preview-moved,
+ .appointment-entry.is-draft-moved { border-color: #4f46e5; border-width: 1.5px; box-shadow: inset 3px 0 0 #4f46e5, 0 2px 8px rgb(79 70 229 / 0.16); z-index: 2; }
+ .appointment-entry.is-preview-focused { border-color: #4338ca; border-width: 2px; box-shadow: inset 3px 0 0 #4338ca, 0 4px 14px rgb(79 70 229 / 0.32); z-index: 3; }
+-.appointment-entry.is-just-moved { border-color: #059669; box-shadow: inset 3px 0 0 #059669, 0 2px 6px rgb(5 150 105 / 0.14); }
+ 
+ /* === เลเยอร์เส้นลูกศรย้ายคิว Auto-Balance === */
+ .balance-arrows-layer {
+```
+
+</details>
+
+<details>
+<summary><code>appointment-calendar/CalendarMonthView.vue</code> [MOD] (+2 / -2)</summary>
+
+```diff
+diff --git a/src/examples/customize/appointment-calendar/CalendarMonthView.vue b/src/examples/customize/appointment-calendar/CalendarMonthView.vue
+index d72b727..b2e49d9 100644
+--- a/src/examples/customize/appointment-calendar/CalendarMonthView.vue
++++ b/src/examples/customize/appointment-calendar/CalendarMonthView.vue
+@@ -3,7 +3,7 @@ import { computed } from 'vue'
+ import Tag from 'primevue/tag'
+ import { createTranslator, customizeLocale } from '../shared/customizeLocale'
+ import { getMonWeekdays, monthDayFormat } from '../shared/dateUtils'
+-import { getStatusLabel } from '../shared/scheduleData'
++import { getStatusLabel } from '../shared/scheduleHelpers.js'
+ 
+ // === Props & Events ===
+ defineProps({
+@@ -66,7 +66,7 @@ function formatQueueCount(count) {
+ 
+       <template v-if="cell.inMonth">
+         <div v-if="cell.isHoliday" class="d-flex flex-fill align-items-center justify-content-center w-100">
+-          <Tag :value="t('specialHoliday')" class="status-pill px-3 py-1" data-tone="holiday" />
++          <Tag :value="t('specialHoliday')" :title="cell.holidayLabel" class="status-pill px-3 py-1" data-tone="holiday" />
+         </div>
+         <div v-else-if="cell.isWeekend" class="d-flex flex-fill align-items-center justify-content-center w-100">
+           <Tag :value="t('weekend')" class="status-pill px-3 py-1" data-tone="neutral" style="font-weight: 500" />
+```
+
+</details>
+
+<details>
+<summary><code>appointment-calendar/CalendarOverviewView.vue</code> [MOD] (+19 / -11)</summary>
+
+```diff
+diff --git a/src/examples/customize/appointment-calendar/CalendarOverviewView.vue b/src/examples/customize/appointment-calendar/CalendarOverviewView.vue
+index e2106e6..8138b9d 100644
+--- a/src/examples/customize/appointment-calendar/CalendarOverviewView.vue
++++ b/src/examples/customize/appointment-calendar/CalendarOverviewView.vue
+@@ -4,8 +4,8 @@ import Avatar from 'primevue/avatar'
+ import Tag from 'primevue/tag'
+ import { createTranslator, customizeLocale } from '../shared/customizeLocale'
+ import { dayTitleFormat, formatTime, monthShortFormat, monthTitleFormat } from '../shared/dateUtils'
+-import { getStatusLabel } from '../shared/scheduleData'
+-import { regularEndMinute, regularStartMinute } from './calendarSeedData'
++import { getStatusLabel } from '../shared/scheduleHelpers.js'
++import { regularEndMinute, regularStartMinute } from './scheduleConstants'
+ import { localizeCalendarText, lunchSegmentsFor } from './scheduleLayout'
+ 
+ // === Props & Events ===
+@@ -14,6 +14,7 @@ const props = defineProps({
+   overviewWeeks: { type: Array, required: true },
+   todayKey: { type: String, required: true },
+   now: { type: Date, required: true },
++  lunch: { type: Object, required: true },
+ })
+ 
+ const emit = defineEmits(['open-day', 'inspect-entry'])
+@@ -31,7 +32,7 @@ function formatQueueCount(count) {
+ const gridStart = regularStartMinute
+ const gridEnd = regularEndMinute
+ const gridSpan = gridEnd - gridStart
+-const overviewHours = Array.from({ length: 9 }, (_, index) => gridStart + index * 60)
++const overviewHours = Array.from({ length: gridSpan / 60 }, (_, index) => gridStart + index * 60)
+ 
+ const nowMinute = computed(() => {
+   const minute = props.now.getHours() * 60 + props.now.getMinutes()
+@@ -42,6 +43,15 @@ function minuteOffsetPct(minute) {
+   return Math.max(0, Math.min(100, ((minute - gridStart) / gridSpan) * 100))
+ }
+ 
++const lunchBandStyle = computed(() => ({
++  top: `${minuteOffsetPct(props.lunch.start)}%`,
++  height: `${minuteOffsetPct(props.lunch.end) - minuteOffsetPct(props.lunch.start)}%`,
++}))
++
++function lunchSegments(day) {
++  return props.lunch.end > props.lunch.start ? lunchSegmentsFor(day.staffEntries) : []
++}
++
+ function visibleEntries(entries) {
+   return entries.filter(entry => entry.end > gridStart && entry.start < gridEnd)
+ }
+@@ -118,7 +128,7 @@ function daySummaryText(day) {
+                 </button>
+ 
+                 <div class="overview-holiday-body flex-fill d-flex flex-column align-items-center justify-content-center text-center p-4">
+-                  <div class="overview-holiday-title fw-bold fs-5">{{ t('specialHoliday') }}</div>
++                  <div class="overview-holiday-title fw-bold fs-5">{{ day.holidayLabel }}</div>
+                   <div class="overview-holiday-sub small mt-1">{{ t('holidayNote') }}</div>
+                 </div>
+               </template>
+@@ -203,15 +213,15 @@ function daySummaryText(day) {
+                     </span>
+                   </div>
+ 
+-                  <!-- แถบพักเที่ยง 12:00 – 13:00 พาดทุกคอลัมน์ ยกเว้นล่ามที่ลางาน -->
++                  <!-- แถบพักเที่ยงพาดทุกคอลัมน์ ยกเว้นล่ามที่ลางาน -->
+                   <div
+-                    v-for="segment in lunchSegmentsFor(day.staffEntries)"
++                    v-for="segment in lunchSegments(day)"
+                     :key="`lunch-${segment.start}`"
+                     class="overview-lunch-band d-flex align-items-center justify-content-center"
+-                    :style="{ gridColumn: `${segment.start + 2} / span ${segment.span}` }"
++                    :style="{ gridColumn: `${segment.start + 2} / span ${segment.span}`, ...lunchBandStyle }"
+                     aria-hidden="true"
+                   >
+-                    <span v-if="segment.showLabel" class="text-body-secondary fw-medium" style="font-size: 0.68rem">{{ t('lunchLabel') }}</span>
++                    <span v-if="segment.showLabel" class="text-body-secondary fw-medium" style="font-size: 0.68rem">{{ t('lunchLabel', { range: compactRange(lunch.start, lunch.end) }) }}</span>
+                   </div>
+ 
+                   <!-- เส้นเวลาปัจจุบันเฉพาะการ์ดวันนี้ -->
+@@ -424,14 +434,12 @@ article.overview-day-card {
+   border-right: 0;
+ }
+ 
+-/* === แถบพักเที่ยง 12:00 – 13:00 === */
++/* === แถบพักเที่ยง === */
+ /* วางด้วย grid-column จึงอ้างอิงความกว้างจากคอลัมน์ล่าม (absolute ภายใน grid) */
+ .overview-lunch-band {
+   position: absolute;
+   left: 0;
+   right: 0;
+-  top: calc(4 * var(--overview-hour-height));
+-  height: var(--overview-hour-height);
+   z-index: 2;
+   border-block: 1px solid var(--cz-border);
+   background: var(--cz-bg-muted);
+```
+
+</details>
+
+<details>
+<summary><code>appointment-calendar/CalendarWeekView.vue</code> [MOD] (+21 / -9)</summary>
+
+```diff
+diff --git a/src/examples/customize/appointment-calendar/CalendarWeekView.vue b/src/examples/customize/appointment-calendar/CalendarWeekView.vue
+index 2e2a25e..260bad9 100644
+--- a/src/examples/customize/appointment-calendar/CalendarWeekView.vue
++++ b/src/examples/customize/appointment-calendar/CalendarWeekView.vue
+@@ -1,13 +1,15 @@
+ <script setup>
++import { computed } from 'vue'
+ import Avatar from 'primevue/avatar'
+ import Tag from 'primevue/tag'
+ import { createTranslator, customizeLocale } from '../shared/customizeLocale'
+ import { monthShortFormat, weekdayDayLabel } from '../shared/dateUtils'
+-import { getStatusLabel, staff, staffAvatarStyle } from '../shared/scheduleData'
++import { getStatusLabel, staffAvatarStyle } from '../shared/scheduleHelpers.js'
++import { regularEndMinute, regularStartMinute } from './scheduleConstants'
+ import { formatHoursShort, weeklyHoursTone } from './scheduleLayout'
+ 
+ // === Props & Events ===
+-defineProps({
++const props = defineProps({
+   selectedDate: { type: Date, required: true },
+   weekDays: { type: Array, required: true },
+   todayKey: { type: String, required: true },
+@@ -15,7 +17,9 @@ defineProps({
+   weekCellData: { type: Function, required: true },
+   weekSummary: { type: Object, default: null },
+   roleMode: { type: String, default: 'manager' },
+-  staffList: { type: Array, default: () => staff },
++  staffList: { type: Array, default: () => [] },
++  holidayLabel: { type: Function, required: true },
++  lunch: { type: Object, required: true },
+ })
+ 
+ const emit = defineEmits(['open-day'])
+@@ -29,10 +33,18 @@ function formatQueueCount(count) {
+   return `${count} คิว`
+ }
+ 
+-// ขีดบอกชั่วโมง 08–17 (แสดงตัวเลขเฉพาะชั่วโมงคู่) และช่วงพักเที่ยง 12–13
+-const hourTicks = Array.from({ length: 10 }, (_, index) => {
+-  const hour = 8 + index
+-  return { hour, label: hour % 2 === 0 && hour < 17 ? String(hour).padStart(2, '0') : '', isLunch: hour === 12 || hour === 13 }
++// ขีดบอกชั่วโมง 08–17 (แสดงตัวเลขเฉพาะชั่วโมงคู่) และช่วงพักเที่ยง
++const hourTicks = computed(() => {
++  const { start, end } = props.lunch
++  return Array.from({ length: (regularEndMinute - regularStartMinute) / 60 + 1 }, (_, index) => {
++    const minute = regularStartMinute + index * 60
++    const hour = minute / 60
++    return {
++      hour,
++      label: hour % 2 === 0 && minute < regularEndMinute ? String(hour).padStart(2, '0') : '',
++      isLunch: end > start && minute >= Math.floor(start / 60) * 60 && minute <= Math.ceil(end / 60) * 60,
++    }
++  })
+ })
+ 
+ // ป้ายสถานะ "ว่าง" ใช้โทนกลาง ส่วนสถานะอื่นใช้สีตามสถานะ
+@@ -81,9 +93,9 @@ function badgeTone(kind) {
+         <div
+           v-if="isSpecialHoliday(day.key)"
+           class="week-holiday-banner d-flex align-items-center justify-content-center"
+-          :style="{ gridColumn: `2 / span ${staffList.length}` }"
++          :style="{ gridColumn: `2 / span ${Math.max(1, staffList.length)}` }"
+         >
+-          <Tag :value="t('specialHoliday')" class="status-pill px-3 py-1" data-tone="holiday" style="font-size: 0.75rem; font-weight: 500" />
++          <Tag :value="holidayLabel(day.key)" class="status-pill px-3 py-1" data-tone="holiday" style="font-size: 0.75rem; font-weight: 500" />
+         </div>
+ 
+         <template v-else>
+```
+
+</details>
+
+<details>
+<summary><code>appointment-calendar/scheduleConstants.js</code> [NEW] (+20 / -0)</summary>
+
+```diff
+diff --git a/src/examples/customize/appointment-calendar/scheduleConstants.js b/src/examples/customize/appointment-calendar/scheduleConstants.js
+new file mode 100644
+index 0000000..e2a0995
+--- /dev/null
++++ b/src/examples/customize/appointment-calendar/scheduleConstants.js
+@@ -0,0 +1,20 @@
++// === ค่าคงที่ของตารางนัดหมาย (หน่วยเป็นนาทีของวัน เช่น 480 = 08:00) ===
++// ถ้าล่ามมีกะหรือ OT นอกช่วง 07:00 – 18:00 ให้แก้ firstMinute / lastMinute ที่นี่ที่เดียว ตารางรายวันจะขยายตาม
++
++export const firstMinute = 7 * 60
++export const lastMinute = 18 * 60
++export const regularStartMinute = 8 * 60
++export const regularEndMinute = 17 * 60
++export const defaultLunch = { start: 12 * 60, end: 13 * 60 }
++
++export const slotMinutes = 30
++export const defaultSlotDuration = 60
++export const slots = (lastMinute - firstMinute) / slotMinutes
++export const times = Array.from({ length: slots + 1 }, (_, index) => firstMinute + index * slotMinutes)
++export const hourMarks = times.filter(time => time % 60 === 0)
++
++// === เกณฑ์ภาระงาน (ชั่วโมงต่อวัน และ % ของสัปดาห์) ===
++export const hoursPerDay = 8
++export const dailyLowHours = 5
++export const dailyHighHours = 7
++export const weeklyHighPercent = 80
+```
+
+</details>
+
+<details>
+<summary><code>appointment-calendar/scheduleLayout.js</code> [MOD] (+120 / -94)</summary>
+
+```diff
+diff --git a/src/examples/customize/appointment-calendar/scheduleLayout.js b/src/examples/customize/appointment-calendar/scheduleLayout.js
+index f3b3b69..aceb7a2 100644
+--- a/src/examples/customize/appointment-calendar/scheduleLayout.js
++++ b/src/examples/customize/appointment-calendar/scheduleLayout.js
+@@ -1,43 +1,97 @@
+ import { createTranslator, customizeLocale } from '../shared/customizeLocale.js'
+ import { formatDurationCompact, formatRange } from '../shared/dateUtils.js'
+-import { getLocalizedMeetingService, getStatusLabel, staff } from '../shared/scheduleData.js'
++import { getLocalizedMeetingService, getStatusLabel, sameId, toMinutes } from '../shared/scheduleHelpers.js'
+ import {
++  dailyHighHours,
++  dailyLowHours,
++  defaultLunch,
+   firstMinute,
+   lastMinute,
+-  lunchEnd,
+-  lunchStart,
+   regularEndMinute,
+   regularStartMinute,
+   slotMinutes,
+   times,
+-} from './calendarSeedData.js'
++  weeklyHighPercent,
++} from './scheduleConstants.js'
+ 
+-const staffLookup = Object.fromEntries(staff.map(person => [person.id, person]))
++// === เตรียมรายการจองจาก API ===
++/**
++ * แปลงรายการจอง 1 รายการให้พร้อมใช้ในตาราง
++ * - start / end รับได้ทั้งนาทีของวัน (570) และข้อความ ('09:30')
++ * - isMine: เป็นคิวของผู้ใช้ที่ล็อกอินหรือไม่ (เทียบ requesterId ก่อน ถ้าไม่มีใช้ชื่อผู้จอง)
++ */
++export function normalizeEntry(entry, { staffMap = {}, currentUser = null } = {}) {
++  const hasIds = entry.requesterId != null && currentUser?.id != null
++  const isMine = hasIds
++    ? sameId(entry.requesterId, currentUser.id)
++    : Boolean(currentUser?.name) && entry.name === currentUser.name
++  return {
++    code: '',
++    name: '',
++    service: '',
++    department: '',
++    location: '',
++    phone: '',
++    note: '',
++    isPrivate: false,
++    isOt: false,
++    ...entry,
++    staffId: staffMap[entry.staffId]?.id ?? entry.staffId,
++    status: entry.status || 'confirmed',
++    start: toMinutes(entry.start, regularStartMinute),
++    end: toMinutes(entry.end, regularStartMinute + slotMinutes),
++    isMine: entry.isMine ?? isMine,
++  }
++}
++
++/** แปลงช่วงพักเที่ยงจาก { start: '12:00', end: '12:40' } เป็นนาที (null = ไม่มีพักเที่ยง) */
++export function normalizeLunch(lunchBreak) {
++  if (!lunchBreak) return { start: 0, end: 0 }
++  return {
++    start: toMinutes(lunchBreak.start, defaultLunch.start),
++    end: toMinutes(lunchBreak.end, defaultLunch.end),
++  }
++}
++
++export function overlapsLunch(start, end, lunch) {
++  return start < lunch.end && end > lunch.start
++}
+ 
+ // === ขอบเขตเวลาปฏิบัติงานของล่ามแต่ละคน (รองรับ Flex, OT และวันลา) ===
+-export function shiftBoundsFor(staffOrId, dayKey, todayKey) {
+-  const person = typeof staffOrId === 'string' ? staffLookup[staffOrId] : staffOrId
+-  if (!person) return { start: regularStartMinute, end: regularEndMinute, onLeave: false }
+-  const isToday = todayKey ? dayKey === todayKey : false
+-  if (isToday && person.status === 'leave') {
+-    return { start: regularStartMinute, end: regularEndMinute, onLeave: true }
++const clampToGrid = minute => Math.min(lastMinute, Math.max(firstMinute, minute))
++
++/**
++ * เวลาทำงานของล่ามในวันที่กำหนด
++ * - person.dayShifts['YYYY-MM-DD'] = { start, end, isOt? } หรือ { onLeave: true } ใช้ก่อนเสมอ
++ * - ถ้าไม่มี: วันนี้ดูจาก status 'leave' และ otInfo วันอื่นใช้กะประจำ
++ */
++export function shiftBoundsFor(person, dayKey, todayKey) {
++  const regular = { start: regularStartMinute, end: regularEndMinute, onLeave: false, otEnd: null }
++  if (!person) return regular
++  const start = toMinutes(person.shiftStart, regularStartMinute)
++  const end = toMinutes(person.shiftEnd, regularEndMinute)
++  const override = person.dayShifts?.[dayKey]
++  if (override) {
++    if (override.onLeave) return { ...regular, onLeave: true }
++    const dayEnd = toMinutes(override.end, end)
++    return {
++      start: clampToGrid(toMinutes(override.start, start)),
++      end: clampToGrid(dayEnd),
++      onLeave: false,
++      otEnd: override.isOt ? dayEnd : null,
++    }
+   }
+-  const start = person.shiftStart ?? regularStartMinute
+-  const baseEnd = person.shiftEnd ?? regularEndMinute
+-  const end = isToday && person.otInfo ? Math.max(baseEnd, person.otInfo.end) : baseEnd
+-  return { start, end, onLeave: false }
++  const isToday = Boolean(dayKey) && dayKey === todayKey
++  if (isToday && person.status === 'leave') return { ...regular, onLeave: true }
++  const otEnd = isToday && person.otInfo ? toMinutes(person.otInfo.end, end) : null
++  return { start: clampToGrid(start), end: clampToGrid(Math.max(end, otEnd ?? end)), onLeave: false, otEnd }
+ }
+ 
+-export function offShiftBandsFor(person, isToday) {
+-  if (isToday && person.status === 'leave') return []
+-  const bounds = shiftBoundsFor(person, isToday ? 'today' : 'other', isToday ? 'today' : '')
++export function offShiftBandsFor(bounds) {
++  if (bounds.onLeave) return []
+   const bands = []
+-  if (bounds.start > firstMinute) {
+-    bands.push({ start: firstMinute, end: bounds.start })
+-  }
+-  if (bounds.end < lastMinute) {
+-    bands.push({ start: bounds.end, end: lastMinute })
+-  }
++  if (bounds.start > firstMinute) bands.push({ start: firstMinute, end: bounds.start })
++  if (bounds.end < lastMinute) bands.push({ start: bounds.end, end: lastMinute })
+   return bands
+ }
+ 
+@@ -46,26 +100,33 @@ export function rowAt(minutes) {
+   return (minutes - firstMinute) / slotMinutes + 1
+ }
+ 
+-/** ค่า grid-row ของช่วงเวลา (เวลาที่ไม่ลงช่องพอดีจะขยายให้เต็มช่อง) */
++/** ค่า grid-row ของช่วงเวลา (เวลาที่ไม่ลงช่องพอดีจะขยายให้เต็มช่อง และไม่ล้นออกนอกตาราง) */
+ export function gridRowFor(start, end) {
+-  return `${Math.floor(rowAt(start))} / ${Math.ceil(rowAt(end))}`
++  const top = Math.min(clampToGrid(start), lastMinute - slotMinutes)
++  const bottom = Math.max(clampToGrid(end), top + slotMinutes)
++  return `${Math.floor(rowAt(top))} / ${Math.ceil(rowAt(bottom))}`
+ }
+ 
+ export function effectiveStatus(entry, todayKey, nowDate) {
+   if (entry.isOt) return 'ot'
+   if (entry.status === 'blocked') return 'blocked'
+-  if (entry.date < todayKey) return 'completed'
+-  if (entry.date === todayKey) {
++  if (entry.dateKey < todayKey) return 'completed'
++  if (entry.dateKey === todayKey) {
+     const minute = nowDate.getHours() * 60 + nowDate.getMinutes()
+     if (minute >= entry.end) return 'completed'
+   }
+   return entry.status === 'completed' ? 'confirmed' : entry.status
+ }
+ 
++/** สถานะที่ใช้กับตัวกรอง (งาน OT นับตามสถานะการจองจริง) */
++export function filterStatusFor(entry, todayKey, nowDate) {
++  return entry.isOt ? entry.status : effectiveStatus(entry, todayKey, nowDate)
++}
++
+ export function elapsedRatio(entry, todayKey, nowDate) {
+   if (entry.status === 'blocked' || entry.isOt) return 0
+-  if (entry.date < todayKey) return 1
+-  if (entry.date > todayKey) return 0
++  if (entry.dateKey < todayKey) return 1
++  if (entry.dateKey > todayKey) return 0
+ 
+   const minute = nowDate.getHours() * 60 + nowDate.getMinutes()
+   if (minute <= entry.start) return 0
+@@ -83,19 +144,20 @@ export function isElapsedPartial(entry, todayKey, nowDate) {
+ }
+ 
+ // === ช่วงเวลาว่างและการชนกันของคิว ===
+-export function availableWindowsFor(entries, staffId, dayKey, todayKey = dayKey) {
+-  const bounds = shiftBoundsFor(staffId, dayKey, todayKey)
++export function availableWindowsFor(entries, person, dayKey, todayKey = dayKey, lunch = defaultLunch) {
++  const bounds = shiftBoundsFor(person, dayKey, todayKey)
+   if (bounds.onLeave) return []
+ 
+   const busy = entries
+-    .filter(entry => entry.date === dayKey && entry.staffId === staffId)
++    .filter(entry => entry.dateKey === dayKey && entry.staffId === person?.id)
+     .map(entry => ({ start: entry.start, end: entry.end }))
+-  busy.push({ start: lunchStart, end: lunchEnd })
++  if (lunch.end > lunch.start) busy.push({ ...lunch })
+   busy.sort((first, second) => first.start - second.start)
+ 
+   const windows = []
+   let cursor = bounds.start
+   for (const item of busy) {
++    if (cursor >= bounds.end) break
+     if (item.start > cursor) windows.push({ start: cursor, end: Math.min(item.start, bounds.end) })
+     if (item.end > cursor) cursor = item.end
+   }
+@@ -103,14 +165,12 @@ export function availableWindowsFor(entries, staffId, dayKey, todayKey = dayKey)
+   return windows
+ }
+ 
+-export function openSlotsFor(person, isToday = false) {
+-  if (isToday && person.status === 'leave') return []
+-  const bounds = shiftBoundsFor(person, isToday ? 'today' : 'other', isToday ? 'today' : '')
++export function openSlotsFor(person, lunch = defaultLunch) {
++  const bounds = person.bounds ?? shiftBoundsFor(person)
++  if (bounds.onLeave) return []
+   const taken = new Set()
+-  for (let minute = lunchStart; minute < lunchEnd; minute += slotMinutes) {
+-    taken.add(minute)
+-  }
+-  for (const item of person.entries) {
++  const busy = lunch.end > lunch.start ? [lunch, ...person.entries] : person.entries
++  for (const item of busy) {
+     const firstSlot = firstMinute + Math.floor((item.start - firstMinute) / slotMinutes) * slotMinutes
+     for (let minute = firstSlot; minute < item.end; minute += slotMinutes) {
+       taken.add(minute)
+@@ -125,7 +185,7 @@ export function hasScheduleConflict(entries, candidate) {
+   return entries.some(
+     existing =>
+       existing.id !== candidate.id &&
+-      existing.date === candidate.date &&
++      existing.dateKey === candidate.dateKey &&
+       existing.staffId === candidate.staffId &&
+       existing.start < candidate.end &&
+       existing.end > candidate.start,
+@@ -134,41 +194,8 @@ export function hasScheduleConflict(entries, candidate) {
+ 
+ const t = createTranslator('scheduleLayout')
+ 
+-const EXTRA_CALENDAR_TEXT_I18N = {
+-  'อบรมคำศัพท์': { th: 'อบรมคำศัพท์', en: 'Terminology Training', ja: '専門用語研修' },
+-  'เตรียมคำศัพท์เฉพาะ': { th: 'เตรียมคำศัพท์เฉพาะ', en: 'Terminology Prep', ja: '専門用語準備' },
+-  'แปลเอกสารประกอบ': { th: 'แปลเอกสารประกอบ', en: 'Reference Doc Translation', ja: '関連資料翻訳' },
+-  'ประชุมคู่ค้า': { th: 'ประชุมคู่ค้า', en: 'Partner Meeting', ja: 'パートナー会議' },
+-  'คู่ค้าต่างประเทศ': { th: 'คู่ค้าต่างประเทศ', en: 'Overseas Partner', ja: '海外パートナー' },
+-  'ประชุมวางแผนการตลาดไตรมาส 4 มีสไลด์นำเสนอประกอบ': {
+-    th: 'ประชุมวางแผนการตลาดไตรมาส 4 มีสไลด์นำเสนอประกอบ',
+-    en: 'Q4 marketing planning meeting with presentation slides',
+-    ja: '第4四半期マーケティング計画会議（プレゼン資料あり）',
+-  },
+-  'พาแขกต่างชาติเที่ยวชมสถานที่สำคัญรอบเมือง': {
+-    th: 'พาแขกต่างชาติเที่ยวชมสถานที่สำคัญรอบเมือง',
+-    en: 'Accompany international guests on a city highlights tour',
+-    ja: '海外ゲストの市内名所視察アテンド',
+-  },
+-  'คำขอจองด่วนเริ่มภายใน 2 ชั่วโมง': {
+-    th: 'คำขอจองด่วนเริ่มภายใน 2 ชั่วโมง',
+-    en: 'Urgent booking request starting within 2 hours',
+-    ja: '2時間以内に開始する緊急予約リクエスト',
+-  },
+-  'อนุมัติ OT ล่วงเวลา 17:00 – 18:00 น.': {
+-    th: 'อนุมัติ OT ล่วงเวลา 17:00 – 18:00 น.',
+-    en: 'Approved overtime 17:00 – 18:00',
+-    ja: '残業承認済み 17:00 – 18:00',
+-  },
+-}
+-
++/** ข้อความจาก API: เป็นข้อความธรรมดา หรือ { th, en, ja } ก็ได้ */
+ export function localizeCalendarText(text, locale = customizeLocale.value) {
+-  if (!text) return ''
+-  if (text.startsWith('OT · ')) {
+-    return `OT · ${localizeCalendarText(text.slice(5), locale)}`
+-  }
+-  const extra = EXTRA_CALENDAR_TEXT_I18N[text]
+-  if (extra) return extra[locale] ?? extra.en ?? extra.th
+   return getLocalizedMeetingService(text, locale)
+ }
+ 
+@@ -189,9 +216,9 @@ export function entryLabel(entry, todayKey, nowDate) {
+   return parts.filter(Boolean).join(', ')
+ }
+ 
+-export function buildWeekCellData(entries, dayKey, staffId, todayKey, nowDate) {
++export function buildWeekCellData(entries, dayKey, person, { todayKey, nowDate, lunch = defaultLunch }) {
+   const locale = customizeLocale.value
+-  const bounds = shiftBoundsFor(staffId, dayKey, todayKey)
++  const bounds = shiftBoundsFor(person, dayKey, todayKey)
+   if (bounds.onLeave) {
+     return {
+       segments: [{ kind: 'leave', start: regularStartMinute, end: regularEndMinute }],
+@@ -204,7 +231,7 @@ export function buildWeekCellData(entries, dayKey, staffId, todayKey, nowDate) {
+   const windowStart = Math.min(regularStartMinute, bounds.start)
+   const windowEnd = Math.max(regularEndMinute, bounds.end)
+   const dayItems = entries
+-    .filter(entry => entry.date === dayKey && entry.staffId === staffId)
++    .filter(entry => entry.dateKey === dayKey && entry.staffId === person.id)
+     .sort((first, second) => first.start - second.start)
+ 
+   const segments = []
+@@ -236,7 +263,7 @@ export function buildWeekCellData(entries, dayKey, staffId, todayKey, nowDate) {
+   else if (completedCount > 0) badge = { kind: 'completed', text: getStatusLabel('completed', { locale }) }
+   else if (blockedCount > 0) badge = { kind: 'blocked', text: t('blockedBadge', { n: blockedCount }, locale) }
+ 
+-  const freeMinutes = availableWindowsFor(entries, staffId, dayKey, todayKey).reduce(
++  const freeMinutes = availableWindowsFor(entries, person, dayKey, todayKey, lunch).reduce(
+     (sum, win) => sum + (win.end - win.start),
+     0,
+   )
+@@ -273,14 +300,14 @@ export function sumBookingHours(items) {
+ }
+ 
+ export function dailyHoursTone(hours) {
+-  if (hours >= 7) return 'high'
+-  if (hours >= 5) return 'normal'
++  if (hours >= dailyHighHours) return 'high'
++  if (hours >= dailyLowHours) return 'normal'
+   return 'low'
+ }
+ 
+ export function weeklyHoursTone(hours, baseHours) {
+   if (baseHours <= 0) return 'low'
+-  return (hours / baseHours) * 100 >= 80 ? 'high' : 'low'
++  return (hours / baseHours) * 100 >= weeklyHighPercent ? 'high' : 'low'
+ }
+ 
+ export function formatHoursShort(value, locale = customizeLocale.value) {
+@@ -293,16 +320,16 @@ export function formatHoursShort(value, locale = customizeLocale.value) {
+ 
+ /**
+  * วางแผนย้ายคิวอัตโนมัติโดยไม่เปลี่ยนเวลาลูกค้า (ล็อกงานที่เสร็จสิ้นแล้ว, ไม่ว่าง และ OT)
+- * หากเป็นช่วงท้ายวันจนงานส่วนใหญ่ผ่านเวลาไปแล้ว จะจำลองปรับสมดุลจากคิวที่ยังไม่ถูกตั้งสถานะเป็น completed
++ * includePast = true: ถ้าคิวของวันนี้ผ่านเวลาไปหมดแล้ว ให้ลองปรับสมดุลจากคิวเหล่านั้นแทน (ใช้ในตัวอย่าง)
+  */
+-export function planAutoBalance(allEntries, dayKey, todayKey, nowDate) {
+-  const activeStaff = staff.filter(person => !shiftBoundsFor(person, dayKey, todayKey).onLeave)
++export function planAutoBalance(allEntries, { staffList, dayKey, todayKey, nowDate, lunch = defaultLunch, includePast = false }) {
++  const activeStaff = staffList.filter(person => !shiftBoundsFor(person, dayKey, todayKey).onLeave)
+ 
+   function runPass(respectClock) {
+     const working = allEntries.map(entry => ({ ...entry }))
+-    const dayItems = () => working.filter(entry => entry.date === dayKey)
++    const dayItems = () => working.filter(entry => entry.dateKey === dayKey)
+     const hoursMap = () => Object.fromEntries(
+-      staff.map(person => [person.id, sumBookingHours(dayItems().filter(e => e.staffId === person.id))]),
++      staffList.map(person => [person.id, sumBookingHours(dayItems().filter(e => e.staffId === person.id))]),
+     )
+ 
+     const beforeHours = hoursMap()
+@@ -325,7 +352,7 @@ export function planAutoBalance(allEntries, dayKey, todayKey, nowDate) {
+           if (candidate.id === entry.staffId) continue
+           const bounds = shiftBoundsFor(candidate, dayKey, todayKey)
+           if (entry.start < bounds.start || entry.end > bounds.end) continue
+-          if (entry.start < lunchEnd && entry.end > lunchStart) continue
++          if (overlapsLunch(entry.start, entry.end, lunch)) continue
+           if (hasScheduleConflict(working, { ...entry, staffId: candidate.id })) continue
+ 
+           const toHours = current[candidate.id] ?? 0
+@@ -363,22 +390,21 @@ export function planAutoBalance(allEntries, dayKey, todayKey, nowDate) {
+   }
+ 
+   let result = runPass(true)
+-  // หากเปิดทดสอบในช่วงบ่ายแก่ๆ/ค่ำของวันนี้จนคิวผ่านเวลาไปหมดแล้ว ให้ปรับสมดุลจากคิวที่สถานะยังไม่ completed
+-  if (result.moves.length === 0 && dayKey === todayKey) {
++  if (includePast && result.moves.length === 0 && dayKey === todayKey) {
+     result = runPass(false)
+   }
+ 
+   const { working, beforeHours, afterHours, moves } = result
+   // เรียงรายการย้ายตามเวลาเริ่ม (เช้า → เย็น) เพื่อให้หมายเลขลูกศร 1–N ไล่จากบนลงล่าง
+-  moves.sort((a, b) => a.start - b.start || a.end - b.end || a.entryId - b.entryId)
++  moves.sort((a, b) => a.start - b.start || a.end - b.end || String(a.entryId).localeCompare(String(b.entryId), undefined, { numeric: true }))
+ 
+   const stats = (map) => {
+     const vals = activeStaff.map(p => map[p.id] ?? 0)
+     const max = vals.length ? Math.max(...vals) : 0
+     const min = vals.length ? Math.min(...vals) : 0
+     return {
+-      overloaded: vals.filter(h => h >= 7).length,
+-      normal: vals.filter(h => h >= 5 && h < 7).length,
++      overloaded: vals.filter(h => h >= dailyHighHours).length,
++      normal: vals.filter(h => h >= dailyLowHours && h < dailyHighHours).length,
+       spread: Math.round((max - min) * 10) / 10,
+     }
+   }
+```
+
+</details>
+
+<details>
+<summary><code>appointment-calendar/useCalendarSchedule.js</code> [MOD] (+260 / -194)</summary>
+
+```diff
+diff --git a/src/examples/customize/appointment-calendar/useCalendarSchedule.js b/src/examples/customize/appointment-calendar/useCalendarSchedule.js
+index 2a4b714..619ae84 100644
+--- a/src/examples/customize/appointment-calendar/useCalendarSchedule.js
++++ b/src/examples/customize/appointment-calendar/useCalendarSchedule.js
+@@ -6,29 +6,27 @@ import {
+   dayTitleFormat,
+   formatRange,
+   getLongMonths,
+-  getSpecialHolidayKeys,
+   getThaiNow,
+   isWeekend,
+   monthDayFormat,
+   monthTitleFormat,
+   parseDateKey,
+   startOfWeek,
++  thaiWallTimeToServerUtcNoOffset,
+ } from '../shared/dateUtils.js'
+-import { staff } from '../shared/scheduleData.js'
+-import {
+-  buildInitialEntries,
+-  defaultSlotDuration,
+-  firstMinute,
+-  lastMinute,
+-  lunchEnd,
+-  lunchStart,
+-} from './calendarSeedData.js'
++import { sameId, toClock, withStaffDefaults } from '../shared/scheduleHelpers.js'
++import { useActionRunner, useHydrate } from '../shared/usePageData.js'
++import { defaultSlotDuration, firstMinute, hoursPerDay, lastMinute, slotMinutes } from './scheduleConstants.js'
+ import {
+   availableWindowsFor,
+   buildWeekCellData,
+   effectiveStatus,
++  filterStatusFor,
+   hasScheduleConflict,
+   localizeCalendarText,
++  normalizeEntry,
++  normalizeLunch,
++  overlapsLunch,
+   planAutoBalance,
+   shiftBoundsFor,
+   sumBookingHours,
+@@ -62,55 +60,67 @@ function formatDateRangeLabel(firstDay, lastDay, locale) {
+   return `${firstDay.getDate()} – ${lastDay.getDate()} ${monthTitleFormat.format(lastDay, 'th')}`
+ }
+ 
+-export function useCalendarSchedule({ initialRole = 'manager', initialView = 'day', filters = null } = {}) {
++const ACTION_NAMES = ['createEntry', 'updateEntry', 'approveEntry', 'rejectEntry', 'deleteEntry', 'saveMoves']
++
++const firstNameOf = person => person?.name.split(' ')[0]
++
++/**
++ * State และการบันทึกของตารางนัดหมาย
++ * @param {object} props  props ของ AppointmentCalendar.vue
++ * @param {{ emit: Function, notify: (severity: 'success' | 'error', title: string, detail?: string) => void }} options
++ */
++export function useCalendarSchedule(props, { emit, notify }) {
+   // === สถานะหลักของปฏิทินและบทบาทผู้ใช้ (อ้างอิงเวลาไทย Asia/Bangkok +07:00 เสมอ) ===
+   const now = ref(getThaiNow().date)
+-  const initialToday = new Date(now.value.getFullYear(), now.value.getMonth(), now.value.getDate())
+-  const selectedDate = ref(new Date(initialToday))
+-  const viewMode = ref(initialView)
+-  const roleMode = ref(initialRole)
+-  const currentCustomerName = 'Jordan Lee'
+-
+-  const initialSeed = buildInitialEntries(
+-    initialToday,
+-    getSpecialHolidayKeys(initialToday.getFullYear(), initialToday.getMonth(), initialToday, {
+-      preferCurrentWeekThursday: true,
+-    }),
+-  )
+-  const entries = ref(initialSeed.list)
+-  let nextId = initialSeed.nextSeq
++  const startDate = props.date instanceof Date ? props.date : now.value
++  const selectedDate = ref(new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate()))
++  const viewMode = ref(props.initialView)
++  const roleMode = ref(props.initialRole)
++
++  // === ข้อมูลจาก API (คัดลอกเข้า state แล้วอัปเดตเมื่อบันทึกสำเร็จ) ===
++  const people = computed(() => (props.staffList ?? []).map(withStaffDefaults))
++  const staffMap = computed(() => Object.fromEntries(people.value.map(person => [person.id, person])))
++  const currentUser = computed(() => props.currentUser ?? {})
++  const lunch = computed(() => normalizeLunch(props.lunchBreak))
++  const lunchRange = computed(() => formatRange(lunch.value.start, lunch.value.end))
++  const entries = ref([])
++
++  const toEntry = entry => normalizeEntry(entry, { staffMap: staffMap.value, currentUser: currentUser.value })
++
++  function hydrate() {
++    entries.value = (props.entries ?? []).map(toEntry)
++    balancePreview.value = null
++    // คิวที่ลากค้างไว้ยังอยู่ ถ้ารายการนั้นยังมีในข้อมูลชุดใหม่
++    const ids = new Set(entries.value.map(entry => String(entry.id)))
++    for (const id of Object.keys(dragDraft.value?.movesById ?? {})) {
++      if (!ids.has(id)) pruneDragDraftEntry(id)
++    }
++  }
++
++  /** อัปเดตรายการหลังบันทึกสำเร็จ และแจ้งหน้าแม่ (ใช้กับ v-model:entries) */
++  function commit(next) {
++    entries.value = next
++    emit('update:entries', next)
++  }
++
++  const { pending, runAction } = useActionRunner(() => props.actions, ACTION_NAMES, detail => {
++    notify('error', t('actionFailedNotice'))
++    emit('action-error', detail)
++  })
+ 
+-  const staffMap = Object.fromEntries(staff.map(person => [person.id, person]))
+   const todayKey = computed(() => dateKey(now.value))
+   const selectedDateKey = computed(() => dateKey(selectedDate.value))
+ 
+-  // === การแจ้งเตือน Toast และสถานะ Undo / Auto-Balance / Drag Draft ===
+-  const toastMessage = ref(null)
+-  const lastMove = ref(null) // { entryId, previous, deltas }
++  // === สถานะ Auto-Balance / Drag Draft ===
+   const balancePreview = ref(null)
+   const previewStage = ref('after')
+   const dragDraft = ref(null) // { movesById: { [entryId]: { staffId, start, end } }, history: Array<movesById> }
+-  let toastTimer = null
+ 
+   const pendingDragCount = computed(() => Object.keys(dragDraft.value?.movesById ?? {}).length)
+   const hasPendingDrag = computed(() => pendingDragCount.value > 0)
+ 
+-  function dismissToast() {
+-    toastMessage.value = null
+-    if (toastTimer) {
+-      clearTimeout(toastTimer)
+-      toastTimer = null
+-    }
+-  }
+-
+-  function showToast(title, subtitle, { canUndo = false } = {}) {
+-    dismissToast()
+-    toastMessage.value = { title, subtitle, canUndo }
+-    toastTimer = setTimeout(() => {
+-      toastMessage.value = null
+-      toastTimer = null
+-    }, canUndo ? 7000 : 4500)
+-  }
++  hydrate()
++  useHydrate(props, ['entries', 'staffList', 'currentUser'], hydrate)
+ 
+   watch(roleMode, nextRole => {
+     if (nextRole === 'customer') {
+@@ -136,7 +146,6 @@ export function useCalendarSchedule({ initialRole = 'manager', initialView = 'da
+     })
+     onUnmounted(() => {
+       clearInterval(clock)
+-      dismissToast()
+     })
+   }
+ 
+@@ -147,14 +156,17 @@ export function useCalendarSchedule({ initialRole = 'manager', initialView = 'da
+   })
+ 
+   // === ข้อมูลคำนวณตามมุมมอง (วัน / สัปดาห์ / เดือน / ภาพรวม) ===
+-  const specialHolidayKeys = computed(() =>
+-    getSpecialHolidayKeys(selectedDate.value.getFullYear(), selectedDate.value.getMonth(), initialToday, {
+-      preferCurrentWeekThursday: true,
+-    }),
+-  )
++  const holidayMap = computed(() => new Map((props.holidays ?? []).map(item => (
++    typeof item === 'string' ? [item, ''] : [item.dateKey, item.name ?? '']
++  ))))
+ 
+   function isSpecialHoliday(key) {
+-    return specialHolidayKeys.value.has(key)
++    return holidayMap.value.has(key)
++  }
++
++  /** ชื่อวันหยุด (ไม่มีชื่อ = "วันหยุดพิเศษ") */
++  function holidayLabel(key) {
++    return localizeCalendarText(holidayMap.value.get(key)) || t('specialHoliday')
+   }
+ 
+   const weekDays = computed(() => {
+@@ -166,10 +178,10 @@ export function useCalendarSchedule({ initialRole = 'manager', initialView = 'da
+   })
+ 
+   const visibleStaff = computed(() => {
+-    const allowedIds = filters?.value?.selectedStaffIds
+-    if (!Array.isArray(allowedIds)) return staff
++    const allowedIds = props.filters?.selectedStaffIds
++    if (!Array.isArray(allowedIds)) return people.value
+     const idSet = new Set(allowedIds)
+-    return staff.filter(person => idSet.has(person.id))
++    return people.value.filter(person => idSet.has(person.id))
+   })
+ 
+   const workingEntries = computed(() => {
+@@ -179,7 +191,7 @@ export function useCalendarSchedule({ initialRole = 'manager', initialView = 'da
+   })
+ 
+   function applyEntryFilters(list) {
+-    const current = filters?.value
++    const current = props.filters
+     if (!current) return list
+ 
+     const staffSet = Array.isArray(current.selectedStaffIds) ? new Set(current.selectedStaffIds) : null
+@@ -188,15 +200,10 @@ export function useCalendarSchedule({ initialRole = 'manager', initialView = 'da
+ 
+     return list.filter(entry => {
+       if (staffSet && !staffSet.has(entry.staffId)) return false
+-      if (statusSet) {
+-        const statusKey = entry.status === 'blocked'
+-          ? 'blocked'
+-          : (entry.isOt ? (entry.status || 'confirmed') : effectiveStatus(entry, todayKey.value, now.value))
+-        if (!statusSet.has(statusKey)) return false
+-      }
++      if (statusSet && !statusSet.has(filterStatusFor(entry, todayKey.value, now.value))) return false
+       if (query) {
+-        const staffName = (staffMap[entry.staffId]?.name || '').toLowerCase()
+-        const hideDetails = roleMode.value === 'customer' && entry.isPrivate && entry.name !== currentCustomerName
++        const staffName = (staffMap.value[entry.staffId]?.name || '').toLowerCase()
++        const hideDetails = roleMode.value === 'customer' && entry.status !== 'blocked' && !entry.isMine
+         const entryName = hideDetails ? '' : `${entry.name || ''} ${localizeCalendarText(entry.name)}`.toLowerCase()
+         const serviceName = hideDetails ? '' : `${entry.service || ''} ${localizeCalendarText(entry.service)}`.toLowerCase()
+         if (!staffName.includes(query) && !entryName.includes(query) && !serviceName.includes(query)) {
+@@ -219,7 +226,7 @@ export function useCalendarSchedule({ initialRole = 'manager', initialView = 'da
+     return filteredEntries.value
+   })
+ 
+-  const dayEntries = computed(() => activeEntries.value.filter(entry => entry.date === selectedDateKey.value))
++  const dayEntries = computed(() => activeEntries.value.filter(entry => entry.dateKey === selectedDateKey.value))
+ 
+   const staffSchedule = computed(() =>
+     visibleStaff.value.map(person => {
+@@ -227,17 +234,19 @@ export function useCalendarSchedule({ initialRole = 'manager', initialView = 'da
+         .filter(entry => entry.staffId === person.id)
+         .sort((first, second) => first.start - second.start)
+       const isToday = selectedDateKey.value === todayKey.value
+-      const onLeave = isToday && person.status === 'leave'
++      const bounds = shiftBoundsFor(person, selectedDateKey.value, todayKey.value)
++      const { onLeave } = bounds
+       const queueCount = onLeave ? 0 : items.filter(entry => entry.status !== 'blocked').length
+       const openWindowsCount = onLeave
+         ? 0
+-        : availableWindowsFor(activeEntries.value, person.id, selectedDateKey.value, todayKey.value).length
++        : availableWindowsFor(activeEntries.value, person, selectedDateKey.value, todayKey.value, lunch.value).length
+       const totalHours = onLeave ? 0 : sumBookingHours(items)
+       const hasOt = !onLeave && items.some(entry => entry.isOt)
+ 
+       return {
+         ...person,
+         entries: onLeave ? [] : items,
++        bounds,
+         onLeave,
+         isToday,
+         queueCount,
+@@ -250,11 +259,11 @@ export function useCalendarSchedule({ initialRole = 'manager', initialView = 'da
+ 
+   const weekSummary = computed(() => {
+     const workingDays = weekDays.value.filter(day => !isSpecialHoliday(day.key))
+-    const basePerStaff = workingDays.length * 8
++    const basePerStaff = workingDays.length * hoursPerDay
+     const byStaff = Object.fromEntries(
+       visibleStaff.value.map(person => {
+         const items = filteredEntries.value.filter(entry =>
+-          entry.staffId === person.id && workingDays.some(day => day.key === entry.date),
++          entry.staffId === person.id && workingDays.some(day => day.key === entry.dateKey),
+         )
+         const hours = sumBookingHours(items)
+         const hasOt = items.some(entry => entry.isOt)
+@@ -270,7 +279,7 @@ export function useCalendarSchedule({ initialRole = 'manager', initialView = 'da
+       const { moves, beforeHours, afterHours } = balancePreview.value
+       const movedFrom = {}
+       const ghosts = moves.map((move, idx) => {
+-        const fromFirst = staffMap[move.fromStaffId]?.name.split(' ')[0] ?? move.fromStaffId
++        const fromFirst = firstNameOf(staffMap.value[move.fromStaffId]) ?? move.fromStaffId
+         movedFrom[move.entryId] = fromFirst
+         return {
+           entryId: move.entryId,
+@@ -290,7 +299,7 @@ export function useCalendarSchedule({ initialRole = 'manager', initialView = 'da
+         end: move.end,
+       }))
+       const deltas = {}
+-      for (const person of staff) {
++      for (const person of people.value) {
+         const diff = Math.round(((afterHours[person.id] ?? 0) - (beforeHours[person.id] ?? 0)) * 10) / 10
+         if (diff !== 0) deltas[person.id] = diff
+       }
+@@ -308,17 +317,17 @@ export function useCalendarSchedule({ initialRole = 'manager', initialView = 'da
+     if (hasPendingDrag.value) {
+       const moves = dragDraft.value.movesById
+       const dayKey = selectedDateKey.value
+-      const dayBase = entries.value.filter(entry => entry.date === dayKey)
+-      const dayDraft = workingEntries.value.filter(entry => entry.date === dayKey)
++      const dayBase = entries.value.filter(entry => entry.dateKey === dayKey)
++      const dayDraft = workingEntries.value.filter(entry => entry.dateKey === dayKey)
+       const movedIds = {}
+       const movedFrom = {}
+       const ghosts = []
+ 
+       for (const [idStr, patch] of Object.entries(moves)) {
+-        const orig = dayBase.find(entry => entry.id === Number(idStr))
++        const orig = dayBase.find(entry => sameId(entry.id, idStr))
+         if (!orig) continue
+         movedIds[orig.id] = true
+-        const fromFirst = staffMap[orig.staffId]?.name.split(' ')[0] ?? orig.staffId
++        const fromFirst = firstNameOf(staffMap.value[orig.staffId]) ?? orig.staffId
+         if (orig.staffId !== patch.staffId) {
+           movedFrom[orig.id] = fromFirst
+         }
+@@ -337,7 +346,7 @@ export function useCalendarSchedule({ initialRole = 'manager', initialView = 'da
+       }
+ 
+       const deltas = {}
+-      for (const person of staff) {
++      for (const person of people.value) {
+         const beforeHrs = sumBookingHours(dayBase.filter(entry => entry.staffId === person.id))
+         const afterHrs = sumBookingHours(dayDraft.filter(entry => entry.staffId === person.id))
+         const diff = Math.round((afterHrs - beforeHrs) * 10) / 10
+@@ -354,7 +363,7 @@ export function useCalendarSchedule({ initialRole = 'manager', initialView = 'da
+       moves: [],
+       movedFrom: {},
+       movedIds: {},
+-      deltas: lastMove.value?.deltas ?? {},
++      deltas: {},
+     }
+   })
+ 
+@@ -366,14 +375,17 @@ export function useCalendarSchedule({ initialRole = 'manager', initialView = 'da
+     return Array.from({ length: 42 }, (_, index) => {
+       const date = addDays(gridStart, index)
+       const key = dateKey(date)
+-      const items = filteredEntries.value.filter(entry => entry.date === key)
++      const items = filteredEntries.value.filter(entry => entry.dateKey === key)
+       const bookings = items.filter(entry => entry.status !== 'blocked')
+       const confirmed = bookings.filter(entry => effectiveStatus(entry, todayKey.value, now.value) === 'confirmed').length
+       const pending = bookings.filter(entry => effectiveStatus(entry, todayKey.value, now.value) === 'pending').length
+       const completed = bookings.filter(entry => effectiveStatus(entry, todayKey.value, now.value) === 'completed').length
+       const blocked = items.filter(entry => entry.status === 'blocked').length
++      // ช่วงว่างที่ยาวพอสำหรับการจอง 1 ครั้ง รวมทุกคนที่แสดงอยู่
+       const openWindows = !isWeekend(date) && !isSpecialHoliday(key) && key >= todayKey.value
+-        ? Math.max(0, 12 - Math.min(8, bookings.length))
++        ? visibleStaff.value.reduce((count, person) => count
++          + availableWindowsFor(items, person, key, todayKey.value, lunch.value)
++            .filter(window => window.end - window.start >= defaultSlotDuration).length, 0)
+         : 0
+ 
+       return {
+@@ -382,6 +394,7 @@ export function useCalendarSchedule({ initialRole = 'manager', initialView = 'da
+         inMonth: date.getMonth() === month,
+         isWeekend: isWeekend(date),
+         isHoliday: isSpecialHoliday(key),
++        holidayLabel: isSpecialHoliday(key) ? holidayLabel(key) : '',
+         queueCount: bookings.length,
+         confirmed,
+         pending,
+@@ -410,7 +423,7 @@ export function useCalendarSchedule({ initialRole = 'manager', initialView = 'da
+         const inMonth = date.getMonth() === month
+         const isHoliday = isSpecialHoliday(key)
+         const items = filteredEntries.value
+-          .filter(entry => entry.date === key)
++          .filter(entry => entry.dateKey === key)
+           .sort((first, second) => first.start - second.start)
+         const bookings = items.filter(entry => entry.status !== 'blocked')
+         const confirmedCount = bookings.filter(entry => effectiveStatus(entry, todayKey.value, now.value) === 'confirmed').length
+@@ -425,6 +438,7 @@ export function useCalendarSchedule({ initialRole = 'manager', initialView = 'da
+           isNextMonth: date > lastOfMonth,
+           isToday: key === todayKey.value,
+           isHoliday,
++          holidayLabel: isHoliday ? holidayLabel(key) : '',
+           queueCount: bookings.length,
+           confirmedCount,
+           completedCount,
+@@ -432,10 +446,10 @@ export function useCalendarSchedule({ initialRole = 'manager', initialView = 'da
+           staffEntries: visibleStaff.value.map(person => ({
+             id: person.id,
+             initials: person.initials,
+-            shortName: person.name.split(' ')[0],
++            shortName: firstNameOf(person),
+             color: person.color,
+             textColor: person.textColor,
+-            onLeave: key === todayKey.value && person.status === 'leave',
++            onLeave: shiftBoundsFor(person, key, todayKey.value).onLeave,
+             entries: items
+               .filter(item => item.staffId === person.id)
+               .map(item => ({
+@@ -477,8 +491,16 @@ export function useCalendarSchedule({ initialRole = 'manager', initialView = 'da
+     return monthTitleFormat.format(selectedDate.value, locale)
+   })
+ 
++  const weekCells = computed(() => {
++    const context = { todayKey: todayKey.value, nowDate: now.value, lunch: lunch.value }
++    return Object.fromEntries(weekDays.value.flatMap(day => visibleStaff.value.map(person => [
++      `${day.key}|${person.id}`,
++      buildWeekCellData(filteredEntries.value, day.key, person, context),
++    ])))
++  })
++
+   function weekCellData(dayKey, staffId) {
+-    return buildWeekCellData(filteredEntries.value, dayKey, staffId, todayKey.value, now.value)
++    return weekCells.value[`${dayKey}|${staffId}`]
+   }
+ 
+   // === การนำทางและเปลี่ยนช่วงเวลา ===
+@@ -486,7 +508,6 @@ export function useCalendarSchedule({ initialRole = 'manager', initialView = 'da
+     if (date instanceof Date) {
+       balancePreview.value = null
+       dragDraft.value = null
+-      lastMove.value = null
+       selectedDate.value = new Date(date.getFullYear(), date.getMonth(), date.getDate())
+     }
+   }
+@@ -512,23 +533,25 @@ export function useCalendarSchedule({ initialRole = 'manager', initialView = 'da
+     viewMode.value = 'day'
+   }
+ 
+-  // === สร้าง แก้ไข อนุมัติ และลบรายการจอง ===
+-  function buildNewDraft(status, staffId = staff[0].id, start = 660, end = 720) {
+-    const targetStatus = roleMode.value === 'customer' ? 'pending' : status
+-    const bounds = shiftBoundsFor(staffId, selectedDateKey.value, todayKey.value)
++  // === ฟอร์มจองใหม่ ===
++  function buildNewDraft(status, staffId = visibleStaff.value[0]?.id ?? people.value[0]?.id, start = 660, end = 720) {
++    const isCustomer = roleMode.value === 'customer'
++    const user = isCustomer ? currentUser.value : {}
++    const { start: lunchStart, end: lunchEnd } = lunch.value
++    const bounds = shiftBoundsFor(staffMap.value[staffId], selectedDateKey.value, todayKey.value)
+     const safeStart = Math.max(bounds.start, start >= lunchStart && start < lunchEnd ? lunchEnd : start)
+-    const safeEnd = Math.min(safeStart < lunchStart ? lunchStart : bounds.end, Math.max(safeStart + 30, end))
++    const safeEnd = Math.min(safeStart < lunchStart ? lunchStart : bounds.end, Math.max(safeStart + slotMinutes, end))
+     return {
+-      date: selectedDateKey.value,
++      dateKey: selectedDateKey.value,
+       staffId,
+       start: safeStart,
+       end: safeEnd,
+-      name: roleMode.value === 'customer' ? currentCustomerName : '',
+-      service: targetStatus === 'blocked' ? '' : undefined,
+-      status: targetStatus,
+-      department: targetStatus === 'blocked' ? '' : 'Marketing',
+-      location: targetStatus === 'blocked' ? '' : 'ROOM101',
+-      phone: roleMode.value === 'customer' ? '089-412-8831' : '',
++      name: user.name ?? '',
++      service: '',
++      status: isCustomer ? 'pending' : status,
++      department: user.department ?? '',
++      location: '',
++      phone: user.phone ?? '',
+       note: '',
+       isPrivate: false,
+       isOt: false,
+@@ -536,66 +559,124 @@ export function useCalendarSchedule({ initialRole = 'manager', initialView = 'da
+   }
+ 
+   function buildSlotDraft(staffId, slotStart) {
+-    const windows = availableWindowsFor(entries.value, staffId, selectedDateKey.value, todayKey.value)
++    const person = staffMap.value[staffId]
++    const windows = availableWindowsFor(entries.value, person, selectedDateKey.value, todayKey.value, lunch.value)
+     const containing = windows.find(window => slotStart >= window.start && slotStart < window.end)
+     const maxEnd = containing ? containing.end : lastMinute
+     return buildNewDraft('confirmed', staffId, slotStart, Math.min(maxEnd, slotStart + defaultSlotDuration))
+   }
+ 
+-  function saveEntry(entry) {
+-    const isBlock = entry.status === 'blocked'
+-    if (!entry.name || (!isBlock && !entry.service)) {
+-      return { ok: false, error: isBlock ? t('errReasonRequired') : t('errTopicNameRequired') }
+-    }
+-    if (entry.end <= entry.start) {
+-      return { ok: false, error: t('errEndAfterStart') }
++  // === สร้าง แก้ไข อนุมัติ และลบรายการจอง ===
++  let localSeq = 0
++  function localId() {
++    localSeq += 1
++    return `local-${localSeq}`
++  }
++
++  /** เวลาในรูปแบบที่ API ใช้ได้ทันที (เวลาไทย 'HH:mm' และ UTC) */
++  function timePayload(entry) {
++    const startTime = toClock(entry.start)
++    const endTime = toClock(entry.end)
++    return {
++      dateKey: entry.dateKey,
++      startTime,
++      endTime,
++      startAtUtc: thaiWallTimeToServerUtcNoOffset(entry.dateKey, startTime),
++      endAtUtc: thaiWallTimeToServerUtcNoOffset(entry.dateKey, endTime),
+     }
+-    const bounds = shiftBoundsFor(entry.staffId, entry.date, todayKey.value)
+-    if (bounds.onLeave) {
+-      return { ok: false, error: t('errOnLeave') }
++  }
++
++  function entryPayload(entry) {
++    const topic = (props.topics ?? []).find(item => item?.service === entry.service)
++    const department = (props.departments ?? []).find(item => item?.name === entry.department)
++    return {
++      id: entry.id ?? null,
++      staffId: entry.staffId,
++      ...timePayload(entry),
++      status: entry.status,
++      name: entry.name,
++      service: entry.service,
++      topicId: topic?.id ?? null,
++      department: entry.department,
++      departmentId: department?.id ?? null,
++      location: entry.location,
++      phone: entry.phone,
++      note: entry.note,
++      isPrivate: entry.isPrivate,
++      isOt: entry.isOt,
+     }
++  }
++
++  const describe = entry => `${localizeCalendarText(entry.status === 'blocked' ? entry.name : entry.service)} · ${staffMap.value[entry.staffId]?.name ?? ''} (${formatRange(entry.start, entry.end)})`
++  const describeRemoved = entry => [localizeCalendarText(entry.service || entry.name), entry.code && `(${entry.code})`].filter(Boolean).join(' ')
++
++  function validateEntry(entry) {
++    const isBlock = entry.status === 'blocked'
++    if (!entry.name || (!isBlock && !entry.service)) return isBlock ? t('errReasonRequired') : t('errTopicNameRequired')
++    const person = staffMap.value[entry.staffId]
++    if (!person) return t('errStaffRequired')
++    if (entry.end <= entry.start) return t('errEndAfterStart')
++    const bounds = shiftBoundsFor(person, entry.dateKey, todayKey.value)
++    if (bounds.onLeave) return t('errOnLeave')
+     if (entry.start < bounds.start || entry.end > bounds.end) {
+-      return { ok: false, error: t('errOutOfShift', { range: formatRange(bounds.start, bounds.end) }) }
+-    }
+-    if (entry.start < lunchEnd && entry.end > lunchStart) {
+-      return { ok: false, error: t('errLunchOverlap') }
+-    }
+-    if (hasScheduleConflict(entries.value, entry)) {
+-      return { ok: false, error: t('errConflict') }
++      return t('errOutOfShift', { range: formatRange(bounds.start, bounds.end) })
+     }
++    if (overlapsLunch(entry.start, entry.end, lunch.value)) return t('errLunchOverlap', { range: lunchRange.value })
++    return hasScheduleConflict(entries.value, entry) ? t('errConflict') : ''
++  }
+ 
+-    const person = staffMap[entry.staffId]
+-    const entryTitle = localizeCalendarText(isBlock ? entry.name : entry.service)
+-    if (entry.id) {
+-      const index = entries.value.findIndex(existing => existing.id === entry.id)
+-      entries.value[index] = entry
+-      pruneDragDraftEntry(entry.id)
+-      showToast(t('toastEditSaved'), `${entryTitle} · ${person?.name} (${formatRange(entry.start, entry.end)})`)
++  /** คืน { ok, error } — error ว่างเมื่อ action ล้มเหลว (แจ้งผ่าน Toast แล้ว) */
++  async function saveEntry(entry) {
++    const error = validateEntry(entry)
++    if (error) return { ok: false, error }
++
++    const isNew = entry.id == null
++    const payload = entryPayload(entry)
++    const { ok, result } = await runAction(isNew ? 'createEntry' : 'updateEntry', payload)
++    if (!ok) return { ok: false, error: '' }
++
++    const isMine = isNew ? roleMode.value === 'customer' || undefined : entry.isMine
++    const saved = toEntry({ ...entry, isMine, ...result, id: result?.id ?? entry.id ?? localId() })
++    if (isNew) {
++      commit([...entries.value, saved])
+     } else {
+-      const year = parseDateKey(entry.date).getFullYear()
+-      entries.value.push({
+-        ...entry,
+-        id: nextId,
+-        code: `#INT-${year}-${String(nextId).padStart(4, '0')}`,
+-      })
+-      nextId += 1
+-      showToast(
+-        isBlock ? t('toastBlockCreated') : t('toastBookingCreated'),
+-        `${entryTitle} · ${person?.name} (${formatRange(entry.start, entry.end)})`,
+-      )
++      pruneDragDraftEntry(entry.id)
++      commit(entries.value.map(item => (item.id === entry.id ? saved : item)))
+     }
++    const createdKey = saved.status === 'blocked' ? 'toastBlockCreated' : 'toastBookingCreated'
++    notify('success', t(isNew ? createdKey : 'toastEditSaved'), describe(saved))
++    emit(isNew ? 'entry-created' : 'entry-updated', { ...payload, id: saved.id, code: saved.code })
+     return { ok: true, error: '' }
+   }
+ 
+-  function approveEntry(id) {
+-    const index = entries.value.findIndex(entry => entry.id === id)
+-    if (index === -1) return
+-    const updated = { ...entries.value[index], status: 'confirmed' }
+-    entries.value[index] = updated
+-    const person = staffMap[updated.staffId]
+-    showToast(t('toastApproved'), `${localizeCalendarText(updated.service)} · ${person?.name} (${formatRange(updated.start, updated.end)})`)
++  async function approveEntry(id) {
++    const target = entries.value.find(entry => entry.id === id)
++    if (!target) return false
++    const { ok } = await runAction('approveEntry', { id })
++    if (!ok) return false
++    commit(entries.value.map(entry => (entry.id === id ? { ...entry, status: 'confirmed' } : entry)))
++    notify('success', t('toastApproved'), describe(target))
++    emit('entry-approved', { id })
++    return true
++  }
++
++  async function removeEntry(id, action, eventName, toastKeyFor) {
++    const target = entries.value.find(entry => entry.id === id)
++    if (!target) return false
++    const { ok } = await runAction(action, { id })
++    if (!ok) return false
++    pruneDragDraftEntry(id)
++    commit(entries.value.filter(entry => entry.id !== id))
++    notify('success', t(toastKeyFor(target)), describeRemoved(target))
++    emit(eventName, { id })
++    return true
+   }
+ 
++  const rejectEntry = id => removeEntry(id, 'rejectEntry', 'entry-rejected', () => 'toastRejected')
++  const deleteEntry = id => removeEntry(id, 'deleteEntry', 'entry-deleted', target => (
++    target.status === 'blocked' ? 'toastBlockDeleted' : 'toastBookingDeleted'
++  ))
++
+   function pruneDragDraftEntry(id) {
+     if (!dragDraft.value?.movesById?.[id]) return
+     const nextMoves = { ...dragDraft.value.movesById }
+@@ -605,32 +686,32 @@ export function useCalendarSchedule({ initialRole = 'manager', initialView = 'da
+       : null
+   }
+ 
+-  function rejectEntry(id) {
+-    const target = entries.value.find(entry => entry.id === id)
+-    entries.value = entries.value.filter(entry => entry.id !== id)
+-    pruneDragDraftEntry(id)
+-    if (target) {
+-      showToast(t('toastRejected'), `${localizeCalendarText(target.service || target.name)} (${target.code})`)
+-    }
+-  }
+-
+-  function deleteEntry(id) {
+-    const target = entries.value.find(entry => entry.id === id)
+-    entries.value = entries.value.filter(entry => entry.id !== id)
+-    pruneDragDraftEntry(id)
+-    if (target) {
+-      showToast(
+-        target.status === 'blocked' ? t('toastBlockDeleted') : t('toastBookingDeleted'),
+-        `${localizeCalendarText(target.service || target.name)} (${target.code})`,
+-      )
+-    }
++  // === ย้ายคิว (ลากวาง / ปรับสมดุลอัตโนมัติ) บันทึกพร้อมกันครั้งเดียว ===
++  async function saveMoves(nextEntries, source) {
++    const before = new Map(entries.value.map(entry => [entry.id, entry]))
++    const moves = nextEntries.flatMap(entry => {
++      const from = before.get(entry.id)
++      const isMoved = from && (from.staffId !== entry.staffId || from.start !== entry.start || from.end !== entry.end)
++      return isMoved ? [{ id: entry.id, fromStaffId: from.staffId, staffId: entry.staffId, ...timePayload(entry) }] : []
++    })
++    if (!moves.length) return { ok: true, count: 0 }
++    const { ok } = await runAction('saveMoves', { moves, source })
++    if (!ok) return { ok: false, count: 0 }
++    commit(nextEntries.map(entry => ({ ...entry })))
++    emit('moves-saved', { moves, source })
++    return { ok: true, count: moves.length }
+   }
+ 
+   function startAutoBalance() {
+-    lastMove.value = null
+     dragDraft.value = null
+-    const plan = planAutoBalance(entries.value, selectedDateKey.value, todayKey.value, now.value)
+-    balancePreview.value = plan
++    balancePreview.value = planAutoBalance(entries.value, {
++      staffList: people.value,
++      dayKey: selectedDateKey.value,
++      todayKey: todayKey.value,
++      nowDate: now.value,
++      lunch: lunch.value,
++      includePast: props.balancePastEntries,
++    })
+     previewStage.value = 'after'
+   }
+ 
+@@ -639,16 +720,12 @@ export function useCalendarSchedule({ initialRole = 'manager', initialView = 'da
+     previewStage.value = 'after'
+   }
+ 
+-  function applyAutoBalance() {
++  async function applyAutoBalance() {
+     if (!balancePreview.value) return
+-    const count = balancePreview.value.moves.length
+-    entries.value = balancePreview.value.previewEntries.map(entry => ({ ...entry }))
+-    balancePreview.value = null
+-    previewStage.value = 'after'
+-    showToast(
+-      t('toastBalanceSaved'),
+-      count ? t('toastBalanceMoved', { count }) : t('toastBalanceNone'),
+-    )
++    const { ok, count } = await saveMoves(balancePreview.value.previewEntries, 'balance')
++    if (!ok) return
++    cancelAutoBalance()
++    notify('success', t('toastBalanceSaved'), count ? t('toastBalanceMoved', { count }) : t('toastBalanceNone'))
+   }
+ 
+   function stageDragMove(moved) {
+@@ -665,8 +742,6 @@ export function useCalendarSchedule({ initialRole = 'manager', initialView = 'da
+       nextMoves[moved.id] = { staffId: moved.staffId, start: moved.start, end: moved.end }
+     }
+ 
+-    lastMove.value = null
+-    dismissToast()
+     dragDraft.value = Object.keys(nextMoves).length
+       ? { movesById: nextMoves, history: [...prevHistory, { ...prevMoves }] }
+       : null
+@@ -685,32 +760,25 @@ export function useCalendarSchedule({ initialRole = 'manager', initialView = 'da
+     dragDraft.value = null
+   }
+ 
+-  function applyDragDraft() {
++  async function applyDragDraft() {
+     if (!hasPendingDrag.value) return
+-    const moves = dragDraft.value.movesById
+-    const count = Object.keys(moves).length
+-    entries.value = entries.value.map(entry => (moves[entry.id] ? { ...entry, ...moves[entry.id] } : entry))
++    const { ok, count } = await saveMoves(workingEntries.value, 'drag')
++    if (!ok) return
+     dragDraft.value = null
+-    lastMove.value = null
+-    showToast(t('toastDragSaved'), t('toastDragSavedDetail', { count }))
+-  }
+-
+-  function undoLastMove() {
+-    if (!lastMove.value) return
+-    const { previous } = lastMove.value
+-    const idx = entries.value.findIndex(item => item.id === previous.id)
+-    if (idx !== -1) entries.value[idx] = previous
+-    lastMove.value = null
+-    dismissToast()
++    notify('success', t('toastDragSaved'), t('toastDragSavedDetail', { count }))
+   }
+ 
+-  const drag = useScheduleDrag(workingEntries, todayKey, stageDragMove)
++  const drag = useScheduleDrag(
++    workingEntries,
++    () => ({ staffMap: staffMap.value, todayKey: todayKey.value, lunch: lunch.value }),
++    stageDragMove,
++  )
+ 
+   return {
+-    state: { selectedDate, viewMode, roleMode, currentCustomerName, todayKey, currentMinute, now, staffMap, toastMessage, lastMove, balancePreview, previewStage, dragDraft, hasPendingDrag, pendingDragCount },
+-    views: { dateLabel, weekDays, visibleStaff, staffSchedule, weekSummary, previewOverlay, monthCells, overviewWeeks, isSpecialHoliday, weekCellData },
++    state: { selectedDate, viewMode, roleMode, todayKey, currentMinute, now, pending, balancePreview, previewStage, dragDraft, hasPendingDrag, pendingDragCount },
++    views: { entries, people, staffMap, lunch, dateLabel, weekDays, visibleStaff, staffSchedule, weekSummary, previewOverlay, monthCells, overviewWeeks, isSpecialHoliday, holidayLabel, weekCellData },
+     drag,
+-    actions: {
++    commands: {
+       selectDate,
+       movePeriod,
+       jumpToToday,
+@@ -721,8 +789,6 @@ export function useCalendarSchedule({ initialRole = 'manager', initialView = 'da
+       approveEntry,
+       rejectEntry,
+       deleteEntry,
+-      dismissToast,
+-      undoLastMove,
+       undoDragStep,
+       discardDragDraft,
+       applyDragDraft,
+```
+
+</details>
+
+<details>
+<summary><code>appointment-calendar/useScheduleDrag.js</code> [MOD] (+8 / -7)</summary>
+
+```diff
+diff --git a/src/examples/customize/appointment-calendar/useScheduleDrag.js b/src/examples/customize/appointment-calendar/useScheduleDrag.js
+index 080bb95..a0a7726 100644
+--- a/src/examples/customize/appointment-calendar/useScheduleDrag.js
++++ b/src/examples/customize/appointment-calendar/useScheduleDrag.js
+@@ -1,9 +1,9 @@
+ import { ref } from 'vue'
+-import { lunchEnd, lunchStart } from './calendarSeedData.js'
+-import { hasScheduleConflict, shiftBoundsFor } from './scheduleLayout.js'
++import { hasScheduleConflict, overlapsLunch, shiftBoundsFor } from './scheduleLayout.js'
+ 
+ // === การลากวางเพื่อเลื่อนเวลาในมุมมองรายวัน (ส่งต่อให้ผู้เรียกเก็บเป็นฉบับร่างก่อนบันทึก) ===
+-export function useScheduleDrag(entriesSource, todayKeyRef, onMoved) {
++/** context() คืน { staffMap, todayKey, lunch } ล่าสุด */
++export function useScheduleDrag(entriesSource, context, onMoved) {
+   const draggingEntryId = ref(null)
+   const dragHoverTarget = ref(null)
+ 
+@@ -22,22 +22,23 @@ export function useScheduleDrag(entriesSource, todayKeyRef, onMoved) {
+     const id = draggingEntryId.value
+     draggingEntryId.value = null
+     dragHoverTarget.value = null
+-    if (!id) return
++    if (id == null) return
+ 
+     const currentEntries = entriesSource.value
+     const item = currentEntries.find(entry => entry.id === id)
+     if (!item) return
+ 
+-    const bounds = shiftBoundsFor(staffId, item.date, todayKeyRef?.value)
++    const { staffMap, todayKey, lunch } = context()
++    const bounds = shiftBoundsFor(staffMap[staffId], item.dateKey, todayKey)
+     if (bounds.onLeave) return
+ 
+     const duration = item.end - item.start
+     const newEnd = slotStart + duration
+     if (item.staffId === staffId && item.start === slotStart && item.end === newEnd) return
+     if (slotStart < bounds.start || newEnd > bounds.end) return
+-    if (slotStart < lunchEnd && newEnd > lunchStart) return
++    if (overlapsLunch(slotStart, newEnd, lunch)) return
+ 
+-    if (hasScheduleConflict(currentEntries, { id: item.id, date: item.date, staffId, start: slotStart, end: newEnd })) {
++    if (hasScheduleConflict(currentEntries, { id: item.id, dateKey: item.dateKey, staffId, start: slotStart, end: newEnd })) {
+       return
+     }
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-evaluation/EvaluationFormCard.vue</code> [MOD] (+35 / -22)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-evaluation/EvaluationFormCard.vue b/src/examples/customize/interpreter-evaluation/EvaluationFormCard.vue
+index bbd92d3..95fee36 100644
+--- a/src/examples/customize/interpreter-evaluation/EvaluationFormCard.vue
++++ b/src/examples/customize/interpreter-evaluation/EvaluationFormCard.vue
+@@ -7,12 +7,8 @@ import Rating from 'primevue/rating'
+ import Tag from 'primevue/tag'
+ import Textarea from 'primevue/textarea'
+ import { createTranslator, customizeLocale, pickLocale } from '../shared/customizeLocale.js'
+-import { getLocalizedMeetingService, staffAvatarStyle } from '../shared/scheduleData.js'
+-import {
+-  localizeSessionComment,
+-  localizeSessionDateLabel,
+-  localizeSessionDuration,
+-} from './evaluationSeedData.js'
++import { getLocalizedMeetingService, staffAvatarStyle } from '../shared/scheduleHelpers.js'
++import { sessionComment, sessionDateLabel, sessionDuration, sessionTimeRange } from './evaluationHelpers.js'
+ 
+ // === Props & Events ===
+ const props = defineProps({
+@@ -21,6 +17,8 @@ const props = defineProps({
+   criteria: { type: Array, required: true },
+   /** ตัวเลือกสิ่งที่ควรปรับปรุง ({ id, label }[]) */
+   improvementOptions: { type: Array, required: true },
++  /** กำลังรอผลส่งแบบประเมินจาก API */
++  submitting: { type: Boolean, default: false },
+ })
+ 
+ const emit = defineEmits(['submit', 'skip'])
+@@ -28,32 +26,30 @@ const uid = useId()
+ 
+ const t = createTranslator('EvaluationFormCard')
+ 
+-const scores = ref({ ...props.session.scores })
+-const selectedImprovements = ref([...(props.session.improvements ?? [])])
+-const comment = ref(localizeSessionComment(props.session))
++const scores = ref({})
++const selectedImprovements = ref([])
++const comment = ref('')
+ const commentEdited = ref(false)
+-const anonymous = ref(Boolean(props.session.anonymous))
++const anonymous = ref(true)
+ 
+ watch(
+   () => props.session,
+   next => {
+     scores.value = { ...next.scores }
+-    selectedImprovements.value = [...(next.improvements ?? [])]
+-    comment.value = localizeSessionComment(next)
++    selectedImprovements.value = [...next.improvements]
++    comment.value = sessionComment(next)
+     commentEdited.value = false
+-    anonymous.value = Boolean(next.anonymous)
++    anonymous.value = next.anonymous
+   },
+-  { deep: true },
++  { immediate: true },
+ )
+ 
+ watch(customizeLocale, () => {
+-  if (!commentEdited.value) {
+-    comment.value = localizeSessionComment(props.session)
+-  }
++  if (!commentEdited.value) comment.value = sessionComment(props.session)
+ })
+ 
+ const scoreOf = criterion => Number(scores.value[criterion.id]) || 0
+-const isComplete = computed(() => props.criteria.every(item => scoreOf(item) > 0))
++const isComplete = computed(() => props.criteria.length > 0 && props.criteria.every(item => scoreOf(item) > 0))
+ 
+ // เฉลี่ยเฉพาะหัวข้อที่ให้คะแนนแล้ว
+ const overallScore = computed(() => {
+@@ -65,12 +61,25 @@ const overallScore = computed(() => {
+ 
+ const overallBadge = computed(() => {
+   const score = overallScore.value
++  if (!score) return { label: t('badgeEmpty'), tone: 'neutral' }
+   if (score >= 4.5) return { label: t('badgeExcellent', { score }), tone: 'pending' }
+   if (score >= 3.5) return { label: t('badgeGood', { score }), tone: 'available' }
+   if (score >= 2.5) return { label: t('badgeAverage', { score }), tone: 'primary' }
+   return { label: t('badgeImprove', { score }), tone: 'leave' }
+ })
+ 
++// วันที่ · เวลา (ระยะเวลา) · ห้อง · แผนก · รหัส (ข้ามช่องที่ API ไม่ได้ส่งมา)
++const summaryParts = computed(() => {
++  const { session } = props
++  return [
++    sessionDateLabel(session),
++    `${sessionTimeRange(session)} (${sessionDuration(session)})`,
++    session.room,
++    session.department,
++    session.code,
++  ].filter(Boolean)
++})
++
+ const isImprovementSelected = option => selectedImprovements.value.includes(option.id)
+ 
+ function toggleImprovement(option) {
+@@ -84,13 +93,16 @@ function onCommentInput(val) {
+   commentEdited.value = true
+ }
+ 
++// ส่งเฉพาะหัวข้อและตัวเลือกที่ยังอยู่ในแบบประเมินปัจจุบัน
+ function submitForm() {
++  if (!isComplete.value || props.submitting) return
+   emit('submit', {
+     id: props.session.id,
+-    scores: { ...scores.value },
+-    improvements: [...selectedImprovements.value],
++    isUpdate: props.session.evaluated,
++    scores: Object.fromEntries(props.criteria.map(item => [item.id, scoreOf(item)])),
++    improvements: props.improvementOptions.filter(isImprovementSelected).map(option => option.id),
+     comment: comment.value.trim(),
+-    commentCustom: commentEdited.value,
++    commentEdited: commentEdited.value,
+     anonymous: anonymous.value,
+   })
+ }
+@@ -108,7 +120,7 @@ function submitForm() {
+           <Tag :value="t('completedTag')" class="status-pill px-3" data-tone="available" data-variant="soft" data-dot="false" />
+         </div>
+         <div class="eval-muted mt-2" style="font-size: 0.75rem">
+-          {{ localizeSessionDateLabel(session) }}&nbsp; · &nbsp;{{ session.timeRange }} ({{ localizeSessionDuration(session) }})&nbsp; · &nbsp;{{ session.room }}&nbsp; · &nbsp;{{ session.department }}&nbsp; · &nbsp;{{ session.code }}
++          <template v-for="(part, index) in summaryParts" :key="part"><template v-if="index">&nbsp; · &nbsp;</template>{{ part }}</template>
+         </div>
+       </div>
+ 
+@@ -241,6 +253,7 @@ function submitForm() {
+             class="footer-button"
+             style="min-width: 9.5rem"
+             :disabled="!isComplete"
++            :loading="submitting"
+             :label="session.evaluated ? t('updateBtn') : t('submitBtn')"
+           />
+         </div>
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-evaluation/InterpreterEvaluation.vue</code> [MOD] (+69 / -43)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-evaluation/InterpreterEvaluation.vue b/src/examples/customize/interpreter-evaluation/InterpreterEvaluation.vue
+index 0b45cef..c0fe9cf 100644
+--- a/src/examples/customize/interpreter-evaluation/InterpreterEvaluation.vue
++++ b/src/examples/customize/interpreter-evaluation/InterpreterEvaluation.vue
+@@ -3,106 +3,118 @@ import { computed, ref } from 'vue'
+ import Skeleton from 'primevue/skeleton'
+ import { useToast } from 'primevue/usetoast'
+ import { createTranslator } from '../shared/customizeLocale.js'
+-import { getLocalizedMeetingService } from '../shared/scheduleData.js'
++import { getThaiNow } from '../shared/dateUtils.js'
++import { getLocalizedMeetingService, sameId } from '../shared/scheduleHelpers.js'
++import { useActionRunner, useHydrate } from '../shared/usePageData.js'
+ import '../shared/tokens.css'
+ import EvaluationFormCard from './EvaluationFormCard.vue'
+ import MeetingQueuePanel from './MeetingQueuePanel.vue'
+-import { evaluationCriteria, improvementOptions as defaultImprovementOptions, initialEvaluationSessions } from './evaluationSeedData.js'
++import { normalizeSession } from './evaluationHelpers.js'
+ 
+ const props = defineProps({
+-  /** รายการประชุมเริ่มต้นสำหรับแสดงในคิวประเมิน */
+-  initialSessions: { type: Array, default: () => initialEvaluationSessions },
++  /** การประชุมที่เสร็จแล้วของผู้ใช้ ({ id, code, staff: { id, name }, service, department, room, dateKey, startTime, endTime, evaluated, scores, improvements, comment, anonymous }[]) */
++  initialSessions: { type: Array, default: () => [] },
+   /** หัวข้อประเมินรายด้าน ({ id, title, description }[]) รูปแบบเดียวกับที่หน้าตั้งค่าบันทึก */
+-  criteria: { type: Array, default: () => evaluationCriteria },
++  criteria: { type: Array, default: () => [] },
+   /** ตัวเลือกสิ่งที่ควรปรับปรุง ({ id, label }[]) รูปแบบเดียวกับที่หน้าตั้งค่าบันทึก */
+-  improvementOptions: { type: Array, default: () => defaultImprovementOptions },
++  improvementOptions: { type: Array, default: () => [] },
++  /** วันที่ของ "วันนี้" ('YYYY-MM-DD') ว่าง = วันนี้ตามเวลาไทย */
++  today: { type: String, default: '' },
++  /** ฟังก์ชันบันทึกแบบ async ({ submitEvaluation }) */
++  actions: { type: Object, default: null },
+   /** แสดงโครงร่าง Skeleton ระหว่างรอโหลดคิวประเมินจาก API */
+   loading: { type: Boolean, default: false },
+ })
+ 
+-const emit = defineEmits(['submit'])
++const emit = defineEmits(['submit', 'action-error'])
+ 
+ const t = createTranslator('InterpreterEvaluation')
+ const toast = useToast()
+ 
++const { pending, runAction } = useActionRunner(() => props.actions, ['submitEvaluation'], detail => {
++  toast.add({ severity: 'error', summary: t('toastError'), detail: t('actionFailedNotice'), life: 4500 })
++  emit('action-error', detail)
++})
++
+ // === สถานะรายการประชุมและการส่งผลประเมิน ===
+-const sessions = ref(props.initialSessions.map(item => ({ ...item, scores: { ...item.scores } })))
++const sessions = ref([])
+ const activeTab = ref('pending')
+ const searchQuery = ref('')
+-const selectedId = ref(sessions.value[0].id)
++const selectedId = ref(null)
+ 
++const isInTab = (item, tab) => (tab === 'pending' ? !item.evaluated : item.evaluated)
++
++function hydrate() {
++  sessions.value = (props.initialSessions ?? []).map(normalizeSession)
++  if (!sessions.value.some(item => sameId(item.id, selectedId.value))) {
++    selectedId.value = sessions.value.find(item => isInTab(item, activeTab.value))?.id ?? null
++  }
++}
++hydrate()
++useHydrate(props, ['initialSessions'], hydrate)
++
++const todayKey = computed(() => props.today || getThaiNow().dateKey)
+ const pendingCount = computed(() => sessions.value.filter(item => !item.evaluated).length)
+ const evaluatedCount = computed(() => sessions.value.filter(item => item.evaluated).length)
+ 
+ const visibleSessions = computed(() => {
+   const query = searchQuery.value.trim().toLowerCase()
+   return sessions.value.filter(item => {
+-    const matchesTab = activeTab.value === 'pending' ? !item.evaluated : item.evaluated
+-    if (!matchesTab) return false
++    if (!isInTab(item, activeTab.value)) return false
+     if (!query) return true
+-    const localizedService = getLocalizedMeetingService(item.service).toLowerCase()
+-    return (
+-      item.service.toLowerCase().includes(query)
+-      || localizedService.includes(query)
+-      || item.staff.name.toLowerCase().includes(query)
+-      || item.code.toLowerCase().includes(query)
+-    )
++    return [getLocalizedMeetingService(item.service), item.service, item.staff.name, item.code]
++      .some(text => typeof text === 'string' && text.toLowerCase().includes(query))
+   })
+ })
+ 
+-const selectedSession = computed(() => {
+-  const direct = sessions.value.find(item => item.id === selectedId.value)
+-  if (direct) return direct
+-  return visibleSessions.value[0] ?? sessions.value[0]
+-})
++const selectedSession = computed(() => (
++  sessions.value.find(item => sameId(item.id, selectedId.value)) ?? visibleSessions.value[0] ?? null
++))
+ 
+ function switchTab(nextTab) {
+   activeTab.value = nextTab
+-  const firstMatch = sessions.value.find(item => (nextTab === 'pending' ? !item.evaluated : item.evaluated))
++  const firstMatch = sessions.value.find(item => isInTab(item, nextTab))
+   if (firstMatch) selectedId.value = firstMatch.id
+ }
+ 
+-function submitEvaluation(payload) {
+-  const index = sessions.value.findIndex(item => item.id === payload.id)
++async function submitEvaluation({ commentEdited, ...payload }) {
++  const { ok } = await runAction('submitEvaluation', payload)
++  if (!ok) return
++
++  const index = sessions.value.findIndex(item => sameId(item.id, payload.id))
+   if (index === -1) return
+   const current = sessions.value[index]
+-  const keepSeedComment = !payload.commentCustom && current.commentI18n
+-  sessions.value[index] = {
++  const saved = {
+     ...current,
+     scores: payload.scores,
+     improvements: payload.improvements,
+-    comment: payload.comment,
+-    commentI18n: keepSeedComment ? current.commentI18n : null,
++    comment: commentEdited ? payload.comment : current.comment,
+     anonymous: payload.anonymous,
+     evaluated: true,
+   }
+-  const target = sessions.value[index]
++  sessions.value[index] = saved
+   emit('submit', payload)
+   toast.add({
+     severity: 'success',
+     summary: t('toastSuccess'),
+     detail: t('submittedBanner', {
+-      service: getLocalizedMeetingService(target.service),
+-      staff: target.staff.name,
++      service: getLocalizedMeetingService(saved.service),
++      staff: saved.staff.name,
+     }),
+     life: 3500,
+   })
++  if (payload.isUpdate) return
+ 
+   const nextPending = sessions.value.find(item => !item.evaluated)
+-  if (nextPending) {
+-    selectedId.value = nextPending.id
+-  } else {
+-    activeTab.value = 'evaluated'
+-    selectedId.value = target.id
+-  }
++  if (!nextPending) activeTab.value = 'evaluated'
++  selectedId.value = (nextPending ?? saved).id
+ }
+ 
+ function skipToNext() {
+   const pool = visibleSessions.value
+   if (pool.length <= 1) return
+-  const idx = pool.findIndex(item => item.id === selectedSession.value.id)
+-  const next = pool[(idx + 1) % pool.length]
+-  if (next) selectedId.value = next.id
++  const index = pool.findIndex(item => item.id === selectedSession.value.id)
++  selectedId.value = pool[(index + 1) % pool.length].id
+ }
+ </script>
+ 
+@@ -186,7 +198,8 @@ function skipToNext() {
+             :sessions="visibleSessions"
+             :active-tab="activeTab"
+             :search-query="searchQuery"
+-            :selected-id="selectedSession.id"
++            :selected-id="selectedSession?.id ?? null"
++            :today="todayKey"
+             :pending-count="pendingCount"
+             :evaluated-count="evaluatedCount"
+             @update:active-tab="switchTab"
+@@ -197,12 +210,19 @@ function skipToNext() {
+ 
+         <div class="min-w-0">
+           <EvaluationFormCard
++            v-if="selectedSession"
+             :session="selectedSession"
+             :criteria="criteria"
+             :improvement-options="improvementOptions"
++            :submitting="pending.submitEvaluation"
+             @submit="submitEvaluation"
+             @skip="skipToNext"
+           />
++          <div v-else class="eval-empty h-100 rounded-3 border d-flex flex-column align-items-center justify-content-center text-center gap-2 px-3 py-5">
++            <i class="bi bi-clipboard2-check fs-2" aria-hidden="true"></i>
++            <div class="fw-bold">{{ t('emptyTitle') }}</div>
++            <div class="small">{{ t('emptyHint') }}</div>
++          </div>
+         </div>
+       </div>
+     </template>
+@@ -229,6 +249,12 @@ section.interpreter-evaluation {
+   background: var(--cz-bg, #ffffff) !important;
+ }
+ 
++.eval-empty {
++  border-color: var(--cz-border, #e2e8f0) !important;
++  background: var(--cz-bg, #ffffff);
++  color: var(--cz-text-muted, #64748b);
++}
++
+ @container eval-page (min-width: 860px) {
+   .eval-layout {
+     grid-template-columns: minmax(18rem, 1fr) minmax(0, 2fr);
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-evaluation/MeetingQueuePanel.vue</code> [MOD] (+7 / -5)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-evaluation/MeetingQueuePanel.vue b/src/examples/customize/interpreter-evaluation/MeetingQueuePanel.vue
+index 88e1c2e..bf36d98 100644
+--- a/src/examples/customize/interpreter-evaluation/MeetingQueuePanel.vue
++++ b/src/examples/customize/interpreter-evaluation/MeetingQueuePanel.vue
+@@ -8,15 +8,17 @@ import Paginator from 'primevue/paginator'
+ import SelectButton from 'primevue/selectbutton'
+ import Tag from 'primevue/tag'
+ import { createTranslator } from '../shared/customizeLocale.js'
+-import { getLocalizedMeetingService, staffAvatarStyle } from '../shared/scheduleData.js'
+-import { localizeSessionShortDate } from './evaluationSeedData.js'
++import { getLocalizedMeetingService, staffAvatarStyle } from '../shared/scheduleHelpers.js'
++import { sessionShortDate, sessionTimeRange } from './evaluationHelpers.js'
+ 
+ // === Props & Events ===
+ const props = defineProps({
+   sessions: { type: Array, required: true },
+   activeTab: { type: String, required: true },
+   searchQuery: { type: String, required: true },
+-  selectedId: { type: String, required: true },
++  selectedId: { type: [String, Number], default: null },
++  /** วันที่ของ "วันนี้" ('YYYY-MM-DD') */
++  today: { type: String, required: true },
+   pendingCount: { type: Number, required: true },
+   evaluatedCount: { type: Number, required: true },
+ })
+@@ -136,14 +138,14 @@ watch(
+ 
+         <div class="d-flex align-items-center justify-content-between gap-2" style="font-size: 0.69rem">
+           <span class="queue-muted text-truncate">
+-            {{ localizeSessionShortDate(session) }} · {{ session.timeRange }} · {{ session.room }}
++            {{ [sessionShortDate(session, today), sessionTimeRange(session), session.room].filter(Boolean).join(' · ') }}
+           </span>
+           <span class="queue-subtle flex-shrink-0 fw-medium">{{ session.code }}</span>
+         </div>
+       </button>
+ 
+       <div v-if="!sessions.length" class="queue-hint queue-muted text-center rounded-3 py-4" style="font-size: 0.75rem">
+-        {{ t('emptySearch') }}
++        {{ searchQuery.trim() ? t('emptySearch') : t(activeTab === 'pending' ? 'emptyPending' : 'emptyEvaluated') }}
+       </div>
+     </div>
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-evaluation/evaluationHelpers.js</code> [NEW] (+52 / -0)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-evaluation/evaluationHelpers.js b/src/examples/customize/interpreter-evaluation/evaluationHelpers.js
+new file mode 100644
+index 0000000..afede00
+--- /dev/null
++++ b/src/examples/customize/interpreter-evaluation/evaluationHelpers.js
+@@ -0,0 +1,52 @@
++import { createTranslator, customizeLocale, pickLocale } from '../shared/customizeLocale.js'
++import { addDays, dateKey, fullDateFormat, monthDayFormat, parseDateKey } from '../shared/dateUtils.js'
++import { toClock, toMinutes, withStaffDefaults } from '../shared/scheduleHelpers.js'
++
++// === แปลงข้อมูลการประชุมจาก API และข้อความวันเวลาของหน้าประเมินล่าม (ไม่มี mock data) ===
++
++const t = createTranslator('evaluationHelpers')
++
++/**
++ * เติมค่าที่ขาดของการประชุม 1 รายการ
++ * { id, code, staff: { id, name }, service, department, room, dateKey, startTime, endTime,
++ *   evaluated, scores: { [criterionId]: 1–5 }, improvements: id[], comment, anonymous }
++ */
++export function normalizeSession(session) {
++  return {
++    ...session,
++    code: session.code ?? '',
++    staff: withStaffDefaults(session.staff ?? { id: session.staffId, name: '' }),
++    service: session.service ?? '',
++    evaluated: Boolean(session.evaluated),
++    scores: { ...session.scores },
++    improvements: [...(session.improvements ?? [])],
++    comment: session.comment ?? '',
++    anonymous: session.anonymous ?? true,
++  }
++}
++
++export function sessionTimeRange(session) {
++  return `${toClock(toMinutes(session.startTime, 0))} – ${toClock(toMinutes(session.endTime, 0))}`
++}
++
++export function sessionDuration(session) {
++  return t('durationMinutes', { count: toMinutes(session.endTime, 0) - toMinutes(session.startTime, 0) })
++}
++
++/** เช่น "วันอังคารที่ 24 พ.ย. 2569" */
++export function sessionDateLabel(session, locale = customizeLocale.value) {
++  return session.dateKey ? fullDateFormat.format(parseDateKey(session.dateKey), locale) : ''
++}
++
++/** "วันนี้" / "เมื่อวาน" / "20 พ.ย." */
++export function sessionShortDate(session, todayKey, locale = customizeLocale.value) {
++  if (!session.dateKey) return ''
++  if (session.dateKey === todayKey) return t('today', null, locale)
++  if (session.dateKey === dateKey(addDays(parseDateKey(todayKey), -1))) return t('yesterday', null, locale)
++  return monthDayFormat.format(parseDateKey(session.dateKey), locale)
++}
++
++/** ความคิดเห็นเป็นข้อความธรรมดา หรือ { th, en, ja } ก็ได้ */
++export function sessionComment(session, locale = customizeLocale.value) {
++  return pickLocale(session.comment, locale) ?? ''
++}
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-feedback/FeedbackCommentsPanel.vue</code> [MOD] (+1 / -1)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-feedback/FeedbackCommentsPanel.vue b/src/examples/customize/interpreter-feedback/FeedbackCommentsPanel.vue
+index 6ffa1ef..257497c 100644
+--- a/src/examples/customize/interpreter-feedback/FeedbackCommentsPanel.vue
++++ b/src/examples/customize/interpreter-feedback/FeedbackCommentsPanel.vue
+@@ -4,7 +4,7 @@ import Avatar from 'primevue/avatar'
+ import Card from 'primevue/card'
+ import Paginator from 'primevue/paginator'
+ import { createTranslator, pickLocale } from '../shared/customizeLocale.js'
+-import { staffAvatarStyle } from '../shared/scheduleData.js'
++import { staffAvatarStyle } from '../shared/scheduleHelpers.js'
+ import { formatCommentContext, formatCommentMeta, scoreTone, scoreToneMeta } from './feedbackMetrics.js'
+ 
+ // === Props ===
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-feedback/FeedbackTable.vue</code> [MOD] (+13 / -8)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-feedback/FeedbackTable.vue b/src/examples/customize/interpreter-feedback/FeedbackTable.vue
+index f9f6168..f258143 100644
+--- a/src/examples/customize/interpreter-feedback/FeedbackTable.vue
++++ b/src/examples/customize/interpreter-feedback/FeedbackTable.vue
+@@ -8,15 +8,15 @@ import ColumnGroup from 'primevue/columngroup'
+ import DataTable from 'primevue/datatable'
+ import Row from 'primevue/row'
+ import { createTranslator, customizeLocale, overlayThemeClass } from '../shared/customizeLocale.js'
+-import { staffAvatarStyle } from '../shared/scheduleData.js'
++import { staffAvatarStyle } from '../shared/scheduleHelpers.js'
+ import { formatImprovement, formatPeriodRange, scoreTone, scoreToneMeta } from './feedbackMetrics.js'
+ 
+ // === Props & Events ===
+ const props = defineProps({
+   period: { type: Object, required: true },
+   rows: { type: Array, required: true },
+-  /** id ของล่ามที่เลือกดูรายบุคคล ('' = ภาพรวมทั้งทีม) */
+-  selectedStaffId: { type: String, default: '' },
++  /** id ของล่ามที่เลือกดูรายบุคคล (null = ภาพรวมทั้งทีม) */
++  selectedStaffId: { type: [String, Number], default: null },
+ })
+ 
+ const emit = defineEmits(['update:selectedStaffId'])
+@@ -36,7 +36,7 @@ const sortableRows = computed(() =>
+ // คลิกแถวเพื่อดูรายบุคคล คลิกซ้ำเพื่อกลับไปภาพรวม
+ const selectedRow = computed({
+   get: () => sortableRows.value.find(row => row.staffId === props.selectedStaffId) ?? null,
+-  set: row => emit('update:selectedStaffId', row?.staffId ?? ''),
++  set: row => emit('update:selectedStaffId', row?.staffId ?? null),
+ })
+ 
+ // === สถานะ Pagination ของตาราง ===
+@@ -71,7 +71,8 @@ const centerPt = {
+ }
+ 
+ const scoreChipClass = (score) => scoreToneMeta[scoreTone(score)].className
+-const subScoreClass = (score) => (score < 4.0 ? 'fw-semibold sub-score-low' : 'fw-medium text-body')
++// เทียบจากค่าที่แสดง (ทศนิยม 1 ตำแหน่ง) เช่น 3.95 แสดงเป็น 4.0 จึงไม่ใช่สีแดง
++const subScoreClass = (score) => (Number(Number(score).toFixed(1)) < 4 ? 'fw-semibold sub-score-low' : 'fw-medium text-body')
+ </script>
+ 
+ <template>
+@@ -91,12 +92,12 @@ const subScoreClass = (score) => (score < 4.0 ? 'fw-semibold sub-score-low' : 'f
+         </div>
+         <div class="d-flex align-items-center justify-content-end flex-wrap gap-2 flex-shrink-0">
+           <Button
+-            v-if="selectedStaffId"
++            v-if="selectedStaffId != null"
+             type="button"
+             size="small"
+             class="btn-soft-primary feedback-back-btn"
+             :label="t('backToTeam')"
+-            @click="emit('update:selectedStaffId', '')"
++            @click="emit('update:selectedStaffId', null)"
+           >
+             <template #icon><i class="bi bi-chevron-left" aria-hidden="true"></i></template>
+           </Button>
+@@ -192,7 +193,11 @@ const subScoreClass = (score) => (score < 4.0 ? 'fw-semibold sub-score-low' : 'f
+           </template>
+         </Column>
+ 
+-        <ColumnGroup type="footer">
++        <template #empty>
++          <div class="feedback-card-sub text-center py-4">{{ t('emptyRows') }}</div>
++        </template>
++
++        <ColumnGroup v-if="rows.length" type="footer">
+           <Row>
+             <Column :footer="t('teamFooter', { staffCount: rows.length, reviews: period.totalReviews })" footer-class="feedback-footer-label fw-semibold" />
+             <Column footer-class="text-center">
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-feedback/FeedbackTrendPanel.vue</code> [MOD] (+1 / -1)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-feedback/FeedbackTrendPanel.vue b/src/examples/customize/interpreter-feedback/FeedbackTrendPanel.vue
+index 11b5f76..5c93ff1 100644
+--- a/src/examples/customize/interpreter-feedback/FeedbackTrendPanel.vue
++++ b/src/examples/customize/interpreter-feedback/FeedbackTrendPanel.vue
+@@ -130,7 +130,7 @@ const improvements = computed(() => (props.row ?? props.period).improvements)
+           :aria-label="t('viewAria')"
+         />
+         <span
+-          v-else
++          v-else-if="period.summary.avg > 0"
+           class="d-inline-flex align-items-center gap-1 border rounded-pill tone-load-normal fw-bold text-nowrap px-3 py-1"
+           style="font-size: 0.7rem"
+         >
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-feedback/InterpreterFeedback.vue</code> [MOD] (+34 / -35)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-feedback/InterpreterFeedback.vue b/src/examples/customize/interpreter-feedback/InterpreterFeedback.vue
+index 586175d..30bcee5 100644
+--- a/src/examples/customize/interpreter-feedback/InterpreterFeedback.vue
++++ b/src/examples/customize/interpreter-feedback/InterpreterFeedback.vue
+@@ -3,48 +3,49 @@ import { computed, ref } from 'vue'
+ import Button from 'primevue/button'
+ import Skeleton from 'primevue/skeleton'
+ import { useToast } from 'primevue/usetoast'
+-import { createTranslator, customizeLocale, pickLocale } from '../shared/customizeLocale.js'
+-import { staff } from '../shared/scheduleData.js'
++import { createTranslator, customizeLocale } from '../shared/customizeLocale.js'
++import { withStaffDefaults } from '../shared/scheduleHelpers.js'
+ import '../shared/tokens.css'
+ import FeedbackCommentsPanel from './FeedbackCommentsPanel.vue'
+ import FeedbackTable from './FeedbackTable.vue'
+ import FeedbackTrendPanel from './FeedbackTrendPanel.vue'
+-import { buildFeedbackCsv, formatPeriodRange, scoreToneMeta } from './feedbackMetrics.js'
+-import { feedbackLegend, feedbackPeriods } from './feedbackSeedData.js'
++import {
++  belongsTo,
++  buildFeedbackCsv,
++  formatPeriodRange,
++  getScoreLegend,
++  normalizePeriod,
++  personFor,
++  scoreToneMeta,
++} from './feedbackMetrics.js'
+ 
+ const props = defineProps({
+-  /** ชุดข้อมูลผลประเมินแยกตามช่วง (เก่าไปใหม่) */
+-  periods: { type: Array, default: () => feedbackPeriods },
+-  /** index ของช่วงเริ่มต้นที่แสดง (ไม่ส่งมา = ช่วงล่าสุด) */
++  /** ผลประเมินแยกตามช่วง เรียงเก่าไปใหม่ ({ months, rows, comments, monthlyAvg, improvements, … }[]) */
++  periods: { type: Array, default: () => [] },
++  /** รายชื่อล่าม ({ id, name }[]) ใช้แสดงชื่อและอวาตาร์ของแต่ละแถว */
++  staffList: { type: Array, default: () => [] },
++  /** index ของช่วงเริ่มต้นที่แสดง (-1 = ช่วงล่าสุด) */
+   initialPeriodIndex: { type: Number, default: -1 },
+   /** แสดงโครงร่าง Skeleton ระหว่างรอโหลดข้อมูลผลประเมินจาก API */
+   loading: { type: Boolean, default: false },
+ })
+ 
++const emit = defineEmits(['period-change'])
++
+ const t = createTranslator('InterpreterFeedback')
+ const toast = useToast()
+ 
+ // === ช่วงเวลาที่เลือกและข้อมูลล่าม ===
+-const staffById = Object.fromEntries(staff.map(person => [person.id, person]))
++const staffById = computed(() =>
++  Object.fromEntries(props.staffList.map(person => [person.id, withStaffDefaults(person)])),
++)
+ const periodStep = ref(props.initialPeriodIndex)
+ 
+-// ใช้เมื่อ API ยังไม่มีข้อมูลช่วงใดเลย
+-const emptyPeriod = {
+-  key: 'empty',
+-  months: [],
+-  totalReviews: 0,
+-  summary: { avg: 0, accuracy: 0, fluency: 0, terminology: 0, punctuality: 0 },
+-  monthlyAvg: [],
+-  improvements: [],
+-  rows: [],
+-  comments: [],
+-}
+-
+ const lastPeriodIndex = computed(() => props.periods.length - 1)
+ const periodIndex = computed(() => (
+   periodStep.value < 0 ? lastPeriodIndex.value : Math.min(periodStep.value, lastPeriodIndex.value)
+ ))
+-const currentPeriod = computed(() => props.periods[periodIndex.value] ?? emptyPeriod)
++const currentPeriod = computed(() => normalizePeriod(props.periods[periodIndex.value]))
+ const periodLabel = computed(() => {
+   const { months } = currentPeriod.value
+   return months.length
+@@ -53,34 +54,32 @@ const periodLabel = computed(() => {
+ })
+ const canPrev = computed(() => periodIndex.value > 0)
+ const canNext = computed(() => periodIndex.value < lastPeriodIndex.value)
++const scoreLegend = computed(() => getScoreLegend(customizeLocale.value))
+ 
+ const enrichedRows = computed(() =>
+-  currentPeriod.value.rows
+-    .map(row => ({ ...row, person: staffById[row.staffId] }))
+-    .filter(row => row.person),
++  currentPeriod.value.rows.map(row => ({ ...row, person: personFor(row, staffById.value) })),
+ )
+ 
+ // === ล่ามที่เลือกจากตาราง (null = ภาพรวมทั้งทีม) ===
+-const selectedStaffId = ref('')
+-const selectedRow = computed(() => enrichedRows.value.find(row => row.staffId === selectedStaffId.value) ?? null)
++const selectedStaffId = ref(null)
++const selectedRow = computed(() => enrichedRows.value.find(row => belongsTo(row, selectedStaffId.value)) ?? null)
+ 
+ // ภาพรวมแสดงความคิดเห็นล่าสุด 4 รายการ ส่วนรายบุคคลแสดงทั้งหมดของคนนั้น
+ const latestCommentCount = 4
+ const visibleComments = computed(() => {
+-  const comments = currentPeriod.value.comments
+-    .map(item => ({ ...item, person: staffById[item.staffId] }))
+-    .filter(item => item.person)
++  const comments = currentPeriod.value.comments.map(item => ({ ...item, person: personFor(item, staffById.value) }))
+   return selectedRow.value
+-    ? comments.filter(item => item.staffId === selectedRow.value.staffId)
++    ? comments.filter(item => belongsTo(item, selectedRow.value.staffId))
+     : comments.slice(0, latestCommentCount)
+ })
+ 
+ function shiftPeriod(step) {
+   periodStep.value = Math.min(Math.max(periodIndex.value + step, 0), lastPeriodIndex.value)
++  emit('period-change', { index: periodIndex.value, key: currentPeriod.value.key, months: currentPeriod.value.months })
+ }
+ 
+ function exportCsv() {
+-  const csv = buildFeedbackCsv(currentPeriod.value, staffById)
++  const csv = buildFeedbackCsv(currentPeriod.value, staffById.value)
+   const fileName = `interpreter-feedback-${currentPeriod.value.key}.csv`
+   const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }))
+   const link = document.createElement('a')
+@@ -191,18 +190,18 @@ function exportCsv() {
+ 
+         <ul class="d-flex flex-wrap align-items-center gap-2 list-unstyled mb-0 ms-lg-auto" :aria-label="t('legendAria')">
+           <li
+-            v-for="item in feedbackLegend"
++            v-for="item in scoreLegend"
+             :key="item.tone"
+             class="d-inline-flex align-items-center gap-1 border rounded-pill px-3 py-1 fw-semibold"
+             :class="scoreToneMeta[item.tone].className"
+             style="font-size: 0.7rem"
+           >
+             <i class="bi bi-circle-fill" style="font-size: 0.42rem" aria-hidden="true"></i>
+-            {{ pickLocale(item.textI18n) }}
++            {{ item.text }}
+           </li>
+         </ul>
+ 
+-        <Button severity="secondary" outlined size="small" :label="t('exportCsv')" @click="exportCsv">
++        <Button severity="secondary" outlined size="small" :label="t('exportCsv')" :disabled="!enrichedRows.length" @click="exportCsv">
+           <template #icon><i class="bi bi-download me-1" aria-hidden="true"></i></template>
+         </Button>
+       </div>
+@@ -213,7 +212,7 @@ function exportCsv() {
+           <FeedbackTable
+             :period="currentPeriod"
+             :rows="enrichedRows"
+-            :selected-staff-id="selectedRow?.staffId ?? ''"
++            :selected-staff-id="selectedRow?.staffId ?? null"
+             @update:selected-staff-id="selectedStaffId = $event"
+           />
+         </div>
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-feedback/feedbackMetrics.js</code> [MOD] (+72 / -6)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-feedback/feedbackMetrics.js b/src/examples/customize/interpreter-feedback/feedbackMetrics.js
+index 8c1fdba..1c0065e 100644
+--- a/src/examples/customize/interpreter-feedback/feedbackMetrics.js
++++ b/src/examples/customize/interpreter-feedback/feedbackMetrics.js
+@@ -1,6 +1,6 @@
+ import { createTranslator, customizeLocale, pickLocale } from '../shared/customizeLocale.js'
+ import { getShortMonths, monthDayFormat, parseDateKey } from '../shared/dateUtils.js'
+-import { getLocalizedMeetingService } from '../shared/scheduleData.js'
++import { getLocalizedMeetingService, sameId, withStaffDefaults } from '../shared/scheduleHelpers.js'
+ 
+ // === Pure helpers สำหรับสรุปผลประเมินล่าม (ไม่มี state, ทดสอบได้ตรงๆ) ===
+ 
+@@ -45,11 +45,78 @@ export const scoreToneMeta = {
+   },
+ }
+ 
++/** คำอธิบายเกณฑ์คะแนนบนแถบเครื่องมือ */
++export function getScoreLegend(locale = customizeLocale.value) {
++  return [
++    { tone: 'high', text: `≥ ${excellentScore.toFixed(1)}` },
++    { tone: 'mid', text: '4.0–4.4' },
++    { tone: 'low', text: '< 4.0' },
++  ].map(item => ({ tone: item.tone, text: `${item.text} · ${getScoreToneLabel(item.tone, locale)}` }))
++}
++
+ export function getScoreToneLabel(tone, locale = customizeLocale.value) {
+   const entry = scoreToneMeta[tone]
+   return entry ? pickLocale(entry.labelI18n, locale) : ''
+ }
+ 
++// === แปลงข้อมูลจาก API ให้ครบทุกช่อง ===
++const toScore = value => Number(value) || 0
++
++function fillMonths(values, count) {
++  return Array.from({ length: count }, (_, index) => (values?.[index] == null ? null : Number(values[index])))
++}
++
++// ค่าเฉลี่ยถ่วงน้ำหนักด้วยจำนวนรีวิว
++function weightedAverage(rows, key) {
++  const total = rows.reduce((sum, row) => sum + row.reviews, 0)
++  return total ? rows.reduce((sum, row) => sum + row[key] * row.reviews, 0) / total : 0
++}
++
++function normalizeRow(row, monthCount) {
++  const scores = Object.fromEntries(aspectKeys.map(key => [key, toScore(row[key])]))
++  const aspectAverage = aspectKeys.reduce((sum, key) => sum + scores[key], 0) / aspectKeys.length
++  return {
++    ...row,
++    ...scores,
++    reviews: Number(row.reviews) || 0,
++    avg: row.avg == null ? aspectAverage : toScore(row.avg),
++    improvements: [...(row.improvements ?? [])].sort((a, b) => b.count - a.count),
++    monthly: Object.fromEntries(
++      ['avg', ...aspectKeys].map(key => [key, fillMonths(row.monthly?.[key], monthCount)]),
++    ),
++  }
++}
++
++/**
++ * เติมค่าที่ขาดของผลประเมิน 1 ช่วง — ยอดรวมทีม (totalReviews, summary) ไม่ส่งมาก็คำนวณจาก rows ให้
++ * { months: ['YYYY-MM'], rows, comments, monthlyAvg, improvements, totalReviews?, summary?, key? }
++ */
++export function normalizePeriod(period) {
++  const months = period?.months ?? []
++  const rows = (period?.rows ?? []).map(row => normalizeRow(row, months.length))
++  return {
++    key: period?.key ?? (months.length ? `${months[0]}_${months.at(-1)}` : 'empty'),
++    months,
++    rows,
++    comments: period?.comments ?? [],
++    improvements: [...(period?.improvements ?? [])].sort((a, b) => b.count - a.count),
++    monthlyAvg: fillMonths(period?.monthlyAvg, months.length),
++    totalReviews: period?.totalReviews ?? rows.reduce((sum, row) => sum + row.reviews, 0),
++    summary: Object.fromEntries(
++      ['avg', ...aspectKeys].map(key => [key, toScore(period?.summary?.[key] ?? weightedAverage(rows, key))]),
++    ),
++  }
++}
++
++/** หาข้อมูลล่ามของรายการ (ไม่อยู่ใน staffList แล้ว = ใช้ staffName ที่แนบมากับรายการ) */
++export function personFor(item, staffById) {
++  return staffById[item.staffId] ?? withStaffDefaults({ id: item.staffId, name: item.staffName ?? `#${item.staffId}` })
++}
++
++export function belongsTo(item, staffId) {
++  return sameId(item.staffId, staffId)
++}
++
+ // === ป้ายเดือนและช่วงเวลา (monthKey = 'YYYY-MM') ===
+ const monthIndexOf = monthKey => Number(monthKey.slice(5, 7)) - 1
+ 
+@@ -80,10 +147,9 @@ export function formatPeriodRange(months, locale = customizeLocale.value) {
+ 
+ // === ความคิดเห็นจากลูกค้า ===
+ export function formatCommentMeta(comment, locale = customizeLocale.value) {
+-  const who = comment.anonymous
+-    ? `${t('anonymous', null, locale)} (${comment.department})`
+-    : `${comment.evaluator} (${comment.department})`
+-  const date = monthDayFormat.format(parseDateKey(comment.date), locale)
++  const name = comment.anonymous || !comment.evaluator ? t('anonymous', null, locale) : comment.evaluator
++  const who = comment.department ? `${name} (${comment.department})` : name
++  const date = comment.date ? monthDayFormat.format(parseDateKey(comment.date), locale) : '–'
+   return t('evaluatorMeta', { who, date }, locale)
+ }
+ 
+@@ -122,7 +188,7 @@ export function buildFeedbackCsv(period, staffById, locale = customizeLocale.val
+     t('colTopImprovement', null, locale),
+   ]
+   const body = period.rows.map(row => [
+-    staffById[row.staffId]?.name ?? row.staffId,
++    personFor(row, staffById).name,
+     row.reviews,
+     row.avg.toFixed(2),
+     ...aspectKeys.map(key => row[key].toFixed(1)),
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-management/DeleteInterpreterDialog.vue</code> [MOD] (+6 / -5)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-management/DeleteInterpreterDialog.vue b/src/examples/customize/interpreter-management/DeleteInterpreterDialog.vue
+index ed052f4..3f80174 100644
+--- a/src/examples/customize/interpreter-management/DeleteInterpreterDialog.vue
++++ b/src/examples/customize/interpreter-management/DeleteInterpreterDialog.vue
+@@ -3,7 +3,7 @@ import Avatar from 'primevue/avatar'
+ import Button from 'primevue/button'
+ import Dialog from 'primevue/dialog'
+ import { createTranslator, overlayThemeClass } from '../shared/customizeLocale'
+-import { staffAvatarStyle } from '../shared/scheduleData'
++import { staffAvatarStyle } from '../shared/scheduleHelpers.js'
+ 
+ const t = createTranslator('DeleteInterpreterDialog')
+ 
+@@ -11,14 +11,15 @@ const t = createTranslator('DeleteInterpreterDialog')
+ const props = defineProps({
+   visible: { type: Boolean, required: true },
+   interpreter: { type: Object, default: null },
++  /** กำลังรอผลลบจาก API */
++  deleting: { type: Boolean, default: false },
+ })
+ 
+ const emit = defineEmits(['update:visible', 'confirm'])
+ 
+ function confirmDelete() {
+-  if (!props.interpreter) return
++  if (!props.interpreter || props.deleting) return
+   emit('confirm', props.interpreter.id)
+-  emit('update:visible', false)
+ }
+ </script>
+ 
+@@ -61,8 +62,8 @@ function confirmDelete() {
+     </div>
+ 
+     <template #footer>
+-      <Button type="button" size="small" class="btn-plain" :label="t('cancel')" @click="emit('update:visible', false)" />
+-      <Button type="button" size="small" class="btn-solid-danger" :label="t('btnConfirm')" @click="confirmDelete">
++      <Button type="button" size="small" class="btn-plain" :label="t('cancel')" :disabled="deleting" @click="emit('update:visible', false)" />
++      <Button type="button" size="small" class="btn-solid-danger" :label="t('btnConfirm')" :loading="deleting" @click="confirmDelete">
+         <template #icon><i class="bi bi-trash3 me-1" aria-hidden="true"></i></template>
+       </Button>
+     </template>
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-management/DirectoryTabPanel.vue</code> [MOD] (+20 / -20)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-management/DirectoryTabPanel.vue b/src/examples/customize/interpreter-management/DirectoryTabPanel.vue
+index 81c0a9c..3ff056f 100644
+--- a/src/examples/customize/interpreter-management/DirectoryTabPanel.vue
++++ b/src/examples/customize/interpreter-management/DirectoryTabPanel.vue
+@@ -9,10 +9,10 @@ import InputIcon from 'primevue/inputicon'
+ import InputText from 'primevue/inputtext'
+ import Select from 'primevue/select'
+ import Tag from 'primevue/tag'
+-import { createTranslator, customizeLocale, overlayThemeClass } from '../shared/customizeLocale'
+-import { formatTime } from '../shared/dateUtils'
+-import { getLocalizedLeaveLabel, getStatusLabel, staffAvatarStyle } from '../shared/scheduleData'
+-import { getShiftFilterOptions, getStatusFilterOptions, resolveText } from './managementSeedData'
++import { createTranslator, overlayThemeClass } from '../shared/customizeLocale'
++import { formatTime, parseDateKey, shortThaiDate } from '../shared/dateUtils'
++import { getLocalizedLeaveLabel, getStatusLabel, staffAvatarStyle } from '../shared/scheduleHelpers.js'
++import { getShiftFilterOptions, getStatusFilterOptions, resolveText } from './managementHelpers.js'
+ 
+ const t = createTranslator('DirectoryTabPanel')
+ 
+@@ -25,6 +25,8 @@ const props = defineProps({
+   statusFilter: { type: String, required: true },
+   selectedInterpreter: { type: Object, default: null },
+   selectedQueues: { type: Array, required: true },
++  /** วันที่ของ "วันนี้" ('YYYY-MM-DD') */
++  today: { type: String, required: true },
+ })
+ 
+ const emit = defineEmits([
+@@ -35,12 +37,13 @@ const emit = defineEmits([
+   'open-shift',
+   'open-edit',
+   'open-delete',
++  'view-schedule',
+ ])
+ 
+ const uid = useId()
+ 
+-const shiftOptions = computed(() => getShiftFilterOptions(customizeLocale.value))
+-const statusOptions = computed(() => getStatusFilterOptions(customizeLocale.value))
++const shiftOptions = computed(() => getShiftFilterOptions())
++const statusOptions = computed(() => getStatusFilterOptions())
+ 
+ const sortableInterpreters = computed(() =>
+   props.interpreters.map(person => ({
+@@ -84,7 +87,7 @@ function rowClass(person) {
+ }
+ 
+ function onRowClick(event) {
+-  if (event?.data?.id) emit('select', event.data.id)
++  if (event?.data?.id != null) emit('select', event.data.id)
+ }
+ 
+ function otRangeCompact(otInfo) {
+@@ -106,7 +109,7 @@ function shiftTagFor(person) {
+   }
+   if (person.shiftType === 'flex') return { label: t('flexShift'), tone: 'flex' }
+   if (person.shiftType === 'leave') {
+-    return { label: getLocalizedLeaveLabel(person.leaveLabel || 'ลางาน', customizeLocale.value), tone: 'leave' }
++    return { label: getLocalizedLeaveLabel(person.leaveLabel || 'ลางาน'), tone: 'leave' }
+   }
+   return null
+ }
+@@ -122,12 +125,9 @@ function workloadPct(person) {
+ }
+ 
+ // จุดสีของคิวงานในแผงด้านขวา
+-function queueDot(queue) {
+-  if (queue.isOt || queue.title.startsWith('OT')) return '#4f46e5'
+-  if (queue.pending || queue.title.includes('รอยืนยัน') || queue.title.includes('Pending') || queue.title.includes('承認待ち')) return '#d97706'
+-  if (queue.done) return '#64748b'
+-  return '#059669'
+-}
++const QUEUE_DOTS = { ot: '#4f46e5', pending: '#d97706', completed: '#64748b', confirmed: '#059669' }
++
++const todayLabel = computed(() => shortThaiDate(parseDateKey(props.today)))
+ </script>
+ 
+ <template>
+@@ -263,7 +263,7 @@ function queueDot(queue) {
+ 
+         <div class="panel-footer d-flex align-items-center justify-content-between flex-wrap gap-2 px-3 py-2">
+           <span><i class="bi bi-info-circle me-1" aria-hidden="true"></i>{{ t('footerHint') }}</span>
+-          <span class="fw-semibold footer-link">{{ t('viewFullSchedule') }}</span>
++          <Button link class="fw-semibold footer-link p-0" :label="t('viewFullSchedule')" @click="emit('view-schedule', {})" />
+         </div>
+       </div>
+     </div>
+@@ -278,7 +278,7 @@ function queueDot(queue) {
+             </span>
+             <span>{{ t('inspectorTitle') }}</span>
+           </h3>
+-          <Tag :value="selectedInterpreter.code" class="status-pill" data-tone="primary" data-dot="false" />
++          <Tag v-if="selectedInterpreter.code" :value="selectedInterpreter.code" class="status-pill" data-tone="primary" data-dot="false" />
+         </div>
+ 
+         <div class="d-grid gap-3 p-3">
+@@ -345,7 +345,7 @@ function queueDot(queue) {
+                   })
+                 }}
+               </div>
+-              <div class="text-ot mt-1" style="font-size: 0.69rem">{{ resolveText(selectedInterpreter.otInfo.note) }}</div>
++              <div v-if="selectedInterpreter.otInfo.note" class="text-ot mt-1" style="font-size: 0.69rem">{{ resolveText(selectedInterpreter.otInfo.note) }}</div>
+             </div>
+           </div>
+ 
+@@ -377,7 +377,7 @@ function queueDot(queue) {
+           <div class="border-top pt-3">
+             <div class="section-title d-flex align-items-center gap-2 mb-2">
+               <i class="bi bi-list-task text-primary" aria-hidden="true"></i>
+-              <span>{{ t('todayQueuesTitle') }}</span>
++              <span>{{ t('todayQueuesTitle', { date: todayLabel }) }}</span>
+             </div>
+             <div v-if="selectedQueues.length" class="d-grid gap-2">
+               <div
+@@ -385,7 +385,7 @@ function queueDot(queue) {
+                 :key="idx"
+                 class="queue-row d-flex align-items-center gap-3 rounded-2 px-2"
+               >
+-                <span class="rounded-circle flex-shrink-0" :style="{ width: '0.375rem', height: '0.375rem', background: queueDot(queue) }"></span>
++                <span class="rounded-circle flex-shrink-0" :style="{ width: '0.375rem', height: '0.375rem', background: QUEUE_DOTS[queue.tone] }"></span>
+                 <span class="fw-semibold flex-shrink-0 queue-time">{{ queue.time }}</span>
+                 <span class="fw-medium text-truncate queue-title">{{ queue.title }}</span>
+               </div>
+@@ -430,7 +430,7 @@ function queueDot(queue) {
+ .panel-header { min-height: 3.5rem; border-bottom: 1px solid var(--cz-border, #e2e8f0); background: var(--cz-bg-subtle, #f8fafc); }
+ .panel-heading { color: var(--cz-text, #0f172a); font-size: 0.875rem; }
+ .panel-footer { border-top: 1px solid var(--cz-border, #e2e8f0); background: var(--cz-bg-subtle, #f8fafc); color: var(--cz-text-muted, #64748b); font-size: 0.69rem; }
+-.footer-link { color: var(--bs-primary, #4f46e5); font-size: 0.75rem; }
++.footer-link.p-button { color: var(--bs-primary, #4f46e5); font-size: 0.75rem; }
+ .filter-bar { background: var(--cz-bg-subtle, #f8fafc); }
+ .filter-bar :deep(.p-inputtext),
+ .filter-chip :deep(.p-select-label) { padding-block: 0.4rem; font-size: 0.69rem; }
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-management/InterpreterFormDialog.vue</code> [MOD] (+35 / -33)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-management/InterpreterFormDialog.vue b/src/examples/customize/interpreter-management/InterpreterFormDialog.vue
+index 398fa93..e334ec9 100644
+--- a/src/examples/customize/interpreter-management/InterpreterFormDialog.vue
++++ b/src/examples/customize/interpreter-management/InterpreterFormDialog.vue
+@@ -4,8 +4,9 @@ import Button from 'primevue/button'
+ import Dialog from 'primevue/dialog'
+ import InputText from 'primevue/inputtext'
+ import Select from 'primevue/select'
+-import { createTranslator, customizeLocale, overlayThemeClass } from '../shared/customizeLocale'
+-import { getWorkPatternOptions, resolveText } from './managementSeedData'
++import { createTranslator, overlayThemeClass } from '../shared/customizeLocale'
++import { toClock } from '../shared/scheduleHelpers.js'
++import { getWorkPatternOptions, resolveText, workPatternFor } from './managementHelpers.js'
+ 
+ const t = createTranslator('InterpreterFormDialog')
+ 
+@@ -13,63 +14,64 @@ const t = createTranslator('InterpreterFormDialog')
+ const props = defineProps({
+   visible: { type: Boolean, required: true },
+   initialInterpreter: { type: Object, default: null },
++  /** กำลังรอผลบันทึกจาก API */
++  saving: { type: Boolean, default: false },
+ })
+ 
+ const emit = defineEmits(['update:visible', 'save'])
+ const uid = useId()
+ 
+-const timeOptions = ['07:00', '08:00', '09:00', '16:00', '17:00', '18:00']
++// เวลาเข้า-ออกงานที่เลือกได้ 06:00 – 20:00
++const FORM_TIMES = Array.from({ length: 29 }, (_, index) => toClock(6 * 60 + index * 30))
++
+ const name = ref('')
+-const pattern = ref('regular')
+ const startTime = ref('08:00')
+ const endTime = ref('17:00')
+ const note = ref('')
+ 
+-const isEditing = computed(() => Boolean(props.initialInterpreter?.id))
+-const workPatternOptions = computed(() => getWorkPatternOptions(customizeLocale.value))
++const isEditing = computed(() => props.initialInterpreter?.id != null)
++const pattern = computed(() => workPatternFor(startTime.value, endTime.value))
++const workPatternOptions = computed(() => {
++  const options = getWorkPatternOptions()
++  return pattern.value === 'custom' ? [...options, { value: 'custom', label: t('patternCustom') }] : options
++})
++const startOptions = computed(() => timeOptionsWith(startTime.value))
++const endOptions = computed(() => timeOptionsWith(endTime.value).filter(time => time > startTime.value))
++const canSave = computed(() => Boolean(name.value.trim()) && endTime.value > startTime.value)
++
++function timeOptionsWith(current) {
++  return FORM_TIMES.includes(current) ? FORM_TIMES : [...FORM_TIMES, current].sort()
++}
+ 
+ watch(
+   () => [props.visible, props.initialInterpreter],
+   ([isOpen, target]) => {
+     if (!isOpen) return
+-    if (target?.id) {
+-      name.value = target.name
+-      const [s, e] = (target.shiftLabel || '08:00 – 17:00').split('–').map(part => part.trim())
+-      startTime.value = s || '08:00'
+-      endTime.value = e || '17:00'
+-      pattern.value = target.shiftType === 'flex' ? (startTime.value === '07:00' ? 'flex-early' : 'flex-late') : 'regular'
+-      note.value = resolveText(target.note) || ''
+-    } else {
+-      name.value = ''
+-      pattern.value = 'regular'
+-      startTime.value = '08:00'
+-      endTime.value = '17:00'
+-      note.value = ''
+-    }
++    name.value = target?.name ?? ''
++    startTime.value = target ? toClock(target.baseShift.start) : '08:00'
++    endTime.value = target ? toClock(target.baseShift.end) : '17:00'
++    note.value = resolveText(target?.note)
+   },
+   { immediate: true },
+ )
+ 
+ function onPatternChange(nextPattern) {
+-  pattern.value = nextPattern
+   const match = workPatternOptions.value.find(item => item.value === nextPattern)
+-  if (match) {
+-    startTime.value = match.start
+-    endTime.value = match.end
+-  }
++  if (!match?.start) return
++  startTime.value = match.start
++  endTime.value = match.end
+ }
+ 
+ function submit() {
+-  if (!name.value.trim()) return
++  if (!canSave.value || props.saving) return
+   emit('save', {
+-    id: props.initialInterpreter?.id || null,
++    id: props.initialInterpreter?.id ?? null,
+     name: name.value,
+     pattern: pattern.value,
+     startTime: startTime.value,
+     endTime: endTime.value,
+     note: note.value,
+   })
+-  emit('update:visible', false)
+ }
+ </script>
+ 
+@@ -91,7 +93,7 @@ function submit() {
+     <form :id="`${uid}-form`" class="d-grid gap-3" @submit.prevent="submit">
+       <div>
+         <label class="form-label" :for="`${uid}-name`">{{ t('labelName') }}</label>
+-        <InputText :id="`${uid}-name`" v-model="name" fluid placeholder="Hannah Sato" required autofocus />
++        <InputText :id="`${uid}-name`" v-model="name" fluid :placeholder="t('namePlaceholder')" required autofocus />
+       </div>
+ 
+       <div>
+@@ -111,11 +113,11 @@ function submit() {
+       <div class="row g-3">
+         <div class="col-6">
+           <label class="form-label" :for="`${uid}-start`">{{ t('labelStart') }}</label>
+-          <Select :input-id="`${uid}-start`" v-model="startTime" :options="timeOptions" :overlay-class="overlayThemeClass()" fluid />
++          <Select :input-id="`${uid}-start`" v-model="startTime" :options="startOptions" :overlay-class="overlayThemeClass()" fluid />
+         </div>
+         <div class="col-6">
+           <label class="form-label" :for="`${uid}-end`">{{ t('labelEnd') }}</label>
+-          <Select :input-id="`${uid}-end`" v-model="endTime" :options="timeOptions" :overlay-class="overlayThemeClass()" fluid />
++          <Select :input-id="`${uid}-end`" v-model="endTime" :options="endOptions" :overlay-class="overlayThemeClass()" fluid />
+         </div>
+       </div>
+ 
+@@ -126,8 +128,8 @@ function submit() {
+     </form>
+ 
+     <template #footer>
+-      <Button type="button" size="small" class="btn-plain" :label="t('cancel')" @click="emit('update:visible', false)" />
+-      <Button type="submit" size="small" :form="`${uid}-form`" :label="isEditing ? t('saveChanges') : t('btnSaveAdd')" />
++      <Button type="button" size="small" class="btn-plain" :label="t('cancel')" :disabled="saving" @click="emit('update:visible', false)" />
++      <Button type="submit" size="small" :form="`${uid}-form`" :label="isEditing ? t('saveChanges') : t('btnSaveAdd')" :loading="saving" :disabled="!canSave" />
+     </template>
+   </Dialog>
+ </template>
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-management/InterpreterManagement.vue</code> [MOD] (+87 / -56)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-management/InterpreterManagement.vue b/src/examples/customize/interpreter-management/InterpreterManagement.vue
+index a4ef266..1ed56e9 100644
+--- a/src/examples/customize/interpreter-management/InterpreterManagement.vue
++++ b/src/examples/customize/interpreter-management/InterpreterManagement.vue
+@@ -1,5 +1,5 @@
+ <script setup>
+-import { computed, ref, watch } from 'vue'
++import { computed, ref } from 'vue'
+ import Skeleton from 'primevue/skeleton'
+ import { useToast } from 'primevue/usetoast'
+ import { createTranslator } from '../shared/customizeLocale'
+@@ -20,49 +20,52 @@ const toast = useToast()
+ const props = defineProps({
+   /** แท็บเริ่มต้น ('directory' | 'ot-flex' | 'leave') */
+   initialTab: { type: String, default: 'directory' },
++  /** รายชื่อล่าม ส่งแค่ { id, name } ก็ได้ ({ id, code, name, shiftStart, shiftEnd, annualLeave, personalLeave, note, … }[]) */
++  initialInterpreters: { type: Array, default: () => [] },
++  /** รายการ OT / Flex ({ id, staffId, kind: 'ot' | 'flex', dateKey, endDateKey?, start, end, hours, note }[]) */
++  initialOtFlex: { type: Array, default: () => [] },
++  /** รายการวันลา ({ id, staffId, leaveType, dateKey, endDateKey?, period: 'full' | 'am' | 'pm', note }[]) */
++  initialLeaves: { type: Array, default: () => [] },
++  /** คิวงานวันนี้แยกตาม id ล่าม ({ [staffId]: { start, end, service, customer, status }[] }) */
++  todayQueues: { type: Object, default: () => ({}) },
++  /** โควต้า OT ทีมต่อสัปดาห์ (ชั่วโมง) */
++  weeklyOtLimit: { type: Number, default: 20 },
++  /** วันที่ของ "วันนี้" ('YYYY-MM-DD') ว่าง = วันนี้ตามเวลาไทย */
++  today: { type: String, default: '' },
++  /** ฟังก์ชันบันทึกแบบ async ({ saveInterpreter, deleteInterpreter, saveShift }) */
++  actions: { type: Object, default: null },
+   /** แสดงโครงร่าง Skeleton ระหว่างรอโหลดข้อมูลล่ามจาก API */
+   loading: { type: Boolean, default: false },
+ })
+ 
++const emit = defineEmits(['interpreter-saved', 'interpreter-deleted', 'shift-saved', 'view-schedule', 'action-error'])
++
++// แจ้งผลการบันทึกผ่าน PrimeVue Toast
++function notify(severity, message) {
++  toast.add({
++    severity,
++    summary: t(severity === 'error' ? 'toastError' : 'toastSuccess'),
++    detail: message,
++    life: severity === 'error' ? 4500 : 3200,
++  })
++}
++
+ // === สถานะและตัวควบคุมจาก Composable ===
+-const { state, views, actions } = useInterpreterManagement({ initialTab: props.initialTab })
++const { state, views, commands } = useInterpreterManagement(props, { emit, notify })
++const { activeTab, searchQuery, shiftFilter, statusFilter, selectedId, todayKey, pending } = state
+ const {
+   interpreters,
+   interpreterMap,
+-  activeTab,
+-  searchQuery,
+-  shiftFilter,
+-  statusFilter,
+-  selectedId,
+-  activeOtFlex,
+-  approvedLeaves,
+-  feedbackMessage,
+-  teamOtLimit,
+-} = state
+-const {
+   filteredInterpreters,
+   selectedInterpreter,
+   selectedQueues,
+-  otHoursApproved,
++  activeOtFlex,
++  approvedLeaves,
++  weekOtItems,
++  weekOtHours,
++  monthLeaves,
+   otTimelineRows,
+ } = views
+-const {
+-  saveInterpreter,
+-  deleteInterpreter,
+-  saveShiftOrLeave,
+-} = actions
+-
+-// แจ้งเตือนผลการจัดการล่ามผ่าน PrimeVue Toast
+-watch(feedbackMessage, (message) => {
+-  if (!message) return
+-  toast.add({
+-    severity: 'success',
+-    summary: t('toastSuccess'),
+-    detail: message,
+-    life: 3200,
+-  })
+-  feedbackMessage.value = ''
+-})
+ 
+ // === แท็บหัวการ์ด (รายชื่อล่าม / OT & Flex / วันลา) ===
+ const tabs = computed(() => [
+@@ -71,26 +74,29 @@ const tabs = computed(() => [
+   { value: 'leave', label: t('tabLeave'), count: approvedLeaves.value.length },
+ ])
+ 
+-// === Dialog States ===
++// === Dialog: เปิดค้างไว้จนกว่าจะบันทึกสำเร็จ ===
+ const formVisible = ref(false)
+ const editingInterpreter = ref(null)
+ const shiftVisible = ref(false)
+-const shiftTargetId = ref('kai')
++const shiftStaffId = ref(null)
++const shiftRecord = ref(null)
+ const deleteVisible = ref(false)
+ const deletingInterpreter = ref(null)
+ 
+-function openAddDialog() {
+-  editingInterpreter.value = null
++function openInterpreterForm(person = null) {
++  editingInterpreter.value = person
+   formVisible.value = true
+ }
+ 
+-function openEditDialog(person) {
+-  editingInterpreter.value = person
+-  formVisible.value = true
++function openShiftForm(staffId = selectedInterpreter.value?.id ?? null) {
++  shiftRecord.value = null
++  shiftStaffId.value = staffId
++  shiftVisible.value = true
+ }
+ 
+-function openShiftDialog(staffId = selectedInterpreter.value?.id || 'kai') {
+-  shiftTargetId.value = staffId
++function openShiftRecord(record) {
++  shiftRecord.value = record
++  shiftStaffId.value = record.staffId
+   shiftVisible.value = true
+ }
+ 
+@@ -98,6 +104,18 @@ function openDeleteDialog(person) {
+   deletingInterpreter.value = person
+   deleteVisible.value = true
+ }
++
++async function onSaveInterpreter(form) {
++  if (await commands.saveInterpreter(form)) formVisible.value = false
++}
++
++async function onSaveShift(form) {
++  if (await commands.saveShift(form)) shiftVisible.value = false
++}
++
++async function onDeleteInterpreter(id) {
++  if (await commands.deleteInterpreter(id)) deleteVisible.value = false
++}
+ </script>
+ 
+ <template>
+@@ -175,9 +193,10 @@ function openDeleteDialog(person) {
+       <ManagementKpiCards
+         :interpreters="interpreters"
+         :interpreter-map="interpreterMap"
+-        :active-ot-flex="activeOtFlex"
+-        :approved-leaves="approvedLeaves"
+-        :ot-hours-approved="otHoursApproved"
++        :week-ot-items="weekOtItems"
++        :week-ot-hours="weekOtHours"
++        :month-leaves="monthLeaves"
++        :today="todayKey"
+       />
+ 
+       <DirectoryTabPanel
+@@ -189,16 +208,18 @@ function openDeleteDialog(person) {
+         :status-filter="statusFilter"
+         :selected-interpreter="selectedInterpreter"
+         :selected-queues="selectedQueues"
++        :today="todayKey"
+         @update:search-query="searchQuery = $event"
+         @update:shift-filter="shiftFilter = $event"
+         @update:status-filter="statusFilter = $event"
+         @select="selectedId = $event"
+-        @open-shift="openShiftDialog"
+-        @open-edit="openEditDialog"
++        @open-shift="openShiftForm"
++        @open-edit="openInterpreterForm"
+         @open-delete="openDeleteDialog"
++        @view-schedule="emit('view-schedule', $event)"
+       >
+         <template #tabs>
+-          <ManagementTabs v-model:active-tab="activeTab" :tabs="tabs" @open-shift="openShiftDialog()" @open-add="openAddDialog" />
++          <ManagementTabs v-model:active-tab="activeTab" :tabs="tabs" @open-shift="openShiftForm()" @open-add="openInterpreterForm()" />
+         </template>
+       </DirectoryTabPanel>
+ 
+@@ -206,13 +227,15 @@ function openDeleteDialog(person) {
+         v-else-if="activeTab === 'ot-flex'"
+         :interpreter-map="interpreterMap"
+         :active-ot-flex="activeOtFlex"
+-        :ot-hours-approved="otHoursApproved"
+-        :team-ot-limit="teamOtLimit"
++        :week-ot-items="weekOtItems"
++        :week-ot-hours="weekOtHours"
++        :team-ot-limit="weeklyOtLimit"
+         :ot-timeline-rows="otTimelineRows"
+-        @open-shift="openShiftDialog"
++        @open-shift="openShiftRecord"
++        @view-schedule="emit('view-schedule', $event)"
+       >
+         <template #tabs>
+-          <ManagementTabs v-model:active-tab="activeTab" :tabs="tabs" @open-shift="openShiftDialog()" @open-add="openAddDialog" />
++          <ManagementTabs v-model:active-tab="activeTab" :tabs="tabs" @open-shift="openShiftForm()" @open-add="openInterpreterForm()" />
+         </template>
+       </OtFlexTabPanel>
+ 
+@@ -220,31 +243,39 @@ function openDeleteDialog(person) {
+         v-else
+         :interpreter-map="interpreterMap"
+         :approved-leaves="approvedLeaves"
++        :month-leaves="monthLeaves"
+         :total-staff-count="interpreters.length"
+-        @open-shift="openShiftDialog"
++        :today="todayKey"
++        @open-shift="openShiftRecord"
++        @view-schedule="emit('view-schedule', $event)"
+       >
+         <template #tabs>
+-          <ManagementTabs v-model:active-tab="activeTab" :tabs="tabs" @open-shift="openShiftDialog()" @open-add="openAddDialog" />
++          <ManagementTabs v-model:active-tab="activeTab" :tabs="tabs" @open-shift="openShiftForm()" @open-add="openInterpreterForm()" />
+         </template>
+       </LeaveTabPanel>
+ 
+       <InterpreterFormDialog
+         v-model:visible="formVisible"
+         :initial-interpreter="editingInterpreter"
+-        @save="saveInterpreter"
++        :saving="pending.saveInterpreter"
++        @save="onSaveInterpreter"
+       />
+ 
+       <ShiftLeaveDialog
+         v-model:visible="shiftVisible"
+         :interpreters="interpreters"
+-        :initial-staff-id="shiftTargetId"
+-        @save="saveShiftOrLeave"
++        :staff-id="shiftStaffId"
++        :record="shiftRecord"
++        :today="todayKey"
++        :saving="pending.saveShift"
++        @save="onSaveShift"
+       />
+ 
+       <DeleteInterpreterDialog
+         v-model:visible="deleteVisible"
+         :interpreter="deletingInterpreter"
+-        @confirm="deleteInterpreter"
++        :deleting="pending.deleteInterpreter"
++        @confirm="onDeleteInterpreter"
+       />
+     </template>
+   </section>
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-management/LeaveTabPanel.vue</code> [MOD] (+25 / -13)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-management/LeaveTabPanel.vue b/src/examples/customize/interpreter-management/LeaveTabPanel.vue
+index 315c040..ecb7a4c 100644
+--- a/src/examples/customize/interpreter-management/LeaveTabPanel.vue
++++ b/src/examples/customize/interpreter-management/LeaveTabPanel.vue
+@@ -7,7 +7,8 @@ import DataTable from 'primevue/datatable'
+ import Paginator from 'primevue/paginator'
+ import Tag from 'primevue/tag'
+ import { createTranslator, overlayThemeClass } from '../shared/customizeLocale'
+-import { staffAvatarStyle } from '../shared/scheduleData'
++import { monthTitleFormat, parseDateKey } from '../shared/dateUtils'
++import { staffAvatarStyle } from '../shared/scheduleHelpers.js'
+ 
+ const t = createTranslator('LeaveTabPanel')
+ 
+@@ -15,16 +16,20 @@ const t = createTranslator('LeaveTabPanel')
+ const props = defineProps({
+   interpreterMap: { type: Object, required: true },
+   approvedLeaves: { type: Array, required: true },
++  /** วันลาของเดือนนี้ พร้อมจำนวนล่ามที่พร้อมงานในวันนั้น (availableCount) */
++  monthLeaves: { type: Array, required: true },
+   totalStaffCount: { type: Number, required: true },
++  /** วันที่ของ "วันนี้" ('YYYY-MM-DD') */
++  today: { type: String, required: true },
+ })
+ 
+-const emit = defineEmits(['open-shift'])
++const emit = defineEmits(['open-shift', 'view-schedule'])
+ 
+ const sortableLeaves = computed(() =>
+   props.approvedLeaves.map(item => ({
+     ...item,
+     staffName: props.interpreterMap[item.staffId]?.name || '',
+-    sortDate: item.dateKey || item.dateLabel || '',
++    sortDate: item.dateKey,
+   })),
+ )
+ 
+@@ -42,8 +47,9 @@ const paginatorPt = computed(() => ({
+ const overviewFirst = ref(0)
+ const overviewRows = 4
+ const pagedOverviewLeaves = computed(() =>
+-  props.approvedLeaves.slice(overviewFirst.value, overviewFirst.value + overviewRows),
++  props.monthLeaves.slice(overviewFirst.value, overviewFirst.value + overviewRows),
+ )
++const monthLabel = computed(() => monthTitleFormat.format(parseDateKey(props.today)))
+ 
+ watch(
+   () => sortableLeaves.value.length,
+@@ -51,6 +57,12 @@ watch(
+     if (first.value >= len) {
+       first.value = Math.max(0, Math.floor(Math.max(len - 1, 0) / rows.value) * rows.value)
+     }
++  },
++)
++
++watch(
++  () => props.monthLeaves.length,
++  (len) => {
+     if (overviewFirst.value >= len) {
+       overviewFirst.value = Math.max(0, Math.floor(Math.max(len - 1, 0) / overviewRows) * overviewRows)
+     }
+@@ -129,7 +141,7 @@ watch(
+ 
+           <Column :header="t('action')">
+             <template #body="{ data: item }">
+-              <Button size="small" class="btn-soft-primary table-action" :label="t('btnEdit')" @click="emit('open-shift', item.staffId)" />
++              <Button size="small" class="btn-soft-primary table-action" :label="t('btnEdit')" @click="emit('open-shift', item)" />
+             </template>
+           </Column>
+ 
+@@ -140,7 +152,7 @@ watch(
+ 
+         <div class="panel-footer d-flex align-items-center justify-content-between flex-wrap gap-2 px-3 py-2">
+           <span><i class="bi bi-info-circle me-1" aria-hidden="true"></i>{{ t('footerHint') }}</span>
+-          <span class="fw-semibold footer-link">{{ t('viewFullSchedule') }}</span>
++          <Button link class="fw-semibold footer-link p-0" :label="t('viewFullSchedule')" @click="emit('view-schedule', {})" />
+         </div>
+       </div>
+     </div>
+@@ -153,7 +165,7 @@ watch(
+             <span class="cz-section-icon cz-section-icon-sm" data-tone="holiday" aria-hidden="true">
+               <i class="bi bi-calendar2-week"></i>
+             </span>
+-            <span>{{ t('overviewTitle') }}</span>
++            <span>{{ t('overviewTitle', { month: monthLabel }) }}</span>
+           </h3>
+         </div>
+ 
+@@ -174,7 +186,7 @@ watch(
+               <div class="leave-capacity">
+                 {{
+                   t('capacityLine', {
+-                    available: Math.max(0, totalStaffCount - approvedLeaves.length),
++                    available: item.availableCount,
+                     total: totalStaffCount,
+                   })
+                 }}
+@@ -182,16 +194,16 @@ watch(
+             </div>
+           </div>
+           <Paginator
+-            v-if="approvedLeaves.length > overviewRows"
++            v-if="monthLeaves.length > overviewRows"
+             v-model:first="overviewFirst"
+             :rows="overviewRows"
+-            :total-records="approvedLeaves.length"
++            :total-records="monthLeaves.length"
+             :page-link-size="3"
+             template="CurrentPageReport PrevPageLink PageLinks NextPageLink"
+             :current-page-report-template="t('paginatorCompactReport')"
+             class="cz-paginator-compact"
+           />
+-          <div v-if="!approvedLeaves.length" class="soft-box rounded-3 p-3 empty-overview">
++          <div v-if="!monthLeaves.length" class="soft-box rounded-3 p-3 empty-overview">
+             {{ t('emptyOverview') }}
+           </div>
+ 
+@@ -204,7 +216,7 @@ watch(
+               <li>{{ t('syncBullet1') }}</li>
+               <li>{{ t('syncBullet2') }}</li>
+             </ul>
+-            <Button size="small" class="btn-plain link-button" :label="t('btnCheckSchedule')" />
++            <Button size="small" class="btn-plain link-button" :label="t('btnCheckSchedule')" @click="emit('view-schedule', { dateKey: today })" />
+           </div>
+         </div>
+       </div>
+@@ -217,7 +229,7 @@ watch(
+ .panel-header { min-height: 3.5rem; border-bottom: 1px solid var(--cz-border, #e2e8f0); background: var(--cz-bg-subtle, #f8fafc); }
+ .panel-heading { color: var(--cz-text, #0f172a); font-size: 0.875rem; }
+ .panel-footer { border-top: 1px solid var(--cz-border, #e2e8f0); background: var(--cz-bg-subtle, #f8fafc); color: var(--cz-text-muted, #64748b); font-size: 0.69rem; }
+-.footer-link { color: var(--bs-primary, #4f46e5); font-size: 0.75rem; }
++.footer-link.p-button { color: var(--bs-primary, #4f46e5); font-size: 0.75rem; }
+ .soft-box { border: 1px solid var(--cz-border, #e2e8f0); background: var(--cz-bg-subtle, #f8fafc); }
+ 
+ .panel-table {
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-management/ManagementKpiCards.vue</code> [MOD] (+21 / -17)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-management/ManagementKpiCards.vue b/src/examples/customize/interpreter-management/ManagementKpiCards.vue
+index b8359e2..e6bfa37 100644
+--- a/src/examples/customize/interpreter-management/ManagementKpiCards.vue
++++ b/src/examples/customize/interpreter-management/ManagementKpiCards.vue
+@@ -3,6 +3,7 @@ import { computed } from 'vue'
+ import ProgressBar from 'primevue/progressbar'
+ import Tag from 'primevue/tag'
+ import { createTranslator } from '../shared/customizeLocale'
++import { isActiveOn } from './managementHelpers.js'
+ 
+ const t = createTranslator('ManagementKpiCards')
+ 
+@@ -10,9 +11,13 @@ const t = createTranslator('ManagementKpiCards')
+ const props = defineProps({
+   interpreters: { type: Array, required: true },
+   interpreterMap: { type: Object, required: true },
+-  activeOtFlex: { type: Array, required: true },
+-  approvedLeaves: { type: Array, required: true },
+-  otHoursApproved: { type: Number, required: true },
++  /** รายการ OT ของสัปดาห์นี้ และชั่วโมงรวม */
++  weekOtItems: { type: Array, required: true },
++  weekOtHours: { type: Number, required: true },
++  /** วันลาที่บันทึกในเดือนนี้ */
++  monthLeaves: { type: Array, required: true },
++  /** วันที่ของ "วันนี้" ('YYYY-MM-DD') */
++  today: { type: String, required: true },
+ })
+ 
+ // === สรุปตัวเลข 4 การ์ดด้านบน (ล่ามทั้งหมด · Flex · OT · วันลา) ===
+@@ -22,9 +27,8 @@ const cards = computed(() => {
+   const available = props.interpreters.filter(person => person.status !== 'leave').length
+   const flexCount = countBy('flex')
+   const flexPct = total ? Math.round((flexCount / total) * 100) : 0
+-  const otItems = props.activeOtFlex.filter(item => item.kind === 'ot')
+-  const firstOt = otItems[0]
+-  const firstLeave = props.approvedLeaves[0]
++  const todayOt = props.weekOtItems.find(item => isActiveOn(item, props.today))
++  const todayLeave = props.monthLeaves.find(item => isActiveOn(item, props.today))
+ 
+   return [
+     {
+@@ -56,32 +60,32 @@ const cards = computed(() => {
+     {
+       id: 'ot',
+       title: t('otTitle'),
+-      value: t('hoursValue', { hours: props.otHoursApproved }),
++      value: t('hoursValue', { hours: props.weekOtHours }),
+       icon: 'bi-clock',
+       iconTone: 'neutral',
+-      pill: t('otPill', { count: otItems.length }),
++      pill: t('otPill', { count: props.weekOtItems.length }),
+       pillTone: 'available',
+-      note: firstOt
++      note: todayOt
+         ? t('otNoteToday', {
+-            name: props.interpreterMap[firstOt.staffId]?.name ?? '—',
+-            time: firstOt.timeLabel.replace(/\s*\(.*\)$/, '').replace(/\s*–\s*/, '–'),
++            name: props.interpreterMap[todayOt.staffId]?.name ?? '—',
++            time: todayOt.rangeLabel,
+           })
+-        : t('otNoteEmpty'),
++        : t(props.weekOtItems.length ? 'otNoteNoneToday' : 'otNoteEmpty'),
+     },
+     {
+       id: 'leave',
+       title: t('leaveTitle'),
+-      value: t('leaveCount', { count: props.approvedLeaves.length }),
++      value: t('leaveCount', { count: props.monthLeaves.length }),
+       icon: 'bi-hourglass-split',
+       iconTone: 'warn',
+       pill: t('leavePill'),
+       pillTone: 'pending',
+-      note: firstLeave
++      note: todayLeave
+         ? t('leaveNoteToday', {
+-            name: props.interpreterMap[firstLeave.staffId]?.name ?? '—',
+-            type: firstLeave.leaveType,
++            name: props.interpreterMap[todayLeave.staffId]?.name ?? '—',
++            type: todayLeave.leaveType,
+           })
+-        : t('leaveNoteEmpty'),
++        : t(props.monthLeaves.length ? 'leaveNoteNoneToday' : 'leaveNoteEmpty'),
+     },
+   ]
+ })
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-management/OtFlexTabPanel.vue</code> [MOD] (+34 / -26)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-management/OtFlexTabPanel.vue b/src/examples/customize/interpreter-management/OtFlexTabPanel.vue
+index b6a95b2..bc733ce 100644
+--- a/src/examples/customize/interpreter-management/OtFlexTabPanel.vue
++++ b/src/examples/customize/interpreter-management/OtFlexTabPanel.vue
+@@ -7,7 +7,7 @@ import DataTable from 'primevue/datatable'
+ import ProgressBar from 'primevue/progressbar'
+ import Tag from 'primevue/tag'
+ import { createTranslator, overlayThemeClass } from '../shared/customizeLocale'
+-import { staffAvatarStyle } from '../shared/scheduleData'
++import { staffAvatarStyle } from '../shared/scheduleHelpers.js'
+ 
+ const t = createTranslator('OtFlexTabPanel')
+ 
+@@ -15,23 +15,28 @@ const t = createTranslator('OtFlexTabPanel')
+ const props = defineProps({
+   interpreterMap: { type: Object, required: true },
+   activeOtFlex: { type: Array, required: true },
+-  otHoursApproved: { type: Number, required: true },
++  /** รายการ OT ของสัปดาห์นี้ และชั่วโมงรวม */
++  weekOtItems: { type: Array, required: true },
++  weekOtHours: { type: Number, required: true },
+   teamOtLimit: { type: Number, required: true },
+   otTimelineRows: { type: Array, required: true },
+ })
+ 
+-const emit = defineEmits(['open-shift'])
++const emit = defineEmits(['open-shift', 'view-schedule'])
+ 
+-// ไทม์ไลน์ 07:00 – 19:00 (12 ชม.)
+-function barLeftPct(startHour) {
+-  return ((startHour - 7) / 12) * 100
+-}
++// ไทม์ไลน์ 07:00 – 19:00 (หน่วยเป็นนาทีของวัน เวลานอกช่วงถูกตัดที่ขอบ)
++const AXIS_START = 7 * 60
++const AXIS_END = 19 * 60
++const axisHours = [7, 9, 12, 15, 18]
+ 
+-function barWidthPct(startHour, endHour) {
+-  return ((endHour - startHour) / 12) * 100
++function leftPct(minutes) {
++  const clamped = Math.min(AXIS_END, Math.max(AXIS_START, minutes))
++  return ((clamped - AXIS_START) / (AXIS_END - AXIS_START)) * 100
+ }
+ 
+-const axisHours = [7, 9, 12, 15, 18]
++function barStyle(start, end) {
++  return { left: `${leftPct(start)}%`, width: `${Math.max(0, leftPct(end) - leftPct(start))}%` }
++}
+ 
+ const barColors = {
+   regular: 'rgb(148 163 184 / 0.85)',
+@@ -42,8 +47,8 @@ const barColors = {
+ const otStaffNames = computed(() => {
+   const seen = new Set()
+   const names = []
+-  for (const item of props.activeOtFlex) {
+-    if (item.kind !== 'ot' || seen.has(item.staffId)) continue
++  for (const item of props.weekOtItems) {
++    if (seen.has(item.staffId)) continue
+     seen.add(item.staffId)
+     const fullName = props.interpreterMap[item.staffId]?.name
+     if (fullName) names.push(fullName.split(' ')[0])
+@@ -52,18 +57,21 @@ const otStaffNames = computed(() => {
+ })
+ 
+ const quotaSummary = computed(() => {
+-  const left = Math.max(0, props.teamOtLimit - props.otHoursApproved)
+-  if (!props.otHoursApproved || !otStaffNames.value) {
++  const left = Math.max(0, props.teamOtLimit - props.weekOtHours)
++  if (!props.weekOtHours || !otStaffNames.value) {
+     return t('quotaSummaryEmpty', { left })
+   }
+-  return t('quotaSummaryNamed', { used: props.otHoursApproved, names: otStaffNames.value, left })
++  return t('quotaSummaryNamed', { used: props.weekOtHours, names: otStaffNames.value, left })
+ })
+ 
++// สัดส่วนโควต้า OT ที่ใช้แล้ว (ไม่มีโควต้า = 0%)
++const quotaPct = computed(() => (props.teamOtLimit > 0 ? (props.weekOtHours / props.teamOtLimit) * 100 : 0))
++
+ const sortableOtRows = computed(() =>
+   props.activeOtFlex.map(item => ({
+     ...item,
+     staffName: props.interpreterMap[item.staffId]?.name || '',
+-    sortDate: item.dateKey || item.dateLabel || '',
++    sortDate: item.dateKey,
+   })),
+ )
+ 
+@@ -159,7 +167,7 @@ watch(
+ 
+           <Column :header="t('action')">
+             <template #body="{ data: item }">
+-              <Button size="small" class="btn-soft-primary table-action" :label="t('btnEdit')" @click="emit('open-shift', item.staffId)" />
++              <Button size="small" class="btn-soft-primary table-action" :label="t('btnEdit')" @click="emit('open-shift', item)" />
+             </template>
+           </Column>
+ 
+@@ -170,7 +178,7 @@ watch(
+ 
+         <div class="panel-footer d-flex align-items-center justify-content-between flex-wrap gap-2 px-3 py-2">
+           <span><i class="bi bi-info-circle me-1" aria-hidden="true"></i>{{ t('footerHint') }}</span>
+-          <span class="fw-semibold footer-link">{{ t('viewFullSchedule') }}</span>
++          <Button link class="fw-semibold footer-link p-0" :label="t('viewFullSchedule')" @click="emit('view-schedule', {})" />
+         </div>
+       </div>
+     </div>
+@@ -197,15 +205,15 @@ watch(
+               <span class="fw-bold accent-text">
+                 {{
+                   t('quotaValue', {
+-                    used: otHoursApproved,
++                    used: weekOtHours,
+                     limit: teamOtLimit,
+-                    pct: Math.round((otHoursApproved / teamOtLimit) * 100),
++                    pct: Math.round(quotaPct),
+                   })
+                 }}
+               </span>
+             </div>
+             <ProgressBar
+-              :value="(otHoursApproved / teamOtLimit) * 100"
++              :value="Math.min(100, quotaPct)"
+               :show-value="false"
+               style="height: 0.5rem"
+               :aria-label="t('quotaAria')"
+@@ -225,7 +233,7 @@ watch(
+                   v-for="hour in axisHours"
+                   :key="hour"
+                   class="position-absolute top-0"
+-                  :style="{ left: `${barLeftPct(hour)}%`, transform: 'translateX(-50%)' }"
++                  :style="{ left: `${leftPct(hour * 60)}%`, transform: 'translateX(-50%)' }"
+                 >{{ String(hour).padStart(2, '0') }}:00</span>
+               </div>
+ 
+@@ -235,12 +243,12 @@ watch(
+                   <div class="position-relative rounded-1 overflow-hidden timeline-track">
+                     <span
+                       class="position-absolute top-0 bottom-0 rounded-1"
+-                      :style="{ left: `${barLeftPct(row.startHour)}%`, width: `${barWidthPct(row.startHour, row.endHour)}%`, background: barColors[row.tone] }"
++                      :style="{ ...barStyle(row.start, row.end), background: barColors[row.tone] }"
+                     ></span>
+                     <span
+-                      v-if="row.otEndHour"
++                      v-if="row.otEnd"
+                       class="position-absolute top-0 bottom-0 rounded-1 ot-bar-segment"
+-                      :style="{ left: `${barLeftPct(row.endHour)}%`, width: `${barWidthPct(row.endHour, row.otEndHour)}%` }"
++                      :style="barStyle(row.end, row.otEnd)"
+                     ></span>
+                   </div>
+                   <div class="mt-1 timeline-sub">{{ row.timeLabel.replace(/\s*–\s*/, '–') }}</div>
+@@ -272,7 +280,7 @@ watch(
+ .panel-header { min-height: 3.5rem; border-bottom: 1px solid var(--cz-border, #e2e8f0); background: var(--cz-bg-subtle, #f8fafc); }
+ .panel-heading { color: var(--cz-text, #0f172a); font-size: 0.875rem; }
+ .panel-footer { border-top: 1px solid var(--cz-border, #e2e8f0); background: var(--cz-bg-subtle, #f8fafc); color: var(--cz-text-muted, #64748b); font-size: 0.69rem; }
+-.footer-link { color: var(--bs-primary, #4f46e5); font-size: 0.75rem; }
++.footer-link.p-button { color: var(--bs-primary, #4f46e5); font-size: 0.75rem; }
+ .soft-box { border: 1px solid var(--cz-border, #e2e8f0); background: var(--cz-bg-subtle, #f8fafc); }
+ 
+ .panel-table {
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-management/ShiftLeaveDialog.vue</code> [MOD] (+95 / -140)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-management/ShiftLeaveDialog.vue b/src/examples/customize/interpreter-management/ShiftLeaveDialog.vue
+index ed2f0b0..e070017 100644
+--- a/src/examples/customize/interpreter-management/ShiftLeaveDialog.vue
++++ b/src/examples/customize/interpreter-management/ShiftLeaveDialog.vue
+@@ -1,164 +1,112 @@
+ <script setup>
+ import { computed, ref, useId, watch } from 'vue'
+ import Button from 'primevue/button'
++import DatePicker from 'primevue/datepicker'
+ import Dialog from 'primevue/dialog'
+ import InputText from 'primevue/inputtext'
+ import Select from 'primevue/select'
+ import SelectButton from 'primevue/selectbutton'
+-import { createTranslator, customizeLocale, overlayThemeClass, pickLocale } from '../shared/customizeLocale'
+-import { parseDateKey, shortThaiDate } from '../shared/dateUtils'
+-import { getShiftSettingTypes } from './managementSeedData'
++import { createTranslator, overlayThemeClass } from '../shared/customizeLocale'
++import { dateKey, parseDateKey } from '../shared/dateUtils'
++import { toClock } from '../shared/scheduleHelpers.js'
++import { getShiftRangeOptions, getShiftSettingTypes, hoursBetween, rangeLabelFor } from './managementHelpers.js'
+ 
+ const t = createTranslator('ShiftLeaveDialog')
+ 
+-const DEFAULT_REASONS = {
+-  ot: {
+-    th: 'ประชุมคู่ค้าต่างประเทศรอบเย็น (OT)',
+-    en: 'Evening meeting with international partners (OT)',
+-    ja: '夕方の海外パートナー商談（OT）',
+-  },
+-  flex: {
+-    th: 'ปรับเวลาเข้า-ออกงานแบบ Flex Shift',
+-    en: 'Adjusted start/end hours (Flex Shift)',
+-    ja: 'フレックスシフトによる勤務時間調整',
+-  },
+-  leave: {
+-    th: 'ลากิจ / ลาพักร้อน',
+-    en: 'Personal / Annual Leave',
+-    ja: '私用休暇・年次有給休暇',
+-  },
+-}
+-
+-const TIME_RANGE_DEFS = {
+-  ot: [
+-    {
+-      value: 'ot-1h',
+-      hours: 1,
+-      label: { th: '17:00 – 18:00 (+1 ชม.)', en: '17:00 – 18:00 (+1 hr)', ja: '17:00 – 18:00 (+1時間)' },
+-    },
+-    {
+-      value: 'ot-2h',
+-      hours: 2,
+-      label: { th: '17:00 – 19:00 (+2 ชม.)', en: '17:00 – 19:00 (+2 hrs)', ja: '17:00 – 19:00 (+2時間)' },
+-    },
+-  ],
+-  flex: [
+-    { value: 'flex-early', hours: 0, label: { th: '07:00 – 16:00', en: '07:00 – 16:00', ja: '07:00 – 16:00' } },
+-    { value: 'flex-late', hours: 0, label: { th: '09:00 – 18:00', en: '09:00 – 18:00', ja: '09:00 – 18:00' } },
+-  ],
+-  leave: [
+-    {
+-      value: 'leave-full',
+-      hours: 0,
+-      label: { th: 'เต็มวัน (08:00–17:00)', en: 'Full day (08:00–17:00)', ja: '終日 (08:00–17:00)' },
+-    },
+-    {
+-      value: 'leave-am',
+-      hours: 0,
+-      label: { th: 'ครึ่งเช้า (08:00–12:00)', en: 'Morning half (08:00–12:00)', ja: '午前半休 (08:00–12:00)' },
+-    },
+-    {
+-      value: 'leave-pm',
+-      hours: 0,
+-      label: { th: 'ครึ่งบ่าย (13:00–17:00)', en: 'Afternoon half (13:00–17:00)', ja: '午後半休 (13:00–17:00)' },
+-    },
+-  ],
+-}
+-
+-const DATE_KEYS = ['2026-11-24', '2026-11-25', '2026-11-27']
+-
+ // === Props & Events ===
+ const props = defineProps({
+   visible: { type: Boolean, required: true },
+   interpreters: { type: Array, required: true },
+-  initialStaffId: { type: String, default: 'kai' },
++  /** ล่ามที่เลือกไว้ตอนเปิดฟอร์ม */
++  staffId: { type: [String, Number], default: null },
++  /** รายการเดิมที่กำลังแก้ไข (null = เพิ่มใหม่) */
++  record: { type: Object, default: null },
++  /** วันที่ตั้งต้นของรายการใหม่ ('YYYY-MM-DD') */
++  today: { type: String, required: true },
++  /** กำลังรอผลบันทึกจาก API */
++  saving: { type: Boolean, default: false },
+ })
+ 
+ const emit = defineEmits(['update:visible', 'save'])
+ const uid = useId()
+ 
+-const staffId = ref(props.initialStaffId || 'kai')
++const DEFAULT_RANGE = { ot: 'ot-1h', flex: 'flex-late', leave: 'full' }
++
++const selectedStaffId = ref(null)
+ const settingType = ref('ot')
+-const dateKey = ref('2026-11-24')
+-const timeRange = ref('ot-1h')
+-const reason = ref(pickLocale(DEFAULT_REASONS.ot))
+-const reasonDirty = ref(false)
+-
+-const shiftSettingTypes = computed(() => getShiftSettingTypes(customizeLocale.value))
+-
+-const dateOptions = computed(() => {
+-  const locale = customizeLocale.value
+-  return DATE_KEYS.map(key => ({
+-    value: key,
+-    label: shortThaiDate(parseDateKey(key), locale),
+-  }))
++const dates = ref(null) // OT = Date · Flex / ลา = [เริ่ม, สิ้นสุด]
++const rangeValue = ref(DEFAULT_RANGE.ot)
++const reason = ref('')
++
++const isEditing = computed(() => props.record?.id != null)
++const isMultiDay = computed(() => settingType.value !== 'ot')
++const settingTypes = computed(() => getShiftSettingTypes())
++
++// รายการเดิมที่เวลาไม่ตรงกับตัวเลือกมาตรฐาน จะมีตัวเลือกของตัวเองเพิ่มขึ้นมา
++const rangeOptions = computed(() => {
++  const options = getShiftRangeOptions(settingType.value)
++  const record = props.record
++  if (!isEditing.value || settingType.value === 'leave' || record.start == null) return options
++  const start = toClock(record.start)
++  const end = toClock(record.end)
++  if (options.some(item => item.start === start && item.end === end)) return options
++  const hours = settingType.value === 'ot' ? hoursBetween(start, end) : 0
++  return [{ value: 'current', start, end, hours, label: rangeLabelFor(settingType.value, { start, end }) }, ...options]
+ })
+ 
+-const timeRangeOptions = computed(() => {
+-  const locale = customizeLocale.value
+-  return (TIME_RANGE_DEFS[settingType.value] || TIME_RANGE_DEFS.ot).map(item => ({
+-    value: item.value,
+-    hours: item.hours,
+-    labelMap: item.label,
+-    label: pickLocale(item.label, locale),
+-  }))
+-})
++function toDates(startKey, endKey) {
++  const start = parseDateKey(startKey)
++  if (!isMultiDay.value) return start
++  return [start, endKey && endKey !== startKey ? parseDateKey(endKey) : null]
++}
+ 
+-function setDefaultForType(nextType) {
+-  if (nextType === 'ot') {
+-    timeRange.value = 'ot-1h'
+-  } else if (nextType === 'flex') {
+-    timeRange.value = 'flex-late'
+-  } else {
+-    timeRange.value = 'leave-full'
+-  }
+-  reason.value = pickLocale(DEFAULT_REASONS[nextType] || DEFAULT_REASONS.ot)
+-  reasonDirty.value = false
++function changeType(nextType) {
++  const current = Array.isArray(dates.value) ? dates.value[0] : dates.value
++  settingType.value = nextType
++  rangeValue.value = DEFAULT_RANGE[nextType]
++  dates.value = toDates(current ? dateKey(current) : props.today)
+ }
+ 
+ watch(
+-  () => [props.visible, props.initialStaffId],
+-  ([isOpen, nextId]) => {
++  () => [props.visible, props.record, props.staffId],
++  ([isOpen, record]) => {
+     if (!isOpen) return
+-    staffId.value = nextId || props.interpreters[0]?.id || ''
+-    settingType.value = 'ot'
+-    dateKey.value = '2026-11-24'
+-    setDefaultForType('ot')
++    selectedStaffId.value = record?.staffId ?? props.staffId ?? props.interpreters[0]?.id ?? null
++    settingType.value = record ? (record.kind ?? 'leave') : 'ot'
++    dates.value = toDates(record?.dateKey ?? props.today, record?.endDateKey)
++    reason.value = record?.note ?? ''
++    if (!record) {
++      rangeValue.value = DEFAULT_RANGE.ot
++    } else if (settingType.value === 'leave') {
++      rangeValue.value = record.period
++    } else {
++      const start = toClock(record.start)
++      const end = toClock(record.end)
++      rangeValue.value = rangeOptions.value.find(item => item.start === start && item.end === end)?.value
++    }
+   },
+   { immediate: true },
+ )
+ 
+-watch(settingType, nextType => {
+-  setDefaultForType(nextType)
+-})
+-
+-watch(customizeLocale, () => {
+-  if (!reasonDirty.value) {
+-    reason.value = pickLocale(DEFAULT_REASONS[settingType.value] || DEFAULT_REASONS.ot)
+-  }
+-})
+-
+-function onReasonInput(val) {
+-  reason.value = val
+-  reasonDirty.value = true
+-}
++const startDate = computed(() => (Array.isArray(dates.value) ? dates.value[0] : dates.value))
++const endDate = computed(() => (Array.isArray(dates.value) ? dates.value[1] : null) ?? startDate.value)
++const canSave = computed(() => selectedStaffId.value != null && startDate.value instanceof Date)
+ 
+ function submit() {
+-  const selectedRange = timeRangeOptions.value.find(item => item.value === timeRange.value) || timeRangeOptions.value[0]
+-  const selectedDate = dateOptions.value.find(item => item.value === dateKey.value) || dateOptions.value[0]
+-  const trimmedReason = reason.value.trim()
++  if (!canSave.value || props.saving) return
++  const range = rangeOptions.value.find(item => item.value === rangeValue.value) ?? rangeOptions.value[0]
+   emit('save', {
+-    staffId: staffId.value,
++    id: props.record?.id ?? null,
+     type: settingType.value,
+-    dateKey: selectedDate?.value || '2026-11-24',
+-    dateLabel: selectedDate?.label || '',
+-    timeRange: selectedRange?.label || '',
+-    timeRangeMap: selectedRange?.labelMap || null,
+-    hours: selectedRange?.hours ?? 0,
+-    reason: trimmedReason,
+-    reasonMap: !reasonDirty.value && trimmedReason ? DEFAULT_REASONS[settingType.value] : null,
++    staffId: selectedStaffId.value,
++    dateKey: dateKey(startDate.value),
++    endDateKey: dateKey(endDate.value),
++    startTime: range.start,
++    endTime: range.end,
++    hours: range.hours,
++    period: settingType.value === 'leave' ? range.value : null,
++    reason: reason.value,
+   })
+-  emit('update:visible', false)
+ }
+ </script>
+ 
+@@ -181,11 +129,12 @@ function submit() {
+       <div>
+         <label class="form-label" :for="`${uid}-staff`">{{ t('labelStaff') }}</label>
+         <Select
++          v-model="selectedStaffId"
+           :input-id="`${uid}-staff`"
+-          v-model="staffId"
+           :options="interpreters"
+           option-label="name"
+           option-value="id"
++          :disabled="isEditing"
+           :overlay-class="overlayThemeClass()"
+           fluid
+         />
+@@ -194,13 +143,15 @@ function submit() {
+       <div>
+         <span class="form-label d-block">{{ t('labelType') }}</span>
+         <SelectButton
+-          v-model="settingType"
+-          :options="shiftSettingTypes"
++          :model-value="settingType"
++          :options="settingTypes"
+           option-label="label"
+           option-value="id"
+           :allow-empty="false"
++          :disabled="isEditing"
+           class="choice-pills choice-pills-fluid"
+           :aria-label="t('labelType')"
++          @update:model-value="changeType"
+         >
+           <template #option="{ option }">
+             <span class="choice-option" :data-tone="option.id" data-dot="selected">{{ option.label }}</span>
+@@ -210,23 +161,27 @@ function submit() {
+ 
+       <div class="row g-3">
+         <div class="col-6">
+-          <label class="form-label" :for="`${uid}-date`">{{ t('date') }}</label>
+-          <Select
++          <label class="form-label" :for="`${uid}-date`">{{ isMultiDay ? t('labelDateRange') : t('date') }}</label>
++          <DatePicker
++            :key="isMultiDay ? 'range' : 'single'"
++            v-model="dates"
+             :input-id="`${uid}-date`"
+-            v-model="dateKey"
+-            :options="dateOptions"
+-            option-label="label"
+-            option-value="value"
+-            :overlay-class="overlayThemeClass()"
++            :selection-mode="isMultiDay ? 'range' : 'single'"
++            :hide-on-range-selection="true"
++            :date-format="isMultiDay ? 'dd/mm/y' : 'dd/mm/yy'"
++            :manual-input="false"
++            show-icon
++            icon-display="input"
++            :panel-class="overlayThemeClass()"
+             fluid
+           />
+         </div>
+         <div class="col-6">
+           <label class="form-label" :for="`${uid}-range`">{{ t('timeSlot') }}</label>
+           <Select
++            v-model="rangeValue"
+             :input-id="`${uid}-range`"
+-            v-model="timeRange"
+-            :options="timeRangeOptions"
++            :options="rangeOptions"
+             option-label="label"
+             option-value="value"
+             :overlay-class="overlayThemeClass()"
+@@ -237,13 +192,13 @@ function submit() {
+ 
+       <div>
+         <label class="form-label" :for="`${uid}-reason`">{{ t('labelReason') }}</label>
+-        <InputText :id="`${uid}-reason`" :model-value="reason" fluid @update:model-value="onReasonInput" />
++        <InputText :id="`${uid}-reason`" v-model="reason" fluid :placeholder="t(`reasonPlaceholder_${settingType}`)" />
+       </div>
+     </form>
+ 
+     <template #footer>
+-      <Button type="button" size="small" class="btn-plain" :label="t('cancel')" @click="emit('update:visible', false)" />
+-      <Button type="submit" size="small" :form="`${uid}-form`" :label="t('btnSave')" />
++      <Button type="button" size="small" class="btn-plain" :label="t('cancel')" :disabled="saving" @click="emit('update:visible', false)" />
++      <Button type="submit" size="small" :form="`${uid}-form`" :label="t('btnSave')" :loading="saving" :disabled="!canSave" />
+     </template>
+   </Dialog>
+ </template>
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-management/managementHelpers.js</code> [NEW] (+241 / -0)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-management/managementHelpers.js b/src/examples/customize/interpreter-management/managementHelpers.js
+new file mode 100644
+index 0000000..d80fd30
+--- /dev/null
++++ b/src/examples/customize/interpreter-management/managementHelpers.js
+@@ -0,0 +1,241 @@
++import { createTranslator, customizeLocale, pickLocale } from '../shared/customizeLocale.js'
++import { addDays, dateKey, getShortMonths, parseDateKey, shortDateRange, startOfWeek } from '../shared/dateUtils.js'
++import {
++  getLocalizedLeaveLabel,
++  getLocalizedMeetingService,
++  getStatusLabel,
++  sameId,
++  toClock,
++  toMinutes,
++  withStaffDefaults,
++} from '../shared/scheduleHelpers.js'
++
++// === ตัวเลือกและการแปลงข้อมูลของหน้าจัดการล่าม (ไม่มี mock data) ===
++
++const t = createTranslator('managementHelpers')
++
++/** ข้อความจาก API เป็น string หรือ { th, en, ja } ก็ได้ */
++export function resolveText(value, locale = customizeLocale.value) {
++  if (value && typeof value === 'object') return pickLocale(value, locale)
++  return value ?? ''
++}
++
++// === รูปแบบกะ และช่วงเวลาที่เลือกได้ในฟอร์ม ===
++export const WORK_PATTERNS = [
++  { value: 'regular', start: '08:00', end: '17:00', labelKey: 'patternRegular' },
++  { value: 'flex-early', start: '07:00', end: '16:00', labelKey: 'patternFlexEarly' },
++  { value: 'flex-late', start: '09:00', end: '18:00', labelKey: 'patternFlexLate' },
++]
++
++const SHIFT_RANGES = {
++  ot: [
++    { value: 'ot-1h', start: '17:00', end: '18:00' },
++    { value: 'ot-2h', start: '17:00', end: '19:00' },
++  ],
++  flex: [
++    { value: 'flex-early', start: '07:00', end: '16:00' },
++    { value: 'flex-late', start: '09:00', end: '18:00' },
++  ],
++  leave: [
++    { value: 'full', start: '08:00', end: '17:00', labelKey: 'leaveRangeFull' },
++    { value: 'am', start: '08:00', end: '12:00', labelKey: 'leaveRangeAm' },
++    { value: 'pm', start: '13:00', end: '17:00', labelKey: 'leaveRangePm' },
++  ],
++}
++
++export function getShiftFilterOptions() {
++  return [
++    { value: 'all', label: t('shiftFilterAll') },
++    { value: 'regular', label: t('regularShift') },
++    { value: 'flex', label: t('flexShift') },
++    { value: 'ot', label: getStatusLabel('ot') },
++    { value: 'leave', label: getStatusLabel('leave') },
++  ]
++}
++
++export function getStatusFilterOptions() {
++  return [
++    { value: 'all', label: t('statusFilterAll') },
++    { value: 'available', label: getStatusLabel('available') },
++    { value: 'leave', label: getStatusLabel('leave') },
++  ]
++}
++
++export function getWorkPatternOptions() {
++  return WORK_PATTERNS.map(item => ({
++    value: item.value,
++    start: item.start,
++    end: item.end,
++    label: t(item.labelKey, { range: `${item.start} – ${item.end}` }),
++  }))
++}
++
++/** รูปแบบกะที่ตรงกับเวลาเข้า-ออก ('custom' = ไม่ตรงกับแบบมาตรฐาน) */
++export function workPatternFor(start, end) {
++  return WORK_PATTERNS.find(item => item.start === start && item.end === end)?.value ?? 'custom'
++}
++
++export function getShiftSettingTypes() {
++  return [
++    { id: 'ot', label: getStatusLabel('ot') },
++    { id: 'flex', label: t('typeFlex') },
++    { id: 'leave', label: t('typeLeave') },
++  ]
++}
++
++export function getShiftRangeOptions(type) {
++  return (SHIFT_RANGES[type] ?? SHIFT_RANGES.ot).map(item => ({
++    ...item,
++    hours: type === 'ot' ? hoursBetween(item.start, item.end) : 0,
++    label: rangeLabelFor(type, item),
++  }))
++}
++
++export function rangeLabelFor(type, { start, end, labelKey }) {
++  if (labelKey) return t(labelKey, { range: `${start}–${end}` })
++  if (type === 'ot') return t('otRange', { range: `${start} – ${end}`, hours: hoursBetween(start, end) })
++  return `${start} – ${end}`
++}
++
++export function hoursBetween(start, end) {
++  const minutes = toMinutes(end, 0) - toMinutes(start, 0)
++  return Math.max(0, Math.round((minutes / 60) * 100) / 100)
++}
++
++// === แปลงรายการจาก API ให้มีรูปแบบเดียวกัน ===
++/** OT / Flex 1 รายการ: { id, staffId, kind, dateKey, endDateKey?, start, end, hours?, note? } */
++export function normalizeOtFlex(record) {
++  const kind = record.kind === 'flex' ? 'flex' : 'ot'
++  const start = toMinutes(record.start, kind === 'ot' ? 17 * 60 : 9 * 60)
++  const end = toMinutes(record.end, 18 * 60)
++  return {
++    ...record,
++    kind,
++    endDateKey: record.endDateKey || record.dateKey,
++    start,
++    end,
++    hours: kind === 'ot' ? Number(record.hours ?? hoursBetween(start, end)) : 0,
++    note: record.note ?? '',
++  }
++}
++
++/** วันลา 1 รายการ: { id, staffId, leaveType?, dateKey, endDateKey?, period?, note? } */
++export function normalizeLeave(record) {
++  return {
++    ...record,
++    leaveType: record.leaveType ?? '',
++    endDateKey: record.endDateKey || record.dateKey,
++    period: ['am', 'pm'].includes(record.period) ? record.period : 'full',
++    note: record.note ?? '',
++  }
++}
++
++export function isActiveOn(record, key) {
++  return record.dateKey <= key && key <= record.endDateKey
++}
++
++export function overlapsRange(record, startKey, endKey) {
++  return record.dateKey <= endKey && startKey <= record.endDateKey
++}
++
++export function weekRangeKeys(todayKey) {
++  const monday = startOfWeek(parseDateKey(todayKey))
++  return [dateKey(monday), dateKey(addDays(monday, 6))]
++}
++
++export function monthRangeKeys(todayKey) {
++  const today = parseDateKey(todayKey)
++  return [
++    dateKey(new Date(today.getFullYear(), today.getMonth(), 1)),
++    dateKey(new Date(today.getFullYear(), today.getMonth() + 1, 0)),
++  ]
++}
++
++/** เติมข้อความที่ใช้แสดงผลของรายการ OT / Flex ตามภาษาปัจจุบัน */
++export function describeOtFlex(record) {
++  const start = toClock(record.start)
++  const end = toClock(record.end)
++  return {
++    ...record,
++    badgeLabel: record.kind === 'ot' ? getStatusLabel('ot') : t('flexShift'),
++    dateLabel: shortDateRange(record.dateKey, record.endDateKey),
++    rangeLabel: `${start}–${end}`,
++    timeLabel: record.kind === 'ot' ? t('otRange', { range: `${start} – ${end}`, hours: record.hours }) : `${start} – ${end}`,
++    note: resolveText(record.note),
++  }
++}
++
++/** เติมข้อความที่ใช้แสดงผลของรายการวันลาตามภาษาปัจจุบัน */
++export function describeLeave(record) {
++  const start = parseDateKey(record.dateKey)
++  return {
++    ...record,
++    leaveType: record.leaveType ? getLocalizedLeaveLabel(record.leaveType) : t('leaveRecorded'),
++    dateLabel: shortDateRange(record.dateKey, record.endDateKey),
++    shortDay: String(start.getDate()),
++    shortMonth: getShortMonths()[start.getMonth()],
++    scheduleStatus: t(`blocked_${record.period}`),
++    note: resolveText(record.note),
++  }
++}
++
++/**
++ * รวมข้อมูลล่ามกับ OT / Flex / วันลาที่มีผลวันนี้ เป็นสถานะที่แสดงบนหน้าจอ
++ * baseShift = กะประจำของล่าม (ก่อนปรับด้วย Flex ของวันนี้) ใช้ตอนเปิดฟอร์มแก้ไข
++ */
++export function buildInterpreter(person, { otFlex = [], leaves = [], queues = [], todayKey }) {
++  const base = withStaffDefaults(person)
++  if (!person.shiftType) {
++    base.shiftType = workPatternFor(toClock(base.shiftStart), toClock(base.shiftEnd)) === 'regular' ? 'regular' : 'flex'
++  }
++
++  const isMine = record => sameId(record.staffId, person.id) && isActiveOn(record, todayKey)
++  const leave = leaves.find(isMine)
++  const flex = otFlex.find(record => record.kind === 'flex' && isMine(record))
++  const ot = otFlex.find(record => record.kind === 'ot' && isMine(record))
++
++  const result = {
++    ...base,
++    code: person.code ?? '',
++    note: person.note ?? '',
++    baseShift: { start: base.shiftStart, end: base.shiftEnd },
++    count: person.count ?? queues.length,
++    hoursToday: person.hoursToday ?? queues.reduce((sum, item) => sum + hoursBetween(item.start, item.end), 0),
++  }
++  if (flex) {
++    Object.assign(result, {
++      shiftType: 'flex',
++      shiftStart: flex.start,
++      shiftEnd: flex.end,
++      shiftLabel: `${toClock(flex.start)} – ${toClock(flex.end)}`,
++    })
++  }
++  if (ot) {
++    Object.assign(result, {
++      shiftType: 'ot',
++      otInfo: { start: ot.start, end: ot.end, hours: ot.hours, note: ot.note },
++    })
++  }
++  if (leave) {
++    Object.assign(result, {
++      shiftType: 'leave',
++      status: 'leave',
++      leaveLabel: leave.leaveType,
++      leavePeriod: leave.period,
++    })
++  }
++  return result
++}
++
++/** คิวงานวันนี้ 1 รายการ: { start, end, service, customer?, status? } → ข้อความและโทนสีที่ใช้แสดงผล */
++export function describeQueue(queue) {
++  const service = getLocalizedMeetingService(queue.service)
++  const title = [service, resolveText(queue.customer)].filter(Boolean).join(' · ')
++  const isPending = queue.status === 'pending'
++  const isOt = Boolean(queue.isOt) || service.startsWith('OT')
++  return {
++    time: `${toClock(toMinutes(queue.start, 0))} – ${toClock(toMinutes(queue.end, 0))}`,
++    title: isPending ? `${title} (${getStatusLabel('pending')})` : title,
++    tone: isOt ? 'ot' : isPending ? 'pending' : queue.status === 'completed' ? 'completed' : 'confirmed',
++  }
++}
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-management/useInterpreterManagement.js</code> [MOD] (+203 / -261)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-management/useInterpreterManagement.js b/src/examples/customize/interpreter-management/useInterpreterManagement.js
+index fcaffa6..396a4f1 100644
+--- a/src/examples/customize/interpreter-management/useInterpreterManagement.js
++++ b/src/examples/customize/interpreter-management/useInterpreterManagement.js
+@@ -1,81 +1,72 @@
+ import { computed, ref } from 'vue'
+-import { createTranslator, customizeLocale } from '../shared/customizeLocale'
+-import { getShortMonths, parseDateKey, shortThaiDate } from '../shared/dateUtils'
+-import { customerSwatches, getLocalizedMeetingService, initialsFor } from '../shared/scheduleData'
++import { createTranslator } from '../shared/customizeLocale.js'
++import { getThaiNow, thaiWallTimeToServerUtcNoOffset } from '../shared/dateUtils.js'
++import { sameId, toMinutes } from '../shared/scheduleHelpers.js'
++import { useActionRunner, useHydrate } from '../shared/usePageData.js'
+ import {
+-  buildInitialInterpreters,
+-  initialActiveOtFlex,
+-  initialApprovedLeaves,
+-  resolveText,
+-  staffTodayQueues,
+-} from './managementSeedData'
+-
+-const LOCALIZED_RECORDS = {
+-  otTitle: { th: 'OT · ล่วงเวลา', en: 'OT · Overtime', ja: 'OT · 残業' },
+-  otApprovedNote: { th: 'อนุมัติงานล่วงเวลา', en: 'Approved overtime', ja: '承認済み残業' },
+-  otDefaultNote: { th: 'งานล่วงเวลา', en: 'Overtime assignment', ja: '残業業務' },
+-  otBadge: { th: 'OT ล่วงเวลา', en: 'Overtime (OT)', ja: '残業 (OT)' },
+-  flexBadge: { th: 'Flex Shift', en: 'Flex Shift', ja: 'フレックス' },
+-  flexDefaultNote: { th: 'ปรับกะเวลาทำงานยืดหยุ่น', en: 'Flexible shift adjustment', ja: 'フレックスシフト調整' },
+-  leaveRecordedType: { th: 'ลางานที่ผู้จัดการบันทึก', en: 'Manager-recorded Leave', ja: '管理者登録の休暇' },
+-  leaveBlockedStatus: { th: 'บล็อกตารางตามช่วงเวลาแล้ว', en: 'Time slot blocked', ja: '該当時間帯ブロック済み' },
+-  leaveDefaultNote: { th: 'บันทึกโดยผู้จัดการ', en: 'Recorded by manager', ja: '管理者による登録' },
+-}
++  buildInterpreter,
++  describeLeave,
++  describeOtFlex,
++  describeQueue,
++  isActiveOn,
++  monthRangeKeys,
++  normalizeLeave,
++  normalizeOtFlex,
++  overlapsRange,
++  weekRangeKeys,
++} from './managementHelpers.js'
+ 
+ const t = createTranslator('useInterpreterManagement')
+ 
+-export function useInterpreterManagement({ initialTab = 'directory' } = {}) {
+-  // === สถานะหลักของข้อมูลล่าม OT/Flex และวันลา ===
+-  const interpreters = ref(buildInitialInterpreters())
+-  const activeTab = ref(initialTab)
+-  const searchQuery = ref('')
+-  const shiftFilter = ref('all')
+-  const statusFilter = ref('all')
+-  const selectedId = ref('kai')
+-
+-  const rawActiveOtFlex = ref(initialActiveOtFlex.map(item => ({ ...item })))
+-  const rawApprovedLeaves = ref(initialApprovedLeaves.map(item => ({ ...item })))
+-  const feedbackState = ref(null)
+-  const teamOtLimit = 20
++/**
++ * State และการบันทึกของหน้าจัดการล่าม
++ * @param {object} props  props ของ InterpreterManagement.vue
++ * @param {{ emit: Function, notify: (severity: 'success' | 'error', message: string) => void }} options
++ */
++export function useInterpreterManagement(props, { emit, notify }) {
++  // === ข้อมูลจาก API (คัดลอกเข้า state แล้วอัปเดตเมื่อบันทึกสำเร็จ) ===
++  const people = ref([])
++  const otFlexRecords = ref([])
++  const leaveRecords = ref([])
+ 
+-  let nextCodeSeq = interpreters.value.length + 1
+-  let nextActionSeq = 100
++  function hydrate() {
++    people.value = (props.initialInterpreters ?? []).map(person => ({ ...person }))
++    otFlexRecords.value = (props.initialOtFlex ?? []).map(normalizeOtFlex)
++    leaveRecords.value = (props.initialLeaves ?? []).map(normalizeLeave)
++  }
++  hydrate()
++  useHydrate(props, ['initialInterpreters', 'initialOtFlex', 'initialLeaves'], hydrate)
+ 
+-  const feedbackMessage = computed({
+-    get: () => (feedbackState.value ? t(feedbackState.value.key, feedbackState.value.params) : ''),
+-    set: value => {
+-      if (!value) feedbackState.value = null
++  const { pending, runAction } = useActionRunner(
++    () => props.actions,
++    ['saveInterpreter', 'deleteInterpreter', 'saveShift'],
++    detail => {
++      notify('error', t('actionFailedNotice'))
++      emit('action-error', detail)
+     },
+-  })
++  )
+ 
+-  const activeOtFlex = computed(() => {
+-    const locale = customizeLocale.value
+-    return rawActiveOtFlex.value.map(item => ({
+-      ...item,
+-      badgeLabel: resolveText(item.badgeLabel, locale),
+-      dateLabel: item.dateKey ? shortThaiDate(parseDateKey(item.dateKey), locale) : resolveText(item.dateLabel, locale),
+-      timeLabel: resolveText(item.timeLabel, locale),
+-      note: resolveText(item.note, locale),
+-    }))
+-  })
++  // === ตัวกรองและล่ามที่เลือก ===
++  const activeTab = ref(props.initialTab)
++  const searchQuery = ref('')
++  const shiftFilter = ref('all')
++  const statusFilter = ref('all')
++  const selectedId = ref(null)
+ 
+-  const approvedLeaves = computed(() => {
+-    const locale = customizeLocale.value
+-    const shortMonths = getShortMonths(locale)
+-    return rawApprovedLeaves.value.map(item => {
+-      const parsedDate = item.dateKey ? parseDateKey(item.dateKey) : null
+-      return {
+-        ...item,
+-        leaveType: resolveText(item.leaveType, locale),
+-        dateLabel: parsedDate ? shortThaiDate(parsedDate, locale) : resolveText(item.dateLabel, locale),
+-        shortDay: parsedDate ? String(parsedDate.getDate()) : item.shortDay,
+-        shortMonth: parsedDate ? shortMonths[parsedDate.getMonth()] : resolveText(item.shortMonth, locale),
+-        scheduleStatus: resolveText(item.scheduleStatus, locale),
+-        note: resolveText(item.note, locale),
+-      }
+-    })
+-  })
++  const todayKey = computed(() => props.today || getThaiNow().dateKey)
++
++  function queuesFor(id) {
++    return props.todayQueues?.[id] ?? []
++  }
+ 
++  const interpreters = computed(() =>
++    people.value.map(person => buildInterpreter(person, {
++      otFlex: otFlexRecords.value,
++      leaves: leaveRecords.value,
++      queues: queuesFor(person.id),
++      todayKey: todayKey.value,
++    })),
++  )
+   const interpreterMap = computed(() =>
+     Object.fromEntries(interpreters.value.map(person => [person.id, person])),
+   )
+@@ -86,7 +77,7 @@ export function useInterpreterManagement({ initialTab = 'directory' } = {}) {
+       if (shiftFilter.value !== 'all' && person.shiftType !== shiftFilter.value) return false
+       if (statusFilter.value !== 'all' && person.status !== statusFilter.value) return false
+       if (!query) return true
+-      return person.name.toLowerCase().includes(query) || person.code.toLowerCase().includes(query)
++      return person.name.toLowerCase().includes(query) || String(person.code).toLowerCase().includes(query)
+     })
+   })
+ 
+@@ -95,235 +86,186 @@ export function useInterpreterManagement({ initialTab = 'directory' } = {}) {
+   )
+ 
+   const selectedQueues = computed(() => {
+-    const locale = customizeLocale.value
+     const target = selectedInterpreter.value
+     if (!target) return []
+-    if (target.status === 'leave') return []
+-    if (staffTodayQueues[target.id]) {
+-      return staffTodayQueues[target.id].map(queue => ({
+-        ...queue,
+-        title: resolveText(queue.title, locale),
+-      }))
+-    }
+-    const fallbackTopics = ['ประชุมแผนการตลาด', 'ประชุมด่วนทีมขาย', 'เจรจาสัญญาคู่ค้า']
+-    return Array.from({ length: Math.min(3, target.count || 0) }, (_, idx) => ({
+-      time: ['09:00 – 10:00', '13:30 – 14:30', '15:00 – 16:00'][idx],
+-      title: getLocalizedMeetingService(fallbackTopics[idx], locale),
+-    }))
++    const isFullDayLeave = target.status === 'leave' && (target.leavePeriod ?? 'full') === 'full'
++    return isFullDayLeave ? [] : queuesFor(target.id).map(describeQueue)
+   })
+ 
+-  const otHoursApproved = computed(() =>
+-    rawActiveOtFlex.value
+-      .filter(item => item.kind === 'ot')
+-      .reduce((sum, item) => sum + (item.hours || 0), 0),
+-  )
++  // === รายการ OT / Flex และวันลา ===
++  const activeOtFlex = computed(() => otFlexRecords.value.map(describeOtFlex))
++  const approvedLeaves = computed(() => leaveRecords.value.map(describeLeave))
++
++  const weekOtItems = computed(() => {
++    const [start, end] = weekRangeKeys(todayKey.value)
++    return activeOtFlex.value.filter(item => item.kind === 'ot' && overlapsRange(item, start, end))
++  })
++  const weekOtHours = computed(() => weekOtItems.value.reduce((sum, item) => sum + item.hours, 0))
+ 
++  const monthLeaves = computed(() => {
++    const [start, end] = monthRangeKeys(todayKey.value)
++    return approvedLeaves.value
++      .filter(item => overlapsRange(item, start, end))
++      .map(item => {
++        const onLeave = new Set(
++          leaveRecords.value.filter(record => isActiveOn(record, item.dateKey)).map(record => String(record.staffId)),
++        )
++        return { ...item, availableCount: Math.max(0, people.value.length - onLeave.size) }
++      })
++  })
++
++  // === ไทม์ไลน์เวลาทำงานวันนี้ (กะปกติ → Flex → OT) ===
+   const otTimelineRows = computed(() => {
++    const rows = []
++    for (const person of interpreters.value) {
++      const row = {
++        id: person.id,
++        label: person.name,
++        start: person.shiftStart,
++        end: person.shiftEnd,
++        otEnd: null,
++      }
++      if (person.shiftType === 'flex') {
++        rows.push({ ...row, timeLabel: t('flexSuffix', { shift: person.shiftLabel }), tone: 'flex' })
++      } else if (person.shiftType === 'ot' && person.otInfo) {
++        rows.push({ ...row, timeLabel: t('otSuffix', { shift: person.shiftLabel }), otEnd: person.otInfo.end, tone: 'ot' })
++      }
++    }
++    const toneOrder = { flex: 0, ot: 1 }
++    rows.sort((a, b) => toneOrder[a.tone] - toneOrder[b.tone] || a.start - b.start)
++
+     const regularCount = interpreters.value.filter(item => item.shiftType === 'regular').length
+-    const rows = [
++    return [
+       {
+         id: 'regular-group',
+         label: t('regularGroupLabel', { count: regularCount }),
+         timeLabel: '08:00–17:00',
+-        startHour: 8,
+-        endHour: 17,
+-        otEndHour: null,
++        start: 8 * 60,
++        end: 17 * 60,
++        otEnd: null,
+         tone: 'regular',
+       },
++      ...rows,
+     ]
+-    for (const person of interpreters.value) {
+-      if (person.shiftType === 'flex') {
+-        const startHour = Math.round((person.shiftStart ?? 480) / 60)
+-        const endHour = Math.round((person.shiftEnd ?? 1020) / 60)
+-        rows.push({
+-          id: person.id,
+-          label: person.name,
+-          timeLabel: t('flexSuffix', { shift: person.shiftLabel }),
+-          startHour,
+-          endHour,
+-          otEndHour: null,
+-          tone: 'flex',
+-        })
+-      } else if (person.otInfo) {
+-        const otEndHour = Math.min(19, Math.round((person.otInfo.end ?? 1080) / 60))
+-        rows.push({
+-          id: person.id,
+-          label: person.name,
+-          timeLabel: t('otSuffix', { shift: person.shiftLabel }),
+-          startHour: 8,
+-          endHour: 17,
+-          otEndHour,
+-          tone: 'ot',
+-        })
+-      }
+-    }
+-    // เรียงตามแบบ: กะปกติ → Flex (เริ่มเช้าก่อน) → OT
+-    const toneOrder = { regular: 0, flex: 1, ot: 2 }
+-    return rows.sort((a, b) => toneOrder[a.tone] - toneOrder[b.tone] || a.startHour - b.startHour)
+   })
+ 
+-  // === จัดการรายชื่อล่าม ===
+-  function saveInterpreter(payload) {
+-    const cleanName = payload.name.trim()
+-    if (!cleanName) return
+-
+-    const shiftType = payload.pattern === 'regular' ? 'regular' : 'flex'
+-    const shiftLabel = `${payload.startTime} – ${payload.endTime}`
+-    const [sh] = payload.startTime.split(':').map(Number)
+-    const [eh] = payload.endTime.split(':').map(Number)
++  // === บันทึกรายชื่อล่าม (คืนค่า true เมื่อสำเร็จ) ===
++  let localSeq = 0
++  function localId() {
++    localSeq += 1
++    return `local-${localSeq}`
++  }
+ 
+-    if (payload.id) {
+-      const idx = interpreters.value.findIndex(item => item.id === payload.id)
+-      if (idx !== -1) {
+-        interpreters.value[idx] = {
+-          ...interpreters.value[idx],
+-          name: cleanName,
+-          initials: initialsFor(cleanName),
+-          shiftType: interpreters.value[idx].otInfo ? 'ot' : shiftType,
+-          shiftLabel,
+-          shiftStart: sh * 60,
+-          shiftEnd: eh * 60,
+-          note: payload.note || '',
+-        }
+-        feedbackState.value = { key: 'updatedInterpreter', params: { name: cleanName } }
+-      }
+-      return
++  async function saveInterpreter(form) {
++    const payload = {
++      id: form.id ?? null,
++      name: form.name.trim(),
++      pattern: form.pattern,
++      shiftType: form.pattern === 'regular' ? 'regular' : 'flex',
++      startTime: form.startTime,
++      endTime: form.endTime,
++      note: form.note.trim(),
+     }
++    const { ok, result } = await runAction('saveInterpreter', payload)
++    if (!ok) return false
+ 
+-    const id = `int-${nextCodeSeq}`
+-    const color = customerSwatches[nextCodeSeq % customerSwatches.length]
+-    const created = {
+-      id,
+-      code: `#INT-${String(nextCodeSeq).padStart(3, '0')}`,
+-      name: cleanName,
+-      initials: initialsFor(cleanName),
+-      color,
+-      textColor: '#0f172a',
+-      dot: '#4f46e5',
+-      count: 0,
+-      shiftStart: sh * 60,
+-      shiftEnd: eh * 60,
+-      shiftType,
+-      shiftLabel,
+-      status: 'available',
+-      hoursToday: 0,
+-      roleLabel: 'ล่ามภาษาอังกฤษ–ไทย',
+-      annualLeave: { left: 10, total: 10 },
+-      personalLeave: { left: 6, total: 6 },
+-      note: payload.note || '',
++    const changes = {
++      name: payload.name,
++      shiftType: payload.shiftType,
++      shiftStart: toMinutes(payload.startTime),
++      shiftEnd: toMinutes(payload.endTime),
++      note: payload.note,
++      // ให้คำนวณใหม่จากชื่อและเวลากะล่าสุด
++      initials: undefined,
++      shiftLabel: undefined,
++    }
++    let saved
++    if (payload.id != null) {
++      const index = people.value.findIndex(item => sameId(item.id, payload.id))
++      saved = { ...people.value[index], ...changes, ...result, id: payload.id }
++      if (index !== -1) people.value[index] = saved
++    } else {
++      saved = { ...changes, ...result, id: result?.id ?? localId() }
++      people.value.push(saved)
++      selectedId.value = saved.id
+     }
+-    nextCodeSeq += 1
+-    interpreters.value.push(created)
+-    selectedId.value = created.id
+-    feedbackState.value = { key: 'addedInterpreter', params: { name: cleanName } }
++    notify('success', t(payload.id != null ? 'updatedInterpreter' : 'addedInterpreter', { name: payload.name }))
++    emit('interpreter-saved', { ...payload, id: saved.id, code: saved.code ?? '' })
++    return true
+   }
+ 
+-  function deleteInterpreter(id) {
++  async function deleteInterpreter(id) {
+     const target = interpreterMap.value[id]
+-    interpreters.value = interpreters.value.filter(item => item.id !== id)
+-    rawActiveOtFlex.value = rawActiveOtFlex.value.filter(item => item.staffId !== id)
+-    rawApprovedLeaves.value = rawApprovedLeaves.value.filter(item => item.staffId !== id)
+-    if (selectedId.value === id) {
+-      selectedId.value = interpreters.value[0]?.id ?? ''
+-    }
+-    if (target) {
+-      feedbackState.value = { key: 'deletedInterpreter', params: { name: target.name } }
+-    }
+-  }
++    if (!target) return false
++    const payload = { id: target.id, name: target.name }
++    const { ok } = await runAction('deleteInterpreter', payload)
++    if (!ok) return false
+ 
+-  // === จัดการ OT / Flex และวันลาโดยผู้จัดการ ===
+-  function saveShiftOrLeave(payload) {
+-    const target = interpreterMap.value[payload.staffId]
+-    if (!target) return
++    people.value = people.value.filter(item => !sameId(item.id, id))
++    otFlexRecords.value = otFlexRecords.value.filter(item => !sameId(item.staffId, id))
++    leaveRecords.value = leaveRecords.value.filter(item => !sameId(item.staffId, id))
++    if (sameId(selectedId.value, id)) selectedId.value = null
++    notify('success', t('deletedInterpreter', { name: target.name }))
++    emit('interpreter-deleted', payload)
++    return true
++  }
+ 
+-    const localizedReason = payload.reasonMap || payload.reason
++  // === บันทึก OT / Flex / วันลา (id = null คือเพิ่มใหม่) ===
++  async function saveShift(form) {
++    const target = interpreterMap.value[form.staffId]
++    if (!target) return false
++    const endDateKey = form.endDateKey || form.dateKey
++    const payload = {
++      ...form,
++      staffId: target.id,
++      endDateKey,
++      reason: form.reason.trim(),
++      startAtUtc: thaiWallTimeToServerUtcNoOffset(form.dateKey, form.startTime),
++      endAtUtc: thaiWallTimeToServerUtcNoOffset(endDateKey, form.endTime),
++    }
++    const { ok, result } = await runAction('saveShift', payload)
++    if (!ok) return false
+ 
+-    if (payload.type === 'ot') {
+-      const hours = payload.hours ?? (String(payload.timeRange || '').includes('+2') ? 2 : 1)
+-      target.shiftType = 'ot'
+-      target.status = 'available'
+-      target.otInfo = {
+-        start: 1020,
+-        end: 1020 + hours * 60,
+-        title: LOCALIZED_RECORDS.otTitle,
+-        note: localizedReason || LOCALIZED_RECORDS.otApprovedNote,
+-        hours,
+-      }
+-      rawActiveOtFlex.value.unshift({
+-        id: `active-${nextActionSeq++}`,
+-        staffId: target.id,
+-        kind: 'ot',
+-        badgeLabel: LOCALIZED_RECORDS.otBadge,
+-        dateKey: payload.dateKey || null,
+-        dateLabel: payload.dateLabel,
+-        timeLabel: payload.timeRangeMap || payload.timeRange,
+-        note: localizedReason || LOCALIZED_RECORDS.otDefaultNote,
+-        hours,
+-      })
+-      feedbackState.value = { key: 'savedOt', params: { name: target.name } }
+-    } else if (payload.type === 'flex') {
+-      const isEarly = String(payload.timeRange || '').includes('07:00')
+-      target.shiftType = 'flex'
+-      target.status = 'available'
+-      target.shiftLabel = isEarly ? '07:00 – 16:00' : '09:00 – 18:00'
+-      target.shiftStart = isEarly ? 420 : 540
+-      target.shiftEnd = isEarly ? 960 : 1080
+-      rawActiveOtFlex.value.unshift({
+-        id: `active-${nextActionSeq++}`,
+-        staffId: target.id,
+-        kind: 'flex',
+-        badgeLabel: LOCALIZED_RECORDS.flexBadge,
+-        dateKey: payload.dateKey || null,
+-        dateLabel: payload.dateLabel,
+-        timeLabel: target.shiftLabel,
+-        note: localizedReason || LOCALIZED_RECORDS.flexDefaultNote,
+-        hours: 0,
+-      })
+-      feedbackState.value = { key: 'savedFlex', params: { name: target.name } }
+-    } else {
+-      target.shiftType = 'leave'
+-      target.status = 'leave'
+-      target.leaveLabel = 'ลางาน'
+-      rawApprovedLeaves.value.unshift({
+-        id: `leave-app-${nextActionSeq++}`,
+-        staffId: target.id,
+-        leaveType: LOCALIZED_RECORDS.leaveRecordedType,
+-        dateKey: payload.dateKey || '2026-11-24',
+-        dateLabel: payload.dateLabel,
+-        shortDay: '24',
+-        shortMonth: { th: 'พ.ย.', en: 'Nov', ja: '11月' },
+-        scheduleStatus: LOCALIZED_RECORDS.leaveBlockedStatus,
+-        note: localizedReason || LOCALIZED_RECORDS.leaveDefaultNote,
+-      })
+-      feedbackState.value = { key: 'savedLeave', params: { name: target.name } }
++    const isLeave = payload.type === 'leave'
++    const list = isLeave ? leaveRecords : otFlexRecords
++    const existing = payload.id == null ? null : list.value.find(item => sameId(item.id, payload.id))
++    const raw = {
++      ...existing,
++      id: payload.id ?? result?.id ?? localId(),
++      staffId: target.id,
++      dateKey: payload.dateKey,
++      endDateKey,
++      note: payload.reason,
++      ...(isLeave
++        ? { period: payload.period }
++        : { kind: payload.type, start: payload.startTime, end: payload.endTime, hours: payload.hours }),
+     }
++    const record = isLeave ? normalizeLeave(raw) : normalizeOtFlex(raw)
++    list.value = existing
++      ? list.value.map(item => (item === existing ? record : item))
++      : [record, ...list.value]
++
++    const noticeKey = { ot: 'savedOt', flex: 'savedFlex', leave: 'savedLeave' }[payload.type]
++    notify('success', t(noticeKey, { name: target.name }))
++    emit('shift-saved', { ...payload, id: record.id })
++    return true
+   }
+ 
+   return {
+-    state: {
++    state: { activeTab, searchQuery, shiftFilter, statusFilter, selectedId, todayKey, pending },
++    views: {
+       interpreters,
+       interpreterMap,
+-      activeTab,
+-      searchQuery,
+-      shiftFilter,
+-      statusFilter,
+-      selectedId,
+-      activeOtFlex,
+-      approvedLeaves,
+-      feedbackMessage,
+-      teamOtLimit,
+-    },
+-    views: {
+       filteredInterpreters,
+       selectedInterpreter,
+       selectedQueues,
+-      otHoursApproved,
++      activeOtFlex,
++      approvedLeaves,
++      weekOtItems,
++      weekOtHours,
++      monthLeaves,
+       otTimelineRows,
+     },
+-    actions: {
+-      saveInterpreter,
+-      deleteInterpreter,
+-      saveShiftOrLeave,
+-    },
++    commands: { saveInterpreter, deleteInterpreter, saveShift },
+   }
+ }
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-report/InterpreterActionsDrawer.vue</code> [MOD] (+10 / -8)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-report/InterpreterActionsDrawer.vue b/src/examples/customize/interpreter-report/InterpreterActionsDrawer.vue
+index c699daf..2ad2e2f 100644
+--- a/src/examples/customize/interpreter-report/InterpreterActionsDrawer.vue
++++ b/src/examples/customize/interpreter-report/InterpreterActionsDrawer.vue
+@@ -6,9 +6,8 @@ import Drawer from 'primevue/drawer'
+ import ProgressBar from 'primevue/progressbar'
+ import RadioButton from 'primevue/radiobutton'
+ import { createTranslator, customizeLocale, overlayThemeClass } from '../shared/customizeLocale.js'
+-import { staffAvatarStyle } from '../shared/scheduleData.js'
++import { staffAvatarStyle } from '../shared/scheduleHelpers.js'
+ import { dailyTone, formatHours, formatNumber, getToneMeta, workloadPercent } from './reportMetrics.js'
+-import { thresholds } from './reportSeedData.js'
+ 
+ // === Props & Events ===
+ const props = defineProps({
+@@ -16,6 +15,8 @@ const props = defineProps({
+   summary: { type: Object, default: null },
+   dayLabel: { type: String, required: true },
+   queues: { type: Array, default: () => [] },
++  thresholds: { type: Object, required: true },
++  saving: { type: Boolean, default: false },
+ })
+ 
+ const emit = defineEmits(['update:visible', 'reassign', 'quick-action'])
+@@ -24,7 +25,7 @@ const t = createTranslator('InterpreterActionsDrawer')
+ 
+ const expandedQueueId = ref(null)
+ const selectedCandidateId = ref(null)
+-const localizedTones = computed(() => getToneMeta(customizeLocale.value))
++const localizedTones = computed(() => getToneMeta(customizeLocale.value, props.thresholds))
+ 
+ // เปิดการ์ดคิวแรกอัตโนมัติและเลือกล่ามที่ภาระงานน้อยสุด (ตาม Penpot: Drawer · Interpreter Actions)
+ watch(
+@@ -46,7 +47,7 @@ watch(
+ )
+ 
+ const ratio = computed(() => (
+-  props.summary ? Math.round(workloadPercent(props.summary.hours, thresholds.hoursPerDay)) : 0
++  props.summary ? Math.round(workloadPercent(props.summary.hours, props.thresholds.hoursPerDay)) : 0
+ ))
+ 
+ const progressPt = computed(() => ({
+@@ -69,12 +70,12 @@ function toggleQueue(queue) {
+ }
+ 
+ function confirmReassign(queue) {
+-  if (!selectedCandidateId.value) return
++  if (selectedCandidateId.value == null) return
+   emit('reassign', { queueId: queue.id, toStaffId: selectedCandidateId.value })
+ }
+ 
+ function projectedTone(hours) {
+-  return localizedTones.value[dailyTone(hours)]
++  return localizedTones.value[dailyTone(hours, props.thresholds)]
+ }
+ </script>
+ 
+@@ -218,7 +219,7 @@ function projectedTone(hours) {
+                     <span class="d-block fw-bold" style="font-size: 0.72rem" :class="{ 'text-primary': selectedCandidateId === opt.person.id }">
+                       {{ t('hoursArrow', { from: formatNumber(opt.currentHours), to: formatNumber(opt.currentHours + queue.hours) }) }}
+                     </span>
+-                    <span class="d-block fw-semibold" style="font-size: 0.62rem" :style="{ color: `var(--load-${dailyTone(opt.currentHours + queue.hours)}-text)` }">
++                    <span class="d-block fw-semibold" style="font-size: 0.62rem" :style="{ color: `var(--load-${dailyTone(opt.currentHours + queue.hours, thresholds)}-text)` }">
+                       {{ projectedTone(opt.currentHours + queue.hours).label }}
+                     </span>
+                   </span>
+@@ -226,12 +227,13 @@ function projectedTone(hours) {
+               </div>
+ 
+               <div class="d-flex align-items-center gap-2 mt-3">
+-                <Button type="button" size="small" class="btn-plain fw-semibold px-3" :label="t('cancel')" @click="toggleQueue(queue)" />
++                <Button type="button" size="small" class="btn-plain fw-semibold px-3" :disabled="saving" :label="t('cancel')" @click="toggleQueue(queue)" />
+                 <Button
+                   type="button"
+                   size="small"
+                   class="flex-fill fw-semibold"
+                   :disabled="!selectedCandidate"
++                  :loading="saving"
+                   :label="selectedCandidate ? t('confirmReassign', { name: selectedCandidate.person.name }) : t('selectCandidatePrompt')"
+                   @click="confirmReassign(queue)"
+                 />
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-report/InterpreterReport.vue</code> [MOD] (+30 / -18)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-report/InterpreterReport.vue b/src/examples/customize/interpreter-report/InterpreterReport.vue
+index da8c172..17dffe7 100644
+--- a/src/examples/customize/interpreter-report/InterpreterReport.vue
++++ b/src/examples/customize/interpreter-report/InterpreterReport.vue
+@@ -1,5 +1,5 @@
+ <script setup>
+-import { computed, watch } from 'vue'
++import { computed } from 'vue'
+ import Card from 'primevue/card'
+ import Skeleton from 'primevue/skeleton'
+ import { useToast } from 'primevue/usetoast'
+@@ -16,32 +16,42 @@ import '../shared/tokens.css'
+ 
+ // === Props ===
+ const props = defineProps({
++  /** ข้อมูลชั่วโมงปฏิบัติงาน ({ weekly, monthly, allTime }) ช่วงที่ยังไม่โหลดไม่ต้องส่ง */
++  reportData: { type: Object, default: null },
++  /** รายชื่อล่าม ส่งแค่ { id, name } ก็ได้ ({ id, name, shiftStart, shiftEnd, shiftType, … }[]) */
++  staffList: { type: Array, default: () => [] },
++  /** คิวที่ย้ายได้ ({ id, staffId, dateKey, service, customer, start, end, status, candidates? }[]) */
++  movableQueues: { type: Array, default: () => [] },
++  /** เกณฑ์ภาระงาน ส่งเฉพาะค่าที่ต่างจากค่าเริ่มต้น ({ dailyLow: 5, dailyHigh: 7, wlHigh: 80, hoursPerDay: 8, hoursPerWeek: 40 }) */
++  thresholds: { type: Object, default: null },
+   /** ช่วงเวลาเริ่มต้นของรายงาน ('daily' | 'weekly' | 'monthly' | 'all') */
+   initialPeriod: { type: String, default: 'daily' },
++  /** เปิดปุ่มเลื่อนไปสัปดาห์ / เดือนอื่น (หน้าเว็บต้องรับ event range-change แล้วโหลดข้อมูลใหม่) */
++  navigable: { type: Boolean, default: false },
++  /** วันที่ของ "วันนี้" ('YYYY-MM-DD') ว่าง = วันนี้ตามเวลาไทย */
++  today: { type: String, default: '' },
++  /** ฟังก์ชันบันทึกแบบ async ({ reassignQueue }) */
++  actions: { type: Object, default: null },
+   /** แสดงโครงร่าง Skeleton ระหว่างรอโหลดข้อมูลรายงานจาก API */
+   loading: { type: Boolean, default: false },
+ })
+ 
++const emit = defineEmits(['range-change', 'queue-reassigned', 'open-shift', 'open-schedule', 'action-error'])
++
+ const t = createTranslator('InterpreterReport')
+ const toast = useToast()
+ 
++// แจ้งผลการทำงานผ่าน PrimeVue Toast
++const TOAST_SUMMARY = { success: 'toastSuccess', info: 'toastInfo', error: 'toastError' }
++function notify(severity, message) {
++  toast.add({ severity, summary: t(TOAST_SUMMARY[severity]), detail: message, life: 3200 })
++}
++
+ // === สถานะและตัวควบคุมจาก Composable ===
+-const { state, views, actions } = useInterpreterReport({ initialPeriod: props.initialPeriod })
+-const { period, selectedIds, feedbackMessage, drawerVisible } = state
+-const { report, canPrev, canNext, interpreterOptions, activePersonSummary, activePersonQueues } = views
+-const { shiftRange, setSelectedIds, openDrawer, reassignQueue, balanceSchedule, handleQuickAction, exportCsv } = actions
+-
+-// แจ้งเตือนผลการทำงานของรายงานผ่าน PrimeVue Toast
+-watch(feedbackMessage, (message) => {
+-  if (!message) return
+-  toast.add({
+-    severity: 'success',
+-    summary: t('toastSuccess'),
+-    detail: message,
+-    life: 3200,
+-  })
+-  feedbackMessage.value = ''
+-})
++const { state, views, commands } = useInterpreterReport(props, { emit, notify })
++const { period, selectedIds, drawerVisible, pending } = state
++const { report, thresholds: limits, canPrev, canNext, people, activePersonSummary, activePersonQueues } = views
++const { shiftRange, setSelectedIds, openDrawer, reassignQueue, balanceSchedule, handleQuickAction, exportCsv } = commands
+ 
+ // สร้างฟังก์ชันใหม่ทุกครั้งที่รายงานเปลี่ยน เพื่อให้ ReportChart วาดกราฟใหม่
+ const barOption = computed(() => {
+@@ -127,7 +137,7 @@ const barOption = computed(() => {
+         :range-label="report.rangeLabel"
+         :can-prev="canPrev"
+         :can-next="canNext"
+-        :interpreter-options="interpreterOptions"
++        :interpreter-options="people"
+         :selected-ids="selectedIds"
+         :legend="report.legend"
+         @update:selected-ids="setSelectedIds"
+@@ -168,6 +178,8 @@ const barOption = computed(() => {
+         :summary="activePersonSummary"
+         :day-label="report.rangeLabel"
+         :queues="activePersonQueues"
++        :thresholds="limits"
++        :saving="pending.reassignQueue"
+         @reassign="reassignQueue"
+         @quick-action="handleQuickAction"
+       />
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-report/ReportHoursTable.vue</code> [MOD] (+5 / -1)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-report/ReportHoursTable.vue b/src/examples/customize/interpreter-report/ReportHoursTable.vue
+index 5cadf24..062530a 100644
+--- a/src/examples/customize/interpreter-report/ReportHoursTable.vue
++++ b/src/examples/customize/interpreter-report/ReportHoursTable.vue
+@@ -169,7 +169,11 @@ const columnPt = (align) => ({
+           </template>
+         </Column>
+ 
+-        <ColumnGroup type="footer">
++        <template #empty>
++          <div class="report-card-sub text-center py-4">{{ t('emptyRows') }}</div>
++        </template>
++
++        <ColumnGroup v-if="table.rows.length" type="footer">
+           <Row>
+             <Column :footer="table.footer.label" :colspan="table.footer.span" footer-class="report-footer-label fw-semibold" />
+             <Column v-for="column in footerColumns" :key="column.field" :footer-class="alignClass(column.align)">
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-report/ReportToolbar.vue</code> [MOD] (+2 / -1)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-report/ReportToolbar.vue b/src/examples/customize/interpreter-report/ReportToolbar.vue
+index cfa804f..1db2bc2 100644
+--- a/src/examples/customize/interpreter-report/ReportToolbar.vue
++++ b/src/examples/customize/interpreter-report/ReportToolbar.vue
+@@ -4,7 +4,7 @@ import Button from 'primevue/button'
+ import MultiSelect from 'primevue/multiselect'
+ import SelectButton from 'primevue/selectbutton'
+ import { createTranslator, customizeLocale, overlayThemeClass } from '../shared/customizeLocale.js'
+-import { getPeriodOptions } from './reportSeedData.js'
++import { getPeriodOptions } from './reportLabels.js'
+ import { toneMeta } from './reportMetrics.js'
+ 
+ // === Props & Events ===
+@@ -76,6 +76,7 @@ const filterLabel = computed(() => {
+       option-label="name"
+       option-value="id"
+       filter
++      :placeholder="filterLabel"
+       :filter-placeholder="t('searchInterpreter')"
+       :show-toggle-all="true"
+       :overlay-class="overlayThemeClass()"
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-report/reportChartOptions.js</code> [MOD] (+6 / -3)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-report/reportChartOptions.js b/src/examples/customize/interpreter-report/reportChartOptions.js
+index 7e13abe..917952a 100644
+--- a/src/examples/customize/interpreter-report/reportChartOptions.js
++++ b/src/examples/customize/interpreter-report/reportChartOptions.js
+@@ -76,6 +76,9 @@ export function resolveChartPalette(element) {
+ 
+ const baseTextStyle = (palette) => ({ fontFamily: palette.fontFamily, fontSize: 11, color: palette.labelText })
+ 
++// ชื่อล่ามมาจาก API จึงต้อง escape ก่อนใส่ใน tooltip ที่เป็น HTML
++const escapeHtml = (text) => String(text).replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`)
++
+ // พื้นหลังใต้ตัวเลข (ปรับสีตาม Light/Dark ผ่าน palette.labelBacking) เพื่อให้อ่านได้แม้เส้นเกณฑ์ลากผ่าน
+ const getLabelBacking = (palette) => ({
+   backgroundColor: palette.labelBacking || tokenFallbacks['--cz-chart-backing'],
+@@ -159,7 +162,7 @@ export function buildPersonBarOption(chart, palette) {
+       ...getTooltipStyle(palette),
+       formatter: (params) => {
+         const point = params[0]
+-        return `${point.name}<br/><b>${items[point.dataIndex].label}</b>`
++        return `${escapeHtml(point.name)}<br/><b>${escapeHtml(items[point.dataIndex].label)}</b>`
+       },
+     },
+     xAxis: {
+@@ -217,7 +220,7 @@ export function buildColumnOption(chart, palette) {
+       trigger: 'axis',
+       axisPointer: { type: 'shadow' },
+       ...getTooltipStyle(palette),
+-      formatter: (params) => `${params[0].name.replace('\n', '<br/>')}<br/><b>${chart.items[params[0].dataIndex].label}</b>`,
++      formatter: (params) => `${escapeHtml(params[0].name).replace('\n', '<br/>')}<br/><b>${escapeHtml(chart.items[params[0].dataIndex].label)}</b>`,
+     },
+     xAxis: {
+       type: 'category',
+@@ -235,7 +238,7 @@ export function buildColumnOption(chart, palette) {
+       type: 'value',
+       show: false,
+       min: 0,
+-      max: Math.ceil(maxValue * 1.3),
++      max: Math.ceil(maxValue * 1.3) || 1,
+     },
+     series: [
+       ...(chart.ref ? [markLineSeries([chart.ref], palette, 'yAxis')] : []),
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-report/reportHelpers.js</code> [NEW] (+70 / -0)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-report/reportHelpers.js b/src/examples/customize/interpreter-report/reportHelpers.js
+new file mode 100644
+index 0000000..1e0d89f
+--- /dev/null
++++ b/src/examples/customize/interpreter-report/reportHelpers.js
+@@ -0,0 +1,70 @@
++import { toMinutes } from '../shared/scheduleHelpers.js'
++
++// === เกณฑ์ภาระงานเริ่มต้น และการเตรียมข้อมูลรายงานจาก API (ไม่มี mock data) ===
++
++export const defaultThresholds = {
++  dailyLow: 5, // < 5 ชม./วัน = ต่ำกว่าเกณฑ์ (เหลืองอ่อน)
++  dailyHigh: 7, // ≥ 7 ชม./วัน = ภาระงานสูง (แดงอ่อน)
++  wlHigh: 80, // WL ≥ 80% = ภาระงานสูง (แดงอ่อน) / < 80% = เหลืองอ่อน
++  hoursPerDay: 8, // ฐานคำนวณสัดส่วนรายวัน
++  hoursPerWeek: 40, // ฐาน Hr/Week สำหรับ WL/Week
++}
++
++function cloneMap(map) {
++  return Object.fromEntries(Object.entries(map ?? {}).map(([id, values]) => [id, [...(values ?? [])]]))
++}
++
++/**
++ * เติมค่าที่ขาดของข้อมูลรายงาน (ช่วงที่ยังไม่โหลดส่ง null หรือไม่ส่งมาก็ได้)
++ *
++ * weekly   { days: ['YYYY-MM-DD'], hours: { [staffId]: (number | null)[] }, queues, completedQueues?, ot?, leaves? }
++ *          hours เป็น null = ลางานทั้งวัน · ot/leaves = { [staffId]: { [dateKey]: … } }
++ * monthly  { monthKey: 'YYYY-MM', workingDays, weeks: [{ start, end }], hours, previousMonthHours? }
++ * allTime  { workingDays, weeks?, parts?, hours, monthlyTotals: [{ monthKey, hours }], teamMonthlyTarget? }
++ */
++export function normalizeReportData(data) {
++  const { weekly, monthly, allTime } = data ?? {}
++  const allHours = cloneMap(allTime?.hours)
++  const partCount = Math.max(0, ...Object.values(allHours).map(values => values.length))
++  const allDays = Number(allTime?.workingDays) || 0
++  return {
++    weekly: {
++      days: [...(weekly?.days ?? [])],
++      hours: cloneMap(weekly?.hours),
++      queues: cloneMap(weekly?.queues),
++      completedQueues: cloneMap(weekly?.completedQueues),
++      ot: weekly?.ot ?? {},
++      leaves: weekly?.leaves ?? {},
++    },
++    monthly: {
++      monthKey: monthly?.monthKey ?? '',
++      workingDays: Number(monthly?.workingDays) || 0,
++      weeks: [...(monthly?.weeks ?? [])],
++      hours: cloneMap(monthly?.hours),
++      previousMonthHours: Number(monthly?.previousMonthHours) || 0,
++    },
++    allTime: {
++      workingDays: allDays,
++      weeks: Number(allTime?.weeks) || allDays / 5,
++      parts: allTime?.parts ?? Array.from({ length: partCount }, (_, index) => `Q${index + 1}`),
++      hours: allHours,
++      monthlyTotals: [...(allTime?.monthlyTotals ?? [])],
++      teamMonthlyTarget: Number(allTime?.teamMonthlyTarget) || 0,
++    },
++  }
++}
++
++/** คิวที่ย้ายได้ 1 รายการ: { id, staffId, dateKey, service, customer, start, end, hours?, status, candidates? } */
++export function normalizeMovableQueue(queue) {
++  const start = toMinutes(queue.start, 0)
++  const end = toMinutes(queue.end, 0)
++  return { ...queue, start, end, hours: Number(queue.hours ?? (end - start) / 60) }
++}
++
++/** แกนกราฟที่ลงตัวพอดีกับข้อมูล (ประมาณ 4 ช่อง) */
++export function niceAxis(values, fallback) {
++  const max = Math.max(0, ...values) || fallback
++  const steps = [1, 2, 4, 5, 10, 20, 40, 50, 100, 200, 400, 500, 1000, 2000, 4000, 5000]
++  const interval = steps.find(step => step >= max / 4) ?? steps.at(-1)
++  return { max: Math.ceil(max / interval) * interval, interval }
++}
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-report/reportLabels.js</code> [NEW] (+117 / -0)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-report/reportLabels.js b/src/examples/customize/interpreter-report/reportLabels.js
+new file mode 100644
+index 0000000..5fb682c
+--- /dev/null
++++ b/src/examples/customize/interpreter-report/reportLabels.js
+@@ -0,0 +1,117 @@
++import { createTranslator, customizeLocale } from '../shared/customizeLocale.js'
++import { getLongMonths, getShortMonths, parseDateKey, weekdayDayLabel, weekdayShortFormat } from '../shared/dateUtils.js'
++
++// === ป้ายวันที่ / สัปดาห์ / เดือน ของหน้ารายงาน คำนวณจาก 'YYYY-MM-DD' และ 'YYYY-MM' ตามภาษา ===
++
++const t = createTranslator('reportLabels')
++
++const shortMonthOf = (date, locale) => getShortMonths(locale)[date.getMonth()]
++const monthStart = monthKey => parseDateKey(`${monthKey}-01`)
++
++function weekdayOf(date, locale) {
++  const text = weekdayShortFormat.format(date, locale)
++  return locale === 'ja' ? `(${text})` : text
++}
++
++/** เลขสัปดาห์ของปีตาม ISO 8601 (สัปดาห์เริ่มวันจันทร์) */
++export function isoWeekNumber(date) {
++  const target = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()))
++  target.setUTCDate(target.getUTCDate() + 4 - (target.getUTCDay() || 7))
++  const yearStart = new Date(Date.UTC(target.getUTCFullYear(), 0, 1))
++  return Math.ceil(((target - yearStart) / 86400000 + 1) / 7)
++}
++
++/** 'จ. 23' และ 'จ. 23 พ.ย. 2026' */
++export function dayLabels(key, locale = customizeLocale.value) {
++  const date = parseDateKey(key)
++  const label = weekdayDayLabel(date, locale)
++  const month = shortMonthOf(date, locale)
++  const year = date.getFullYear()
++  const longLabel = locale === 'ja'
++    ? `${year}年${month}${label}`
++    : locale === 'en'
++      ? `${weekdayOf(date, locale)}, ${month} ${date.getDate()}, ${year}`
++      : `${label} ${month} ${year}`
++  return { key, label, longLabel }
++}
++
++/** '23–27 พ.ย. 2026' (withYear = false → '23–27 พ.ย.') */
++export function dateRangeLabel(startKey, endKey, locale = customizeLocale.value, { withYear = true } = {}) {
++  const start = parseDateKey(startKey)
++  const end = parseDateKey(endKey)
++  const sameMonth = start.getMonth() === end.getMonth()
++  const startMonth = shortMonthOf(start, locale)
++  const endMonth = shortMonthOf(end, locale)
++  const year = end.getFullYear()
++  if (locale === 'ja') {
++    if (!withYear) {
++      return `${start.getMonth() + 1}/${start.getDate()}〜${sameMonth ? '' : `${end.getMonth() + 1}/`}${end.getDate()}`
++    }
++    return `${year}年${startMonth}${start.getDate()}日〜${sameMonth ? '' : endMonth}${end.getDate()}日`
++  }
++  if (locale === 'en') {
++    const text = `${startMonth} ${start.getDate()}–${sameMonth ? '' : `${endMonth} `}${end.getDate()}`
++    return withYear ? `${text}, ${year}` : text
++  }
++  const text = `${start.getDate()}${sameMonth ? '' : ` ${startMonth}`}–${end.getDate()} ${endMonth}`
++  return withYear ? `${text} ${year}` : text
++}
++
++/** 'จ. 23 – ศ. 27 พ.ย. 2026' */
++export function longDateRangeLabel(startKey, endKey, locale = customizeLocale.value) {
++  const start = parseDateKey(startKey)
++  const end = parseDateKey(endKey)
++  const sameMonth = start.getMonth() === end.getMonth()
++  const startText = weekdayDayLabel(start, locale)
++  const endText = weekdayDayLabel(end, locale)
++  const startMonth = shortMonthOf(start, locale)
++  const endMonth = shortMonthOf(end, locale)
++  const year = end.getFullYear()
++  if (locale === 'ja') return `${year}年${startMonth}${startText}〜${sameMonth ? '' : endMonth}${endText}`
++  return `${startText}${sameMonth ? '' : ` ${startMonth}`} – ${endText} ${endMonth} ${year}`
++}
++
++/** 'จ.–ศ.' */
++export function weekdayRangeLabel(startKey, endKey, locale = customizeLocale.value) {
++  const [start, end] = [startKey, endKey].map(key => {
++    const date = parseDateKey(key)
++    return locale === 'ja' ? weekdayShortFormat.format(date, locale) : weekdayDayLabel(date, locale).split(' ')[0]
++  })
++  return locale === 'ja' ? `${start}〜${end}` : `${start}–${end}`
++}
++
++/** { monthLabel: 'พฤศจิกายน 2026', shortLabel: 'พ.ย. 2026', monthOnly: 'พ.ย.' } */
++export function monthLabels(monthKey, locale = customizeLocale.value) {
++  const date = monthStart(monthKey)
++  const year = date.getFullYear()
++  const long = getLongMonths(locale)[date.getMonth()]
++  const short = shortMonthOf(date, locale)
++  return locale === 'ja'
++    ? { monthLabel: `${year}年${long}`, shortLabel: `${year}年${short}`, monthOnly: short }
++    : { monthLabel: `${long} ${year}`, shortLabel: `${short} ${year}`, monthOnly: short }
++}
++
++/** 'ม.ค. – พ.ย. 2026' (คร่อมปีแสดงปีทั้งสองฝั่ง) */
++export function monthRangeLabel(startMonthKey, endMonthKey, locale = customizeLocale.value) {
++  const start = monthLabels(startMonthKey, locale)
++  const end = monthLabels(endMonthKey, locale)
++  if (startMonthKey === endMonthKey) return end.shortLabel
++  const sameYear = startMonthKey.slice(0, 4) === endMonthKey.slice(0, 4)
++  if (locale === 'ja') return `${start.shortLabel}〜${sameYear ? end.monthOnly : end.shortLabel}`
++  return `${sameYear ? start.monthOnly : start.shortLabel} – ${end.shortLabel}`
++}
++
++/** ป้ายสัปดาห์ที่ n ของเดือน: { label: 'สัปดาห์ 1', short: 'ส. 1', rangeLabel: '2–6 พ.ย.' } */
++export function weekLabels(week, index, locale = customizeLocale.value) {
++  const params = { index: index + 1 }
++  return {
++    label: t('week', params, locale),
++    short: t('weekShort', params, locale),
++    rangeLabel: dateRangeLabel(week.start, week.end, locale, { withYear: false }),
++  }
++}
++
++/** ตัวเลือกช่วงรายงาน */
++export function getPeriodOptions(locale = customizeLocale.value) {
++  return ['daily', 'weekly', 'monthly', 'all'].map(value => ({ value, label: t(`period_${value}`, null, locale) }))
++}
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-report/reportMetrics.js</code> [MOD] (+337 / -287)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-report/reportMetrics.js b/src/examples/customize/interpreter-report/reportMetrics.js
+index f8e5a3d..4bf9478 100644
+--- a/src/examples/customize/interpreter-report/reportMetrics.js
++++ b/src/examples/customize/interpreter-report/reportMetrics.js
+@@ -1,82 +1,70 @@
+ // === Pure helpers สำหรับคำนวณรายงานชั่วโมงปฏิบัติงานล่าม (ไม่มี state, ทดสอบได้ตรงๆ) ===
+-import { createTranslator, customizeLocale, pickLocale } from '../shared/customizeLocale.js'
++import { createTranslator, customizeLocale } from '../shared/customizeLocale.js'
++import { addDays, dateKey, parseDateKey } from '../shared/dateUtils.js'
++import { getLocalizedLeaveLabel, toClock, toMinutes } from '../shared/scheduleHelpers.js'
++import { defaultThresholds, niceAxis, normalizeReportData } from './reportHelpers.js'
+ import {
+-  allTimeReport,
+-  getLocalizedAllTimeMeta,
+-  getLocalizedMonthlyMeta,
+-  getLocalizedWeeklyMeta,
+-  monthlyReport,
+-  reportStaffOrder,
+-  thresholds,
+-  weeklyReport,
+-} from './reportSeedData.js'
++  dateRangeLabel,
++  dayLabels,
++  isoWeekNumber,
++  longDateRangeLabel,
++  monthLabels,
++  monthRangeLabel,
++  weekdayRangeLabel,
++  weekLabels,
++} from './reportLabels.js'
+ 
+ // === คำแปล 3 ภาษา (TH / EN / JA) อยู่ใน shared/locales/*.json → namespace "reportMetrics" ===
+ const t = createTranslator('reportMetrics')
+ 
+-const TONE_LABELS_I18N = {
+-  high: {
+-    label: { th: 'ภาระงานสูง', en: 'High Load', ja: '高負荷' },
+-    range: { th: '≥ 7 ชม.', en: '≥ 7 hrs', ja: '7時間以上' },
+-  },
+-  normal: {
+-    label: { th: 'เกณฑ์ปกติ', en: 'Normal', ja: '適正範囲' },
+-    range: { th: 'เกณฑ์ 5–<7 ชม.', en: 'Target 5–<7 hrs', ja: '基準 5〜7時間未満' },
+-  },
+-  low: {
+-    label: { th: 'ต่ำกว่าเกณฑ์', en: 'Below Target', ja: '基準未満' },
+-    range: { th: '< 5 ชม.', en: '< 5 hrs', ja: '5時間未満' },
+-  },
++// ตัวเลขเกณฑ์ที่แทนลงในข้อความ ({min}, {max}, {wlMax}, {dayBase})
++function limitParams(thresholds) {
++  return {
++    min: thresholds.dailyLow,
++    max: thresholds.dailyHigh,
++    wlMax: thresholds.wlHigh,
++    dayBase: thresholds.hoursPerDay,
++  }
+ }
+ 
+ // === เกณฑ์สี: high = แดงอ่อน · normal = เขียวอ่อน · low = เหลืองอ่อน ===
+-export function dailyTone(hours) {
++export function dailyTone(hours, thresholds = defaultThresholds) {
+   if (hours >= thresholds.dailyHigh) return 'high'
+   if (hours >= thresholds.dailyLow) return 'normal'
+   return 'low'
+ }
+ 
+-export function wlTone(percent) {
++export function wlTone(percent, thresholds = defaultThresholds) {
+   return percent >= thresholds.wlHigh ? 'high' : 'low'
+ }
+ 
+-// รายเดือน/ทั้งหมด: WL ≥ 80% มาก่อน ถ้าไม่ถึงจึงดูค่าเฉลี่ยชั่วโมงต่อวัน
+-export function loadTone({ wl, avgPerDay }) {
+-  return wl >= thresholds.wlHigh ? 'high' : dailyTone(avgPerDay)
++// รายเดือน/ทั้งหมด: WL ถึงเกณฑ์สูงมาก่อน ถ้าไม่ถึงจึงดูค่าเฉลี่ยชั่วโมงต่อวัน
++export function loadTone({ wl, avgPerDay }, thresholds = defaultThresholds) {
++  return wl >= thresholds.wlHigh ? 'high' : dailyTone(avgPerDay, thresholds)
+ }
+ 
+ export function workloadPercent(hours, baseHours) {
+   return baseHours > 0 ? (hours / baseHours) * 100 : 0
+ }
+ 
++// คลาสสีของแต่ละโทน (CSS variables อยู่ใน shared/tokens.css)
+ export const toneMeta = {
+-  high: { label: 'ภาระงานสูง', className: 'tone-load-high', range: '≥ 7 ชม.' },
+-  normal: { label: 'เกณฑ์ปกติ', className: 'tone-load-normal', range: 'เกณฑ์ 5–<7 ชม.' },
+-  low: { label: 'ต่ำกว่าเกณฑ์', className: 'tone-load-low', range: '< 5 ชม.' },
+-  primary: { label: '', className: 'tone-primary' },
+-  info: { label: '', className: 'tone-info' },
++  high: { className: 'tone-load-high' },
++  normal: { className: 'tone-load-normal' },
++  low: { className: 'tone-load-low' },
++  primary: { className: 'tone-primary' },
++  info: { className: 'tone-info' },
+ }
+ 
+-export function getToneMeta(locale = customizeLocale.value) {
+-  return {
+-    high: {
+-      label: pickLocale(TONE_LABELS_I18N.high.label, locale),
+-      className: 'tone-load-high',
+-      range: pickLocale(TONE_LABELS_I18N.high.range, locale),
+-    },
+-    normal: {
+-      label: pickLocale(TONE_LABELS_I18N.normal.label, locale),
+-      className: 'tone-load-normal',
+-      range: pickLocale(TONE_LABELS_I18N.normal.range, locale),
+-    },
+-    low: {
+-      label: pickLocale(TONE_LABELS_I18N.low.label, locale),
+-      className: 'tone-load-low',
+-      range: pickLocale(TONE_LABELS_I18N.low.range, locale),
+-    },
+-    primary: { label: '', className: 'tone-primary' },
+-    info: { label: '', className: 'tone-info' },
+-  }
++/** คลาสสีพร้อมชื่อระดับและช่วงชั่วโมงตามภาษาและเกณฑ์ที่ใช้ */
++export function getToneMeta(locale = customizeLocale.value, thresholds = defaultThresholds) {
++  const params = limitParams(thresholds)
++  const withLabel = (tone) => ({
++    ...toneMeta[tone],
++    label: t(`tone_${tone}`, params, locale),
++    range: t(`toneRange_${tone}`, params, locale),
++  })
++  return { ...toneMeta, high: withLabel('high'), normal: withLabel('normal'), low: withLabel('low') }
+ }
+ 
+ // === Formatters ===
+@@ -119,54 +107,66 @@ function personCell(person) {
+   return { kind: 'person', text: person.name, person }
+ }
+ 
+-// === โครง Legend ด้านขวาของ Toolbar (เรียงจากต่ำ → ปกติ → สูง ตาม Penpot) ===
+-function getDailyLegend(locale) {
+-  return [
+-    { tone: 'low', text: t('legendDailyLow', null, locale) },
+-    { tone: 'normal', text: t('legendDailyNormal', null, locale) },
+-    { tone: 'high', text: t('legendDailyHigh', null, locale) },
+-  ]
++// === ชั่วโมงและกะของล่าม 1 คนใน 1 วัน (ใช้ทั้งตารางรายวันและ Drawer จัดการคิว) ===
++// null = ลางานทั้งวัน · ไม่มีข้อมูล = 0 ชม.
++function hoursAt(values, index) {
++  const value = values?.[index]
++  return value === null ? null : Number(value) || 0
+ }
+ 
+-function getWeeklyLegend(locale) {
+-  return [
+-    { tone: 'low', text: t('legendWeeklyLow', null, locale) },
+-    { tone: 'high', text: t('legendWeeklyHigh', null, locale) },
+-  ]
++export function dailyLoad(person, { weekly, dayIndex, dayKey }) {
++  const raw = hoursAt(weekly.hours[person.id], dayIndex)
++  const onLeave = raw === null
++  return {
++    hours: raw ?? 0,
++    onLeave,
++    queues: onLeave ? 0 : hoursAt(weekly.queues[person.id], dayIndex) ?? 0,
++    ot: weekly.ot[person.id]?.[dayKey] ?? null,
++    leaveLabel: weekly.leaves[person.id]?.[dayKey] ?? '',
++  }
++}
++
++export function shiftTagFor(person, load, locale = customizeLocale.value) {
++  if (load.onLeave) {
++    const text = load.leaveLabel ? getLocalizedLeaveLabel(load.leaveLabel, locale) : t('leaveFullDay', null, locale)
++    return { text, className: 'tone-load-high' }
++  }
++  if (load.ot) {
++    const range = [load.ot.start, load.ot.end].map((value) => toClock(toMinutes(value, 0))).join('–')
++    return { text: `OT ${range}`, className: 'tone-ot' }
++  }
++  if (person.shiftType === 'flex') return { text: t('flexShift', null, locale), className: 'tone-info' }
++  return { text: t('regularShift', null, locale), className: 'bg-body-secondary text-body-secondary', isRegular: true }
+ }
+ 
+-function getCombinedLegend(locale) {
++function previousMonthKey(monthKey) {
++  return dateKey(addDays(parseDateKey(`${monthKey}-01`), -1)).slice(0, 7)
++}
++
++// Legend ของรายเดือน / ทั้งหมด (เรียงจากต่ำ → ปกติ → สูง ตาม Penpot)
++function combinedLegend(tr) {
+   return [
+-    { tone: 'low', text: t('underFiveHoursPerDay', null, locale) },
+-    { tone: 'normal', text: t('legendCombinedNormal', null, locale) },
+-    { tone: 'high', text: t('legendCombinedHigh', null, locale) },
++    { tone: 'low', text: tr('underMinPerDay') },
++    { tone: 'normal', text: tr('legendCombinedNormal') },
++    { tone: 'high', text: tr('legendCombinedHigh') },
+   ]
+ }
+ 
+ // ===================================================================
+ // รายวัน
+ // ===================================================================
+-function buildDailyReport(people, { dayIndex, adjustments = {}, locale }) {
+-  const weeklyMeta = getLocalizedWeeklyMeta(locale)
+-  const day = weeklyMeta.days[dayIndex]
+-  const isDefaultDay = dayIndex === weeklyReport.defaultDayIndex
+-  const tones = getToneMeta(locale)
++function buildDailyReport(people, { data, dayKey, todayKey, thresholds, locale, tr }) {
++  const { weekly } = data
++  const dayIndex = weekly.days.indexOf(dayKey)
++  const day = dayKey ? dayLabels(dayKey, locale) : { label: '–', longLabel: '–' }
++  const isToday = dayKey === todayKey
++  const tones = getToneMeta(locale, thresholds)
+ 
+   const rows = people
+     .map((person) => {
+-      const raw = weeklyReport.hours[person.id]?.[dayIndex]
+-      const onLeave = raw == null
+-      const delta = adjustments[person.id] ?? {}
+-      const hours = onLeave ? 0 : Math.max(0, raw + (delta.hoursDelta ?? 0))
+-      const tone = dailyTone(hours)
+-      const note = weeklyReport.shiftNotes[person.id]?.[dayIndex]
+-      let shift = { text: t('regularShift', null, locale), className: 'bg-body-secondary text-body-secondary' }
+-      if (onLeave) shift = { text: weeklyMeta.leaveLabel, className: 'tone-load-high' }
+-      else if (note?.kind === 'ot') shift = { text: note.label, className: 'tone-ot' }
+-      else if (person.shiftType === 'flex') shift = { text: t('flexShift', null, locale), className: 'tone-info' }
+-      const baseQueues = weeklyReport.queues[person.id]?.[dayIndex] ?? 0
+-      const queues = onLeave ? 0 : Math.max(0, baseQueues + (delta.queuesDelta ?? 0))
+-      return { id: person.id, person, hours, onLeave, tone, queues, shift, hasOt: note?.kind === 'ot' }
++      const load = dailyLoad(person, { weekly, dayIndex, dayKey })
++      const tone = dailyTone(load.hours, thresholds)
++      return { id: person.id, person, tone, ...load, shift: shiftTagFor(person, load, locale) }
+     })
+     .sort((a, b) => b.hours - a.hours)
+ 
+@@ -178,55 +178,55 @@ function buildDailyReport(people, { dayIndex, adjustments = {}, locale }) {
+     normal: rows.filter((row) => row.tone === 'normal'),
+     high: rows.filter((row) => row.tone === 'high'),
+   }
+-  const hoursText = (row) => (row.onLeave ? t('leaveZero', null, locale) : formatNumber(row.hours))
++  const hoursText = (row) => (row.onLeave ? tr('leaveZero') : formatNumber(row.hours))
+ 
+   const kpis = [
+     {
+       id: 'total',
+-      title: isDefaultDay ? t('dailyKpiTotalToday', null, locale) : t('dailyKpiTotalDay', null, locale),
++      title: isToday ? tr('dailyKpiTotalToday') : tr('dailyKpiTotalDay'),
+       icon: 'bi-stopwatch',
+       tone: 'primary',
+       value: formatHours(total, 1, locale),
+-      pill: { text: t('avgHoursPerPerson', { avg: formatNumber(avg) }, locale), tone: 'info' },
+-      sub: t('dailyKpiTotalSub', { working: working.length, total: rows.length, leave: rows.length - working.length, day: day.longLabel }, locale),
++      pill: { text: tr('avgHoursPerPerson', { avg: formatNumber(avg) }), tone: 'info' },
++      sub: tr('dailyKpiTotalSub', { working: working.length, total: rows.length, leave: rows.length - working.length, day: day.longLabel }),
+     },
+     {
+       id: 'low',
+-      title: t('dailyKpiLow', null, locale),
++      title: tr('dailyKpiLow'),
+       icon: 'bi-exclamation-lg',
+       tone: 'low',
+-      value: t('peopleCount', { count: groups.low.length }, locale),
+-      pill: { text: t('teamShare', { pct: share(groups.low.length, rows.length) }, locale), tone: 'low' },
++      value: tr('peopleCount', { count: groups.low.length }),
++      pill: { text: tr('teamShare', { pct: share(groups.low.length, rows.length) }), tone: 'low' },
+       sub: nameList(groups.low, hoursText),
+     },
+     {
+       id: 'normal',
+-      title: t('dailyKpiNormal', null, locale),
++      title: tr('dailyKpiNormal'),
+       icon: 'bi-check-lg',
+       tone: 'normal',
+-      value: t('peopleCount', { count: groups.normal.length }, locale),
+-      pill: { text: t('teamShare', { pct: share(groups.normal.length, rows.length) }, locale), tone: 'normal' },
++      value: tr('peopleCount', { count: groups.normal.length }),
++      pill: { text: tr('teamShare', { pct: share(groups.normal.length, rows.length) }), tone: 'normal' },
+       sub: nameList(groups.normal, hoursText),
+     },
+     {
+       id: 'high',
+-      title: t('dailyKpiHigh', null, locale),
++      title: tr('dailyKpiHigh'),
+       icon: 'bi-caret-up-fill',
+       tone: 'high',
+-      value: t('peopleCount', { count: groups.high.length }, locale),
+-      pill: { text: t('teamShare', { pct: share(groups.high.length, rows.length) }, locale), tone: 'high' },
++      value: tr('peopleCount', { count: groups.high.length }),
++      pill: { text: tr('teamShare', { pct: share(groups.high.length, rows.length) }), tone: 'high' },
+       sub: groups.high.length ? groups.high.map((row) => `${row.person.name} (${formatHours(row.hours, 1, locale)})`).join(', ') : '—',
+     },
+   ]
+ 
+   const columns = [
+-    { field: 'person', header: t('interpreter', null, locale) },
+-    { field: 'shift', header: t('colShift', null, locale) },
+-    { field: 'queues', header: t('colQueues', null, locale), align: 'end' },
+-    { field: 'hours', header: isDefaultDay ? t('colHoursToday', null, locale) : t('colHoursWork', null, locale), align: 'center' },
+-    { field: 'ratio', header: t('colRatio8h', null, locale) },
+-    { field: 'status', header: t('colStatus', null, locale) },
+-    { field: 'action', header: t('manage', null, locale), align: 'center', exportable: false, sortable: false },
++    { field: 'person', header: tr('interpreter') },
++    { field: 'shift', header: tr('colShift') },
++    { field: 'queues', header: tr('colQueues'), align: 'end' },
++    { field: 'hours', header: isToday ? tr('colHoursToday') : tr('colHoursWork'), align: 'center' },
++    { field: 'ratio', header: tr('colRatio') },
++    { field: 'status', header: tr('colStatus') },
++    { field: 'action', header: tr('manage'), align: 'center', exportable: false, sortable: false },
+   ]
+ 
+   const tableRows = rows.map((row) => {
+@@ -245,73 +245,77 @@ function buildDailyReport(people, { dayIndex, adjustments = {}, locale }) {
+       cells: {
+         person: personCell(row.person),
+         shift: { kind: 'tag', text: row.shift.text, className: row.shift.className },
+-        queues: { kind: 'text', text: t('queuesCount', { count: row.queues }, locale) },
++        queues: { kind: 'text', text: tr('queuesCount', { count: row.queues }) },
+         hours: { kind: 'chip', text: formatHours(row.hours, 1, locale), tone: row.tone },
+         ratio: { kind: 'ratio', text: `${ratio}%`, value: Math.min(ratio, 100), tone: row.tone },
+         status: {
+           kind: 'status',
+-          text: row.onLeave ? t('statusLeave', null, locale) : tones[row.tone].label,
++          text: row.onLeave ? tr('statusLeave') : tones[row.tone].label,
+           tone: row.tone,
+         },
+-        action: { kind: 'action', label: t('manage', null, locale), highlight: row.tone === 'high' },
++        action: { kind: 'action', label: tr('manage'), highlight: row.tone === 'high' },
+       },
+     }
+   })
+ 
+   return {
+-    titleSuffix: t('dailySuffix', null, locale),
++    titleSuffix: tr('dailySuffix'),
+     rangeLabel: day.longLabel,
+-    legend: getDailyLegend(locale),
++    legend: [
++      { tone: 'low', text: tr('legendDailyLow') },
++      { tone: 'normal', text: tr('legendDailyNormal') },
++      { tone: 'high', text: tr('legendDailyHigh') },
++    ],
+     kpis,
+     table: {
+-      title: t('dailyTableTitle', null, locale),
+-      subtitle: t('dailyTableSubtitle', { day: day.longLabel }, locale),
+-      tag: t('itemsCount', { count: rows.length }, locale),
++      title: tr('dailyTableTitle'),
++      subtitle: tr('dailyTableSubtitle', { day: day.longLabel }),
++      tag: tr('itemsCount', { count: rows.length }),
+       columns,
+       rows: tableRows,
+       footer: {
+-        label: t('dailyFooterLabel', { count: rows.length, avg: formatNumber(avg, 2) }, locale),
++        label: tr('dailyFooterLabel', { count: rows.length, avg: formatNumber(avg, 2) }),
+         span: 2,
+         cells: {
+-          queues: { kind: 'strong', text: t('queuesCount', { count: sum(rows.map((row) => row.queues)) }, locale) },
++          queues: { kind: 'strong', text: tr('queuesCount', { count: sum(rows.map((row) => row.queues)) }) },
+           hours: { kind: 'chip', text: formatHours(total, 1, locale), tone: 'primary' },
+         },
+       },
+     },
+     barChart: {
+-      title: t('dailyBarTitle', null, locale),
+-      subtitle: t('dailyBarSubtitle', null, locale),
+-      ariaLabel: t('dailyBarAria', { day: day.longLabel }, locale),
++      title: tr('dailyBarTitle'),
++      subtitle: tr('dailyBarSubtitle'),
++      ariaLabel: tr('dailyBarAria', { day: day.longLabel }),
+       items: rows.map((row) => ({ name: firstName(row.person.name), value: row.hours, tone: row.tone, label: formatNumber(row.hours) })),
+-      axis: { max: 8, interval: 2, suffix: t('axisHoursSuffix', null, locale) },
++      axis: { max: thresholds.hoursPerDay, interval: 2, suffix: tr('axisHoursSuffix') },
+       marks: [
+-        { value: thresholds.dailyLow, tone: 'normal', label: t('mark5h', null, locale) },
+-        { value: thresholds.dailyHigh, tone: 'high', label: t('mark7h', null, locale) },
++        { value: thresholds.dailyLow, tone: 'normal', label: tr('markMin') },
++        { value: thresholds.dailyHigh, tone: 'high', label: tr('markMax') },
+       ],
+     },
+     insight: {
+       kind: 'distribution',
+-      title: t('dailyInsightTitle', null, locale),
+-      subtitle: t('dailyInsightSubtitle', { count: rows.length }, locale),
++      title: tr('dailyInsightTitle'),
++      subtitle: tr('dailyInsightSubtitle', { count: rows.length }),
+       groups: [
+         {
+           tone: 'low',
+-          title: t('underFiveHoursPerDay', null, locale),
+-          caption: t('tierLowCaption', null, locale),
++          title: tr('underMinPerDay'),
++          caption: tr('tierLowCaption'),
+           rows: groups.low,
+           names: groups.low.map((r) => firstName(r.person.name)).join(', ') || '—',
+         },
+         {
+           tone: 'normal',
+-          title: t('tierNormalTitle', null, locale),
+-          caption: t('withinNormal', null, locale),
++          title: tr('tierNormalTitle'),
++          caption: tr('withinNormal'),
+           rows: groups.normal,
+           names: groups.normal.map((r) => firstName(r.person.name)).join(', ') || '—',
+         },
+         {
+           tone: 'high',
+-          title: t('tierHighTitle', null, locale),
+-          caption: t('tierHighCaption', null, locale),
++          title: tr('tierHighTitle'),
++          caption: tr('tierHighCaption'),
+           rows: groups.high,
+           names: nameList(groups.high, hoursText),
+         },
+@@ -327,15 +331,20 @@ function buildDailyReport(people, { dayIndex, adjustments = {}, locale }) {
+ // ===================================================================
+ // รายสัปดาห์ (Hr/Week & WL/Week)
+ // ===================================================================
+-function buildWeeklyReport(people, { locale }) {
++function buildWeeklyReport(people, { data, thresholds, locale, tr }) {
+   const base = thresholds.hoursPerWeek
+-  const weeklyMeta = getLocalizedWeeklyMeta(locale)
++  const { weekly } = data
++  const days = weekly.days.map((key) => dayLabels(key, locale))
++  const [startKey, endKey] = [weekly.days[0], weekly.days.at(-1)]
++  const hasDays = weekly.days.length > 0
++  const week = hasDays ? isoWeekNumber(parseDateKey(startKey)) : '–'
++  const dayRange = hasDays ? weekdayRangeLabel(startKey, endKey, locale) : '–'
+   const rows = people
+     .map((person) => {
+-      const days = weeklyReport.hours[person.id] ?? []
+-      const total = sum(days)
++      const dayHours = weekly.days.map((_, index) => hoursAt(weekly.hours[person.id], index))
++      const total = sum(dayHours)
+       const wl = workloadPercent(total, base)
+-      return { id: person.id, person, days, total, wl, tone: wlTone(wl) }
++      return { id: person.id, person, dayHours, total, wl, tone: wlTone(wl, thresholds) }
+     })
+     .sort((a, b) => b.total - a.total)
+ 
+@@ -345,22 +354,22 @@ function buildWeeklyReport(people, { locale }) {
+   const high = rows.filter((row) => row.tone === 'high')
+   const low = rows.filter((row) => row.tone === 'low')
+   const wlText = (row) => formatPercentShort(row.wl)
+-  const dayTotals = weeklyMeta.days.map((_, index) => sum(rows.map((row) => row.days[index])))
++  const dayTotals = days.map((_, index) => sum(rows.map((row) => row.dayHours[index])))
+   const wlTargetHours = (base * thresholds.wlHigh) / 100
+ 
+   const kpis = [
+     {
+       id: 'total',
+-      title: t('weeklyKpiTotal', null, locale),
++      title: tr('weeklyKpiTotal'),
+       icon: 'bi-stopwatch',
+       tone: 'primary',
+       value: formatHours(total, 1, locale),
+-      pill: { text: t('avgHoursPerPerson', { avg: formatNumber(avgHours) }, locale), tone: 'info' },
+-      sub: t('weeklyKpiTotalSub', { week: weeklyReport.weekNumber, range: weeklyMeta.longRangeLabel, base }, locale),
++      pill: { text: tr('avgHoursPerPerson', { avg: formatNumber(avgHours) }), tone: 'info' },
++      sub: tr('weeklyKpiTotalSub', { week, range: hasDays ? longDateRangeLabel(startKey, endKey, locale) : '–', base }),
+     },
+     {
+       id: 'wl',
+-      title: t('weeklyKpiWl', null, locale),
++      title: tr('weeklyKpiWl'),
+       icon: 'bi-percent',
+       tone: 'primary',
+       value: formatPercent(avgWl),
+@@ -369,27 +378,27 @@ function buildWeeklyReport(people, { locale }) {
+     },
+     {
+       id: 'high',
+-      title: t('weeklyKpiHigh', null, locale),
++      title: tr('weeklyKpiHigh'),
+       icon: 'bi-caret-up-fill',
+       tone: 'high',
+-      value: t('peopleCount', { count: high.length }, locale),
+-      pill: { text: t('teamShare', { pct: share(high.length, rows.length) }, locale), tone: 'high' },
++      value: tr('peopleCount', { count: high.length }),
++      pill: { text: tr('teamShare', { pct: share(high.length, rows.length) }), tone: 'high' },
+       sub: nameList(high, wlText),
+     },
+     {
+       id: 'low',
+-      title: t('weeklyKpiLow', null, locale),
++      title: tr('weeklyKpiLow'),
+       icon: 'bi-exclamation-lg',
+       tone: 'low',
+-      value: t('peopleCount', { count: low.length }, locale),
+-      pill: { text: t('teamShare', { pct: share(low.length, rows.length) }, locale), tone: 'low' },
++      value: tr('peopleCount', { count: low.length }),
++      pill: { text: tr('teamShare', { pct: share(low.length, rows.length) }), tone: 'low' },
+       sub: nameList(low, wlText, 3),
+     },
+   ]
+ 
+   const columns = [
+-    { field: 'person', header: t('interpreter', null, locale) },
+-    ...weeklyMeta.days.map((day, index) => ({ field: `d${index}`, header: day.label, align: 'center' })),
++    { field: 'person', header: tr('interpreter') },
++    ...days.map((day, index) => ({ field: `d${index}`, header: day.label, align: 'center' })),
+     { field: 'total', header: 'Hr/Week', align: 'end' },
+     { field: 'wl', header: 'WL/Week (%)', align: 'center' },
+   ]
+@@ -397,11 +406,11 @@ function buildWeeklyReport(people, { locale }) {
+   const tableRows = rows.map((row) => {
+     const cells = { person: personCell(row.person) }
+     const sort = { person: row.person.name, total: row.total, wl: row.wl }
+-    row.days.forEach((hours, index) => {
++    row.dayHours.forEach((hours, index) => {
+       sort[`d${index}`] = hours == null ? -1 : hours
+       cells[`d${index}`] = hours == null
+-        ? { kind: 'chip', text: t('leaveShort', null, locale), tone: 'low', compact: true }
+-        : { kind: 'chip', text: formatNumber(hours), tone: dailyTone(hours), compact: true }
++        ? { kind: 'chip', text: tr('leaveShort'), tone: 'low', compact: true }
++        : { kind: 'chip', text: formatNumber(hours), tone: dailyTone(hours, thresholds), compact: true }
+     })
+     cells.total = { kind: 'strong', text: formatHours(row.total, 1, locale) }
+     cells.wl = { kind: 'chip', text: formatPercent(row.wl), tone: row.tone, wide: true }
+@@ -413,53 +422,56 @@ function buildWeeklyReport(people, { locale }) {
+     footerCells[`d${index}`] = { kind: 'muted', text: formatNumber(value) }
+   })
+   footerCells.total = { kind: 'chip', text: formatHours(total, 1, locale), tone: 'primary' }
+-  footerCells.wl = { kind: 'chip', text: t('avgPrefix', { val: formatPercent(avgWl) }, locale), tone: wlTone(avgWl), wide: true }
++  footerCells.wl = { kind: 'chip', text: tr('avgPrefix', { val: formatPercent(avgWl) }), tone: wlTone(avgWl, thresholds), wide: true }
+ 
+   const teamDailyTarget = thresholds.dailyLow * rows.length
+ 
+   return {
+-    titleSuffix: t('weeklySuffix', null, locale),
+-    rangeLabel: t('weeklyRangeLabel', { week: weeklyReport.weekNumber, range: weeklyMeta.rangeLabel }, locale),
+-    legend: getWeeklyLegend(locale),
++    titleSuffix: tr('weeklySuffix'),
++    rangeLabel: hasDays ? tr('weeklyRangeLabel', { week, range: dateRangeLabel(startKey, endKey, locale) }) : '–',
++    legend: [
++      { tone: 'low', text: tr('legendWeeklyLow') },
++      { tone: 'high', text: tr('legendWeeklyHigh') },
++    ],
+     kpis,
+     table: {
+-      title: t('weeklyTableTitle', null, locale),
+-      subtitle: t('weeklyTableSubtitle', null, locale),
+-      tag: t('weeklyTableTag', { base }, locale),
++      title: tr('weeklyTableTitle'),
++      subtitle: tr('weeklyTableSubtitle', { dayRange }),
++      tag: tr('weeklyTableTag', { base }),
+       columns,
+       rows: tableRows,
+-      footer: { label: t('weeklyFooterLabel', { count: rows.length }, locale), span: 1, cells: footerCells },
++      footer: { label: tr('weeklyFooterLabel', { count: rows.length }), span: 1, cells: footerCells },
+     },
+     barChart: {
+-      title: t('weeklyBarTitle', null, locale),
+-      subtitle: t('weeklyBarSubtitle', { target: wlTargetHours }, locale),
+-      ariaLabel: t('weeklyBarAria', null, locale),
++      title: tr('weeklyBarTitle'),
++      subtitle: tr('weeklyBarSubtitle', { target: wlTargetHours }),
++      ariaLabel: tr('weeklyBarAria'),
+       items: rows.map((row) => ({
+         name: firstName(row.person.name),
+         value: Math.round(row.wl * 10) / 10,
+         tone: row.tone,
+-        label: t('barHoursWithWl', { hours: formatNumber(row.total, 0), wl: Math.round(row.wl) }, locale),
++        label: tr('barHoursWithWl', { hours: formatNumber(row.total, 0), wl: Math.round(row.wl) }),
+       })),
+       axis: { max: 100, interval: 20, suffix: '%' },
+-      marks: [{ value: thresholds.wlHigh, tone: 'high', label: t('markWl80Hours', { target: wlTargetHours }, locale) }],
++      marks: [{ value: thresholds.wlHigh, tone: 'high', label: tr('markWlHours', { target: wlTargetHours }) }],
+     },
+     insight: {
+       kind: 'weekdays',
+-      title: t('weeklyInsightTitle', null, locale),
+-      subtitle: t('weeklyInsightSubtitle', null, locale),
++      title: tr('weeklyInsightTitle', { dayRange }),
++      subtitle: tr('weeklyInsightSubtitle'),
+       chart: {
+-        ariaLabel: t('weeklyInsightAria', null, locale),
+-        items: weeklyMeta.days.map((day, index) => ({
++        ariaLabel: tr('weeklyInsightAria'),
++        items: days.map((day, index) => ({
+           name: day.label,
+           value: dayTotals[index],
+           tone: dayTotals[index] < teamDailyTarget ? 'low' : 'primary',
+           label: formatNumber(dayTotals[index]),
+         })),
+-        ref: { value: teamDailyTarget, tone: 'neutral', label: t('weeklyInsightRef', { target: teamDailyTarget }, locale) },
++        ref: { value: teamDailyTarget, tone: 'neutral', label: tr('weeklyInsightRef', { target: teamDailyTarget }) },
+       },
+       groups: [
+-        { tone: 'high', title: t('weeklyGroupHigh', null, locale), rows: high, names: nameList(high, wlText) },
+-        { tone: 'low', title: t('weeklyGroupLow', null, locale), rows: low, names: nameList(low, wlText, 3) },
++        { tone: 'high', title: tr('weeklyGroupHigh'), rows: high, names: nameList(high, wlText) },
++        { tone: 'low', title: tr('weeklyGroupLow'), rows: low, names: nameList(low, wlText, 3) },
+       ].map((group) => ({ ...group, count: group.rows.length, percent: share(group.rows.length, rows.length) })),
+     },
+   }
+@@ -468,29 +480,29 @@ function buildWeeklyReport(people, { locale }) {
+ // ===================================================================
+ // รายเดือน / ทั้งหมด (โครงเดียวกัน: ช่วงย่อย + รวม + เฉลี่ย/วัน + WL)
+ // ===================================================================
+-function buildPeriodRows(people, { hoursMap, workingDays, baseHours }) {
++function buildPeriodRows(people, { hoursMap, partCount, workingDays, baseHours, thresholds }) {
+   return people
+     .map((person) => {
+-      const parts = hoursMap[person.id] ?? []
++      const parts = Array.from({ length: partCount }, (_, index) => hoursAt(hoursMap[person.id], index) ?? 0)
+       const total = sum(parts)
+-      const avgPerDay = total / workingDays
++      const avgPerDay = workingDays > 0 ? total / workingDays : 0
+       const wl = workloadPercent(total, baseHours)
+-      return { id: person.id, person, parts, total, avgPerDay, wl, tone: loadTone({ wl, avgPerDay }) }
++      return { id: person.id, person, parts, total, avgPerDay, wl, tone: loadTone({ wl, avgPerDay }, thresholds) }
+     })
+     .sort((a, b) => b.total - a.total)
+ }
+ 
+-function periodTable(rows, { partHeaders, totalHeader, digits, footerLabel, workingDays, baseHours, locale }) {
++function periodTable(rows, { partHeaders, totalHeader, digits, footerLabel, workingDays, baseHours, thresholds, locale, tr }) {
+   const total = sum(rows.map((row) => row.total))
+-  const teamAvgDay = rows.length ? total / (rows.length * workingDays) : 0
++  const teamAvgDay = rows.length && workingDays > 0 ? total / (rows.length * workingDays) : 0
+   const teamWl = rows.length ? workloadPercent(total, rows.length * baseHours) : 0
+ 
+   const columns = [
+-    { field: 'person', header: t('interpreter', null, locale) },
++    { field: 'person', header: tr('interpreter') },
+     ...partHeaders.map((header, index) => ({ field: `p${index}`, header, align: 'end' })),
+     { field: 'total', header: totalHeader, align: 'end' },
+-    { field: 'avg', header: t('colAvgDay', null, locale), align: 'center' },
+-    { field: 'wl', header: t('colAvgWl', null, locale), align: 'center' },
++    { field: 'avg', header: tr('colAvgDay'), align: 'center' },
++    { field: 'wl', header: tr('colAvgWl'), align: 'center' },
+   ]
+ 
+   const tableRows = rows.map((row) => {
+@@ -501,8 +513,8 @@ function periodTable(rows, { partHeaders, totalHeader, digits, footerLabel, work
+       cells[`p${index}`] = { kind: 'text', text: formatNumber(hours, digits) }
+     })
+     cells.total = { kind: 'strong', text: formatHours(row.total, digits, locale) }
+-    cells.avg = { kind: 'chip', text: formatHours(row.avgPerDay, 2, locale), tone: dailyTone(row.avgPerDay) }
+-    cells.wl = { kind: 'chip', text: formatPercent(row.wl), tone: wlTone(row.wl) }
++    cells.avg = { kind: 'chip', text: formatHours(row.avgPerDay, 2, locale), tone: dailyTone(row.avgPerDay, thresholds) }
++    cells.wl = { kind: 'chip', text: formatPercent(row.wl), tone: wlTone(row.wl, thresholds) }
+     return { id: row.id, sort, cells }
+   })
+ 
+@@ -511,35 +523,35 @@ function periodTable(rows, { partHeaders, totalHeader, digits, footerLabel, work
+     footerCells[`p${index}`] = { kind: 'muted', text: formatNumber(sum(rows.map((row) => row.parts[index])), digits) }
+   })
+   footerCells.total = { kind: 'chip', text: formatHours(total, digits, locale), tone: 'primary' }
+-  footerCells.avg = { kind: 'chip', text: formatHours(teamAvgDay, 2, locale), tone: dailyTone(teamAvgDay) }
+-  footerCells.wl = { kind: 'chip', text: formatPercent(teamWl), tone: wlTone(teamWl) }
++  footerCells.avg = { kind: 'chip', text: formatHours(teamAvgDay, 2, locale), tone: dailyTone(teamAvgDay, thresholds) }
++  footerCells.wl = { kind: 'chip', text: formatPercent(teamWl), tone: wlTone(teamWl, thresholds) }
+ 
+   return { columns, rows: tableRows, footer: { label: footerLabel, span: 1, cells: footerCells }, total, teamAvgDay, teamWl }
+ }
+ 
+-function buildMonthlyReport(people, { isFiltered, locale }) {
+-  const { workingDays } = monthlyReport
+-  const monthlyMeta = getLocalizedMonthlyMeta(locale)
+-  const allTimeMeta = getLocalizedAllTimeMeta(locale)
+-  const tones = getToneMeta(locale)
+-  const baseHours = monthlyMeta.weeks.length * thresholds.hoursPerWeek
+-  const rows = buildPeriodRows(people, { hoursMap: monthlyReport.hours, workingDays, baseHours })
++function buildMonthlyReport(people, { data, isFiltered, thresholds, locale, tr }) {
++  const { monthKey, workingDays, previousMonthHours, hours: hoursMap } = data.monthly
++  const { monthLabel, shortLabel } = monthKey ? monthLabels(monthKey, locale) : { monthLabel: '–', shortLabel: '–' }
++  const weeks = data.monthly.weeks.map((week, index) => weekLabels(week, index, locale))
++  const tones = getToneMeta(locale, thresholds)
++  const baseHours = weeks.length * thresholds.hoursPerWeek
++  const rows = buildPeriodRows(people, { hoursMap, partCount: weeks.length, workingDays, baseHours, thresholds })
+   const table = periodTable(rows, {
+-    partHeaders: monthlyMeta.weeks.map((week) => t('colPartHours', { label: week.short }, locale)),
+-    totalHeader: t('colMonthlyTotal', null, locale),
++    partHeaders: weeks.map((week) => tr('colPartHours', { label: week.short })),
++    totalHeader: tr('colMonthlyTotal'),
+     digits: 1,
+-    footerLabel: t('monthlyFooterLabel', { short: monthlyMeta.shortLabel }, locale),
++    footerLabel: tr('monthlyFooterLabel', { short: shortLabel }),
+     workingDays,
+     baseHours,
++    thresholds,
+     locale,
++    tr,
+   })
+   const high = rows.filter((row) => row.wl >= thresholds.wlHigh)
+   const top = rows[0]
+-  const teamTone = dailyTone(table.teamAvgDay)
+-  const months = allTimeMeta.monthlyTotals
+-  const prev = months[months.length - 2]
+-  const change = ((months[months.length - 1].hours - prev.hours) / prev.hours) * 100
+-  const weekTotals = monthlyMeta.weeks.map((_, index) => sum(rows.map((row) => row.parts[index])))
++  const teamTone = dailyTone(table.teamAvgDay, thresholds)
++  const change = previousMonthHours > 0 ? ((table.total - previousMonthHours) / previousMonthHours) * 100 : null
++  const weekTotals = weeks.map((_, index) => sum(rows.map((row) => row.parts[index])))
+   const teamWeekBase = thresholds.hoursPerWeek * rows.length
+   const dailyTarget = thresholds.dailyLow * workingDays
+   const wlTarget = (baseHours * thresholds.wlHigh) / 100
+@@ -548,213 +560,225 @@ function buildMonthlyReport(people, { isFiltered, locale }) {
+   const kpis = [
+     {
+       id: 'total',
+-      title: t('monthlyKpiTotal', null, locale),
++      title: tr('monthlyKpiTotal'),
+       icon: 'bi-stopwatch',
+       tone: 'primary',
+       value: formatHours(table.total, 1, locale),
+       pill: isFiltered
+-        ? { text: t('filteredStaff', { count: rows.length }, locale), tone: 'info' }
+-        : {
+-          text: t('monthlyKpiChange', { sign: change >= 0 ? '+' : '', pct: formatNumber(change), prev: prev.label }, locale),
+-          tone: change >= 0 ? 'normal' : 'low',
+-        },
+-      sub: t('monthlyKpiTotalSub', {
+-        month: monthlyMeta.monthLabel,
++        ? { text: tr('filteredStaff', { count: rows.length }), tone: 'info' }
++        : change == null
++          ? null
++          : {
++            text: tr('monthlyKpiChange', {
++              sign: change >= 0 ? '+' : '',
++              pct: formatNumber(change),
++              prev: monthLabels(previousMonthKey(monthKey), locale).monthOnly,
++            }),
++            tone: change >= 0 ? 'normal' : 'low',
++          },
++      sub: tr('monthlyKpiTotalSub', {
++        month: monthLabel,
+         days: workingDays,
+         avg: formatNumber(rows.length ? table.total / rows.length : 0),
+-      }, locale),
++      }),
+     },
+     {
+       id: 'avg',
+-      title: t('monthlyKpiAvg', null, locale),
++      title: tr('monthlyKpiAvg'),
+       icon: 'bi-check-lg',
+       tone: teamTone,
+-      value: t('hoursPerDayVal', { val: formatNumber(table.teamAvgDay, 2) }, locale),
++      value: tr('hoursPerDayVal', { val: formatNumber(table.teamAvgDay, 2) }),
+       pill: { text: tones[teamTone].range, tone: teamTone },
+-      sub: t('monthlyKpiAvgSub', {
+-        status: teamTone === 'normal' ? t('withinNormal', null, locale) : tones[teamTone].label,
++      sub: tr('monthlyKpiAvgSub', {
++        status: teamTone === 'normal' ? tr('withinNormal') : tones[teamTone].label,
+         wl: formatPercent(table.teamWl),
+-      }, locale),
++      }),
+     },
+     {
+       id: 'high',
+-      title: t('monthlyKpiHigh', null, locale),
++      title: tr('monthlyKpiHigh'),
+       icon: 'bi-caret-up-fill',
+       tone: 'high',
+-      value: t('peopleCount', { count: high.length }, locale),
+-      pill: { text: t('teamShare', { pct: share(high.length, rows.length) }, locale), tone: 'high' },
++      value: tr('peopleCount', { count: high.length }),
++      pill: { text: tr('teamShare', { pct: share(high.length, rows.length) }), tone: 'high' },
+       sub: high.length ? high.map((row) => `${firstName(row.person.name)} (${formatPercent(row.wl)})`).join(', ') : '—',
+     },
+     {
+       id: 'top',
+-      title: t('monthlyKpiTop', null, locale),
++      title: tr('monthlyKpiTop'),
+       icon: 'bi-star-fill',
+       tone: 'primary',
+       value: top ? formatHours(top.total, 1, locale) : '—',
+       pill: top ? { text: top.person.name, tone: 'primary' } : null,
+       sub: top
+-        ? t('monthlyKpiTopSub', {
++        ? tr('monthlyKpiTopSub', {
+           avgDay: formatNumber(top.avgPerDay, 2),
+-          avgWeek: formatNumber(top.total / monthlyMeta.weeks.length),
++          avgWeek: formatNumber(top.total / Math.max(weeks.length, 1)),
+           wl: formatPercent(top.wl),
+-        }, locale)
++        })
+         : '—',
+     },
+   ]
+ 
+   return {
+-    titleSuffix: t('monthlySuffix', null, locale),
+-    rangeLabel: t('monthlyRangeLabel', { month: monthlyMeta.monthLabel, weeks: monthlyMeta.weeks.length }, locale),
+-    legend: getCombinedLegend(locale),
++    titleSuffix: tr('monthlySuffix'),
++    rangeLabel: tr('monthlyRangeLabel', { month: monthLabel, weeks: weeks.length }),
++    legend: combinedLegend(tr),
+     kpis,
+     table: {
+-      title: t('monthlyTableTitle', { month: monthlyMeta.monthLabel }, locale),
+-      subtitle: t('monthlyTableSubtitle', null, locale),
+-      tag: t('workingDaysCount', { days: workingDays }, locale),
++      title: tr('monthlyTableTitle', { month: monthLabel }),
++      subtitle: tr('monthlyTableSubtitle', { weekRange: weeks.length ? `${weeks[0].short}–${weeks.at(-1).short}` : '–' }),
++      tag: tr('workingDaysCount', { days: workingDays }),
+       columns: table.columns,
+       rows: table.rows,
+       footer: table.footer,
+     },
+     barChart: {
+-      title: t('monthlyBarTitle', null, locale),
+-      subtitle: t('monthlyBarSubtitle', { daily: dailyTarget, wl: wlTarget }, locale),
+-      ariaLabel: t('monthlyBarAria', { month: monthlyMeta.monthLabel }, locale),
++      title: tr('monthlyBarTitle'),
++      subtitle: tr('monthlyBarSubtitle', { daily: dailyTarget, wl: wlTarget }),
++      ariaLabel: tr('monthlyBarAria', { month: monthLabel }),
+       items: rows.map((row) => ({
+         name: firstName(row.person.name),
+         value: row.total,
+         tone: row.tone,
+-        label: t('barHoursWithWl', { hours: formatNumber(row.total, 0), wl: Math.round(row.wl) }, locale),
++        label: tr('barHoursWithWl', { hours: formatNumber(row.total, 0), wl: Math.round(row.wl) }),
+       })),
+-      axis: { max: 160, interval: 40, suffix: t('axisHoursSuffix', null, locale) },
++      axis: { ...niceAxis([...rows.map((row) => row.total), dailyTarget, wlTarget], thresholds.hoursPerWeek), suffix: tr('axisHoursSuffix') },
+       marks: [
+-        { value: dailyTarget, tone: 'normal', label: t('mark5hDay', { val: dailyTarget }, locale) },
+-        { value: wlTarget, tone: 'high', label: t('markWl80Val', { val: wlTarget }, locale) },
++        { value: dailyTarget, tone: 'normal', label: tr('markMinDay', { val: dailyTarget }) },
++        { value: wlTarget, tone: 'high', label: tr('markWlVal', { val: wlTarget }) },
+       ],
+     },
+     insight: {
+       kind: 'columns',
+-      title: t('monthlyInsightTitle', { short: monthlyMeta.shortLabel }, locale),
+-      subtitle: t('monthlyInsightSubtitle', { weeks: monthlyMeta.weeks.length }, locale),
++      title: tr('monthlyInsightTitle', { short: shortLabel }),
++      subtitle: tr('monthlyInsightSubtitle', { weeks: weeks.length }),
+       chart: {
+-        ariaLabel: t('monthlyInsightAria', null, locale),
+-        items: monthlyMeta.weeks.map((week, index) => ({
++        ariaLabel: tr('monthlyInsightAria'),
++        items: weeks.map((week, index) => ({
+           name: `${week.label}\n${week.rangeLabel} · ${formatPercent(workloadPercent(weekTotals[index], teamWeekBase))}`,
+           value: weekTotals[index],
+           tone: 'primary',
+           label: formatHours(weekTotals[index], 1, locale),
+         })),
+-        ref: { value: teamWeekTarget, tone: 'high', label: t('monthlyInsightRef', { val: teamWeekTarget }, locale) },
++        ref: { value: teamWeekTarget, tone: 'high', label: tr('monthlyInsightRef', { val: teamWeekTarget }) },
+       },
+     },
+   }
+ }
+ 
+-function buildAllTimeReport(people, { locale }) {
+-  const { workingDays, weeks } = allTimeReport
+-  const allTimeMeta = getLocalizedAllTimeMeta(locale)
+-  const tones = getToneMeta(locale)
++function buildAllTimeReport(people, { data, staffCount, thresholds, locale, tr }) {
++  const { workingDays, weeks, parts, hours: hoursMap } = data.allTime
++  const months = data.allTime.monthlyTotals.map((month) => ({ ...month, label: monthLabels(month.monthKey, locale).monthOnly }))
++  const range = months.length ? monthRangeLabel(months[0].monthKey, months.at(-1).monthKey, locale) : '–'
++  const year = months.length ? months.at(-1).monthKey.slice(0, 4) : '–'
++  const tones = getToneMeta(locale, thresholds)
+   const baseHours = weeks * thresholds.hoursPerWeek
+-  const rows = buildPeriodRows(people, { hoursMap: allTimeReport.hours, workingDays, baseHours })
++  const rows = buildPeriodRows(people, { hoursMap, partCount: parts.length, workingDays, baseHours, thresholds })
++  const daysPerMonth = months.length ? Math.round(workingDays / months.length) : 0
++  const teamMonthlyTarget = data.allTime.teamMonthlyTarget || thresholds.dailyLow * staffCount * daysPerMonth
+   const table = periodTable(rows, {
+-    partHeaders: allTimeReport.quarters.map((quarter) => t('colPartHours', { label: quarter }, locale)),
+-    totalHeader: t('colAllTimeTotal', null, locale),
++    partHeaders: parts.map((label) => tr('colPartHours', { label })),
++    totalHeader: tr('colAllTimeTotal'),
+     digits: 0,
+-    footerLabel: t('allFooterLabel', { range: allTimeMeta.rangeLabel }, locale),
++    footerLabel: tr('allFooterLabel', { range }),
+     workingDays,
+     baseHours,
++    thresholds,
+     locale,
++    tr,
+   })
+   const top = rows[0]
+-  const teamTone = dailyTone(table.teamAvgDay)
++  const teamTone = dailyTone(table.teamAvgDay, thresholds)
+   const avgPerPerson = rows.length ? table.total / rows.length : 0
++  const avgPerWeek = weeks > 0 ? avgPerPerson / weeks : 0
+   const dailyTarget = thresholds.dailyLow * workingDays
+   const wlTarget = (baseHours * thresholds.wlHigh) / 100
+-  const months = allTimeMeta.monthlyTotals
+   const teamTotal = sum(months.map((month) => month.hours))
+ 
+   const kpis = [
+     {
+       id: 'total',
+-      title: t('allKpiTotal', null, locale),
++      title: tr('allKpiTotal'),
+       icon: 'bi-stopwatch',
+       tone: 'primary',
+       value: formatHours(table.total, 0, locale),
+-      pill: { text: t('allKpiMonthsPill', { months: months.length, year: allTimeMeta.yearLabel }, locale), tone: 'info' },
+-      sub: t('allKpiTotalSub', { range: allTimeMeta.rangeLabel, days: workingDays, avg: formatNumber(avgPerPerson, 0) }, locale),
++      pill: { text: tr('allKpiMonthsPill', { months: months.length, year }), tone: 'info' },
++      sub: tr('allKpiTotalSub', { range, days: workingDays, avg: formatNumber(avgPerPerson, 0) }),
+     },
+     {
+       id: 'avg',
+-      title: t('allKpiAvg', null, locale),
++      title: tr('allKpiAvg'),
+       icon: 'bi-check-lg',
+       tone: teamTone,
+-      value: t('hoursPerDayVal', { val: formatNumber(table.teamAvgDay, 2) }, locale),
++      value: tr('hoursPerDayVal', { val: formatNumber(table.teamAvgDay, 2) }),
+       pill: { text: tones[teamTone].range, tone: teamTone },
+-      sub: t('allKpiAvgSub', {
+-        status: teamTone === 'normal' ? t('withinNormal', null, locale) : tones[teamTone].label,
+-        avgWeek: formatNumber(avgPerPerson / weeks),
+-      }, locale),
++      sub: tr('allKpiAvgSub', {
++        status: teamTone === 'normal' ? tr('withinNormal') : tones[teamTone].label,
++        avgWeek: formatNumber(avgPerWeek),
++      }),
+     },
+     {
+       id: 'wl',
+-      title: t('allKpiWl', null, locale),
++      title: tr('allKpiWl'),
+       icon: 'bi-percent',
+       tone: 'primary',
+       value: formatPercent(table.teamWl),
+-      pill: { text: `Hr/Week ${formatNumber(avgPerPerson / weeks)}`, tone: 'primary' },
++      pill: { text: `Hr/Week ${formatNumber(avgPerWeek)}`, tone: 'primary' },
+       progress: Math.min(table.teamWl, 100),
+     },
+     {
+       id: 'top',
+-      title: t('allKpiTop', null, locale),
++      title: tr('allKpiTop'),
+       icon: 'bi-star-fill',
+-      tone: top ? wlTone(top.wl) : 'primary',
++      tone: top ? wlTone(top.wl, thresholds) : 'primary',
+       value: top ? formatHours(top.total, 0, locale) : '—',
+-      pill: top ? { text: top.person.name, tone: wlTone(top.wl) } : null,
++      pill: top ? { text: top.person.name, tone: wlTone(top.wl, thresholds) } : null,
+       sub: top
+-        ? t('allKpiTopSub', {
++        ? tr('allKpiTopSub', {
+           avgDay: formatNumber(top.avgPerDay, 2),
+           wl: formatPercent(top.wl),
+           cmp: top.wl >= thresholds.wlHigh ? '≥' : '<',
+-        }, locale)
++        })
+         : '—',
+     },
+   ]
+ 
+   return {
+-    titleSuffix: t('allSuffix', null, locale),
+-    rangeLabel: t('allRangeLabel', { range: allTimeMeta.rangeLabel }, locale),
+-    legend: getCombinedLegend(locale),
++    titleSuffix: tr('allSuffix'),
++    rangeLabel: tr('allRangeLabel', { range }),
++    legend: combinedLegend(tr),
+     kpis,
+     table: {
+-      title: t('allTableTitle', { range: allTimeMeta.rangeLabel }, locale),
+-      subtitle: t('allTableSubtitle', null, locale),
+-      tag: t('workingDaysCount', { days: workingDays }, locale),
++      title: tr('allTableTitle', { range }),
++      subtitle: tr('allTableSubtitle'),
++      tag: tr('workingDaysCount', { days: workingDays }),
+       columns: table.columns,
+       rows: table.rows,
+       footer: table.footer,
+     },
+     barChart: {
+-      title: t('allBarTitle', null, locale),
+-      subtitle: t('allBarSubtitle', { range: allTimeMeta.rangeLabel, daily: formatNumber(dailyTarget, 0), wl: formatNumber(wlTarget, 0) }, locale),
+-      ariaLabel: t('allBarAria', null, locale),
++      title: tr('allBarTitle'),
++      subtitle: tr('allBarSubtitle', { range, daily: formatNumber(dailyTarget, 0), wl: formatNumber(wlTarget, 0) }),
++      ariaLabel: tr('allBarAria'),
+       items: rows.map((row) => ({
+         name: firstName(row.person.name),
+         value: row.total,
+         tone: row.tone,
+         label: `${row.total} (${Math.round(row.wl)}%)`,
+       })),
+-      axis: { max: 1600, interval: 400, suffix: '' },
++      axis: { ...niceAxis([...rows.map((row) => row.total), dailyTarget, wlTarget], thresholds.hoursPerWeek), suffix: '' },
+       marks: [
+-        { value: dailyTarget, tone: 'normal', label: t('mark5hDay', { val: formatNumber(dailyTarget, 0) }, locale) },
+-        { value: wlTarget, tone: 'high', label: t('markWl80Val', { val: formatNumber(wlTarget, 0) }, locale) },
++        { value: dailyTarget, tone: 'normal', label: tr('markMinDay', { val: formatNumber(dailyTarget, 0) }) },
++        { value: wlTarget, tone: 'high', label: tr('markWlVal', { val: formatNumber(wlTarget, 0) }) },
+       ],
+     },
+     insight: {
+       kind: 'columns',
+-      title: t('allInsightTitle', { year: allTimeMeta.yearLabel }, locale),
+-      subtitle: t('allInsightSubtitle', { count: reportStaffOrder.length, range: allTimeMeta.rangeLabel, total: formatNumber(teamTotal, 0) }, locale),
++      title: tr('allInsightTitle', { year }),
++      subtitle: tr('allInsightSubtitle', { count: staffCount, range, total: formatNumber(teamTotal, 0) }),
+       chart: {
+-        ariaLabel: t('allInsightAria', null, locale),
++        ariaLabel: tr('allInsightAria'),
+         compact: true,
+         items: months.map((month, index) => ({
+           name: month.label,
+@@ -763,9 +787,9 @@ function buildAllTimeReport(people, { locale }) {
+           label: String(month.hours),
+         })),
+         ref: {
+-          value: allTimeReport.teamMonthlyTarget,
++          value: teamMonthlyTarget,
+           tone: 'normal',
+-          label: t('allInsightRef', { val: formatNumber(allTimeReport.teamMonthlyTarget, 0) }, locale),
++          label: tr('allInsightRef', { val: formatNumber(teamMonthlyTarget, 0) }),
+         },
+       },
+     },
+@@ -783,13 +807,39 @@ const builders = {
+ /**
+  * สร้าง view model ของรายงานตามช่วงเวลา
+  * @param {'daily'|'weekly'|'monthly'|'all'} period
+- * @param {{ staffById: Record<string, object>, selectedIds: string[], dayIndex?: number, adjustments?: object, locale?: string }} options
++ * @param {object} options
++ * @param {object} options.data       ข้อมูลชั่วโมงจาก API ({ weekly, monthly, allTime })
++ * @param {object[]} options.staffList ล่ามทั้งหมด
++ * @param {Array<string|number>} [options.selectedIds] ล่ามที่เลือกแสดง (ไม่ส่ง = ทุกคน)
++ * @param {string} [options.dayKey]    วันที่ของรายงานรายวัน 'YYYY-MM-DD'
++ * @param {string} [options.todayKey]
++ * @param {object} [options.thresholds]
++ * @param {string} [options.locale]
+  */
+-export function buildReport(period, { staffById, selectedIds, dayIndex = weeklyReport.defaultDayIndex, adjustments = {}, locale = customizeLocale.value }) {
+-  const selected = new Set(selectedIds)
+-  const people = reportStaffOrder.filter((id) => selected.has(id) && staffById[id]).map((id) => staffById[id])
++export function buildReport(period, {
++  data,
++  staffList,
++  selectedIds = null,
++  dayKey = '',
++  todayKey = '',
++  thresholds: customThresholds = null,
++  locale = customizeLocale.value,
++}) {
++  const thresholds = { ...defaultThresholds, ...customThresholds }
++  const selected = selectedIds ? new Set(selectedIds) : null
++  const people = selected ? staffList.filter((person) => selected.has(person.id)) : staffList
++  const params = limitParams(thresholds)
+   const build = builders[period] ?? builders.daily
+-  return build(people, { dayIndex, isFiltered: people.length !== reportStaffOrder.length, adjustments, locale })
++  return build(people, {
++    data: normalizeReportData(data),
++    dayKey,
++    todayKey,
++    staffCount: staffList.length,
++    isFiltered: people.length !== staffList.length,
++    thresholds,
++    locale,
++    tr: (key, extra) => t(key, { ...params, ...extra }, locale),
++  })
+ }
+ 
+ // === CSV (UTF-8 BOM เพื่อให้ Excel แสดงภาษาไทย/ญี่ปุ่นได้ถูกต้อง) ===
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-report/useInterpreterReport.js</code> [MOD] (+192 / -151)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-report/useInterpreterReport.js b/src/examples/customize/interpreter-report/useInterpreterReport.js
+index 129c09a..e0f1765 100644
+--- a/src/examples/customize/interpreter-report/useInterpreterReport.js
++++ b/src/examples/customize/interpreter-report/useInterpreterReport.js
+@@ -1,205 +1,246 @@
+ import { computed, ref } from 'vue'
+ import { createTranslator, customizeLocale } from '../shared/customizeLocale.js'
+-import { getLocalizedMeetingService, staff } from '../shared/scheduleData.js'
+-import { buildCsv, buildReport, dailyTone, formatNumber } from './reportMetrics.js'
+-import { getLocalizedWeeklyMeta, initialDailyMovableQueues, reportStaffOrder, weeklyReport } from './reportSeedData.js'
++import { addDays, dateKey, getThaiNow, parseDateKey, startOfWeek } from '../shared/dateUtils.js'
++import { getLocalizedMeetingService, sameId, toClock, withStaffDefaults } from '../shared/scheduleHelpers.js'
++import { useActionRunner, useHydrate } from '../shared/usePageData.js'
++import { defaultThresholds, normalizeMovableQueue, normalizeReportData } from './reportHelpers.js'
++import { buildCsv, buildReport, dailyLoad, dailyTone, formatNumber, shiftTagFor } from './reportMetrics.js'
+ 
+ const t = createTranslator('useInterpreterReport')
+ 
+-// === Composable หลักของหน้ารายงานชั่วโมงปฏิบัติงานล่าม ===
+-export function useInterpreterReport({ initialPeriod = 'daily' } = {}) {
+-  const staffById = Object.fromEntries(staff.map((person) => [person.id, person]))
+-  const interpreterOptions = reportStaffOrder.map((id) => staffById[id]).filter(Boolean)
++const shiftKey = (key, days) => dateKey(addDays(parseDateKey(key), days))
++
++/**
++ * State และการบันทึกของหน้ารายงานชั่วโมงปฏิบัติงานล่าม
++ * @param {object} props  props ของ InterpreterReport.vue
++ * @param {{ emit: Function, notify: (severity: 'success' | 'info' | 'error', message: string) => void }} options
++ */
++export function useInterpreterReport(props, { emit, notify }) {
++  // === ข้อมูลจาก API (คัดลอกเข้า state แล้วอัปเดตเมื่อย้ายคิวสำเร็จ) ===
++  const people = ref([])
++  const data = ref(normalizeReportData(null))
++  const movableQueues = ref([])
++  const dayKey = ref('')
++  const selectedIds = ref([])
++
++  const todayKey = computed(() => props.today || getThaiNow().dateKey)
++  const thresholds = computed(() => ({ ...defaultThresholds, ...props.thresholds }))
++
++  // วันที่จะเปิดหลังโหลดสัปดาห์ใหม่ ('first' | 'last') เมื่อเลื่อนวันข้ามสัปดาห์
++  let pendingDay = null
++
++  function pickDay(days) {
++    if (pendingDay === 'first') return days[0] ?? ''
++    if (pendingDay === 'last') return days.at(-1) ?? ''
++    if (days.includes(dayKey.value)) return dayKey.value
++    return days.includes(todayKey.value) ? todayKey.value : days.at(-1) ?? ''
++  }
+ 
+-  // === State ===
+-  const period = ref(initialPeriod)
+-  const dayIndex = ref(weeklyReport.defaultDayIndex)
+-  const selectedIds = ref(interpreterOptions.map((person) => person.id))
+-  const feedbackState = ref(null)
+-  const drawerVisible = ref(false)
+-  const activePersonId = ref(null)
+-  const movableQueues = ref(initialDailyMovableQueues.map((item) => ({ ...item, candidates: [...item.candidates] })))
+-  const adjustments = ref({})
++  function hydrate() {
++    const hadAllSelected = selectedIds.value.length === people.value.length
++    people.value = (props.staffList ?? []).map(withStaffDefaults)
++    data.value = normalizeReportData(props.reportData)
++    movableQueues.value = (props.movableQueues ?? []).map(normalizeMovableQueue)
++    dayKey.value = pickDay(data.value.weekly.days)
++    pendingDay = null
++    const allIds = people.value.map(person => person.id)
++    const kept = selectedIds.value.filter(id => allIds.includes(id))
++    selectedIds.value = hadAllSelected || !kept.length ? allIds : kept
++  }
++  hydrate()
++  useHydrate(props, ['staffList', 'reportData', 'movableQueues'], hydrate)
++
++  const { pending, runAction } = useActionRunner(
++    () => props.actions,
++    ['reassignQueue'],
++    detail => {
++      notify('error', t('actionFailedNotice'))
++      emit('action-error', detail)
++    },
++  )
++
++  // === ช่วงเวลาและตัวรายงาน ===
++  const period = ref(props.initialPeriod)
++  const days = computed(() => data.value.weekly.days)
++  const dayIndex = computed(() => days.value.indexOf(dayKey.value))
+ 
+-  // === Views ===
+   const report = computed(() => buildReport(period.value, {
+-    staffById,
++    data: data.value,
++    staffList: people.value,
+     selectedIds: selectedIds.value,
+-    dayIndex: dayIndex.value,
+-    adjustments: dayIndex.value === weeklyReport.defaultDayIndex ? adjustments.value : {},
++    dayKey: dayKey.value,
++    todayKey: todayKey.value,
++    thresholds: thresholds.value,
+     locale: customizeLocale.value,
+   }))
+ 
+-  const feedbackMessage = computed({
+-    get() {
+-      const state = feedbackState.value
+-      if (!state) return ''
+-      const params = { ...state.params }
+-      if (state.rawService) {
+-        params.service = getLocalizedMeetingService(state.rawService, customizeLocale.value)
+-      }
+-      if (state.useRange) {
+-        params.range = report.value.rangeLabel
+-      }
+-      return t(state.key, params)
+-    },
+-    set(value) {
+-      if (!value) feedbackState.value = null
+-    },
+-  })
++  /** ช่วงวันที่ก่อนหน้า / ถัดไปของรายงานที่กำลังเปิด */
++  function rangeAt(step) {
++    if (period.value === 'monthly') {
++      const base = parseDateKey(`${data.value.monthly.monthKey || todayKey.value.slice(0, 7)}-01`)
++      const start = new Date(base.getFullYear(), base.getMonth() + step, 1)
++      const end = new Date(base.getFullYear(), base.getMonth() + step + 1, 0)
++      return { startDateKey: dateKey(start), endDateKey: dateKey(end) }
++    }
++    const monday = dateKey(startOfWeek(parseDateKey(days.value[0] ?? todayKey.value)))
++    const lastDay = days.value.at(-1) ?? shiftKey(monday, 4)
++    return { startDateKey: shiftKey(monday, step * 7), endDateKey: shiftKey(lastDay, step * 7) }
++  }
++
++  const hasDayAt = step => period.value === 'daily' && Boolean(days.value[dayIndex.value + step])
++  const canPrev = computed(() => hasDayAt(-1) || (props.navigable && period.value !== 'all'))
++  const canNext = computed(() => hasDayAt(1)
++    || (props.navigable && period.value !== 'all' && rangeAt(1).startDateKey <= todayKey.value))
+ 
+-  // ข้อมูลตัวอย่างเลื่อนได้เฉพาะรายวัน (จ.–ศ. ของสัปดาห์ที่ 48)
+-  const canPrev = computed(() => period.value === 'daily' && dayIndex.value > 0)
+-  const canNext = computed(() => period.value === 'daily' && dayIndex.value < weeklyReport.days.length - 1)
++  function shiftRange(step) {
++    if (hasDayAt(step)) {
++      dayKey.value = days.value[dayIndex.value + step]
++      return
++    }
++    if (!(step < 0 ? canPrev.value : canNext.value)) return
++    pendingDay = step < 0 ? 'last' : 'first'
++    emit('range-change', { period: period.value, ...rangeAt(step) })
++  }
+ 
+-  function currentHoursFor(personId) {
+-    const raw = weeklyReport.hours[personId]?.[dayIndex.value]
+-    if (raw == null) return 0
+-    const delta = dayIndex.value === weeklyReport.defaultDayIndex ? (adjustments.value[personId]?.hoursDelta ?? 0) : 0
+-    return Math.max(0, raw + delta)
++  function setSelectedIds(ids) {
++    // ป้องกันรายงานว่าง: ถ้าเอาออกหมดให้กลับไปเลือกทุกคน
++    selectedIds.value = ids.length ? ids : people.value.map(person => person.id)
+   }
+ 
++  // === Drawer จัดการคิวของล่ามที่เลือก ===
++  const drawerVisible = ref(false)
++  const activePersonId = ref(null)
++
++  const findPerson = id => people.value.find(person => sameId(person.id, id)) ?? null
++  const loadOf = person => dailyLoad(person, { weekly: data.value.weekly, dayIndex: dayIndex.value, dayKey: dayKey.value })
++  const queuesOf = id => movableQueues.value.filter(queue => sameId(queue.staffId, id) && queue.dateKey === dayKey.value)
++
+   const activePersonSummary = computed(() => {
+-    const id = activePersonId.value
+-    const person = id ? staffById[id] : null
++    const person = findPerson(activePersonId.value)
+     if (!person) return null
+-    const locale = customizeLocale.value
+-    const weeklyMeta = getLocalizedWeeklyMeta(locale)
+-    const raw = weeklyReport.hours[id]?.[dayIndex.value]
+-    const onLeave = raw == null
+-    const hours = currentHoursFor(id)
+-    const baseQueues = weeklyReport.queues[id]?.[dayIndex.value] ?? 0
+-    const qDelta = dayIndex.value === weeklyReport.defaultDayIndex ? (adjustments.value[id]?.queuesDelta ?? 0) : 0
+-    const totalQueues = onLeave ? 0 : Math.max(0, baseQueues + qDelta)
+-    const note = weeklyReport.shiftNotes[id]?.[dayIndex.value]
+-    let shiftTag = null
+-    if (onLeave) shiftTag = { text: weeklyMeta.leaveLabel, className: 'tone-load-high' }
+-    else if (note?.kind === 'ot') shiftTag = { text: note.label, className: 'tone-ot' }
+-    else if (person.shiftType === 'flex') shiftTag = { text: t('flexShift', null, locale), className: 'tone-info' }
+-
+-    const otCount = note?.kind === 'ot' ? 1 : 0
+-    const movableCount = dayIndex.value === weeklyReport.defaultDayIndex
+-      ? movableQueues.value.filter((q) => q.staffId === id).length
+-      : 0
+-    const completedCount = id === 'kai' && dayIndex.value === weeklyReport.defaultDayIndex
+-      ? 2
+-      : Math.max(0, totalQueues - movableCount - otCount)
+-    const upcomingCount = Math.max(0, totalQueues - completedCount - otCount)
+-    const breakdownParts = [
+-      t('totalQueues', { count: totalQueues }, locale),
+-      t('completedQueues', { count: completedCount }, locale),
+-      t('upcomingQueues', { count: upcomingCount }, locale),
++    const load = loadOf(person)
++    const tag = shiftTagFor(person, load)
++    const otCount = load.ot ? 1 : 0
++    const isFuture = dayKey.value > todayKey.value
++    const provided = data.value.weekly.completedQueues[person.id]?.[dayIndex.value]
++    const completed = provided ?? (isFuture ? 0 : Math.max(0, load.queues - queuesOf(person.id).length - otCount))
++    const parts = [
++      t('totalQueues', { count: load.queues }),
++      t('completedQueues', { count: completed }),
++      t('upcomingQueues', { count: Math.max(0, load.queues - completed - otCount) }),
+     ]
+-    if (otCount) breakdownParts.push(`OT ${otCount}`)
+-
++    if (otCount) parts.push(`OT ${otCount}`)
+     return {
+-      id,
++      id: person.id,
+       person,
+-      hours,
+-      onLeave,
+-      tone: dailyTone(hours),
+-      shiftTag,
+-      breakdownText: breakdownParts.join(' · '),
++      hours: load.hours,
++      onLeave: load.onLeave,
++      tone: dailyTone(load.hours, thresholds.value),
++      shiftTag: tag.isRegular ? null : tag,
++      breakdownText: parts.join(' · '),
+     }
+   })
+ 
+-  const activePersonQueues = computed(() => {
+-    if (!activePersonId.value || dayIndex.value !== weeklyReport.defaultDayIndex) return []
+-    const locale = customizeLocale.value
+-    return movableQueues.value
+-      .filter((queue) => queue.staffId === activePersonId.value)
+-      .map((queue) => ({
+-        ...queue,
+-        service: getLocalizedMeetingService(queue.service, locale),
+-        candidateOptions: queue.candidates
+-          .filter((cid) => cid !== activePersonId.value && staffById[cid] && weeklyReport.hours[cid]?.[dayIndex.value] != null)
+-          .map((cid) => ({ person: staffById[cid], currentHours: currentHoursFor(cid) }))
+-          .sort((a, b) => a.currentHours - b.currentHours),
+-      }))
+-  })
+-
+-  // === Actions ===
+-  function shiftRange(step) {
+-    if (period.value !== 'daily') return
+-    dayIndex.value = Math.min(Math.max(dayIndex.value + step, 0), weeklyReport.days.length - 1)
++  function candidatesFor(queue) {
++    const allowed = queue.candidates
++    return people.value
++      .filter(person => !sameId(person.id, queue.staffId))
++      .filter(person => !allowed || allowed.some(id => sameId(id, person.id)))
++      .map(person => ({ person, load: loadOf(person) }))
++      .filter(({ load }) => !load.onLeave)
++      .map(({ person, load }) => ({ person, currentHours: load.hours }))
++      .sort((a, b) => a.currentHours - b.currentHours)
+   }
+ 
+-  function setSelectedIds(ids) {
+-    // ป้องกันรายงานว่าง: ถ้าเอาออกหมดให้กลับไปเลือกทุกคน
+-    selectedIds.value = ids.length ? ids : interpreterOptions.map((person) => person.id)
+-  }
++  const activePersonQueues = computed(() => (
++    activePersonId.value == null
++      ? []
++      : queuesOf(activePersonId.value).map(queue => ({
++        ...queue,
++        service: getLocalizedMeetingService(queue.service, customizeLocale.value),
++        timeRange: `${toClock(queue.start)} – ${toClock(queue.end)}`,
++        candidateOptions: candidatesFor(queue),
++      }))
++  ))
+ 
+   function openDrawer(personId) {
+     activePersonId.value = personId
+     drawerVisible.value = true
+   }
+ 
+-  function reassignQueue({ queueId, toStaffId }) {
+-    const queue = movableQueues.value.find((item) => item.id === queueId)
+-    if (!queue || !staffById[toStaffId]) return
+-    const fromId = queue.staffId
+-    const next = { ...adjustments.value }
+-    next[fromId] = {
+-      hoursDelta: (next[fromId]?.hoursDelta ?? 0) - queue.hours,
+-      queuesDelta: (next[fromId]?.queuesDelta ?? 0) - 1,
+-    }
+-    next[toStaffId] = {
+-      hoursDelta: (next[toStaffId]?.hoursDelta ?? 0) + queue.hours,
+-      queuesDelta: (next[toStaffId]?.queuesDelta ?? 0) + 1,
++  // === ย้ายคิว ===
++  /** ย้ายชั่วโมงของคิวจากล่ามเดิมไปล่ามใหม่ ให้ตัวเลขทุกตารางตรงกันโดยไม่ต้องโหลดใหม่ */
++  function moveHours(queue, toStaffId) {
++    const { weekly, monthly } = data.value
++    const add = (map, id, index, delta) => {
++      if (index < 0) return
++      map[id] ??= []
++      map[id][index] = Math.max(0, (Number(map[id][index]) || 0) + delta)
+     }
+-    adjustments.value = next
+-    movableQueues.value = movableQueues.value.filter((item) => item.id !== queueId)
+-    feedbackState.value = {
+-      key: 'reassignedMsg',
+-      rawService: queue.service,
+-      params: {
+-        hours: formatNumber(queue.hours),
+-        from: staffById[fromId]?.name,
+-        to: staffById[toStaffId]?.name,
+-      },
++    const dayAt = weekly.days.indexOf(queue.dateKey)
++    const weekAt = monthly.weeks.findIndex(week => week.start <= queue.dateKey && queue.dateKey <= week.end)
++    for (const [id, sign] of [[queue.staffId, -1], [toStaffId, 1]]) {
++      add(weekly.hours, id, dayAt, sign * queue.hours)
++      add(weekly.queues, id, dayAt, sign)
++      add(monthly.hours, id, weekAt, sign * queue.hours)
+     }
+   }
+ 
++  async function reassignQueue({ queueId, toStaffId }) {
++    const queue = movableQueues.value.find(item => sameId(item.id, queueId))
++    const from = findPerson(queue?.staffId)
++    const to = findPerson(toStaffId)
++    if (!queue || !to) return
++    const payload = { queueId: queue.id, fromStaffId: queue.staffId, toStaffId: to.id, hours: queue.hours }
++    const { ok } = await runAction('reassignQueue', payload)
++    if (!ok) return
++    moveHours(queue, to.id)
++    movableQueues.value = movableQueues.value.map(item => (item.id === queue.id ? { ...item, staffId: to.id } : item))
++    notify('success', t('reassignedMsg', {
++      service: getLocalizedMeetingService(queue.service, customizeLocale.value),
++      hours: formatNumber(queue.hours),
++      from: from?.name ?? '–',
++      to: to.name,
++    }))
++    emit('queue-reassigned', payload)
++  }
++
++  /** เปิด Drawer ของล่ามที่ชั่วโมงมากที่สุด หรือแจ้งเตือนเมื่อสมดุลแล้ว */
+   function balanceSchedule() {
+-    // เปิด Drawer ของล่ามที่ชั่วโมงมากที่สุด หรือแจ้งเตือนเมื่อสมดุลแล้ว
+-    const overloaded = report.value.table.rows.find((row) => row.cells.action?.highlight)
+-    if (overloaded) {
+-      openDrawer(overloaded.id)
+-      feedbackState.value = {
+-        key: 'openedBalanceMsg',
+-        params: { name: staffById[overloaded.id]?.name },
+-      }
+-    } else {
+-      feedbackState.value = { key: 'alreadyBalancedMsg', params: {} }
+-    }
++    const overloaded = report.value.table.rows.find(row => row.cells.action?.highlight)
++    if (overloaded) openDrawer(overloaded.id)
++    else notify('info', t('alreadyBalancedMsg', { max: thresholds.value.dailyHigh }))
+   }
+ 
+   function handleQuickAction(kind) {
+-    const name = staffById[activePersonId.value]?.name ?? ''
+     drawerVisible.value = false
+-    feedbackState.value = kind === 'shift'
+-      ? { key: 'quickShiftMsg', params: { name } }
+-      : { key: 'quickScheduleMsg', useRange: true, params: {} }
++    if (kind === 'shift') emit('open-shift', { staffId: activePersonId.value })
++    else emit('open-schedule', { dateKey: dayKey.value, staffId: activePersonId.value })
++  }
++
++  // === ส่งออก CSV ===
++  function csvRange() {
++    if (period.value === 'daily') return dayKey.value
++    if (period.value === 'weekly') return [days.value[0], days.value.at(-1)].filter(Boolean).join('_')
++    if (period.value === 'monthly') return data.value.monthly.monthKey
++    const months = data.value.allTime.monthlyTotals
++    return [months[0]?.monthKey, months.at(-1)?.monthKey].filter(Boolean).join('_')
+   }
+ 
+   function exportCsv() {
+-    const csv = buildCsv(report.value.table)
+-    const fileName = `interpreter-report-${period.value}.csv`
+-    const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }))
++    const fileName = `${['interpreter-report', period.value, csvRange()].filter(Boolean).join('-')}.csv`
++    const url = URL.createObjectURL(new Blob([buildCsv(report.value.table)], { type: 'text/csv;charset=utf-8' }))
+     const link = document.createElement('a')
+     link.href = url
+     link.download = fileName
+     link.click()
+     URL.revokeObjectURL(url)
+-    feedbackState.value = {
+-      key: 'exportedMsg',
+-      params: { fileName, rows: report.value.table.rows.length },
+-    }
++    notify('success', t('exportedMsg', { fileName, rows: report.value.table.rows.length }))
+   }
+ 
+   return {
+-    state: { period, dayIndex, selectedIds, feedbackMessage, drawerVisible },
+-    views: { report, canPrev, canNext, interpreterOptions, activePersonSummary, activePersonQueues },
+-    actions: { shiftRange, setSelectedIds, openDrawer, reassignQueue, balanceSchedule, handleQuickAction, exportCsv },
++    state: { period, dayKey, selectedIds, drawerVisible, pending },
++    views: { report, thresholds, canPrev, canNext, people, activePersonSummary, activePersonQueues },
++    commands: { shiftRange, setSelectedIds, openDrawer, reassignQueue, balanceSchedule, handleQuickAction, exportCsv },
+   }
+ }
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-schedule/InterpreterSchedule.vue</code> [MOD] (+170 / -75)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-schedule/InterpreterSchedule.vue b/src/examples/customize/interpreter-schedule/InterpreterSchedule.vue
+index d390ba4..6c4fb11 100644
+--- a/src/examples/customize/interpreter-schedule/InterpreterSchedule.vue
++++ b/src/examples/customize/interpreter-schedule/InterpreterSchedule.vue
+@@ -1,36 +1,84 @@
+ <script setup>
+-import { computed, ref, watch } from 'vue'
++import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+ import Badge from 'primevue/badge'
+ import Button from 'primevue/button'
+ import Skeleton from 'primevue/skeleton'
+ import AppointmentCalendar from '../appointment-calendar/AppointmentCalendar.vue'
++import { normalizeEntry, normalizeLunch } from '../appointment-calendar/scheduleLayout'
+ import MiniCalendar from '../mini-calendar/MiniCalendar.vue'
+ import ScheduleFilterPanel from '../schedule-filter-panel/ScheduleFilterPanel.vue'
+ import ScheduleKpiCards from '../schedule-kpi-cards/ScheduleKpiCards.vue'
+ import { createTranslator } from '../shared/customizeLocale'
+ import { getThaiNow } from '../shared/dateUtils'
+-import { staff, statusItems } from '../shared/scheduleData'
++import { statusItems, withStaffDefaults } from '../shared/scheduleHelpers.js'
++import { buildSchedulePeriod, countEntries, monthGridRange } from './scheduleStats'
+ 
+ const t = createTranslator('InterpreterSchedule')
+ 
+ // === Props ===
+ const props = defineProps({
++  /** รายการจองทั้งหมดในช่วงที่โหลด ({ id, code, dateKey, start, end, staffId, name, service, status, … }[]) */
++  entries: { type: Array, default: () => [] },
++  /** รายชื่อล่าม ส่งแค่ { id, name } ก็ได้ ({ id, name, shiftStart, shiftEnd, status, otInfo, dayShifts, … }[]) */
++  staffList: { type: Array, default: () => [] },
++  /** วันหยุดพิเศษ ({ dateKey, name }[]) */
++  holidays: { type: Array, default: () => [] },
++  /** ช่วงพักเที่ยง ({ start: '12:00', end: '13:00' }) ส่ง null = ไม่มีพักเที่ยง */
++  lunchBreak: { type: Object, default: () => ({ start: '12:00', end: '13:00' }) },
++  /** ตัวเลือกหัวข้อการประชุม ({ id, service }[]) */
++  topics: { type: Array, default: () => [] },
++  /** ตัวเลือกแผนก (ข้อความ หรือ { id, name }) */
++  departments: { type: Array, default: () => [] },
++  /** ผู้ใช้ที่ล็อกอิน ({ id, name, phone, department }) */
++  currentUser: { type: Object, default: null },
++  /** ชั่วโมงรวมของเดือนก่อน ใช้เทียบใน KPI รายเดือน (ไม่ส่ง = ไม่แสดง) */
++  previousMonthHours: { type: Number, default: 0 },
+   /** บทบาทเริ่มต้น ('manager' | 'customer') */
+   initialRole: { type: String, default: 'manager' },
+   /** มุมมองปฏิทินเริ่มต้น ('day' | 'week' | 'month' | 'overview') */
+   initialView: { type: String, default: 'day' },
++  /** วันที่ที่เปิดเมื่อเริ่มต้น (Date) ว่าง = วันนี้ตามเวลาไทย */
++  initialDate: { type: Date, default: null },
+   /** แสดงแถบ KPI Cards ด้านบน (ซ่อนได้ในโหมดลูกค้าหากต้องการ) */
+   showKpi: { type: Boolean, default: true },
+   /** แสดงตัวสลับบทบาท ผู้จัดการ/ลูกค้า บนแถบเครื่องมือปฏิทิน (ปิดในเว็บจริงที่อิงบทบาทจากผู้ใช้ที่ล็อกอิน) */
+   showRoleSwitch: { type: Boolean, default: true },
+   /** เปิดแถบปฏิทินและตัวกรองด้านซ้ายตั้งแต่เริ่มต้น */
+   initialSidebarOpen: { type: Boolean, default: true },
++  /** ให้ปรับสมดุลอัตโนมัติจากคิวที่ผ่านเวลาไปแล้วได้ (เปิดเฉพาะตัวอย่าง) */
++  balancePastEntries: { type: Boolean, default: false },
++  /** ฟังก์ชันบันทึกแบบ async ({ createEntry, updateEntry, approveEntry, rejectEntry, deleteEntry, saveMoves }) */
++  actions: { type: Object, default: null },
+   /** แสดงโครงร่าง Skeleton ระหว่างรอโหลดข้อมูลตารางนัดหมายจาก API */
+   loading: { type: Boolean, default: false },
+ })
+ 
+-const now = getThaiNow().date
+-const selectedDate = ref(new Date(now.getFullYear(), now.getMonth(), now.getDate()))
++const emit = defineEmits([
++  'range-change',
++  'entry-created',
++  'entry-updated',
++  'entry-approved',
++  'entry-rejected',
++  'entry-deleted',
++  'moves-saved',
++  'action-error',
++])
++
++// ส่งต่อ event จากปฏิทินไปหน้าแม่
++const calendarEvents = Object.fromEntries(
++  ['entry-created', 'entry-updated', 'entry-approved', 'entry-rejected', 'entry-deleted', 'moves-saved', 'action-error']
++    .map(name => [name, payload => emit(name, payload)]),
++)
++
++const now = ref(getThaiNow().date)
++let clock
++onMounted(() => {
++  clock = setInterval(() => { now.value = getThaiNow().date }, 60_000)
++})
++onUnmounted(() => clearInterval(clock))
++
++const startDate = props.initialDate ?? now.value
++const selectedDate = ref(new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate()))
+ const roleMode = ref(props.initialRole)
+ const viewMode = ref(props.initialView)
+ const activeFilters = ref(null)
+@@ -45,17 +93,51 @@ watch(() => props.initialSidebarOpen, next => {
+   sidebarOpen.value = next
+ })
+ 
+-// ซิงก์ช่วงเวลา KPI ตามมุมมองปฏิทิน (overview แสดงสรุปรายเดือน)
++// === ช่วงวันที่ที่ต้องโหลด: แจ้งตอนเปิดหน้าและทุกครั้งที่เปลี่ยนเดือน ===
++const loadRange = computed(() => monthGridRange(selectedDate.value))
++watch(() => loadRange.value.startDateKey, () => emit('range-change', { ...loadRange.value }), { immediate: true })
++
++// === ข้อมูลล่าสุด (รวมรายการที่เพิ่งบันทึก) ใช้คำนวณ KPI และจำนวนในตัวกรอง ===
++const liveEntries = ref(props.entries)
++watch(() => props.entries, next => { liveEntries.value = next })
++
++const people = computed(() => props.staffList.map(withStaffDefaults))
++const normalizedEntries = computed(() => {
++  const staffMap = Object.fromEntries(people.value.map(person => [person.id, person]))
++  return liveEntries.value.map(entry => normalizeEntry(entry, { staffMap, currentUser: props.currentUser }))
++})
++
++// ช่วงเวลา KPI ตามมุมมองปฏิทิน (overview แสดงสรุปรายเดือน)
+ const kpiPeriod = computed(() => (viewMode.value === 'overview' ? 'month' : viewMode.value))
+ const showKpiRow = computed(() => props.showKpi && roleMode.value === 'manager')
+ 
++const kpiPeriods = computed(() => (showKpiRow.value
++  ? [buildSchedulePeriod(kpiPeriod.value, {
++      entries: normalizedEntries.value,
++      staffList: people.value,
++      holidayKeys: new Set(props.holidays.map(item => item?.dateKey ?? item)),
++      date: selectedDate.value,
++      now: now.value,
++      lunch: normalizeLunch(props.lunchBreak),
++      previousMonthHours: props.previousMonthHours,
++    })]
++  : []))
++
++const entryCounts = computed(() => countEntries(normalizedEntries.value, {
++  period: kpiPeriod.value,
++  date: selectedDate.value,
++  now: now.value,
++}))
++const filterStatuses = computed(() => statusItems.map(item => ({ ...item, count: entryCounts.value.byStatus[item.key] ?? 0 })))
++const filterStaff = computed(() => people.value.map(person => ({ ...person, count: entryCounts.value.byStaff[person.id] ?? 0 })))
++
+ // นับจำนวนตัวกรองที่กำลังใช้งานอยู่ เพื่อแสดงป้ายแจ้งเตือนเมื่อพับแถบซ้าย
+ const activeFilterCount = computed(() => {
+   if (!activeFilters.value) return 0
+   let count = 0
+   if (activeFilters.value.searchQuery?.trim()) count += 1
+   if (activeFilters.value.selectedStatuses.length < statusItems.length) count += 1
+-  if (activeFilters.value.selectedStaffIds.length < staff.length) count += 1
++  if (activeFilters.value.selectedStaffIds.length < people.value.length) count += 1
+   return count
+ })
+ 
+@@ -152,90 +234,103 @@ function toggleSidebar() {
+       </div>
+     </template>
+ 
+-    <template v-else>
+-      <div v-if="showKpiRow" class="schedule-page-kpi">
+-        <ScheduleKpiCards :period="kpiPeriod" :show-period-switch="false" />
++    <!-- ระหว่าง loading ซ่อนไว้เฉยๆ (ไม่ถอดออก) เพื่อให้วันที่ มุมมอง และตัวกรองที่เลือกไว้ยังอยู่หลังโหลดเดือนใหม่ -->
++    <div v-if="showKpiRow" v-show="!loading" class="schedule-page-kpi">
++      <ScheduleKpiCards :periods="kpiPeriods" :period="kpiPeriod" :show-period-switch="false" />
++    </div>
++
++    <div
++      v-show="!loading"
++      class="schedule-page-body"
++      :class="{
++        'is-sidebar-collapsed': !sidebarOpen && !isBalancePreview,
++        'is-balance-preview': isBalancePreview,
++      }"
++    >
++      <div v-show="!sidebarOpen && !isBalancePreview" class="schedule-sidebar-rail">
++        <Button
++          type="button"
++          text
++          size="small"
++          class="schedule-rail-expand-btn"
++          :aria-label="t('showSidebar')"
++          :aria-expanded="sidebarOpen"
++          :title="t('showSidebar')"
++          @click="toggleSidebar"
++        >
++          <span class="position-relative d-inline-flex align-items-center justify-content-center">
++            <i class="bi bi-layout-sidebar" aria-hidden="true"></i>
++            <Badge v-if="activeFilterCount" :value="activeFilterCount" class="schedule-rail-badge" />
++          </span>
++          <span class="schedule-rail-label">{{ t('sidebarLabel') }}</span>
++        </Button>
+       </div>
+ 
+-      <div
+-        class="schedule-page-body"
+-        :class="{
+-          'is-sidebar-collapsed': !sidebarOpen && !isBalancePreview,
+-          'is-balance-preview': isBalancePreview,
+-        }"
+-      >
+-        <div v-show="!sidebarOpen && !isBalancePreview" class="schedule-sidebar-rail">
++      <aside v-show="sidebarOpen && !isBalancePreview" class="schedule-page-sidebar" :aria-label="t('sidebarAria')">
++        <div class="schedule-sidebar-header d-flex align-items-center justify-content-between gap-2 px-2 py-1">
++          <span class="schedule-sidebar-title d-inline-flex align-items-center gap-1">
++            <i class="bi bi-sliders2" aria-hidden="true"></i>
++            <span>{{ t('sidebarLabel') }}</span>
++            <Badge v-if="activeFilterCount" :value="activeFilterCount" severity="contrast" class="schedule-header-badge" />
++          </span>
+           <Button
+             type="button"
+             text
++            rounded
+             size="small"
+-            class="schedule-rail-expand-btn"
+-            :aria-label="t('showSidebar')"
++            class="schedule-sidebar-toggle"
++            :aria-label="t('hideSidebarAria')"
+             :aria-expanded="sidebarOpen"
+-            :title="t('showSidebar')"
++            :title="t('hideSidebarTitle')"
+             @click="toggleSidebar"
+           >
+-            <span class="position-relative d-inline-flex align-items-center justify-content-center">
+-              <i class="bi bi-layout-sidebar" aria-hidden="true"></i>
+-              <Badge v-if="activeFilterCount" :value="activeFilterCount" class="schedule-rail-badge" />
+-            </span>
+-            <span class="schedule-rail-label">{{ t('sidebarLabel') }}</span>
++            <template #icon><i class="bi bi-layout-sidebar-inset" aria-hidden="true"></i></template>
+           </Button>
+         </div>
+ 
+-        <aside v-show="sidebarOpen && !isBalancePreview" class="schedule-page-sidebar" :aria-label="t('sidebarAria')">
+-          <div class="schedule-sidebar-header d-flex align-items-center justify-content-between gap-2 px-2 py-1">
+-            <span class="schedule-sidebar-title d-inline-flex align-items-center gap-1">
+-              <i class="bi bi-sliders2" aria-hidden="true"></i>
+-              <span>{{ t('sidebarLabel') }}</span>
+-              <Badge v-if="activeFilterCount" :value="activeFilterCount" severity="contrast" class="schedule-header-badge" />
+-            </span>
+-            <Button
+-              type="button"
+-              text
+-              rounded
+-              size="small"
+-              class="schedule-sidebar-toggle"
+-              :aria-label="t('hideSidebarAria')"
+-              :aria-expanded="sidebarOpen"
+-              :title="t('hideSidebarTitle')"
+-              @click="toggleSidebar"
+-            >
+-              <template #icon><i class="bi bi-layout-sidebar-inset" aria-hidden="true"></i></template>
+-            </Button>
+-          </div>
+-
+-          <div class="schedule-sidebar-mini">
+-            <MiniCalendar
+-              v-model="selectedDate"
+-              :mode="viewMode === 'month' || viewMode === 'overview' ? 'month' : 'date'"
+-              :show-mode-switch="false"
+-              :show-footer="false"
+-            />
+-          </div>
+-          <div class="schedule-sidebar-filter">
+-            <ScheduleFilterPanel
+-              :role="roleMode"
+-              :show-role-switch="false"
+-              @change="handleFilterChange"
+-            />
+-          </div>
+-        </aside>
+-
+-        <div class="schedule-page-main">
+-          <AppointmentCalendar
+-            v-model:date="selectedDate"
+-            :initial-role="initialRole"
+-            :initial-view="initialView"
+-            :show-role-switch="showRoleSwitch"
+-            :filters="activeFilters"
+-            @update:role="roleMode = $event"
+-            @update:view="viewMode = $event"
+-            @update:balance-preview="isBalancePreview = $event"
++        <div class="schedule-sidebar-mini">
++          <MiniCalendar
++            v-model="selectedDate"
++            :mode="viewMode === 'month' || viewMode === 'overview' ? 'month' : 'date'"
++            :show-mode-switch="false"
++            :show-footer="false"
++            :holidays="holidays"
++          />
++        </div>
++        <div class="schedule-sidebar-filter">
++          <ScheduleFilterPanel
++            :role="roleMode"
++            :show-role-switch="false"
++            :staff-list="filterStaff"
++            :statuses="filterStatuses"
++            @change="handleFilterChange"
+           />
+         </div>
++      </aside>
++
++      <div class="schedule-page-main">
++        <AppointmentCalendar
++          v-model:date="selectedDate"
++          v-model:entries="liveEntries"
++          :staff-list="staffList"
++          :holidays="holidays"
++          :lunch-break="lunchBreak"
++          :topics="topics"
++          :departments="departments"
++          :current-user="currentUser"
++          :balance-past-entries="balancePastEntries"
++          :actions="actions"
++          :initial-role="initialRole"
++          :initial-view="initialView"
++          :show-role-switch="showRoleSwitch"
++          :filters="activeFilters"
++          v-on="calendarEvents"
++          @update:role="roleMode = $event"
++          @update:view="viewMode = $event"
++          @update:balance-preview="isBalancePreview = $event"
++        />
+       </div>
+-    </template>
++    </div>
+   </section>
+ </template>
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-schedule/scheduleStats.js</code> [NEW] (+198 / -0)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-schedule/scheduleStats.js b/src/examples/customize/interpreter-schedule/scheduleStats.js
+new file mode 100644
+index 0000000..5480a89
+--- /dev/null
++++ b/src/examples/customize/interpreter-schedule/scheduleStats.js
+@@ -0,0 +1,198 @@
++import { filterStatusFor, overlapsLunch, shiftBoundsFor, sumBookingHours } from '../appointment-calendar/scheduleLayout.js'
++import { createTranslator, customizeLocale } from '../shared/customizeLocale.js'
++import {
++  addDays,
++  dateKey,
++  isWeekend,
++  monthTitleFormat,
++  parseDateKey,
++  shortDateRange,
++  startOfWeek,
++  weekdayShortFormat,
++} from '../shared/dateUtils.js'
++
++// === ตัวเลข KPI และจำนวนในตัวกรอง คำนวณจากรายการจองที่โหลดมา (ไม่มี mock data) ===
++
++const t = createTranslator('scheduleStats')
++
++const URGENT_MINUTES = 120
++const numberFormat = new Intl.NumberFormat('en-US', { maximumFractionDigits: 1 })
++
++/** ช่วงวันที่ต้องโหลดจาก API ของเดือนที่เปิดอยู่: ครบทุกช่องของปฏิทินเดือน (6 สัปดาห์) */
++export function monthGridRange(date) {
++  const start = startOfWeek(new Date(date.getFullYear(), date.getMonth(), 1))
++  return { startDateKey: dateKey(start), endDateKey: dateKey(addDays(start, 41)) }
++}
++
++/** วันแรกและวันสุดท้ายของช่วงที่กำลังดู (period = 'day' | 'week' | 'month') */
++export function periodRange(period, date) {
++  if (period === 'week') {
++    const start = startOfWeek(date)
++    return { startKey: dateKey(start), endKey: dateKey(addDays(start, 4)) }
++  }
++  if (period === 'month') {
++    return {
++      startKey: dateKey(new Date(date.getFullYear(), date.getMonth(), 1)),
++      endKey: dateKey(new Date(date.getFullYear(), date.getMonth() + 1, 0)),
++    }
++  }
++  return { startKey: dateKey(date), endKey: dateKey(date) }
++}
++
++const entriesBetween = (entries, startKey, endKey) =>
++  entries.filter(entry => entry.dateKey >= startKey && entry.dateKey <= endKey)
++
++/** จำนวนรายการแยกตามสถานะและตามล่าม ใช้แสดงท้ายแถวในตัวกรอง */
++export function countEntries(entries, { period, date, now }) {
++  const { startKey, endKey } = periodRange(period, date)
++  const todayKey = dateKey(now)
++  const byStatus = {}
++  const byStaff = {}
++  for (const entry of entriesBetween(entries, startKey, endKey)) {
++    const status = filterStatusFor(entry, todayKey, now)
++    byStatus[status] = (byStatus[status] ?? 0) + 1
++    if (status !== 'blocked') byStaff[entry.staffId] = (byStaff[entry.staffId] ?? 0) + 1
++  }
++  return { byStatus, byStaff }
++}
++
++function workdaysBetween(startKey, endKey, holidayKeys) {
++  const days = []
++  let holidays = 0
++  for (let day = parseDateKey(startKey); dateKey(day) <= endKey; day = addDays(day, 1)) {
++    if (isWeekend(day)) continue
++    if (holidayKeys.has(dateKey(day))) holidays += 1
++    else days.push(dateKey(day))
++  }
++  return { days, holidays }
++}
++
++/** ชั่วโมงทำงานของทีมทั้งหมดในช่วง (หักพักเที่ยงและวันลา) */
++function capacityHours(staffList, days, todayKey, lunch) {
++  let minutes = 0
++  for (const day of days) {
++    for (const person of staffList) {
++      const bounds = shiftBoundsFor(person, day, todayKey)
++      if (bounds.onLeave) continue
++      minutes += bounds.end - bounds.start
++      if (overlapsLunch(bounds.start, bounds.end, lunch)) minutes -= lunch.end - lunch.start
++    }
++  }
++  return Math.max(0, minutes / 60)
++}
++
++function weekdayName(date, locale) {
++  if (locale === 'th') return new Intl.DateTimeFormat('th-TH', { weekday: 'long' }).format(date).replace(/^วัน/, '')
++  return weekdayShortFormat.format(date, locale)
++}
++
++/** '+12% จากอังคารก่อน' (ไม่มีข้อมูลช่วงก่อนหน้า = null) */
++function changeBadge(current, previous, comparedTo) {
++  if (!previous) return null
++  const percent = ((current - previous) / previous) * 100
++  return { text: t('change', { pct: `${percent >= 0 ? '+' : '−'}${numberFormat.format(Math.abs(percent))}`, comparedTo }), up: percent >= 0 }
++}
++
++/**
++ * สร้างตัวชี้วัด 1 ช่วงเวลาสำหรับ ScheduleKpiCards
++ * @param {'day'|'week'|'month'} period
++ * @param {object} options
++ * @param {object[]} options.entries    รายการจองที่ผ่าน normalizeEntry แล้ว
++ * @param {object[]} options.staffList
++ * @param {Set<string>} options.holidayKeys
++ * @param {Date} options.date           วันที่ที่เลือกในปฏิทิน
++ * @param {Date} options.now            เวลาไทยปัจจุบัน
++ * @param {{ start: number, end: number }} options.lunch
++ * @param {number} [options.previousMonthHours] ชั่วโมงรวมของเดือนก่อน (ไม่ส่ง = ไม่แสดงการเปรียบเทียบรายเดือน)
++ */
++export function buildSchedulePeriod(period, { entries, staffList, holidayKeys, date, now, lunch, previousMonthHours = 0 }) {
++  const locale = customizeLocale.value
++  const todayKey = dateKey(now)
++  const { startKey, endKey } = periodRange(period, date)
++  const isCurrent = todayKey >= startKey && todayKey <= endKey
++  const items = entriesBetween(entries, startKey, endKey)
++  const bookings = items.filter(entry => entry.status !== 'blocked')
++  const pendingItems = bookings.filter(entry => filterStatusFor(entry, todayKey, now) === 'pending')
++  const { byStatus } = countEntries(entries, { period, date, now })
++  const { days, holidays } = workdaysBetween(startKey, endKey, holidayKeys)
++  const hours = sumBookingHours(items)
++  const capacity = capacityHours(staffList, days, todayKey, lunch)
++
++  const range = period === 'month' ? monthTitleFormat.format(date, locale) : shortDateRange(startKey, endKey, locale)
++  const titled = name => (isCurrent ? t(`${name}_${period}`) : t(`${name}_range`, { range }))
++
++  // === เทียบกับช่วงก่อนหน้า (ใช้เฉพาะเมื่ออยู่ในข้อมูลที่โหลดมาแล้ว) ===
++  const isLoaded = key => key >= monthGridRange(date).startDateKey
++  const previousStart = dateKey(addDays(parseDateKey(startKey), -7))
++  const previous = period !== 'month' && isLoaded(previousStart)
++    ? entriesBetween(entries, previousStart, dateKey(addDays(parseDateKey(endKey), -7))).filter(entry => entry.status !== 'blocked')
++    : []
++  const comparedTo = period === 'day'
++    ? t('lastWeekday', { weekday: weekdayName(date, locale) })
++    : t(period === 'week' ? 'lastWeek' : 'lastMonth')
++  const bookingChange = period === 'day' ? changeBadge(bookings.length, previous.length, comparedTo) : null
++  const hoursChange = changeBadge(hours, period === 'month' ? previousMonthHours : sumBookingHours(previous), comparedTo)
++
++  // === ล่ามที่พร้อมทำงาน / มีงานในช่วงนี้ ===
++  const leaveCount = period === 'day'
++    ? staffList.filter(person => shiftBoundsFor(person, startKey, todayKey).onLeave).length
++    : 0
++  const busyCount = new Set(bookings.map(entry => entry.staffId)).size
++  const staffParams = { count: period === 'day' ? staffList.length - leaveCount : busyCount, total: staffList.length }
++
++  // === รายการรอยืนยัน ===
++  const nowMinute = now.getHours() * 60 + now.getMinutes()
++  const countPending = (from, to) => entriesBetween(pendingItems, from, to).length
++  const tomorrowKey = dateKey(addDays(now, 1))
++  const week = periodRange('week', now)
++  let pendingBadge = null
++  let pendingSub = t('pendingOfTotal', { total: bookings.length })
++  if (isCurrent && pendingItems.length) {
++    if (period === 'day') {
++      const urgent = pendingItems.filter(entry => entry.start >= nowMinute && entry.start - nowMinute <= URGENT_MINUTES).length
++      if (urgent) {
++        pendingBadge = t('urgent', { count: urgent })
++        pendingSub = t('startsSoon', { count: urgent, hours: URGENT_MINUTES / 60 })
++      }
++    } else if (period === 'week') {
++      const today = countPending(todayKey, todayKey)
++      const tomorrow = countPending(tomorrowKey, tomorrowKey)
++      pendingBadge = t('pendingToday', { count: today })
++      pendingSub = t('pendingTomorrow', { tomorrow, rest: pendingItems.length - today - tomorrow })
++    } else {
++      const thisWeek = countPending(week.startKey, week.endKey)
++      pendingBadge = t('pendingThisWeek', { count: thisWeek })
++      pendingSub = t('pendingLater', { count: pendingItems.length - thisWeek })
++    }
++  }
++
++  return {
++    id: period,
++    bookingTitle: titled('bookings'),
++    bookingCount: bookings.length,
++    bookingBadge: period === 'day'
++      ? bookingChange?.text ?? null
++      : t(holidays ? 'workdaysWithHoliday' : 'workdays', { days: days.length, holidays }),
++    bookingBadgeTone: bookingChange?.up ? 'green' : 'neutral',
++    bookingSub: t('statusSummary', {
++      confirmed: byStatus.confirmed ?? 0,
++      pending: byStatus.pending ?? 0,
++      completed: byStatus.completed ?? 0,
++    }),
++    utilTitle: t(period === 'day' ? 'utilization' : 'avgUtilization'),
++    utilization: capacity > 0 ? Math.min(100, Math.round((hours / capacity) * 100)) : 0,
++    utilBadge: t(period === 'day' ? (leaveCount ? 'staffReadyWithLeave' : 'staffReady') : 'staffBusy', { ...staffParams, leave: leaveCount }),
++    hoursTitle: titled('hours'),
++    totalHours: t('hoursText', { hours: numberFormat.format(hours) }),
++    hoursBadge: hoursChange?.text ?? null,
++    hoursBadgeTone: hoursChange?.up ? 'green' : 'neutral',
++    avgText: t('avgPerBooking', {
++      minutes: bookings.length ? Math.round((hours * 60) / bookings.length) : 0,
++      capacity: numberFormat.format(capacity),
++    }),
++    pendingTitle: titled('pending'),
++    pendingValue: t('itemCount', { count: pendingItems.length }),
++    pendingBadge,
++    pendingSub,
++  }
++}
+```
+
+</details>
+
+<details>
+<summary><code>mini-calendar/MiniCalendar.vue</code> [MOD] (+5 / -7)</summary>
+
+```diff
+diff --git a/src/examples/customize/mini-calendar/MiniCalendar.vue b/src/examples/customize/mini-calendar/MiniCalendar.vue
+index 00caf15..4db7780 100644
+--- a/src/examples/customize/mini-calendar/MiniCalendar.vue
++++ b/src/examples/customize/mini-calendar/MiniCalendar.vue
+@@ -13,7 +13,6 @@ import {
+   fullDateFormat,
+   getMonWeekdays,
+   getShortMonths,
+-  getSpecialHolidayKeys,
+   getThaiNow,
+   isWeekend,
+   monthTitleFormat,
+@@ -32,10 +31,9 @@ const pickerModes = computed(() => [
+ const shortMonths = computed(() => getShortMonths(customizeLocale.value))
+ const monWeekdays = computed(() => getMonWeekdays(customizeLocale.value))
+ 
+-const now = getThaiNow().date
+-const initialToday = new Date(now.getFullYear(), now.getMonth(), now.getDate())
+-
+ const props = defineProps({
++  /** วันหยุดพิเศษ ({ dateKey, name }[]) */
++  holidays: { type: Array, default: () => [] },
+   /** โหมดเริ่มต้นของปฏิทิน ('date' | 'month') */
+   initialMode: { type: String, default: 'date' },
+   /** ควบคุมโหมดจากภายนอก (ใช้เมื่อฝังร่วมกับหน้าปฏิทิน) */
+@@ -76,12 +74,12 @@ watch(selectedDate, next => {
+ })
+ 
+ // === ช่องปฏิทิน 42 ช่องและวันหยุดพิเศษ ===
+-const specialHolidayKeys = computed(() =>
+-  getSpecialHolidayKeys(cursorMonth.value.getFullYear(), cursorMonth.value.getMonth(), initialToday),
+-)
++const specialHolidayKeys = computed(() => new Set(props.holidays.map(item => item?.dateKey ?? item)))
+ 
+ const specialHolidayDaysLabel = computed(() => {
++  const monthPrefix = dateKey(cursorMonth.value).slice(0, 7)
+   const days = Array.from(specialHolidayKeys.value)
++    .filter(key => key.startsWith(monthPrefix))
+     .map(key => parseDateKey(key).getDate())
+     .sort((a, b) => a - b)
+   if (!days.length) return ''
+```
+
+</details>
+
+<details>
+<summary><code>schedule-filter-panel/ScheduleFilterPanel.vue</code> [MOD] (+16 / -8)</summary>
+
+```diff
+diff --git a/src/examples/customize/schedule-filter-panel/ScheduleFilterPanel.vue b/src/examples/customize/schedule-filter-panel/ScheduleFilterPanel.vue
+index 1d5fced..b0ad2a5 100644
+--- a/src/examples/customize/schedule-filter-panel/ScheduleFilterPanel.vue
++++ b/src/examples/customize/schedule-filter-panel/ScheduleFilterPanel.vue
+@@ -8,7 +8,7 @@ import InputText from 'primevue/inputtext'
+ import SelectButton from 'primevue/selectbutton'
+ import Skeleton from 'primevue/skeleton'
+ import { createTranslator } from '../shared/customizeLocale'
+-import { getStatusLabel, staff, statusItems } from '../shared/scheduleData'
++import { getStatusLabel, statusItems, withStaffDefaults } from '../shared/scheduleHelpers.js'
+ import '../shared/tokens.css'
+ 
+ const t = createTranslator('ScheduleFilterPanel')
+@@ -16,9 +16,9 @@ const t = createTranslator('ScheduleFilterPanel')
+ const props = defineProps({
+   /** บทบาทเริ่มต้น ('manager' | 'customer') */
+   initialRole: { type: String, default: 'manager' },
+-  /** รายชื่อล่ามทั้งหมดสำหรับกรอง */
+-  staffList: { type: Array, default: () => staff },
+-  /** รายการตัวเลือกสถานะพร้อมจุดสีและจำนวน */
++  /** รายชื่อล่ามทั้งหมดสำหรับกรอง ({ id, name, dot?, count? }[]) */
++  staffList: { type: Array, default: () => [] },
++  /** รายการตัวเลือกสถานะ ({ key, dot, label?, count? }[]) */
+   statuses: { type: Array, default: () => statusItems },
+   /** ซิงก์บทบาทจากภายนอก (ใช้เมื่อฝังร่วมกับหน้าปฏิทิน) */
+   role: { type: String, default: '' },
+@@ -45,6 +45,14 @@ const searchQuery = ref('')
+ const selectedStatuses = ref(props.statuses.map(item => item.key))
+ const selectedStaffIds = ref(props.staffList.map(person => person.id))
+ 
++// รายชื่อจาก API มาทีหลังหรือเปลี่ยน: ถ้าเดิมเลือกครบให้เลือกครบต่อ ไม่อย่างนั้นคงเฉพาะคนที่ยังมีอยู่
++watch(() => props.staffList.map(person => person.id), (ids, previousIds) => {
++  if (ids.join() === previousIds.join()) return
++  const hadAll = selectedStaffIds.value.length === previousIds.length
++  selectedStaffIds.value = hadAll ? ids : selectedStaffIds.value.filter(id => ids.includes(id))
++})
++
++const people = computed(() => props.staffList.map(withStaffDefaults))
+ const allStaffSelected = computed(() => selectedStaffIds.value.length === props.staffList.length)
+ 
+ const displayedStatusItems = computed(() =>
+@@ -59,8 +67,8 @@ const displayedStatusItems = computed(() =>
+ 
+ const visibleStaffList = computed(() => {
+   const query = searchQuery.value.trim().toLowerCase()
+-  if (!query) return props.staffList
+-  return props.staffList.filter(person => person.name.toLowerCase().includes(query))
++  if (!query) return people.value
++  return people.value.filter(person => person.name.toLowerCase().includes(query))
+ })
+ 
+ watch([roleMode, searchQuery, selectedStatuses, selectedStaffIds], () => {
+@@ -181,7 +189,7 @@ function resetFilters() {
+                 <span class="filter-dot" :style="{ backgroundColor: item.dot }" aria-hidden="true"></span>
+                 <span class="text-truncate">{{ item.label }}</span>
+               </label>
+-              <span class="filter-count">{{ item.count }}</span>
++              <span v-if="item.count != null" class="filter-count">{{ item.count }}</span>
+             </div>
+           </div>
+         </div>
+@@ -215,7 +223,7 @@ function resetFilters() {
+                 <span class="filter-dot" :style="{ backgroundColor: person.dot }" aria-hidden="true"></span>
+                 <span class="text-truncate">{{ person.name }}</span>
+               </label>
+-              <span class="filter-count">{{ person.count }}</span>
++              <span v-if="person.count != null" class="filter-count">{{ person.count }}</span>
+             </div>
+             <p v-if="!visibleStaffList.length" class="filter-empty mb-0">{{ t('emptyStaff') }}</p>
+           </div>
+```
+
+</details>
+
+<details>
+<summary><code>schedule-kpi-cards/ScheduleKpiCards.vue</code> [MOD] (+12 / -9)</summary>
+
+```diff
+diff --git a/src/examples/customize/schedule-kpi-cards/ScheduleKpiCards.vue b/src/examples/customize/schedule-kpi-cards/ScheduleKpiCards.vue
+index 2e66af7..3bec657 100644
+--- a/src/examples/customize/schedule-kpi-cards/ScheduleKpiCards.vue
++++ b/src/examples/customize/schedule-kpi-cards/ScheduleKpiCards.vue
+@@ -4,16 +4,15 @@ import ProgressBar from 'primevue/progressbar'
+ import SelectButton from 'primevue/selectbutton'
+ import Skeleton from 'primevue/skeleton'
+ import Tag from 'primevue/tag'
+-import { createTranslator, customizeLocale } from '../shared/customizeLocale'
+-import { defaultKpiPeriods, getLocalizedKpiPeriods } from './kpiSeedData'
++import { createTranslator, customizeLocale, pickLocale } from '../shared/customizeLocale'
+ import '../shared/tokens.css'
+ 
+ const t = createTranslator('ScheduleKpiCards')
+ 
+ // === Props & สถานะช่วงเวลา ===
+ const props = defineProps({
+-  /** ข้อมูลตัวชี้วัดแยกตามช่วงเวลา */
+-  periods: { type: Array, default: () => defaultKpiPeriods },
++  /** ข้อมูลตัวชี้วัดแยกตามช่วงเวลา ({ id, label, bookingTitle, bookingCount, … }[]) ข้อความเป็น string หรือ { th, en, ja } */
++  periods: { type: Array, default: () => [] },
+   /** ช่วงเวลาเริ่มต้นที่เลือก ('day' | 'week' | 'month' | 'manage') */
+   initialPeriod: { type: String, default: 'day' },
+   /** ควบคุมช่วงเวลาจากภายนอก (ใช้เมื่อฝังร่วมกับหน้าปฏิทิน) */
+@@ -32,8 +31,11 @@ watch(() => props.period, value => {
+ })
+ watch(selectedPeriod, value => emit('change', value))
+ 
+-const localizedPeriods = computed(() => getLocalizedKpiPeriods(props.periods, customizeLocale.value))
+-const metrics = computed(() => localizedPeriods.value.find(item => item.id === selectedPeriod.value) ?? localizedPeriods.value[0])
++const isLocalized = value => Boolean(value) && typeof value === 'object'
++const localizedPeriods = computed(() => props.periods.map(item => Object.fromEntries(
++  Object.entries(item).map(([key, value]) => [key, isLocalized(value) ? pickLocale(value, customizeLocale.value) : value]),
++)))
++const metrics = computed(() => localizedPeriods.value.find(item => item.id === selectedPeriod.value) ?? localizedPeriods.value[0] ?? null)
+ 
+ // โทนสีของ pill และกล่องไอคอนตามแบบ (รองรับทั้งโหมดสว่างและโหมดมืดผ่าน data-kpi-tone)
+ const pillTones = {
+@@ -45,6 +47,7 @@ const pillTones = {
+ 
+ const cards = computed(() => {
+   const m = metrics.value
++  if (!m) return []
+   return [
+     {
+       id: 'bookings',
+@@ -71,7 +74,7 @@ const cards = computed(() => {
+       title: m.hoursTitle,
+       value: m.totalHours,
+       pill: m.hoursBadge,
+-      pillTone: pillTones.green,
++      pillTone: pillTones[m.hoursBadgeTone] || pillTones.green,
+       icon: 'bi-clock',
+       iconTone: 'neutral',
+       note: m.avgText,
+@@ -91,7 +94,7 @@ const cards = computed(() => {
+ 
+ // อัตราใช้งานสูง (≥ 85%) เปลี่ยนแถบเป็นสีเหลืองอำพันเพื่อเตือน
+ const progressPt = computed(() => (
+-  metrics.value.utilization >= 85
++  metrics.value?.utilization >= 85
+     ? { value: { style: { background: '#d97706' } } }
+     : undefined
+ ))
+@@ -147,7 +150,7 @@ const progressPt = computed(() => (
+                 <div class="kpi-title">{{ card.title }}</div>
+                 <div class="d-flex align-items-center flex-wrap gap-2 mt-2">
+                   <span class="kpi-value fw-bold lh-1">{{ card.value }}</span>
+-                  <Tag :value="card.pill" class="status-pill kpi-pill" data-dot="false" :data-kpi-tone="card.pillTone" />
++                  <Tag v-if="card.pill" :value="card.pill" class="status-pill kpi-pill" data-dot="false" :data-kpi-tone="card.pillTone" />
+                 </div>
+               </div>
+               <span class="kpi-icon d-inline-flex align-items-center justify-content-center rounded-2 flex-shrink-0" :data-kpi-tone="card.iconTone" aria-hidden="true">
+```
+
+</details>
+
+<details>
+<summary><code>workspace-app-shell/NotificationPopover.vue</code> [MOD] (+15 / -8)</summary>
+
+```diff
+diff --git a/src/examples/customize/workspace-app-shell/NotificationPopover.vue b/src/examples/customize/workspace-app-shell/NotificationPopover.vue
+index d3504bc..1e200a8 100644
+--- a/src/examples/customize/workspace-app-shell/NotificationPopover.vue
++++ b/src/examples/customize/workspace-app-shell/NotificationPopover.vue
+@@ -4,21 +4,27 @@ import Button from 'primevue/button'
+ import Paginator from 'primevue/paginator'
+ import Popover from 'primevue/popover'
+ import Tag from 'primevue/tag'
+-import { createTranslator, customizeLocale, overlayThemeClass } from '../shared/customizeLocale'
+-import { localizeNotification } from './shellSeedData'
++import { createTranslator, customizeLocale, overlayThemeClass, pickLocale } from '../shared/customizeLocale.js'
+ 
+ const t = createTranslator('NotificationPopover')
+ 
+ // === Props & Events ===
+ const props = defineProps({
+   notifications: { type: Array, required: true },
++  /** กำลังรอผล "อ่านทั้งหมด" จาก API */
++  markingAll: { type: Boolean, default: false },
+ })
+ 
+-const emit = defineEmits(['mark-read', 'mark-all-read', 'open-all'])
++const emit = defineEmits(['open-item', 'mark-all-read', 'open-all'])
+ 
+ const popoverRef = ref(null)
+ const localizedNotifications = computed(() =>
+-  props.notifications.map(item => localizeNotification(item, customizeLocale.value)),
++  props.notifications.map(item => ({
++    ...item,
++    title: pickLocale(item.title, customizeLocale.value) ?? '',
++    sub: pickLocale(item.sub, customizeLocale.value) ?? '',
++    tagLabel: pickLocale(item.tagLabel, customizeLocale.value) ?? '',
++  })),
+ )
+ const pendingCount = computed(() => props.notifications.filter(item => item.severity === 'warn').length)
+ 
+@@ -80,18 +86,19 @@ defineExpose({ toggle, hide })
+           class="notif-card d-flex align-items-start gap-2 rounded-3 px-3 py-2 text-start"
+           :data-tone="item.severity"
+           :data-unread="item.unread"
+-          :aria-label="`${item.title} · ${item.tagLabel}${item.unread ? t('unreadSuffix') : ''}`"
+-          @click="emit('mark-read', item.id)"
++          :aria-label="`${[item.title, item.tagLabel].filter(Boolean).join(' · ')}${item.unread ? t('unreadSuffix') : ''}`"
++          @click="emit('open-item', item.id)"
+         >
+           <span class="notif-dot flex-shrink-0" aria-hidden="true"></span>
+           <span class="min-w-0 d-grid gap-1">
+             <span class="notif-title fw-semibold text-truncate">{{ item.title }}</span>
+             <span class="notif-sub text-truncate">{{ item.sub }}</span>
+-            <span>
++            <span v-if="item.tagLabel">
+               <Tag :value="item.tagLabel" class="status-pill notif-pill px-2" :data-tone="item.severity === 'danger' ? 'holiday' : 'pending'" data-dot="false" />
+             </span>
+           </span>
+         </button>
++        <p v-if="!localizedNotifications.length" class="notif-sub text-center mb-0 py-4">{{ t('empty') }}</p>
+       </div>
+ 
+       <Paginator
+@@ -106,7 +113,7 @@ defineExpose({ toggle, hide })
+       />
+ 
+       <div class="popover-footer d-flex align-items-center justify-content-between gap-2 px-3">
+-        <Button text size="small" :label="t('markAllRead')" class="footer-link is-muted" @click="emit('mark-all-read')" />
++        <Button text size="small" :label="t('markAllRead')" class="footer-link is-muted" :loading="markingAll" :disabled="!localizedNotifications.some(item => item.unread)" @click="emit('mark-all-read')" />
+         <Button text size="small" :label="t('viewAll')" class="footer-link" @click="emit('open-all'); hide()" />
+       </div>
+     </div>
+```
+
+</details>
+
+<details>
+<summary><code>workspace-app-shell/WorkspaceAppShell.vue</code> [MOD] (+145 / -65)</summary>
+
+```diff
+diff --git a/src/examples/customize/workspace-app-shell/WorkspaceAppShell.vue b/src/examples/customize/workspace-app-shell/WorkspaceAppShell.vue
+index e7ee991..4301aef 100644
+--- a/src/examples/customize/workspace-app-shell/WorkspaceAppShell.vue
++++ b/src/examples/customize/workspace-app-shell/WorkspaceAppShell.vue
+@@ -8,79 +8,131 @@ import Dialog from 'primevue/dialog'
+ import SelectButton from 'primevue/selectbutton'
+ import Skeleton from 'primevue/skeleton'
+ import Tag from 'primevue/tag'
+-import { createTranslator, customizeLocale, overlayThemeClass } from '../shared/customizeLocale'
++import { useToast } from 'primevue/usetoast'
++import { createTranslator, overlayThemeClass, pickLocale } from '../shared/customizeLocale.js'
++import { useActionRunner, useHydrate } from '../shared/usePageData.js'
+ import NotificationPopover from './NotificationPopover.vue'
+-import {
+-  getLocalizedNavItems,
+-  getLocalizedShortcuts,
+-  initialNotifications,
+-} from './shellSeedData'
++import { getNavItems, getShortcuts } from './shellNavigation.js'
+ import '../shared/tokens.css'
+ 
+ const t = createTranslator('WorkspaceAppShell')
+-
+-// === สถานะบทบาท เมนูหลัก และการแจ้งเตือน ===
+-const roleOptions = computed(() => [
+-  { id: 'manager', label: t('roleManager') },
+-  { id: 'customer', label: t('roleCustomer') },
+-])
++const toast = useToast()
+ 
+ const props = defineProps({
+-  /** บทบาทเริ่มต้น ('manager' | 'customer') */
+-  initialRole: { type: String, default: 'manager' },
+-  /** รหัสเมนูเริ่มต้นที่เลือก (เช่น 'schedule', 'manage', 'reports') */
+-  initialNav: { type: String, default: 'schedule' },
++  /** ผู้ใช้ที่ล็อกอิน ({ name, photoUrl? }) */
++  user: { type: Object, default: null },
++  /** บทบาทที่ใช้งาน ('manager' | 'customer') เปลี่ยนค่าแล้วเมนูเปลี่ยนตาม */
++  role: { type: String, default: 'manager' },
++  /** แสดงปุ่มสลับบทบาท (เปิดเฉพาะผู้ใช้ที่มีทั้งสองบทบาท) */
++  showRoleSwitch: { type: Boolean, default: false },
++  /** รหัสเมนูที่กำลังเปิด ('schedule' | 'manage' | 'reports' | 'feedback' | 'settings' | 'bookings' | 'evaluate') */
++  activeNav: { type: String, default: 'schedule' },
++  /** รหัสเมนูที่ให้แสดง เช่น ['schedule', 'settings'] (null = แสดงทุกเมนูของบทบาทนั้น) */
++  visibleNav: { type: Array, default: null },
++  /** ตัวเลขบนไอคอนเมนู เช่น { evaluate: 3 } */
++  navBadges: { type: Object, default: () => ({}) },
++  /** รายการแจ้งเตือน ({ id, title, sub, tagLabel, severity, unread, navId? }[]) ข้อความเป็น string หรือ { th, en, ja } */
++  notifications: { type: Array, default: () => [] },
++  /** ข้อความสถานะด้านซ้ายของ Footer (ว่าง = ไม่แสดง) */
++  statusText: { type: [String, Object], default: '' },
++  /** เลขเวอร์ชันที่แสดงใน Footer (ว่าง = ไม่แสดง) */
++  version: { type: String, default: '' },
++  /** แสดงเต็มหน้าจอแบบ layout ของเว็บ (ปิด = แสดงเป็นกรอบมุมมน) */
++  fullPage: { type: Boolean, default: false },
++  /** ฟังก์ชันบันทึกแบบ async ({ markNotificationRead, markAllNotificationsRead }) */
++  actions: { type: Object, default: null },
+   /** แสดงโครงร่าง Skeleton ระหว่างรอโหลดข้อมูลผู้ใช้/แจ้งเตือนจาก API */
+   loading: { type: Boolean, default: false },
+ })
+ 
+-const emit = defineEmits(['navigate'])
++const emit = defineEmits(['navigate', 'role-change', 'open-notification', 'view-all-notifications', 'action-error'])
+ 
+-const roleMode = ref(props.initialRole)
+-const activeNavId = ref(props.initialNav)
+-watch(activeNavId, id => emit('navigate', id))
+-const notifications = ref(initialNotifications.map(item => ({ ...item })))
+-const helpDialogVisible = ref(false)
+-const notificationPopover = ref(null)
++const { pending, runAction } = useActionRunner(
++  () => props.actions,
++  ['markNotificationRead', 'markAllNotificationsRead'],
++  detail => {
++    toast.add({ severity: 'error', summary: t('toastError'), detail: t('actionFailedNotice'), life: 4000 })
++    emit('action-error', detail)
++  },
++)
+ 
+-const navItems = computed(() => getLocalizedNavItems(roleMode.value, customizeLocale.value))
+-const currentNav = computed(() => navItems.value.find(item => item.id === activeNavId.value) ?? navItems.value[0])
+-const localizedShortcuts = computed(() => getLocalizedShortcuts(customizeLocale.value))
+-const unreadCount = computed(() => notifications.value.filter(item => item.unread).length)
++// === บทบาทและเมนูหลัก (ซิงก์ตาม props เมื่อ router เปลี่ยนหน้า) ===
++const roleOptions = computed(() => [
++  { id: 'manager', label: t('roleManager') },
++  { id: 'customer', label: t('roleCustomer') },
++])
+ 
+-const profileUser = computed(() => (
+-  roleMode.value === 'manager'
+-    ? { name: 'Maya Patel', initials: 'MP', color: '#dcfce7', textColor: '#166534', role: t('profileRoleManager') }
+-    : { name: 'Jordan Lee', initials: 'JL', color: '#e0e7ff', textColor: '#3730a3', role: t('profileRoleCustomer') }
++const roleMode = ref(props.role)
++const activeNavId = ref(props.activeNav)
++watch(() => props.role, next => { roleMode.value = next })
++watch(() => props.activeNav, next => { activeNavId.value = next })
++
++const navItems = computed(() => getNavItems(roleMode.value, { visible: props.visibleNav, badges: props.navBadges }))
++const currentNav = computed(() => (
++  navItems.value.find(item => item.id === activeNavId.value) ?? navItems.value[0] ?? { id: '', label: '', breadcrumb: '' }
+ ))
++const roleLabel = computed(() => (roleMode.value === 'manager' ? t('profileRoleManager') : t('profileRoleCustomer')))
+ 
+-watch(roleMode, () => {
+-  activeNavId.value = 'schedule'
+-})
++function selectNav(id) {
++  if (id === activeNavId.value) return
++  activeNavId.value = id
++  emit('navigate', id)
++}
++
++function switchRole(next) {
++  roleMode.value = next
++  emit('role-change', next)
++  selectNav('schedule')
++}
++
++// === การแจ้งเตือน ===
++const notificationItems = ref([])
++const notificationPopover = ref(null)
++const unreadCount = computed(() => notificationItems.value.filter(item => item.unread).length)
++
++function hydrate() {
++  notificationItems.value = (props.notifications ?? []).map(item => ({ ...item }))
++}
++hydrate()
++useHydrate(props, ['notifications'], hydrate)
+ 
+ function toggleNotifications(event) {
+   notificationPopover.value?.toggle(event)
+ }
+ 
+-function markNotificationRead(id) {
+-  const target = notifications.value.find(item => item.id === id)
+-  if (target) target.unread = false
++async function openNotification(id) {
++  const target = notificationItems.value.find(item => item.id === id)
++  if (!target) return
++  emit('open-notification', { ...target })
++  if (target.navId) selectNav(target.navId)
++  if (!target.unread) return
++  const { ok } = await runAction('markNotificationRead', { id })
++  if (ok) target.unread = false
+ }
+ 
+-function markAllRead() {
+-  notifications.value.forEach(item => {
+-    item.unread = false
++async function markAllRead() {
++  const ids = notificationItems.value.filter(item => item.unread).map(item => item.id)
++  if (!ids.length) return
++  const { ok } = await runAction('markAllNotificationsRead', { ids })
++  if (!ok) return
++  notificationItems.value.forEach(item => {
++    if (ids.includes(item.id)) item.unread = false
+   })
+ }
+ 
+-function openManagementFromNotifications() {
+-  roleMode.value = 'manager'
+-  activeNavId.value = 'manage'
++function viewAllNotifications() {
++  emit('view-all-notifications')
++  const target = roleMode.value === 'manager' ? 'manage' : 'bookings'
++  if (navItems.value.some(item => item.id === target)) selectNav(target)
+ }
++
++// === คีย์ลัดและศูนย์ช่วยเหลือ ===
++const helpDialogVisible = ref(false)
++const shortcuts = computed(() => getShortcuts())
+ </script>
+ 
+ <template>
+-  <section class="workspace-app-shell indigo-theme border rounded-3 overflow-hidden bg-body-tertiary w-100" :aria-label="t('sectionAria')" :aria-busy="loading">
++  <section class="workspace-app-shell indigo-theme bg-body-tertiary w-100" :class="fullPage ? 'is-full-page' : 'border rounded-3 overflow-hidden'" :aria-label="t('sectionAria')" :aria-busy="loading">
+     <!-- Global Topbar -->
+     <header class="shell-topbar d-flex align-items-center justify-content-between gap-2 text-white pe-3" style="background: #0f172a; min-height: 4rem">
+       <div class="d-flex align-items-center gap-3 min-w-0">
+@@ -100,9 +152,10 @@ function openManagementFromNotifications() {
+         <Skeleton width="6.5rem" height="2rem" border-radius="999px" style="background: rgba(148, 163, 184, 0.25)" />
+       </div>
+ 
+-      <div v-else class="d-flex align-items-center flex-wrap gap-2">
++      <div v-else class="d-flex align-items-center justify-content-end gap-2" :class="showRoleSwitch ? 'flex-wrap' : 'flex-shrink-0'">
+         <SelectButton
+-          v-model="roleMode"
++          v-if="showRoleSwitch"
++          :model-value="roleMode"
+           :options="roleOptions"
+           option-label="label"
+           option-value="id"
+@@ -110,6 +163,7 @@ function openManagementFromNotifications() {
+           size="small"
+           class="role-switch"
+           :aria-label="t('roleSwitchAria')"
++          @update:model-value="switchRole"
+         />
+ 
+         <div class="position-relative">
+@@ -133,15 +187,19 @@ function openManagementFromNotifications() {
+           <template #icon><i class="bi bi-question-circle" aria-hidden="true"></i></template>
+         </Button>
+ 
+-        <div class="topbar-profile d-flex align-items-center gap-2 px-2">
+-          <Avatar icon="bi bi-people" shape="circle" class="topbar-profile-avatar" aria-hidden="true" />
+-          <span class="text-white d-none d-sm-inline" style="font-size: 0.75rem">{{ profileUser.name }}</span>
+-        </div>
++        <!-- slot "profile": ใส่เมนูผู้ใช้ของเว็บ เช่น ปุ่มออกจากระบบ แทนกล่องชื่อผู้ใช้ -->
++        <slot name="profile" :user="user" :role-label="roleLabel">
++          <div v-if="user" class="topbar-profile d-flex align-items-center gap-2 px-2" :title="roleLabel">
++            <Avatar v-if="user.photoUrl" :image="user.photoUrl" shape="circle" class="topbar-profile-avatar" aria-hidden="true" />
++            <Avatar v-else icon="bi bi-people" shape="circle" class="topbar-profile-avatar" aria-hidden="true" />
++            <span class="text-white d-none d-sm-inline" style="font-size: 0.75rem">{{ user.name }}</span>
++          </div>
++        </slot>
+       </div>
+     </header>
+ 
+     <!-- Body: App Sidebar + Workspace Canvas -->
+-    <div class="d-flex" style="min-height: 22rem">
++    <div class="shell-body d-flex">
+       <nav class="shell-sidebar d-flex flex-column align-items-center gap-2 bg-white py-3 flex-shrink-0" :aria-label="t('mainNavAria')">
+         <template v-if="loading">
+           <Skeleton v-for="n in 5" :key="n" width="2.8rem" height="2.8rem" border-radius="0.55rem" />
+@@ -154,7 +212,7 @@ function openManagementFromNotifications() {
+             class="rail-item position-relative d-flex flex-column align-items-center justify-content-center gap-1"
+             :class="{ 'is-active': activeNavId === item.id }"
+             :aria-current="activeNavId === item.id ? 'page' : undefined"
+-            @click="activeNavId = item.id"
++            @click="selectNav(item.id)"
+           >
+             <i class="bi" :class="item.icon" aria-hidden="true"></i>
+             <span class="rail-label">{{ item.label }}</span>
+@@ -163,8 +221,10 @@ function openManagementFromNotifications() {
+         </template>
+       </nav>
+ 
+-      <div class="flex-fill min-w-0 p-3 p-md-4">
+-        <Card class="border shadow-none h-100">
++      <main class="flex-fill min-w-0 p-3 p-md-4">
++        <!-- slot หลัก: วาง <RouterView /> หรือเนื้อหาของหน้า (ไม่ส่งมา = แสดงกล่องตัวอย่าง) -->
++        <slot v-if="$slots.default" />
++        <Card v-else class="border shadow-none h-100">
+           <template #content>
+             <template v-if="loading">
+               <div class="d-flex align-items-start justify-content-between flex-wrap gap-2 mb-3">
+@@ -190,7 +250,7 @@ function openManagementFromNotifications() {
+             <template v-else>
+               <div class="d-flex align-items-start justify-content-between flex-wrap gap-2 mb-3">
+                 <div>
+-                  <Tag :value="profileUser.role" class="status-pill mb-2 px-3" data-tone="primary" data-variant="soft" data-dot="false" />
++                  <Tag :value="roleLabel" class="status-pill mb-2 px-3" data-tone="primary" data-variant="soft" data-dot="false" />
+                   <h3 class="fs-5 fw-bold mb-1">{{ currentNav.breadcrumb }}</h3>
+                   <p class="small text-body-secondary mb-0">
+                     {{ t('canvasDesc') }}
+@@ -212,7 +272,7 @@ function openManagementFromNotifications() {
+                   <div class="border rounded-3 bg-body-tertiary p-3 h-100">
+                     <div class="small fw-bold mb-1">{{ t('activeRoleHeading') }}</div>
+                     <div class="small text-body-secondary">
+-                      {{ profileUser.name }} ({{ roleMode === 'manager' ? t('managerCapabilities') : t('customerCapabilities') }})
++                      {{ user?.name ?? '–' }} ({{ roleMode === 'manager' ? t('managerCapabilities') : t('customerCapabilities') }})
+                     </div>
+                   </div>
+                 </div>
+@@ -228,14 +288,16 @@ function openManagementFromNotifications() {
+             </template>
+           </template>
+         </Card>
+-      </div>
++      </main>
+     </div>
+ 
+     <!-- App Footer -->
+     <footer class="shell-footer d-flex align-items-center justify-content-between flex-wrap gap-2 px-3 py-1" style="min-height: 2.25rem; background: #0f172a; color: #94a3b8; font-size: 0.69rem">
+       <div class="d-flex align-items-center gap-2">
+-        <span class="rounded-circle" style="width: 0.45rem; height: 0.45rem; background: #22c55e"></span>
+-        <span>{{ t('footerSync') }}</span>
++        <template v-if="pickLocale(statusText)">
++          <span class="rounded-circle" style="width: 0.45rem; height: 0.45rem; background: #22c55e"></span>
++          <span>{{ pickLocale(statusText) }}</span>
++        </template>
+       </div>
+       <div class="d-flex align-items-center gap-2">
+         <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none" style="color: #94a3b8; font-size: 0.69rem" @click="helpDialogVisible = true">
+@@ -243,17 +305,20 @@ function openManagementFromNotifications() {
+         </button>
+         <span>·</span>
+         <span>{{ t('footerHelpCenter') }}</span>
+-        <span>·</span>
+-        <span>v2.4</span>
++        <template v-if="version">
++          <span>·</span>
++          <span>{{ version }}</span>
++        </template>
+       </div>
+     </footer>
+ 
+     <NotificationPopover
+       ref="notificationPopover"
+-      :notifications="notifications"
+-      @mark-read="markNotificationRead"
++      :notifications="notificationItems"
++      :marking-all="pending.markAllNotificationsRead"
++      @open-item="openNotification"
+       @mark-all-read="markAllRead"
+-      @open-all="openManagementFromNotifications"
++      @open-all="viewAllNotifications"
+     />
+ 
+     <Dialog
+@@ -266,7 +331,7 @@ function openManagementFromNotifications() {
+     >
+       <div class="d-grid gap-2">
+         <div
+-          v-for="shortcut in localizedShortcuts"
++          v-for="shortcut in shortcuts"
+           :key="shortcut.key"
+           class="shortcut-row d-flex align-items-center justify-content-between gap-2 border rounded-2 px-3 py-2 bg-body-tertiary"
+         >
+@@ -283,6 +348,21 @@ section.workspace-app-shell {
+   display: block;
+   min-width: 0;
+ }
++.shell-body { min-height: 22rem; }
++
++/* เต็มหน้าจอ: Topbar และเมนูซ้ายอยู่กับที่ เลื่อนเฉพาะเนื้อหา */
++section.workspace-app-shell.is-full-page {
++  display: flex;
++  flex-direction: column;
++  height: 100vh;
++  height: 100dvh;
++  overflow: hidden;
++}
++.is-full-page .shell-topbar,
++.is-full-page .shell-footer { flex-shrink: 0; }
++.is-full-page .shell-body { flex: 1 1 auto; min-height: 0; }
++.is-full-page .shell-body > main { overflow: auto; }
++.is-full-page .shell-sidebar { overflow-y: auto; }
+ 
+ /* === Topbar: ปุ่มไอคอน 36px พื้น #1e293b ขอบ #cbd5e1 === */
+ .topbar-icon-button.p-button {
+```
+
+</details>
+
+<details>
+<summary><code>workspace-app-shell/shellNavigation.js</code> [NEW] (+48 / -0)</summary>
+
+```diff
+diff --git a/src/examples/customize/workspace-app-shell/shellNavigation.js b/src/examples/customize/workspace-app-shell/shellNavigation.js
+new file mode 100644
+index 0000000..605fab7
+--- /dev/null
++++ b/src/examples/customize/workspace-app-shell/shellNavigation.js
+@@ -0,0 +1,48 @@
++import { createTranslator } from '../shared/customizeLocale.js'
++
++// === เมนูของแต่ละบทบาท (ข้อความอยู่ใน shared/locales/*.json → WorkspaceAppShell) ===
++// id ใช้จับคู่กับ route ของเว็บผ่าน event @navigate และ prop :active-nav
++const NAV_ITEMS = {
++  manager: [
++    { id: 'schedule', icon: 'bi-house', labelKey: 'navSchedule', breadcrumbKey: 'crumbSchedule' },
++    { id: 'manage', icon: 'bi-grid', labelKey: 'navManage', breadcrumbKey: 'crumbManage' },
++    { id: 'reports', icon: 'bi-speedometer2', labelKey: 'navReports', breadcrumbKey: 'crumbReports' },
++    { id: 'feedback', icon: 'bi-star', labelKey: 'navFeedback', breadcrumbKey: 'crumbFeedback' },
++    { id: 'settings', icon: 'bi-gear-fill', labelKey: 'navSettings', breadcrumbKey: 'crumbSettings' },
++  ],
++  customer: [
++    { id: 'schedule', icon: 'bi-house', labelKey: 'navSchedule', breadcrumbKey: 'crumbSchedule' },
++    { id: 'bookings', icon: 'bi-calendar2-check', labelKey: 'navBookings', breadcrumbKey: 'crumbBookings' },
++    { id: 'evaluate', icon: 'bi-star-fill', labelKey: 'navEvaluate', breadcrumbKey: 'crumbEvaluate' },
++  ],
++}
++
++const SHORTCUTS = [
++  { key: '?', labelKey: 'shortcutHelp' },
++  { key: 'T', labelKey: 'shortcutToday' },
++  { key: 'N', labelKey: 'shortcutNew' },
++  { key: 'Esc', labelKey: 'shortcutClose' },
++]
++
++const t = createTranslator('WorkspaceAppShell')
++
++/**
++ * เมนูของบทบาทพร้อมข้อความตามภาษาปัจจุบัน
++ * @param {'manager' | 'customer'} role
++ * @param {{ visible?: string[] | null, badges?: Record<string, number> }} [options]
++ */
++export function getNavItems(role = 'manager', { visible = null, badges = {} } = {}) {
++  return (NAV_ITEMS[role] ?? NAV_ITEMS.customer)
++    .filter(item => !Array.isArray(visible) || visible.includes(item.id))
++    .map(item => ({
++      id: item.id,
++      icon: item.icon,
++      label: t(item.labelKey),
++      breadcrumb: t(item.breadcrumbKey),
++      badgeCount: badges?.[item.id] || 0,
++    }))
++}
++
++export function getShortcuts() {
++  return SHORTCUTS.map(item => ({ key: item.key, label: t(item.labelKey) }))
++}
+```
+
+</details>
+
+</details>
 
 ## 2026-12-24: ตารางรายชื่อล่ามแสดงหน้าละ 10 คน และปรับขนาดแถวตาม Penpot
 

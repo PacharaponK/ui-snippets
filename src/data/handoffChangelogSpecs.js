@@ -6,6 +6,8 @@ export const handoffChangelogSpecs = [
     id: 'all-pages-handoff-ready',
     date: '2026-12-24',
     title: 'ทุกหน้าพร้อมย้าย: รับข้อมูลผ่าน props บันทึกผ่าน actions และไม่มี mock data ในไฟล์ที่ก็อป',
+    baseCommit: '741e4d4',
+    headCommit: 'fe42dee',
     files: [
       'shared/dateUtils.js',
       'shared/locales/en.json',

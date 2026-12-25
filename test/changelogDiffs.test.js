@@ -58,6 +58,11 @@ test('parseUnifiedDiff tracks hunk headers, line numbers, additions, deletions, 
 
 test('collectChangelogDiffs extracts real per-file git diffs for changelog entries', () => {
   const diffs = collectChangelogDiffs(handoffChangelogSpecs)
+  const handoffEntry = diffs['all-pages-handoff-ready']
+  assert.equal(Object.keys(handoffEntry).length, 55)
+  assert.equal(handoffEntry['shared/usePageData.js'].status, 'added')
+  assert.equal(handoffEntry['shared/scheduleData.js'].status, 'deleted')
+
   assert.equal(Object.keys(diffs['tables-10-rows']).length, 10)
 
   const penpotEntry = diffs['penpot-sync-2026-12-24']
