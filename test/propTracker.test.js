@@ -91,17 +91,24 @@ test('buildPropIndex tracks definitions, script/template usages and parent attri
   assert.equal(parentLines.get(8).length, 1)
 })
 
+test('prop positions are the same for CRLF files', () => {
+  const files = eol => [{ path: 'card/ChildCard.vue', role: 'entry', language: 'vue', sourceCode: child.replaceAll('\n', eol) }]
+  assert.deepEqual(buildPropIndex(files('\r\n')).rangesByPath, buildPropIndex(files('\n')).rangesByPath)
+})
+
 test('IDE navigator marks props in a real workspace without changing line text', async () => {
   const absPath = fileURLToPath(new URL('../src/examples/customize/interpreter-schedule/InterpreterSchedule.vue', import.meta.url))
   const ws = await collectWorkspaceFiles(absPath)
   const index = buildWorkspaceIndex(ws.workspaceFiles)
-  const entry = ws.workspaceFiles.find(file => file.role === 'entry')
-  const resolve = createFileNavigator(entry, index)
   const props = []
-  for (const line of tokenizeFileLines(entry.sourceCode, entry.language)) {
-    const tokens = annotateLineForIde(line.tokens, line, resolve)
-    assert.equal(tokens.map(token => token.text).join(''), line.text)
-    props.push(...tokens.filter(token => token.navTarget?.kind === 'prop').map(token => token.navTarget))
+  for (const path of ['interpreter-schedule/InterpreterSchedule.vue', 'appointment-calendar/AppointmentCalendar.vue']) {
+    const file = ws.workspaceFiles.find(item => item.path === path)
+    const resolve = createFileNavigator(file, index)
+    for (const line of tokenizeFileLines(file.sourceCode, file.language)) {
+      const tokens = annotateLineForIde(line.tokens, line, resolve)
+      assert.equal(tokens.map(token => token.text).join(''), line.text)
+      props.push(...tokens.filter(token => token.navTarget?.kind === 'prop').map(token => token.navTarget))
+    }
   }
   const roles = new Set(props.map(target => target.role))
   for (const role of ['definition', 'script', 'template', 'parent-attr']) assert.ok(roles.has(role), `missing ${role}`)

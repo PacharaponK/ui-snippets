@@ -296,7 +296,7 @@ export function buildPropIndex(files = [], { resolveComponent = () => null, shad
   for (const file of vueFiles) {
     const source = file.sourceCode || ''
     const lines = source.split(/\r?\n/)
-    const locate = lineIndexer(source)
+    const locate = lineIndexer(lines.join('\n')) // offset ด้านล่างนับบรรทัดแบบ LF เสมอ แม้ไฟล์เป็น CRLF
     const own = defsByPath.get(file.path)
     const shadow = shadowNames(file)
 

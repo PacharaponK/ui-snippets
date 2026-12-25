@@ -252,9 +252,11 @@
   },
   "InterpreterEvaluation": {
     "sectionAria": "Interpreter evaluation system",
-    "submittedBanner": "Submitted evaluation for \"{service}\" ({staff})",
     "emptyTitle": "No meetings to evaluate yet",
     "emptyHint": "Meetings with an interpreter will appear here once they are completed."
+  },
+  "useInterpreterEvaluation": {
+    "submittedBanner": "Submitted evaluation for \"{service}\" ({staff})"
   },
   "MeetingQueuePanel": {
     "title": "My Meetings",
@@ -300,11 +302,13 @@
   "InterpreterFeedback": {
     "sectionAria": "Interpreter Evaluation & Feedback Summary ({period})",
     "legendAria": "Evaluation score legend",
-    "exportNotice": "Exported {fileName} ({count} rows)",
     "periodGroupAria": "Select period",
-    "periodLabel": "{range} ({count} months)",
     "prevPeriod": "Previous period",
     "nextPeriod": "Next period"
+  },
+  "useInterpreterFeedback": {
+    "exportNotice": "Exported {fileName} ({count} rows)",
+    "periodLabel": "{range} ({count} months)"
   },
   "feedbackMetrics": {
     "anonymous": "Anonymous",

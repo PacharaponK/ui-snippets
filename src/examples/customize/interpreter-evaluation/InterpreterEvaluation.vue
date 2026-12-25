@@ -1,15 +1,11 @@
 <script setup>
-import { computed, ref } from 'vue'
 import Skeleton from 'primevue/skeleton'
 import { useToast } from 'primevue/usetoast'
 import { createTranslator } from '../shared/customizeLocale.js'
-import { getThaiNow } from '../shared/dateUtils.js'
-import { getLocalizedMeetingService, sameId } from '../shared/scheduleHelpers.js'
-import { useActionRunner, useHydrate } from '../shared/usePageData.js'
 import '../shared/tokens.css'
 import EvaluationFormCard from './EvaluationFormCard.vue'
 import MeetingQueuePanel from './MeetingQueuePanel.vue'
-import { normalizeSession } from './evaluationHelpers.js'
+import { useInterpreterEvaluation } from './useInterpreterEvaluation.js'
 
 const props = defineProps({
   /** การประชุมที่เสร็จแล้วของผู้ใช้ ({ id, code, staff: { id, name }, service, department, room, dateKey, startTime, endTime, evaluated, scores, improvements, comment, anonymous }[]) */
@@ -31,91 +27,21 @@ const emit = defineEmits(['submit', 'action-error'])
 const t = createTranslator('InterpreterEvaluation')
 const toast = useToast()
 
-const { pending, runAction } = useActionRunner(() => props.actions, ['submitEvaluation'], detail => {
-  toast.add({ severity: 'error', summary: t('toastError'), detail: t('actionFailedNotice'), life: 4500 })
-  emit('action-error', detail)
-})
-
-// === สถานะรายการประชุมและการส่งผลประเมิน ===
-const sessions = ref([])
-const activeTab = ref('pending')
-const searchQuery = ref('')
-const selectedId = ref(null)
-
-const isInTab = (item, tab) => (tab === 'pending' ? !item.evaluated : item.evaluated)
-
-function hydrate() {
-  sessions.value = (props.initialSessions ?? []).map(normalizeSession)
-  if (!sessions.value.some(item => sameId(item.id, selectedId.value))) {
-    selectedId.value = sessions.value.find(item => isInTab(item, activeTab.value))?.id ?? null
-  }
-}
-hydrate()
-useHydrate(props, ['initialSessions'], hydrate)
-
-const todayKey = computed(() => props.today || getThaiNow().dateKey)
-const pendingCount = computed(() => sessions.value.filter(item => !item.evaluated).length)
-const evaluatedCount = computed(() => sessions.value.filter(item => item.evaluated).length)
-
-const visibleSessions = computed(() => {
-  const query = searchQuery.value.trim().toLowerCase()
-  return sessions.value.filter(item => {
-    if (!isInTab(item, activeTab.value)) return false
-    if (!query) return true
-    return [getLocalizedMeetingService(item.service), item.service, item.staff.name, item.code]
-      .some(text => typeof text === 'string' && text.toLowerCase().includes(query))
-  })
-})
-
-const selectedSession = computed(() => (
-  sessions.value.find(item => sameId(item.id, selectedId.value)) ?? visibleSessions.value[0] ?? null
-))
-
-function switchTab(nextTab) {
-  activeTab.value = nextTab
-  const firstMatch = sessions.value.find(item => isInTab(item, nextTab))
-  if (firstMatch) selectedId.value = firstMatch.id
-}
-
-async function submitEvaluation({ commentEdited, ...payload }) {
-  const { ok } = await runAction('submitEvaluation', payload)
-  if (!ok) return
-
-  const index = sessions.value.findIndex(item => sameId(item.id, payload.id))
-  if (index === -1) return
-  const current = sessions.value[index]
-  const saved = {
-    ...current,
-    scores: payload.scores,
-    improvements: payload.improvements,
-    comment: commentEdited ? payload.comment : current.comment,
-    anonymous: payload.anonymous,
-    evaluated: true,
-  }
-  sessions.value[index] = saved
-  emit('submit', payload)
+// แจ้งผลการส่งแบบประเมินผ่าน PrimeVue Toast
+function notify(severity, message) {
   toast.add({
-    severity: 'success',
-    summary: t('toastSuccess'),
-    detail: t('submittedBanner', {
-      service: getLocalizedMeetingService(saved.service),
-      staff: saved.staff.name,
-    }),
-    life: 3500,
+    severity,
+    summary: t(severity === 'error' ? 'toastError' : 'toastSuccess'),
+    detail: message,
+    life: severity === 'error' ? 4500 : 3500,
   })
-  if (payload.isUpdate) return
-
-  const nextPending = sessions.value.find(item => !item.evaluated)
-  if (!nextPending) activeTab.value = 'evaluated'
-  selectedId.value = (nextPending ?? saved).id
 }
 
-function skipToNext() {
-  const pool = visibleSessions.value
-  if (pool.length <= 1) return
-  const index = pool.findIndex(item => item.id === selectedSession.value.id)
-  selectedId.value = pool[(index + 1) % pool.length].id
-}
+// === สถานะและตัวควบคุมจาก Composable ===
+const { state, views, commands } = useInterpreterEvaluation(props, { emit, notify })
+const { activeTab, searchQuery, selectedId, todayKey, pending } = state
+const { pendingCount, evaluatedCount, visibleSessions, selectedSession } = views
+const { switchTab, skipToNext, submitEvaluation } = commands
 </script>
 
 <template>

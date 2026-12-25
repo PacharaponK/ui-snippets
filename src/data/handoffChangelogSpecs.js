@@ -3,6 +3,27 @@
 
 export const handoffChangelogSpecs = [
   {
+    id: 'page-composables',
+    date: '2026-12-25',
+    title: 'ทุกหน้ามี composable ของตัวเอง: แยก logic ของ Evaluation, Feedback และ Schedule ออกจากไฟล์ .vue',
+    files: [
+      'shared/locales/en.json',
+      'shared/locales/ja.json',
+      'shared/locales/th.json',
+      'interpreter-evaluation/InterpreterEvaluation.vue',
+      'interpreter-evaluation/useInterpreterEvaluation.js',
+      'interpreter-feedback/InterpreterFeedback.vue',
+      'interpreter-feedback/useInterpreterFeedback.js',
+      'interpreter-schedule/InterpreterSchedule.vue',
+      'interpreter-schedule/useInterpreterSchedule.js',
+    ],
+    highlights: [
+      'เพิ่ม useInterpreterEvaluation, useInterpreterFeedback และ useInterpreterSchedule ให้ทุกหน้าใช้รูปแบบเดียวกับ Settings, Management และ Report: ไฟล์ use*.js เก็บ state และขั้นตอนบันทึก ส่วนไฟล์ .vue เหลือ props, events, Toast และ template',
+      'หน้าตา การทำงาน props, events และ actions เหมือนเดิมทุกอย่าง',
+    ],
+    webChanges: 'ไม่ต้องแก้ไฟล์ฝั่งเว็บ ก็อปไฟล์ในรายการไปวางทับ และต้องก็อปไฟล์ use*.js ใหม่ของหน้านั้นไปพร้อมกับไฟล์ .vue',
+  },
+  {
     id: 'all-pages-handoff-ready',
     date: '2026-12-24',
     title: 'ทุกหน้าพร้อมย้าย: รับข้อมูลผ่าน props บันทึกผ่าน actions และไม่มี mock data ในไฟล์ที่ก็อป',

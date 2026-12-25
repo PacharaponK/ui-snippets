@@ -252,9 +252,11 @@
   },
   "InterpreterEvaluation": {
     "sectionAria": "ระบบประเมินผลงานล่าม",
-    "submittedBanner": "ส่งแบบประเมิน \"{service}\" ({staff}) เรียบร้อยแล้ว",
     "emptyTitle": "ยังไม่มีการประชุมให้ประเมิน",
     "emptyHint": "เมื่อการประชุมที่คุณจองล่ามเสร็จสิ้น รายการจะแสดงที่หน้านี้"
+  },
+  "useInterpreterEvaluation": {
+    "submittedBanner": "ส่งแบบประเมิน \"{service}\" ({staff}) เรียบร้อยแล้ว"
   },
   "MeetingQueuePanel": {
     "title": "รายการประชุมของฉัน",
@@ -300,11 +302,13 @@
   "InterpreterFeedback": {
     "sectionAria": "สรุปผลประเมินและ Feedback ล่าม ({period})",
     "legendAria": "เกณฑ์สีคะแนนประเมิน",
-    "exportNotice": "ส่งออก {fileName} แล้ว ({count} แถว)",
     "periodGroupAria": "เลือกช่วงเวลา",
-    "periodLabel": "{range} ({count} เดือน)",
     "prevPeriod": "ช่วงก่อนหน้า",
     "nextPeriod": "ช่วงถัดไป"
+  },
+  "useInterpreterFeedback": {
+    "exportNotice": "ส่งออก {fileName} แล้ว ({count} แถว)",
+    "periodLabel": "{range} ({count} เดือน)"
   },
   "feedbackMetrics": {
     "anonymous": "ไม่ระบุตัวตน",

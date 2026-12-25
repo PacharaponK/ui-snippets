@@ -74,6 +74,7 @@ const entries = [
     supportsLoading: true,
     fileNotes: {
       'interpreter-schedule/InterpreterSchedule.vue': 'Entry หน้ารวม — เชื่อม KPI Cards, MiniCalendar (v-model), ScheduleFilterPanel (@change) และ AppointmentCalendar เข้าด้วยกัน',
+      'interpreter-schedule/useInterpreterSchedule.js': 'Composable หลัก: วันที่ มุมมอง บทบาท และตัวกรองที่ใช้ร่วมกันทั้งหน้า, แจ้ง range-change เมื่อเปลี่ยนเดือน และเตรียมข้อมูล KPI กับจำนวนในตัวกรอง',
       'appointment-calendar/AppointmentCalendar.vue': 'ตารางนัดหมายหลัก รองรับ Day/Week/Month/Overview, บทบาทผู้จัดการ/ลูกค้า, ลากวาง และปรับสมดุลอัตโนมัติ',
       'appointment-calendar/useCalendarSchedule.js': 'Composable หลักสำหรับ state ปฏิทิน การกรองตามคำค้นหา/สถานะ/ล่าม และการอนุมัติคำขอ',
       'schedule-kpi-cards/ScheduleKpiCards.vue': 'แถบการ์ด KPI 4 ใบด้านบน ซิงก์ช่วง วัน/สัปดาห์/เดือน ตามมุมมองปฏิทิน',
@@ -89,9 +90,9 @@ const entries = [
     editGuide: [
       {
         goal: 'ปรับการซิงก์ช่วงเวลา KPI หรือซ่อนแถบ KPI ในโหมดลูกค้า',
-        file: 'interpreter-schedule/InterpreterSchedule.vue',
+        file: 'interpreter-schedule/useInterpreterSchedule.js',
         hint: 'แก้ไข computed kpiPeriod และ showKpiRow หรือส่ง prop :show-kpi="false"',
-        query: 'showKpiRow',
+        query: 'const showKpiRow',
       },
       {
         goal: 'ปรับเงื่อนไขการกรองคำค้นหา สถานะ หรือรายชื่อล่ามบนตาราง',
@@ -552,6 +553,7 @@ const entries = [
     supportsLoading: true,
     fileNotes: {
       'interpreter-evaluation/InterpreterEvaluation.vue': 'Entry component เชื่อมรายการคิวประชุมด้านซ้ายเข้ากับแบบฟอร์มประเมินด้านขวา',
+      'interpreter-evaluation/useInterpreterEvaluation.js': 'Composable หลัก: รายการประชุมตามแท็บและคำค้นหา, รอบประชุมที่เลือก และส่งแบบประเมินผ่าน actions แล้วเลื่อนไปรายการถัดไป',
       'interpreter-evaluation/MeetingQueuePanel.vue': 'แผงรายการประชุมของลูกค้า แยกแท็บรอประเมิน/ประเมินแล้ว พร้อมช่องค้นหา',
       'interpreter-evaluation/EvaluationFormCard.vue': 'การ์ดสรุปรอบประชุมและแบบฟอร์มประเมินตาม criteria / improvementOptions ที่ส่งเข้ามา คำนวณคะแนนเฉลี่ยอัตโนมัติ',
       'interpreter-evaluation/evaluationHelpers.js': 'Pure helpers: จัดรูปรอบประชุมที่ได้จาก API, ป้ายวันเวลา/ระยะเวลา 3 ภาษา และคำนวณคะแนนเฉลี่ย',
@@ -793,7 +795,8 @@ const entries = [
     widePreview: true,
     supportsLoading: true,
     fileNotes: {
-      'interpreter-feedback/InterpreterFeedback.vue': 'Entry component วาง Toolbar เลื่อนช่วง 6 เดือน, Legend เกณฑ์คะแนน, ปุ่มส่งออก CSV และเก็บล่ามที่เลือกไว้ใช้ร่วมกันทั้งตาราง กราฟ และความคิดเห็น',
+      'interpreter-feedback/InterpreterFeedback.vue': 'Entry component วาง Toolbar เลื่อนช่วง 6 เดือน, Legend เกณฑ์คะแนน, ปุ่มส่งออก CSV และส่งล่ามที่เลือกให้ตาราง กราฟ และความคิดเห็นใช้ร่วมกัน',
+      'interpreter-feedback/useInterpreterFeedback.js': 'Composable หลัก: ช่วง 6 เดือนที่เลือก, ล่ามที่เลือก, ความคิดเห็นที่แสดง และส่งออก CSV (UTF-8 BOM)',
       'interpreter-feedback/FeedbackTable.vue': 'PrimeVue DataTable สรุปผลประเมินรายบุคคล 4 หัวข้อ คลิกแถวเพื่อเลือกล่าม พร้อมปุ่มกลับภาพรวมทั้งทีมและแถวสรุปเฉลี่ยทั้งทีม (ColumnGroup footer)',
       'interpreter-feedback/FeedbackTrendPanel.vue': 'แผงแนวโน้มคะแนน: ภาพรวมทั้งทีม หรือรายคน 3 มุมมอง (กราฟแท่ง / แท่งซ้อน / รายด้าน) พร้อมสรุปสิ่งที่ควรปรับปรุง',
       'interpreter-feedback/feedbackChartOptions.js': 'ตัวสร้าง option ของ ECharts ทั้ง 3 แบบ และสีประจำหัวข้อประเมิน 4 ด้าน',

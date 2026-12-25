@@ -1,23 +1,14 @@
 <script setup>
-import { computed, ref } from 'vue'
 import Button from 'primevue/button'
 import Skeleton from 'primevue/skeleton'
 import { useToast } from 'primevue/usetoast'
-import { createTranslator, customizeLocale } from '../shared/customizeLocale.js'
-import { withStaffDefaults } from '../shared/scheduleHelpers.js'
+import { createTranslator } from '../shared/customizeLocale.js'
 import '../shared/tokens.css'
 import FeedbackCommentsPanel from './FeedbackCommentsPanel.vue'
 import FeedbackTable from './FeedbackTable.vue'
 import FeedbackTrendPanel from './FeedbackTrendPanel.vue'
-import {
-  belongsTo,
-  buildFeedbackCsv,
-  formatPeriodRange,
-  getScoreLegend,
-  normalizePeriod,
-  personFor,
-  scoreToneMeta,
-} from './feedbackMetrics.js'
+import { scoreToneMeta } from './feedbackMetrics.js'
+import { useInterpreterFeedback } from './useInterpreterFeedback.js'
 
 const props = defineProps({
   /** ผลประเมินแยกตามช่วง เรียงเก่าไปใหม่ ({ months, rows, comments, monthlyAvg, improvements, … }[]) */
@@ -35,65 +26,16 @@ const emit = defineEmits(['period-change'])
 const t = createTranslator('InterpreterFeedback')
 const toast = useToast()
 
-// === ช่วงเวลาที่เลือกและข้อมูลล่าม ===
-const staffById = computed(() =>
-  Object.fromEntries(props.staffList.map(person => [person.id, withStaffDefaults(person)])),
-)
-const periodStep = ref(props.initialPeriodIndex)
-
-const lastPeriodIndex = computed(() => props.periods.length - 1)
-const periodIndex = computed(() => (
-  periodStep.value < 0 ? lastPeriodIndex.value : Math.min(periodStep.value, lastPeriodIndex.value)
-))
-const currentPeriod = computed(() => normalizePeriod(props.periods[periodIndex.value]))
-const periodLabel = computed(() => {
-  const { months } = currentPeriod.value
-  return months.length
-    ? t('periodLabel', { range: formatPeriodRange(months, customizeLocale.value), count: months.length })
-    : '–'
-})
-const canPrev = computed(() => periodIndex.value > 0)
-const canNext = computed(() => periodIndex.value < lastPeriodIndex.value)
-const scoreLegend = computed(() => getScoreLegend(customizeLocale.value))
-
-const enrichedRows = computed(() =>
-  currentPeriod.value.rows.map(row => ({ ...row, person: personFor(row, staffById.value) })),
-)
-
-// === ล่ามที่เลือกจากตาราง (null = ภาพรวมทั้งทีม) ===
-const selectedStaffId = ref(null)
-const selectedRow = computed(() => enrichedRows.value.find(row => belongsTo(row, selectedStaffId.value)) ?? null)
-
-// ภาพรวมแสดงความคิดเห็นล่าสุด 4 รายการ ส่วนรายบุคคลแสดงทั้งหมดของคนนั้น
-const latestCommentCount = 4
-const visibleComments = computed(() => {
-  const comments = currentPeriod.value.comments.map(item => ({ ...item, person: personFor(item, staffById.value) }))
-  return selectedRow.value
-    ? comments.filter(item => belongsTo(item, selectedRow.value.staffId))
-    : comments.slice(0, latestCommentCount)
-})
-
-function shiftPeriod(step) {
-  periodStep.value = Math.min(Math.max(periodIndex.value + step, 0), lastPeriodIndex.value)
-  emit('period-change', { index: periodIndex.value, key: currentPeriod.value.key, months: currentPeriod.value.months })
+// แจ้งผลการส่งออก CSV ผ่าน PrimeVue Toast
+function notify(severity, message) {
+  toast.add({ severity, summary: t('toastSuccess'), detail: message, life: 3200 })
 }
 
-function exportCsv() {
-  const csv = buildFeedbackCsv(currentPeriod.value, staffById.value)
-  const fileName = `interpreter-feedback-${currentPeriod.value.key}.csv`
-  const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }))
-  const link = document.createElement('a')
-  link.href = url
-  link.download = fileName
-  link.click()
-  URL.revokeObjectURL(url)
-  toast.add({
-    severity: 'success',
-    summary: t('toastSuccess'),
-    detail: t('exportNotice', { fileName, count: enrichedRows.value.length }),
-    life: 3200,
-  })
-}
+// === สถานะและตัวควบคุมจาก Composable ===
+const { state, views, commands } = useInterpreterFeedback(props, { emit, notify })
+const { selectedStaffId } = state
+const { currentPeriod, periodLabel, canPrev, canNext, scoreLegend, enrichedRows, selectedRow, visibleComments } = views
+const { shiftPeriod, exportCsv } = commands
 </script>
 
 <template>

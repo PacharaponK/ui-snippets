@@ -1,12 +1,12 @@
 # หน้า Evaluation (`interpreter-evaluation`)
 
-สถานะ: ✅ พร้อมย้าย (อัปเดต 2026-12-24)
+สถานะ: ✅ พร้อมย้าย (อัปเดต 2026-12-25)
 
 หน้าประเมินล่ามของลูกค้า ใช้คำถามชุดเดียวกับที่บันทึกในหน้า Settings
 
 > สร้างอัตโนมัติจาก `src/data/handoffPages.js` และ `docs/handoff/web/` ด้วยคำสั่ง `node scripts/build-handoff-pages.mjs`
 
-## 1. ไฟล์ที่ต้องก็อป (12 ไฟล์ · ไม่มี mock data)
+## 1. ไฟล์ที่ต้องก็อป (13 ไฟล์ · ไม่มี mock data)
 
 ไฟล์ที่ก็อปไปแล้วจากหน้าอื่นและยังไม่เปลี่ยน ไม่ต้องก็อปซ้ำ (แท็บ Setup จำให้)
 
@@ -21,6 +21,7 @@
 | `src/examples/customize/shared/locales/ja.json` | `src/components/shared/locales/ja.json` |
 | `src/examples/customize/shared/locales/th.json` | `src/components/shared/locales/th.json` |
 | `src/examples/customize/interpreter-evaluation/evaluationHelpers.js` | `src/components/interpreter-evaluation/evaluationHelpers.js` |
+| `src/examples/customize/interpreter-evaluation/useInterpreterEvaluation.js` | `src/components/interpreter-evaluation/useInterpreterEvaluation.js` |
 | `src/examples/customize/interpreter-evaluation/EvaluationFormCard.vue` | `src/components/interpreter-evaluation/EvaluationFormCard.vue` |
 | `src/examples/customize/interpreter-evaluation/MeetingQueuePanel.vue` | `src/components/interpreter-evaluation/MeetingQueuePanel.vue` |
 | `src/examples/customize/interpreter-evaluation/InterpreterEvaluation.vue` | `src/components/interpreter-evaluation/InterpreterEvaluation.vue` |

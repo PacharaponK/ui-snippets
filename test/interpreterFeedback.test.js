@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { reactive } from 'vue'
 import { staff } from '../src/examples/customize/shared/scheduleSeedData.js'
 import {
   buildAspectLineOption,
@@ -15,6 +16,7 @@ import {
   scoreTone,
 } from '../src/examples/customize/interpreter-feedback/feedbackMetrics.js'
 import { feedbackPeriods } from '../src/examples/customize/interpreter-feedback/feedbackSeedData.js'
+import { useInterpreterFeedback } from '../src/examples/customize/interpreter-feedback/useInterpreterFeedback.js'
 
 const latest = feedbackPeriods.at(-1)
 const staffById = Object.fromEntries(staff.map(person => [person.id, person]))
@@ -91,4 +93,35 @@ test('feedback chart options plot every month and keep one series per criterion'
     assert.equal(option.xAxis.data.length, labels.length)
     for (const { key } of aspects) assert.ok(option.series.some(item => item.name === key), key)
   }
+})
+
+test('useInterpreterFeedback opens the latest period, follows the selected person, and reports period changes', () => {
+  const previous = { ...latest, key: 'previous', months: ['2025-12', '2026-01', '2026-02', '2026-03', '2026-04', '2026-05'] }
+  const props = reactive({ periods: [previous, latest], staffList: staff, initialPeriodIndex: -1 })
+  const events = []
+  const { state, views, commands } = useInterpreterFeedback(props, { emit: (name, payload) => events.push([name, payload]), notify() {} })
+
+  assert.deepEqual(views.currentPeriod.value.months, latest.months)
+  assert.equal(views.canNext.value, false)
+  assert.equal(views.selectedRow.value, null)
+  assert.ok(views.visibleComments.value.length <= 4)
+
+  const { staffId } = latest.comments[0]
+  state.selectedStaffId.value = staffId
+  assert.equal(views.selectedRow.value.staffId, staffId)
+  assert.equal(views.visibleComments.value.length, latest.comments.filter(item => item.staffId === staffId).length)
+
+  commands.shiftPeriod(-1)
+  assert.deepEqual(views.currentPeriod.value.months, previous.months)
+  assert.equal(views.canNext.value, true)
+  assert.equal(views.canPrev.value, false)
+  assert.deepEqual(events, [['period-change', { index: 0, key: 'previous', months: previous.months }]])
+})
+
+test('useInterpreterFeedback copes with no data', () => {
+  const { views } = useInterpreterFeedback({ periods: [], staffList: [], initialPeriodIndex: -1 }, { emit() {}, notify() {} })
+  assert.equal(views.periodLabel.value, '–')
+  assert.equal(views.canPrev.value, false)
+  assert.equal(views.canNext.value, false)
+  assert.deepEqual(views.enrichedRows.value, [])
 })

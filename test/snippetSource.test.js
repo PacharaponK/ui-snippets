@@ -120,6 +120,7 @@ test('collectWorkspaceFiles auto-traces only dependencies used by each customize
   const evalWs = await collectWorkspaceFiles(evalPath)
   assert.ok(evalWs.workspaceFiles.map(file => file.path).includes('shared/scheduleHelpers.js'))
   assert.ok(evalWs.workspaceFiles.map(file => file.path).includes('interpreter-evaluation/EvaluationFormCard.vue'))
+  assert.ok(evalWs.workspaceFiles.map(file => file.path).includes('interpreter-evaluation/useInterpreterEvaluation.js'))
 
   const mgmtPath = fileURLToPath(new URL('../src/examples/customize/interpreter-management/InterpreterManagement.vue', import.meta.url))
   const mgmtWs = await collectWorkspaceFiles(mgmtPath)
@@ -161,7 +162,7 @@ test('collectWorkspaceFiles auto-traces only dependencies used by each customize
     'interpreter-report/ReportChart.vue',
     'interpreter-feedback/FeedbackCommentsPanel.vue',
     'interpreter-feedback/feedbackMetrics.js',
-    'interpreter-feedback/feedbackMetrics.js',
+    'interpreter-feedback/useInterpreterFeedback.js',
     'shared/scheduleHelpers.js',
     'shared/tokens.css',
   ]) {
@@ -176,6 +177,7 @@ test('collectWorkspaceFiles auto-traces only dependencies used by each customize
   const schedPageFiles = schedPageWs.workspaceFiles.map(file => file.path)
   for (const expected of [
     'interpreter-schedule/InterpreterSchedule.vue',
+    'interpreter-schedule/useInterpreterSchedule.js',
     'appointment-calendar/AppointmentCalendar.vue',
     'schedule-kpi-cards/ScheduleKpiCards.vue',
     'mini-calendar/MiniCalendar.vue',

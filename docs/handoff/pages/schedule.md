@@ -1,12 +1,12 @@
 # หน้า Schedule (`interpreter-schedule`)
 
-สถานะ: ✅ พร้อมย้าย (อัปเดต 2026-12-24)
+สถานะ: ✅ พร้อมย้าย (อัปเดต 2026-12-25)
 
 หน้าตารางนัดหมายครบชุด รวมปฏิทินย่อ ตัวกรอง KPI และตารางหลักไว้แล้ว ก็อปครั้งเดียวได้ทั้ง 5 โฟลเดอร์
 
 > สร้างอัตโนมัติจาก `src/data/handoffPages.js` และ `docs/handoff/web/` ด้วยคำสั่ง `node scripts/build-handoff-pages.mjs`
 
-## 1. ไฟล์ที่ต้องก็อป (25 ไฟล์ · ไม่มี mock data)
+## 1. ไฟล์ที่ต้องก็อป (26 ไฟล์ · ไม่มี mock data)
 
 ไฟล์ที่ก็อปไปแล้วจากหน้าอื่นและยังไม่เปลี่ยน ไม่ต้องก็อปซ้ำ (แท็บ Setup จำให้)
 
@@ -36,6 +36,7 @@
 | `src/examples/customize/schedule-filter-panel/ScheduleFilterPanel.vue` | `src/components/schedule-filter-panel/ScheduleFilterPanel.vue` |
 | `src/examples/customize/schedule-kpi-cards/ScheduleKpiCards.vue` | `src/components/schedule-kpi-cards/ScheduleKpiCards.vue` |
 | `src/examples/customize/interpreter-schedule/scheduleStats.js` | `src/components/interpreter-schedule/scheduleStats.js` |
+| `src/examples/customize/interpreter-schedule/useInterpreterSchedule.js` | `src/components/interpreter-schedule/useInterpreterSchedule.js` |
 | `src/examples/customize/interpreter-schedule/InterpreterSchedule.vue` | `src/components/interpreter-schedule/InterpreterSchedule.vue` |
 
 ## 2. ข้อมูลที่ส่งเข้าและการบันทึก

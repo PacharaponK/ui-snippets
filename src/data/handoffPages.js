@@ -102,7 +102,7 @@ export const handoffPages = {
   'interpreter-evaluation': {
     slug: 'evaluation',
     title: 'Evaluation',
-    updatedAt: '2026-12-24',
+    updatedAt: '2026-12-25',
     summary: 'หน้าประเมินล่ามของลูกค้า ใช้คำถามชุดเดียวกับที่บันทึกในหน้า Settings',
     data: [
       { prop: 'initialSessions', shape: '{ id, code, staff: { id, name }, service, department, room, dateKey, startTime, endTime, evaluated, scores?, improvements?, comment?, anonymous? }[]', note: 'เฉพาะการประชุมที่จบแล้วของผู้ใช้ที่ล็อกอิน' },
@@ -138,7 +138,7 @@ export const handoffPages = {
   'interpreter-feedback': {
     slug: 'feedback',
     title: 'Feedback',
-    updatedAt: '2026-12-24',
+    updatedAt: '2026-12-25',
     summary: 'หน้าสรุปผลประเมินของผู้จัดการ อ่านอย่างเดียว ไม่มีการบันทึก (ต้องติดตั้ง echarts)',
     data: [
       { prop: 'periods', shape: '{ months: string[], rows, comments, monthlyAvg, improvements }[]', note: "เรียงเก่าไปใหม่ · months เป็น 'YYYY-MM' · ช่วงที่ยังไม่โหลดส่งแค่ { months } ได้" },
@@ -222,7 +222,7 @@ export const handoffPages = {
   'interpreter-schedule': {
     slug: 'schedule',
     title: 'Schedule',
-    updatedAt: '2026-12-24',
+    updatedAt: '2026-12-25',
     summary: 'หน้าตารางนัดหมายครบชุด รวมปฏิทินย่อ ตัวกรอง KPI และตารางหลักไว้แล้ว ก็อปครั้งเดียวได้ทั้ง 5 โฟลเดอร์',
     data: [
       { prop: 'entries', shape: "{ id, code, staffId, dateKey, start, end, status, name, service, department, location, phone, note, isPrivate, isOt, requesterId }[]", note: "status: 'confirmed' | 'pending' | 'completed' | 'blocked' · blocked ใช้ name เป็นเหตุผล" },

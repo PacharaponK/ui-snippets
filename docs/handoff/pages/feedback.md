@@ -1,12 +1,12 @@
 # หน้า Feedback (`interpreter-feedback`)
 
-สถานะ: ✅ พร้อมย้าย (อัปเดต 2026-12-24)
+สถานะ: ✅ พร้อมย้าย (อัปเดต 2026-12-25)
 
 หน้าสรุปผลประเมินของผู้จัดการ อ่านอย่างเดียว ไม่มีการบันทึก (ต้องติดตั้ง echarts)
 
 > สร้างอัตโนมัติจาก `src/data/handoffPages.js` และ `docs/handoff/web/` ด้วยคำสั่ง `node scripts/build-handoff-pages.mjs`
 
-## 1. ไฟล์ที่ต้องก็อป (15 ไฟล์ · ไม่มี mock data)
+## 1. ไฟล์ที่ต้องก็อป (16 ไฟล์ · ไม่มี mock data)
 
 ไฟล์ที่ก็อปไปแล้วจากหน้าอื่นและยังไม่เปลี่ยน ไม่ต้องก็อปซ้ำ (แท็บ Setup จำให้)
 
@@ -23,6 +23,7 @@
 | `src/examples/customize/interpreter-report/ReportChart.vue` | `src/components/interpreter-report/ReportChart.vue` |
 | `src/examples/customize/interpreter-feedback/feedbackChartOptions.js` | `src/components/interpreter-feedback/feedbackChartOptions.js` |
 | `src/examples/customize/interpreter-feedback/feedbackMetrics.js` | `src/components/interpreter-feedback/feedbackMetrics.js` |
+| `src/examples/customize/interpreter-feedback/useInterpreterFeedback.js` | `src/components/interpreter-feedback/useInterpreterFeedback.js` |
 | `src/examples/customize/interpreter-feedback/FeedbackCommentsPanel.vue` | `src/components/interpreter-feedback/FeedbackCommentsPanel.vue` |
 | `src/examples/customize/interpreter-feedback/FeedbackTable.vue` | `src/components/interpreter-feedback/FeedbackTable.vue` |
 | `src/examples/customize/interpreter-feedback/FeedbackTrendPanel.vue` | `src/components/interpreter-feedback/FeedbackTrendPanel.vue` |

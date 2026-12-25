@@ -252,9 +252,11 @@
   },
   "InterpreterEvaluation": {
     "sectionAria": "通訳評価システム",
-    "submittedBanner": "「{service}」（{staff}）の評価を送信しました",
     "emptyTitle": "評価対象の会議はまだありません",
     "emptyHint": "通訳を予約した会議が終了すると、ここに表示されます。"
+  },
+  "useInterpreterEvaluation": {
+    "submittedBanner": "「{service}」（{staff}）の評価を送信しました"
   },
   "MeetingQueuePanel": {
     "title": "自分の会議一覧",
@@ -300,11 +302,13 @@
   "InterpreterFeedback": {
     "sectionAria": "通訳評価・フィードバック集計（{period}）",
     "legendAria": "評価スコアの凡例",
-    "exportNotice": "{fileName} をエクスポートしました（{count}件）",
     "periodGroupAria": "期間を選択",
-    "periodLabel": "{range}（{count}か月）",
     "prevPeriod": "前の期間",
     "nextPeriod": "次の期間"
+  },
+  "useInterpreterFeedback": {
+    "exportNotice": "{fileName} をエクスポートしました（{count}件）",
+    "periodLabel": "{range}（{count}か月）"
   },
   "feedbackMetrics": {
     "anonymous": "匿名",
