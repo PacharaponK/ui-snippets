@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import Tag from 'primevue/tag'
 import { createTranslator, customizeLocale } from '../shared/customizeLocale'
 import { getMonWeekdays, monthDayFormat } from '../shared/dateUtils'
-import { getStatusLabel } from '../shared/scheduleData'
+import { getStatusLabel } from '../shared/scheduleHelpers.js'
 
 // === Props & Events ===
 defineProps({
@@ -66,7 +66,7 @@ function formatQueueCount(count) {
 
       <template v-if="cell.inMonth">
         <div v-if="cell.isHoliday" class="d-flex flex-fill align-items-center justify-content-center w-100">
-          <Tag :value="t('specialHoliday')" class="status-pill px-3 py-1" data-tone="holiday" />
+          <Tag :value="t('specialHoliday')" :title="cell.holidayLabel" class="status-pill px-3 py-1" data-tone="holiday" />
         </div>
         <div v-else-if="cell.isWeekend" class="d-flex flex-fill align-items-center justify-content-center w-100">
           <Tag :value="t('weekend')" class="status-pill px-3 py-1" data-tone="neutral" style="font-weight: 500" />

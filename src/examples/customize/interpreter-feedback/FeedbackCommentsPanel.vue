@@ -4,7 +4,7 @@ import Avatar from 'primevue/avatar'
 import Card from 'primevue/card'
 import Paginator from 'primevue/paginator'
 import { createTranslator, pickLocale } from '../shared/customizeLocale.js'
-import { staffAvatarStyle } from '../shared/scheduleData.js'
+import { staffAvatarStyle } from '../shared/scheduleHelpers.js'
 import { formatCommentContext, formatCommentMeta, scoreTone, scoreToneMeta } from './feedbackMetrics.js'
 
 // === Props ===

@@ -6,29 +6,27 @@ import {
   dayTitleFormat,
   formatRange,
   getLongMonths,
-  getSpecialHolidayKeys,
   getThaiNow,
   isWeekend,
   monthDayFormat,
   monthTitleFormat,
   parseDateKey,
   startOfWeek,
+  thaiWallTimeToServerUtcNoOffset,
 } from '../shared/dateUtils.js'
-import { staff } from '../shared/scheduleData.js'
-import {
-  buildInitialEntries,
-  defaultSlotDuration,
-  firstMinute,
-  lastMinute,
-  lunchEnd,
-  lunchStart,
-} from './calendarSeedData.js'
+import { sameId, toClock, withStaffDefaults } from '../shared/scheduleHelpers.js'
+import { useActionRunner, useHydrate } from '../shared/usePageData.js'
+import { defaultSlotDuration, firstMinute, hoursPerDay, lastMinute, slotMinutes } from './scheduleConstants.js'
 import {
   availableWindowsFor,
   buildWeekCellData,
   effectiveStatus,
+  filterStatusFor,
   hasScheduleConflict,
   localizeCalendarText,
+  normalizeEntry,
+  normalizeLunch,
+  overlapsLunch,
   planAutoBalance,
   shiftBoundsFor,
   sumBookingHours,
@@ -62,55 +60,67 @@ function formatDateRangeLabel(firstDay, lastDay, locale) {
   return `${firstDay.getDate()} – ${lastDay.getDate()} ${monthTitleFormat.format(lastDay, 'th')}`
 }
 
-export function useCalendarSchedule({ initialRole = 'manager', initialView = 'day', filters = null } = {}) {
+const ACTION_NAMES = ['createEntry', 'updateEntry', 'approveEntry', 'rejectEntry', 'deleteEntry', 'saveMoves']
+
+const firstNameOf = person => person?.name.split(' ')[0]
+
+/**
+ * State และการบันทึกของตารางนัดหมาย
+ * @param {object} props  props ของ AppointmentCalendar.vue
+ * @param {{ emit: Function, notify: (severity: 'success' | 'error', title: string, detail?: string) => void }} options
+ */
+export function useCalendarSchedule(props, { emit, notify }) {
   // === สถานะหลักของปฏิทินและบทบาทผู้ใช้ (อ้างอิงเวลาไทย Asia/Bangkok +07:00 เสมอ) ===
   const now = ref(getThaiNow().date)
-  const initialToday = new Date(now.value.getFullYear(), now.value.getMonth(), now.value.getDate())
-  const selectedDate = ref(new Date(initialToday))
-  const viewMode = ref(initialView)
-  const roleMode = ref(initialRole)
-  const currentCustomerName = 'Jordan Lee'
+  const startDate = props.date instanceof Date ? props.date : now.value
+  const selectedDate = ref(new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate()))
+  const viewMode = ref(props.initialView)
+  const roleMode = ref(props.initialRole)
 
-  const initialSeed = buildInitialEntries(
-    initialToday,
-    getSpecialHolidayKeys(initialToday.getFullYear(), initialToday.getMonth(), initialToday, {
-      preferCurrentWeekThursday: true,
-    }),
-  )
-  const entries = ref(initialSeed.list)
-  let nextId = initialSeed.nextSeq
+  // === ข้อมูลจาก API (คัดลอกเข้า state แล้วอัปเดตเมื่อบันทึกสำเร็จ) ===
+  const people = computed(() => (props.staffList ?? []).map(withStaffDefaults))
+  const staffMap = computed(() => Object.fromEntries(people.value.map(person => [person.id, person])))
+  const currentUser = computed(() => props.currentUser ?? {})
+  const lunch = computed(() => normalizeLunch(props.lunchBreak))
+  const lunchRange = computed(() => formatRange(lunch.value.start, lunch.value.end))
+  const entries = ref([])
 
-  const staffMap = Object.fromEntries(staff.map(person => [person.id, person]))
+  const toEntry = entry => normalizeEntry(entry, { staffMap: staffMap.value, currentUser: currentUser.value })
+
+  function hydrate() {
+    entries.value = (props.entries ?? []).map(toEntry)
+    balancePreview.value = null
+    // คิวที่ลากค้างไว้ยังอยู่ ถ้ารายการนั้นยังมีในข้อมูลชุดใหม่
+    const ids = new Set(entries.value.map(entry => String(entry.id)))
+    for (const id of Object.keys(dragDraft.value?.movesById ?? {})) {
+      if (!ids.has(id)) pruneDragDraftEntry(id)
+    }
+  }
+
+  /** อัปเดตรายการหลังบันทึกสำเร็จ และแจ้งหน้าแม่ (ใช้กับ v-model:entries) */
+  function commit(next) {
+    entries.value = next
+    emit('update:entries', next)
+  }
+
+  const { pending, runAction } = useActionRunner(() => props.actions, ACTION_NAMES, detail => {
+    notify('error', t('actionFailedNotice'))
+    emit('action-error', detail)
+  })
+
   const todayKey = computed(() => dateKey(now.value))
   const selectedDateKey = computed(() => dateKey(selectedDate.value))
 
-  // === การแจ้งเตือน Toast และสถานะ Undo / Auto-Balance / Drag Draft ===
-  const toastMessage = ref(null)
-  const lastMove = ref(null) // { entryId, previous, deltas }
+  // === สถานะ Auto-Balance / Drag Draft ===
   const balancePreview = ref(null)
   const previewStage = ref('after')
   const dragDraft = ref(null) // { movesById: { [entryId]: { staffId, start, end } }, history: Array<movesById> }
-  let toastTimer = null
 
   const pendingDragCount = computed(() => Object.keys(dragDraft.value?.movesById ?? {}).length)
   const hasPendingDrag = computed(() => pendingDragCount.value > 0)
 
-  function dismissToast() {
-    toastMessage.value = null
-    if (toastTimer) {
-      clearTimeout(toastTimer)
-      toastTimer = null
-    }
-  }
-
-  function showToast(title, subtitle, { canUndo = false } = {}) {
-    dismissToast()
-    toastMessage.value = { title, subtitle, canUndo }
-    toastTimer = setTimeout(() => {
-      toastMessage.value = null
-      toastTimer = null
-    }, canUndo ? 7000 : 4500)
-  }
+  hydrate()
+  useHydrate(props, ['entries', 'staffList', 'currentUser'], hydrate)
 
   watch(roleMode, nextRole => {
     if (nextRole === 'customer') {
@@ -136,7 +146,6 @@ export function useCalendarSchedule({ initialRole = 'manager', initialView = 'da
     })
     onUnmounted(() => {
       clearInterval(clock)
-      dismissToast()
     })
   }
 
@@ -147,14 +156,17 @@ export function useCalendarSchedule({ initialRole = 'manager', initialView = 'da
   })
 
   // === ข้อมูลคำนวณตามมุมมอง (วัน / สัปดาห์ / เดือน / ภาพรวม) ===
-  const specialHolidayKeys = computed(() =>
-    getSpecialHolidayKeys(selectedDate.value.getFullYear(), selectedDate.value.getMonth(), initialToday, {
-      preferCurrentWeekThursday: true,
-    }),
-  )
+  const holidayMap = computed(() => new Map((props.holidays ?? []).map(item => (
+    typeof item === 'string' ? [item, ''] : [item.dateKey, item.name ?? '']
+  ))))
 
   function isSpecialHoliday(key) {
-    return specialHolidayKeys.value.has(key)
+    return holidayMap.value.has(key)
+  }
+
+  /** ชื่อวันหยุด (ไม่มีชื่อ = "วันหยุดพิเศษ") */
+  function holidayLabel(key) {
+    return localizeCalendarText(holidayMap.value.get(key)) || t('specialHoliday')
   }
 
   const weekDays = computed(() => {
@@ -166,10 +178,10 @@ export function useCalendarSchedule({ initialRole = 'manager', initialView = 'da
   })
 
   const visibleStaff = computed(() => {
-    const allowedIds = filters?.value?.selectedStaffIds
-    if (!Array.isArray(allowedIds)) return staff
+    const allowedIds = props.filters?.selectedStaffIds
+    if (!Array.isArray(allowedIds)) return people.value
     const idSet = new Set(allowedIds)
-    return staff.filter(person => idSet.has(person.id))
+    return people.value.filter(person => idSet.has(person.id))
   })
 
   const workingEntries = computed(() => {
@@ -179,7 +191,7 @@ export function useCalendarSchedule({ initialRole = 'manager', initialView = 'da
   })
 
   function applyEntryFilters(list) {
-    const current = filters?.value
+    const current = props.filters
     if (!current) return list
 
     const staffSet = Array.isArray(current.selectedStaffIds) ? new Set(current.selectedStaffIds) : null
@@ -188,15 +200,10 @@ export function useCalendarSchedule({ initialRole = 'manager', initialView = 'da
 
     return list.filter(entry => {
       if (staffSet && !staffSet.has(entry.staffId)) return false
-      if (statusSet) {
-        const statusKey = entry.status === 'blocked'
-          ? 'blocked'
-          : (entry.isOt ? (entry.status || 'confirmed') : effectiveStatus(entry, todayKey.value, now.value))
-        if (!statusSet.has(statusKey)) return false
-      }
+      if (statusSet && !statusSet.has(filterStatusFor(entry, todayKey.value, now.value))) return false
       if (query) {
-        const staffName = (staffMap[entry.staffId]?.name || '').toLowerCase()
-        const hideDetails = roleMode.value === 'customer' && entry.isPrivate && entry.name !== currentCustomerName
+        const staffName = (staffMap.value[entry.staffId]?.name || '').toLowerCase()
+        const hideDetails = roleMode.value === 'customer' && entry.status !== 'blocked' && !entry.isMine
         const entryName = hideDetails ? '' : `${entry.name || ''} ${localizeCalendarText(entry.name)}`.toLowerCase()
         const serviceName = hideDetails ? '' : `${entry.service || ''} ${localizeCalendarText(entry.service)}`.toLowerCase()
         if (!staffName.includes(query) && !entryName.includes(query) && !serviceName.includes(query)) {
@@ -219,7 +226,7 @@ export function useCalendarSchedule({ initialRole = 'manager', initialView = 'da
     return filteredEntries.value
   })
 
-  const dayEntries = computed(() => activeEntries.value.filter(entry => entry.date === selectedDateKey.value))
+  const dayEntries = computed(() => activeEntries.value.filter(entry => entry.dateKey === selectedDateKey.value))
 
   const staffSchedule = computed(() =>
     visibleStaff.value.map(person => {
@@ -227,17 +234,19 @@ export function useCalendarSchedule({ initialRole = 'manager', initialView = 'da
         .filter(entry => entry.staffId === person.id)
         .sort((first, second) => first.start - second.start)
       const isToday = selectedDateKey.value === todayKey.value
-      const onLeave = isToday && person.status === 'leave'
+      const bounds = shiftBoundsFor(person, selectedDateKey.value, todayKey.value)
+      const { onLeave } = bounds
       const queueCount = onLeave ? 0 : items.filter(entry => entry.status !== 'blocked').length
       const openWindowsCount = onLeave
         ? 0
-        : availableWindowsFor(activeEntries.value, person.id, selectedDateKey.value, todayKey.value).length
+        : availableWindowsFor(activeEntries.value, person, selectedDateKey.value, todayKey.value, lunch.value).length
       const totalHours = onLeave ? 0 : sumBookingHours(items)
       const hasOt = !onLeave && items.some(entry => entry.isOt)
 
       return {
         ...person,
         entries: onLeave ? [] : items,
+        bounds,
         onLeave,
         isToday,
         queueCount,
@@ -250,11 +259,11 @@ export function useCalendarSchedule({ initialRole = 'manager', initialView = 'da
 
   const weekSummary = computed(() => {
     const workingDays = weekDays.value.filter(day => !isSpecialHoliday(day.key))
-    const basePerStaff = workingDays.length * 8
+    const basePerStaff = workingDays.length * hoursPerDay
     const byStaff = Object.fromEntries(
       visibleStaff.value.map(person => {
         const items = filteredEntries.value.filter(entry =>
-          entry.staffId === person.id && workingDays.some(day => day.key === entry.date),
+          entry.staffId === person.id && workingDays.some(day => day.key === entry.dateKey),
         )
         const hours = sumBookingHours(items)
         const hasOt = items.some(entry => entry.isOt)
@@ -270,7 +279,7 @@ export function useCalendarSchedule({ initialRole = 'manager', initialView = 'da
       const { moves, beforeHours, afterHours } = balancePreview.value
       const movedFrom = {}
       const ghosts = moves.map((move, idx) => {
-        const fromFirst = staffMap[move.fromStaffId]?.name.split(' ')[0] ?? move.fromStaffId
+        const fromFirst = firstNameOf(staffMap.value[move.fromStaffId]) ?? move.fromStaffId
         movedFrom[move.entryId] = fromFirst
         return {
           entryId: move.entryId,
@@ -290,7 +299,7 @@ export function useCalendarSchedule({ initialRole = 'manager', initialView = 'da
         end: move.end,
       }))
       const deltas = {}
-      for (const person of staff) {
+      for (const person of people.value) {
         const diff = Math.round(((afterHours[person.id] ?? 0) - (beforeHours[person.id] ?? 0)) * 10) / 10
         if (diff !== 0) deltas[person.id] = diff
       }
@@ -308,17 +317,17 @@ export function useCalendarSchedule({ initialRole = 'manager', initialView = 'da
     if (hasPendingDrag.value) {
       const moves = dragDraft.value.movesById
       const dayKey = selectedDateKey.value
-      const dayBase = entries.value.filter(entry => entry.date === dayKey)
-      const dayDraft = workingEntries.value.filter(entry => entry.date === dayKey)
+      const dayBase = entries.value.filter(entry => entry.dateKey === dayKey)
+      const dayDraft = workingEntries.value.filter(entry => entry.dateKey === dayKey)
       const movedIds = {}
       const movedFrom = {}
       const ghosts = []
 
       for (const [idStr, patch] of Object.entries(moves)) {
-        const orig = dayBase.find(entry => entry.id === Number(idStr))
+        const orig = dayBase.find(entry => sameId(entry.id, idStr))
         if (!orig) continue
         movedIds[orig.id] = true
-        const fromFirst = staffMap[orig.staffId]?.name.split(' ')[0] ?? orig.staffId
+        const fromFirst = firstNameOf(staffMap.value[orig.staffId]) ?? orig.staffId
         if (orig.staffId !== patch.staffId) {
           movedFrom[orig.id] = fromFirst
         }
@@ -337,7 +346,7 @@ export function useCalendarSchedule({ initialRole = 'manager', initialView = 'da
       }
 
       const deltas = {}
-      for (const person of staff) {
+      for (const person of people.value) {
         const beforeHrs = sumBookingHours(dayBase.filter(entry => entry.staffId === person.id))
         const afterHrs = sumBookingHours(dayDraft.filter(entry => entry.staffId === person.id))
         const diff = Math.round((afterHrs - beforeHrs) * 10) / 10
@@ -354,7 +363,7 @@ export function useCalendarSchedule({ initialRole = 'manager', initialView = 'da
       moves: [],
       movedFrom: {},
       movedIds: {},
-      deltas: lastMove.value?.deltas ?? {},
+      deltas: {},
     }
   })
 
@@ -366,14 +375,17 @@ export function useCalendarSchedule({ initialRole = 'manager', initialView = 'da
     return Array.from({ length: 42 }, (_, index) => {
       const date = addDays(gridStart, index)
       const key = dateKey(date)
-      const items = filteredEntries.value.filter(entry => entry.date === key)
+      const items = filteredEntries.value.filter(entry => entry.dateKey === key)
       const bookings = items.filter(entry => entry.status !== 'blocked')
       const confirmed = bookings.filter(entry => effectiveStatus(entry, todayKey.value, now.value) === 'confirmed').length
       const pending = bookings.filter(entry => effectiveStatus(entry, todayKey.value, now.value) === 'pending').length
       const completed = bookings.filter(entry => effectiveStatus(entry, todayKey.value, now.value) === 'completed').length
       const blocked = items.filter(entry => entry.status === 'blocked').length
+      // ช่วงว่างที่ยาวพอสำหรับการจอง 1 ครั้ง รวมทุกคนที่แสดงอยู่
       const openWindows = !isWeekend(date) && !isSpecialHoliday(key) && key >= todayKey.value
-        ? Math.max(0, 12 - Math.min(8, bookings.length))
+        ? visibleStaff.value.reduce((count, person) => count
+          + availableWindowsFor(items, person, key, todayKey.value, lunch.value)
+            .filter(window => window.end - window.start >= defaultSlotDuration).length, 0)
         : 0
 
       return {
@@ -382,6 +394,7 @@ export function useCalendarSchedule({ initialRole = 'manager', initialView = 'da
         inMonth: date.getMonth() === month,
         isWeekend: isWeekend(date),
         isHoliday: isSpecialHoliday(key),
+        holidayLabel: isSpecialHoliday(key) ? holidayLabel(key) : '',
         queueCount: bookings.length,
         confirmed,
         pending,
@@ -410,7 +423,7 @@ export function useCalendarSchedule({ initialRole = 'manager', initialView = 'da
         const inMonth = date.getMonth() === month
         const isHoliday = isSpecialHoliday(key)
         const items = filteredEntries.value
-          .filter(entry => entry.date === key)
+          .filter(entry => entry.dateKey === key)
           .sort((first, second) => first.start - second.start)
         const bookings = items.filter(entry => entry.status !== 'blocked')
         const confirmedCount = bookings.filter(entry => effectiveStatus(entry, todayKey.value, now.value) === 'confirmed').length
@@ -425,6 +438,7 @@ export function useCalendarSchedule({ initialRole = 'manager', initialView = 'da
           isNextMonth: date > lastOfMonth,
           isToday: key === todayKey.value,
           isHoliday,
+          holidayLabel: isHoliday ? holidayLabel(key) : '',
           queueCount: bookings.length,
           confirmedCount,
           completedCount,
@@ -432,10 +446,10 @@ export function useCalendarSchedule({ initialRole = 'manager', initialView = 'da
           staffEntries: visibleStaff.value.map(person => ({
             id: person.id,
             initials: person.initials,
-            shortName: person.name.split(' ')[0],
+            shortName: firstNameOf(person),
             color: person.color,
             textColor: person.textColor,
-            onLeave: key === todayKey.value && person.status === 'leave',
+            onLeave: shiftBoundsFor(person, key, todayKey.value).onLeave,
             entries: items
               .filter(item => item.staffId === person.id)
               .map(item => ({
@@ -477,8 +491,16 @@ export function useCalendarSchedule({ initialRole = 'manager', initialView = 'da
     return monthTitleFormat.format(selectedDate.value, locale)
   })
 
+  const weekCells = computed(() => {
+    const context = { todayKey: todayKey.value, nowDate: now.value, lunch: lunch.value }
+    return Object.fromEntries(weekDays.value.flatMap(day => visibleStaff.value.map(person => [
+      `${day.key}|${person.id}`,
+      buildWeekCellData(filteredEntries.value, day.key, person, context),
+    ])))
+  })
+
   function weekCellData(dayKey, staffId) {
-    return buildWeekCellData(filteredEntries.value, dayKey, staffId, todayKey.value, now.value)
+    return weekCells.value[`${dayKey}|${staffId}`]
   }
 
   // === การนำทางและเปลี่ยนช่วงเวลา ===
@@ -486,7 +508,6 @@ export function useCalendarSchedule({ initialRole = 'manager', initialView = 'da
     if (date instanceof Date) {
       balancePreview.value = null
       dragDraft.value = null
-      lastMove.value = null
       selectedDate.value = new Date(date.getFullYear(), date.getMonth(), date.getDate())
     }
   }
@@ -512,23 +533,25 @@ export function useCalendarSchedule({ initialRole = 'manager', initialView = 'da
     viewMode.value = 'day'
   }
 
-  // === สร้าง แก้ไข อนุมัติ และลบรายการจอง ===
-  function buildNewDraft(status, staffId = staff[0].id, start = 660, end = 720) {
-    const targetStatus = roleMode.value === 'customer' ? 'pending' : status
-    const bounds = shiftBoundsFor(staffId, selectedDateKey.value, todayKey.value)
+  // === ฟอร์มจองใหม่ ===
+  function buildNewDraft(status, staffId = visibleStaff.value[0]?.id ?? people.value[0]?.id, start = 660, end = 720) {
+    const isCustomer = roleMode.value === 'customer'
+    const user = isCustomer ? currentUser.value : {}
+    const { start: lunchStart, end: lunchEnd } = lunch.value
+    const bounds = shiftBoundsFor(staffMap.value[staffId], selectedDateKey.value, todayKey.value)
     const safeStart = Math.max(bounds.start, start >= lunchStart && start < lunchEnd ? lunchEnd : start)
-    const safeEnd = Math.min(safeStart < lunchStart ? lunchStart : bounds.end, Math.max(safeStart + 30, end))
+    const safeEnd = Math.min(safeStart < lunchStart ? lunchStart : bounds.end, Math.max(safeStart + slotMinutes, end))
     return {
-      date: selectedDateKey.value,
+      dateKey: selectedDateKey.value,
       staffId,
       start: safeStart,
       end: safeEnd,
-      name: roleMode.value === 'customer' ? currentCustomerName : '',
-      service: targetStatus === 'blocked' ? '' : undefined,
-      status: targetStatus,
-      department: targetStatus === 'blocked' ? '' : 'Marketing',
-      location: targetStatus === 'blocked' ? '' : 'ROOM101',
-      phone: roleMode.value === 'customer' ? '089-412-8831' : '',
+      name: user.name ?? '',
+      service: '',
+      status: isCustomer ? 'pending' : status,
+      department: user.department ?? '',
+      location: '',
+      phone: user.phone ?? '',
       note: '',
       isPrivate: false,
       isOt: false,
@@ -536,65 +559,123 @@ export function useCalendarSchedule({ initialRole = 'manager', initialView = 'da
   }
 
   function buildSlotDraft(staffId, slotStart) {
-    const windows = availableWindowsFor(entries.value, staffId, selectedDateKey.value, todayKey.value)
+    const person = staffMap.value[staffId]
+    const windows = availableWindowsFor(entries.value, person, selectedDateKey.value, todayKey.value, lunch.value)
     const containing = windows.find(window => slotStart >= window.start && slotStart < window.end)
     const maxEnd = containing ? containing.end : lastMinute
     return buildNewDraft('confirmed', staffId, slotStart, Math.min(maxEnd, slotStart + defaultSlotDuration))
   }
 
-  function saveEntry(entry) {
-    const isBlock = entry.status === 'blocked'
-    if (!entry.name || (!isBlock && !entry.service)) {
-      return { ok: false, error: isBlock ? t('errReasonRequired') : t('errTopicNameRequired') }
-    }
-    if (entry.end <= entry.start) {
-      return { ok: false, error: t('errEndAfterStart') }
-    }
-    const bounds = shiftBoundsFor(entry.staffId, entry.date, todayKey.value)
-    if (bounds.onLeave) {
-      return { ok: false, error: t('errOnLeave') }
-    }
-    if (entry.start < bounds.start || entry.end > bounds.end) {
-      return { ok: false, error: t('errOutOfShift', { range: formatRange(bounds.start, bounds.end) }) }
-    }
-    if (entry.start < lunchEnd && entry.end > lunchStart) {
-      return { ok: false, error: t('errLunchOverlap') }
-    }
-    if (hasScheduleConflict(entries.value, entry)) {
-      return { ok: false, error: t('errConflict') }
-    }
+  // === สร้าง แก้ไข อนุมัติ และลบรายการจอง ===
+  let localSeq = 0
+  function localId() {
+    localSeq += 1
+    return `local-${localSeq}`
+  }
 
-    const person = staffMap[entry.staffId]
-    const entryTitle = localizeCalendarText(isBlock ? entry.name : entry.service)
-    if (entry.id) {
-      const index = entries.value.findIndex(existing => existing.id === entry.id)
-      entries.value[index] = entry
-      pruneDragDraftEntry(entry.id)
-      showToast(t('toastEditSaved'), `${entryTitle} · ${person?.name} (${formatRange(entry.start, entry.end)})`)
-    } else {
-      const year = parseDateKey(entry.date).getFullYear()
-      entries.value.push({
-        ...entry,
-        id: nextId,
-        code: `#INT-${year}-${String(nextId).padStart(4, '0')}`,
-      })
-      nextId += 1
-      showToast(
-        isBlock ? t('toastBlockCreated') : t('toastBookingCreated'),
-        `${entryTitle} · ${person?.name} (${formatRange(entry.start, entry.end)})`,
-      )
+  /** เวลาในรูปแบบที่ API ใช้ได้ทันที (เวลาไทย 'HH:mm' และ UTC) */
+  function timePayload(entry) {
+    const startTime = toClock(entry.start)
+    const endTime = toClock(entry.end)
+    return {
+      dateKey: entry.dateKey,
+      startTime,
+      endTime,
+      startAtUtc: thaiWallTimeToServerUtcNoOffset(entry.dateKey, startTime),
+      endAtUtc: thaiWallTimeToServerUtcNoOffset(entry.dateKey, endTime),
     }
+  }
+
+  function entryPayload(entry) {
+    const topic = (props.topics ?? []).find(item => item?.service === entry.service)
+    const department = (props.departments ?? []).find(item => item?.name === entry.department)
+    return {
+      id: entry.id ?? null,
+      staffId: entry.staffId,
+      ...timePayload(entry),
+      status: entry.status,
+      name: entry.name,
+      service: entry.service,
+      topicId: topic?.id ?? null,
+      department: entry.department,
+      departmentId: department?.id ?? null,
+      location: entry.location,
+      phone: entry.phone,
+      note: entry.note,
+      isPrivate: entry.isPrivate,
+      isOt: entry.isOt,
+    }
+  }
+
+  const describe = entry => `${localizeCalendarText(entry.status === 'blocked' ? entry.name : entry.service)} · ${staffMap.value[entry.staffId]?.name ?? ''} (${formatRange(entry.start, entry.end)})`
+  const describeRemoved = entry => [localizeCalendarText(entry.service || entry.name), entry.code && `(${entry.code})`].filter(Boolean).join(' ')
+
+  function validateEntry(entry) {
+    const isBlock = entry.status === 'blocked'
+    if (!entry.name || (!isBlock && !entry.service)) return isBlock ? t('errReasonRequired') : t('errTopicNameRequired')
+    const person = staffMap.value[entry.staffId]
+    if (!person) return t('errStaffRequired')
+    if (entry.end <= entry.start) return t('errEndAfterStart')
+    const bounds = shiftBoundsFor(person, entry.dateKey, todayKey.value)
+    if (bounds.onLeave) return t('errOnLeave')
+    if (entry.start < bounds.start || entry.end > bounds.end) {
+      return t('errOutOfShift', { range: formatRange(bounds.start, bounds.end) })
+    }
+    if (overlapsLunch(entry.start, entry.end, lunch.value)) return t('errLunchOverlap', { range: lunchRange.value })
+    return hasScheduleConflict(entries.value, entry) ? t('errConflict') : ''
+  }
+
+  /** คืน { ok, error } — error ว่างเมื่อ action ล้มเหลว (แจ้งผ่าน Toast แล้ว) */
+  async function saveEntry(entry) {
+    const error = validateEntry(entry)
+    if (error) return { ok: false, error }
+
+    const isNew = entry.id == null
+    const payload = entryPayload(entry)
+    const { ok, result } = await runAction(isNew ? 'createEntry' : 'updateEntry', payload)
+    if (!ok) return { ok: false, error: '' }
+
+    const isMine = isNew ? roleMode.value === 'customer' || undefined : entry.isMine
+    const saved = toEntry({ ...entry, isMine, ...result, id: result?.id ?? entry.id ?? localId() })
+    if (isNew) {
+      commit([...entries.value, saved])
+    } else {
+      pruneDragDraftEntry(entry.id)
+      commit(entries.value.map(item => (item.id === entry.id ? saved : item)))
+    }
+    const createdKey = saved.status === 'blocked' ? 'toastBlockCreated' : 'toastBookingCreated'
+    notify('success', t(isNew ? createdKey : 'toastEditSaved'), describe(saved))
+    emit(isNew ? 'entry-created' : 'entry-updated', { ...payload, id: saved.id, code: saved.code })
     return { ok: true, error: '' }
   }
 
-  function approveEntry(id) {
-    const index = entries.value.findIndex(entry => entry.id === id)
-    if (index === -1) return
-    const updated = { ...entries.value[index], status: 'confirmed' }
-    entries.value[index] = updated
-    const person = staffMap[updated.staffId]
-    showToast(t('toastApproved'), `${localizeCalendarText(updated.service)} · ${person?.name} (${formatRange(updated.start, updated.end)})`)
+  async function approveEntry(id) {
+    const target = entries.value.find(entry => entry.id === id)
+    if (!target) return false
+    const { ok } = await runAction('approveEntry', { id })
+    if (!ok) return false
+    commit(entries.value.map(entry => (entry.id === id ? { ...entry, status: 'confirmed' } : entry)))
+    notify('success', t('toastApproved'), describe(target))
+    emit('entry-approved', { id })
+    return true
   }
+
+  async function removeEntry(id, action, eventName, toastKeyFor) {
+    const target = entries.value.find(entry => entry.id === id)
+    if (!target) return false
+    const { ok } = await runAction(action, { id })
+    if (!ok) return false
+    pruneDragDraftEntry(id)
+    commit(entries.value.filter(entry => entry.id !== id))
+    notify('success', t(toastKeyFor(target)), describeRemoved(target))
+    emit(eventName, { id })
+    return true
+  }
+
+  const rejectEntry = id => removeEntry(id, 'rejectEntry', 'entry-rejected', () => 'toastRejected')
+  const deleteEntry = id => removeEntry(id, 'deleteEntry', 'entry-deleted', target => (
+    target.status === 'blocked' ? 'toastBlockDeleted' : 'toastBookingDeleted'
+  ))
 
   function pruneDragDraftEntry(id) {
     if (!dragDraft.value?.movesById?.[id]) return
@@ -605,32 +686,32 @@ export function useCalendarSchedule({ initialRole = 'manager', initialView = 'da
       : null
   }
 
-  function rejectEntry(id) {
-    const target = entries.value.find(entry => entry.id === id)
-    entries.value = entries.value.filter(entry => entry.id !== id)
-    pruneDragDraftEntry(id)
-    if (target) {
-      showToast(t('toastRejected'), `${localizeCalendarText(target.service || target.name)} (${target.code})`)
-    }
-  }
-
-  function deleteEntry(id) {
-    const target = entries.value.find(entry => entry.id === id)
-    entries.value = entries.value.filter(entry => entry.id !== id)
-    pruneDragDraftEntry(id)
-    if (target) {
-      showToast(
-        target.status === 'blocked' ? t('toastBlockDeleted') : t('toastBookingDeleted'),
-        `${localizeCalendarText(target.service || target.name)} (${target.code})`,
-      )
-    }
+  // === ย้ายคิว (ลากวาง / ปรับสมดุลอัตโนมัติ) บันทึกพร้อมกันครั้งเดียว ===
+  async function saveMoves(nextEntries, source) {
+    const before = new Map(entries.value.map(entry => [entry.id, entry]))
+    const moves = nextEntries.flatMap(entry => {
+      const from = before.get(entry.id)
+      const isMoved = from && (from.staffId !== entry.staffId || from.start !== entry.start || from.end !== entry.end)
+      return isMoved ? [{ id: entry.id, fromStaffId: from.staffId, staffId: entry.staffId, ...timePayload(entry) }] : []
+    })
+    if (!moves.length) return { ok: true, count: 0 }
+    const { ok } = await runAction('saveMoves', { moves, source })
+    if (!ok) return { ok: false, count: 0 }
+    commit(nextEntries.map(entry => ({ ...entry })))
+    emit('moves-saved', { moves, source })
+    return { ok: true, count: moves.length }
   }
 
   function startAutoBalance() {
-    lastMove.value = null
     dragDraft.value = null
-    const plan = planAutoBalance(entries.value, selectedDateKey.value, todayKey.value, now.value)
-    balancePreview.value = plan
+    balancePreview.value = planAutoBalance(entries.value, {
+      staffList: people.value,
+      dayKey: selectedDateKey.value,
+      todayKey: todayKey.value,
+      nowDate: now.value,
+      lunch: lunch.value,
+      includePast: props.balancePastEntries,
+    })
     previewStage.value = 'after'
   }
 
@@ -639,16 +720,12 @@ export function useCalendarSchedule({ initialRole = 'manager', initialView = 'da
     previewStage.value = 'after'
   }
 
-  function applyAutoBalance() {
+  async function applyAutoBalance() {
     if (!balancePreview.value) return
-    const count = balancePreview.value.moves.length
-    entries.value = balancePreview.value.previewEntries.map(entry => ({ ...entry }))
-    balancePreview.value = null
-    previewStage.value = 'after'
-    showToast(
-      t('toastBalanceSaved'),
-      count ? t('toastBalanceMoved', { count }) : t('toastBalanceNone'),
-    )
+    const { ok, count } = await saveMoves(balancePreview.value.previewEntries, 'balance')
+    if (!ok) return
+    cancelAutoBalance()
+    notify('success', t('toastBalanceSaved'), count ? t('toastBalanceMoved', { count }) : t('toastBalanceNone'))
   }
 
   function stageDragMove(moved) {
@@ -665,8 +742,6 @@ export function useCalendarSchedule({ initialRole = 'manager', initialView = 'da
       nextMoves[moved.id] = { staffId: moved.staffId, start: moved.start, end: moved.end }
     }
 
-    lastMove.value = null
-    dismissToast()
     dragDraft.value = Object.keys(nextMoves).length
       ? { movesById: nextMoves, history: [...prevHistory, { ...prevMoves }] }
       : null
@@ -685,32 +760,25 @@ export function useCalendarSchedule({ initialRole = 'manager', initialView = 'da
     dragDraft.value = null
   }
 
-  function applyDragDraft() {
+  async function applyDragDraft() {
     if (!hasPendingDrag.value) return
-    const moves = dragDraft.value.movesById
-    const count = Object.keys(moves).length
-    entries.value = entries.value.map(entry => (moves[entry.id] ? { ...entry, ...moves[entry.id] } : entry))
+    const { ok, count } = await saveMoves(workingEntries.value, 'drag')
+    if (!ok) return
     dragDraft.value = null
-    lastMove.value = null
-    showToast(t('toastDragSaved'), t('toastDragSavedDetail', { count }))
+    notify('success', t('toastDragSaved'), t('toastDragSavedDetail', { count }))
   }
 
-  function undoLastMove() {
-    if (!lastMove.value) return
-    const { previous } = lastMove.value
-    const idx = entries.value.findIndex(item => item.id === previous.id)
-    if (idx !== -1) entries.value[idx] = previous
-    lastMove.value = null
-    dismissToast()
-  }
-
-  const drag = useScheduleDrag(workingEntries, todayKey, stageDragMove)
+  const drag = useScheduleDrag(
+    workingEntries,
+    () => ({ staffMap: staffMap.value, todayKey: todayKey.value, lunch: lunch.value }),
+    stageDragMove,
+  )
 
   return {
-    state: { selectedDate, viewMode, roleMode, currentCustomerName, todayKey, currentMinute, now, staffMap, toastMessage, lastMove, balancePreview, previewStage, dragDraft, hasPendingDrag, pendingDragCount },
-    views: { dateLabel, weekDays, visibleStaff, staffSchedule, weekSummary, previewOverlay, monthCells, overviewWeeks, isSpecialHoliday, weekCellData },
+    state: { selectedDate, viewMode, roleMode, todayKey, currentMinute, now, pending, balancePreview, previewStage, dragDraft, hasPendingDrag, pendingDragCount },
+    views: { entries, people, staffMap, lunch, dateLabel, weekDays, visibleStaff, staffSchedule, weekSummary, previewOverlay, monthCells, overviewWeeks, isSpecialHoliday, holidayLabel, weekCellData },
     drag,
-    actions: {
+    commands: {
       selectDate,
       movePeriod,
       jumpToToday,
@@ -721,8 +789,6 @@ export function useCalendarSchedule({ initialRole = 'manager', initialView = 'da
       approveEntry,
       rejectEntry,
       deleteEntry,
-      dismissToast,
-      undoLastMove,
       undoDragStep,
       discardDragDraft,
       applyDragDraft,

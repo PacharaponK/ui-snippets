@@ -4,8 +4,8 @@ import Avatar from 'primevue/avatar'
 import Tag from 'primevue/tag'
 import { createTranslator, customizeLocale } from '../shared/customizeLocale'
 import { dayTitleFormat, formatTime, monthShortFormat, monthTitleFormat } from '../shared/dateUtils'
-import { getStatusLabel } from '../shared/scheduleData'
-import { regularEndMinute, regularStartMinute } from './calendarSeedData'
+import { getStatusLabel } from '../shared/scheduleHelpers.js'
+import { regularEndMinute, regularStartMinute } from './scheduleConstants'
 import { localizeCalendarText, lunchSegmentsFor } from './scheduleLayout'
 
 // === Props & Events ===
@@ -14,6 +14,7 @@ const props = defineProps({
   overviewWeeks: { type: Array, required: true },
   todayKey: { type: String, required: true },
   now: { type: Date, required: true },
+  lunch: { type: Object, required: true },
 })
 
 const emit = defineEmits(['open-day', 'inspect-entry'])
@@ -31,7 +32,7 @@ function formatQueueCount(count) {
 const gridStart = regularStartMinute
 const gridEnd = regularEndMinute
 const gridSpan = gridEnd - gridStart
-const overviewHours = Array.from({ length: 9 }, (_, index) => gridStart + index * 60)
+const overviewHours = Array.from({ length: gridSpan / 60 }, (_, index) => gridStart + index * 60)
 
 const nowMinute = computed(() => {
   const minute = props.now.getHours() * 60 + props.now.getMinutes()
@@ -40,6 +41,15 @@ const nowMinute = computed(() => {
 
 function minuteOffsetPct(minute) {
   return Math.max(0, Math.min(100, ((minute - gridStart) / gridSpan) * 100))
+}
+
+const lunchBandStyle = computed(() => ({
+  top: `${minuteOffsetPct(props.lunch.start)}%`,
+  height: `${minuteOffsetPct(props.lunch.end) - minuteOffsetPct(props.lunch.start)}%`,
+}))
+
+function lunchSegments(day) {
+  return props.lunch.end > props.lunch.start ? lunchSegmentsFor(day.staffEntries) : []
 }
 
 function visibleEntries(entries) {
@@ -118,7 +128,7 @@ function daySummaryText(day) {
                 </button>
 
                 <div class="overview-holiday-body flex-fill d-flex flex-column align-items-center justify-content-center text-center p-4">
-                  <div class="overview-holiday-title fw-bold fs-5">{{ t('specialHoliday') }}</div>
+                  <div class="overview-holiday-title fw-bold fs-5">{{ day.holidayLabel }}</div>
                   <div class="overview-holiday-sub small mt-1">{{ t('holidayNote') }}</div>
                 </div>
               </template>
@@ -203,15 +213,15 @@ function daySummaryText(day) {
                     </span>
                   </div>
 
-                  <!-- แถบพักเที่ยง 12:00 – 13:00 พาดทุกคอลัมน์ ยกเว้นล่ามที่ลางาน -->
+                  <!-- แถบพักเที่ยงพาดทุกคอลัมน์ ยกเว้นล่ามที่ลางาน -->
                   <div
-                    v-for="segment in lunchSegmentsFor(day.staffEntries)"
+                    v-for="segment in lunchSegments(day)"
                     :key="`lunch-${segment.start}`"
                     class="overview-lunch-band d-flex align-items-center justify-content-center"
-                    :style="{ gridColumn: `${segment.start + 2} / span ${segment.span}` }"
+                    :style="{ gridColumn: `${segment.start + 2} / span ${segment.span}`, ...lunchBandStyle }"
                     aria-hidden="true"
                   >
-                    <span v-if="segment.showLabel" class="text-body-secondary fw-medium" style="font-size: 0.68rem">{{ t('lunchLabel') }}</span>
+                    <span v-if="segment.showLabel" class="text-body-secondary fw-medium" style="font-size: 0.68rem">{{ t('lunchLabel', { range: compactRange(lunch.start, lunch.end) }) }}</span>
                   </div>
 
                   <!-- เส้นเวลาปัจจุบันเฉพาะการ์ดวันนี้ -->
@@ -424,14 +434,12 @@ article.overview-day-card {
   border-right: 0;
 }
 
-/* === แถบพักเที่ยง 12:00 – 13:00 === */
+/* === แถบพักเที่ยง === */
 /* วางด้วย grid-column จึงอ้างอิงความกว้างจากคอลัมน์ล่าม (absolute ภายใน grid) */
 .overview-lunch-band {
   position: absolute;
   left: 0;
   right: 0;
-  top: calc(4 * var(--overview-hour-height));
-  height: var(--overview-hour-height);
   z-index: 2;
   border-block: 1px solid var(--cz-border);
   background: var(--cz-bg-muted);

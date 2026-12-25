@@ -1,9 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import * as seed from '../src/examples/customize/appointment-calendar/calendarSeedData.js'
+import { firstMinute, lastMinute, slotMinutes } from '../src/examples/customize/appointment-calendar/scheduleConstants.js'
 import { gridRowFor, openSlotsFor } from '../src/examples/customize/appointment-calendar/scheduleLayout.js'
-
-const { firstMinute, lastMinute, slotMinutes } = seed
 
 function rowsOf(value) {
   const [start, end] = value.split('/').map(part => Number(part.trim()))

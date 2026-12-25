@@ -1,164 +1,112 @@
 <script setup>
 import { computed, ref, useId, watch } from 'vue'
 import Button from 'primevue/button'
+import DatePicker from 'primevue/datepicker'
 import Dialog from 'primevue/dialog'
 import InputText from 'primevue/inputtext'
 import Select from 'primevue/select'
 import SelectButton from 'primevue/selectbutton'
-import { createTranslator, customizeLocale, overlayThemeClass, pickLocale } from '../shared/customizeLocale'
-import { parseDateKey, shortThaiDate } from '../shared/dateUtils'
-import { getShiftSettingTypes } from './managementSeedData'
+import { createTranslator, overlayThemeClass } from '../shared/customizeLocale'
+import { dateKey, parseDateKey } from '../shared/dateUtils'
+import { toClock } from '../shared/scheduleHelpers.js'
+import { getShiftRangeOptions, getShiftSettingTypes, hoursBetween, rangeLabelFor } from './managementHelpers.js'
 
 const t = createTranslator('ShiftLeaveDialog')
-
-const DEFAULT_REASONS = {
-  ot: {
-    th: 'ประชุมคู่ค้าต่างประเทศรอบเย็น (OT)',
-    en: 'Evening meeting with international partners (OT)',
-    ja: '夕方の海外パートナー商談（OT）',
-  },
-  flex: {
-    th: 'ปรับเวลาเข้า-ออกงานแบบ Flex Shift',
-    en: 'Adjusted start/end hours (Flex Shift)',
-    ja: 'フレックスシフトによる勤務時間調整',
-  },
-  leave: {
-    th: 'ลากิจ / ลาพักร้อน',
-    en: 'Personal / Annual Leave',
-    ja: '私用休暇・年次有給休暇',
-  },
-}
-
-const TIME_RANGE_DEFS = {
-  ot: [
-    {
-      value: 'ot-1h',
-      hours: 1,
-      label: { th: '17:00 – 18:00 (+1 ชม.)', en: '17:00 – 18:00 (+1 hr)', ja: '17:00 – 18:00 (+1時間)' },
-    },
-    {
-      value: 'ot-2h',
-      hours: 2,
-      label: { th: '17:00 – 19:00 (+2 ชม.)', en: '17:00 – 19:00 (+2 hrs)', ja: '17:00 – 19:00 (+2時間)' },
-    },
-  ],
-  flex: [
-    { value: 'flex-early', hours: 0, label: { th: '07:00 – 16:00', en: '07:00 – 16:00', ja: '07:00 – 16:00' } },
-    { value: 'flex-late', hours: 0, label: { th: '09:00 – 18:00', en: '09:00 – 18:00', ja: '09:00 – 18:00' } },
-  ],
-  leave: [
-    {
-      value: 'leave-full',
-      hours: 0,
-      label: { th: 'เต็มวัน (08:00–17:00)', en: 'Full day (08:00–17:00)', ja: '終日 (08:00–17:00)' },
-    },
-    {
-      value: 'leave-am',
-      hours: 0,
-      label: { th: 'ครึ่งเช้า (08:00–12:00)', en: 'Morning half (08:00–12:00)', ja: '午前半休 (08:00–12:00)' },
-    },
-    {
-      value: 'leave-pm',
-      hours: 0,
-      label: { th: 'ครึ่งบ่าย (13:00–17:00)', en: 'Afternoon half (13:00–17:00)', ja: '午後半休 (13:00–17:00)' },
-    },
-  ],
-}
-
-const DATE_KEYS = ['2026-11-24', '2026-11-25', '2026-11-27']
 
 // === Props & Events ===
 const props = defineProps({
   visible: { type: Boolean, required: true },
   interpreters: { type: Array, required: true },
-  initialStaffId: { type: String, default: 'kai' },
+  /** ล่ามที่เลือกไว้ตอนเปิดฟอร์ม */
+  staffId: { type: [String, Number], default: null },
+  /** รายการเดิมที่กำลังแก้ไข (null = เพิ่มใหม่) */
+  record: { type: Object, default: null },
+  /** วันที่ตั้งต้นของรายการใหม่ ('YYYY-MM-DD') */
+  today: { type: String, required: true },
+  /** กำลังรอผลบันทึกจาก API */
+  saving: { type: Boolean, default: false },
 })
 
 const emit = defineEmits(['update:visible', 'save'])
 const uid = useId()
 
-const staffId = ref(props.initialStaffId || 'kai')
+const DEFAULT_RANGE = { ot: 'ot-1h', flex: 'flex-late', leave: 'full' }
+
+const selectedStaffId = ref(null)
 const settingType = ref('ot')
-const dateKey = ref('2026-11-24')
-const timeRange = ref('ot-1h')
-const reason = ref(pickLocale(DEFAULT_REASONS.ot))
-const reasonDirty = ref(false)
+const dates = ref(null) // OT = Date · Flex / ลา = [เริ่ม, สิ้นสุด]
+const rangeValue = ref(DEFAULT_RANGE.ot)
+const reason = ref('')
 
-const shiftSettingTypes = computed(() => getShiftSettingTypes(customizeLocale.value))
+const isEditing = computed(() => props.record?.id != null)
+const isMultiDay = computed(() => settingType.value !== 'ot')
+const settingTypes = computed(() => getShiftSettingTypes())
 
-const dateOptions = computed(() => {
-  const locale = customizeLocale.value
-  return DATE_KEYS.map(key => ({
-    value: key,
-    label: shortThaiDate(parseDateKey(key), locale),
-  }))
+// รายการเดิมที่เวลาไม่ตรงกับตัวเลือกมาตรฐาน จะมีตัวเลือกของตัวเองเพิ่มขึ้นมา
+const rangeOptions = computed(() => {
+  const options = getShiftRangeOptions(settingType.value)
+  const record = props.record
+  if (!isEditing.value || settingType.value === 'leave' || record.start == null) return options
+  const start = toClock(record.start)
+  const end = toClock(record.end)
+  if (options.some(item => item.start === start && item.end === end)) return options
+  const hours = settingType.value === 'ot' ? hoursBetween(start, end) : 0
+  return [{ value: 'current', start, end, hours, label: rangeLabelFor(settingType.value, { start, end }) }, ...options]
 })
 
-const timeRangeOptions = computed(() => {
-  const locale = customizeLocale.value
-  return (TIME_RANGE_DEFS[settingType.value] || TIME_RANGE_DEFS.ot).map(item => ({
-    value: item.value,
-    hours: item.hours,
-    labelMap: item.label,
-    label: pickLocale(item.label, locale),
-  }))
-})
+function toDates(startKey, endKey) {
+  const start = parseDateKey(startKey)
+  if (!isMultiDay.value) return start
+  return [start, endKey && endKey !== startKey ? parseDateKey(endKey) : null]
+}
 
-function setDefaultForType(nextType) {
-  if (nextType === 'ot') {
-    timeRange.value = 'ot-1h'
-  } else if (nextType === 'flex') {
-    timeRange.value = 'flex-late'
-  } else {
-    timeRange.value = 'leave-full'
-  }
-  reason.value = pickLocale(DEFAULT_REASONS[nextType] || DEFAULT_REASONS.ot)
-  reasonDirty.value = false
+function changeType(nextType) {
+  const current = Array.isArray(dates.value) ? dates.value[0] : dates.value
+  settingType.value = nextType
+  rangeValue.value = DEFAULT_RANGE[nextType]
+  dates.value = toDates(current ? dateKey(current) : props.today)
 }
 
 watch(
-  () => [props.visible, props.initialStaffId],
-  ([isOpen, nextId]) => {
+  () => [props.visible, props.record, props.staffId],
+  ([isOpen, record]) => {
     if (!isOpen) return
-    staffId.value = nextId || props.interpreters[0]?.id || ''
-    settingType.value = 'ot'
-    dateKey.value = '2026-11-24'
-    setDefaultForType('ot')
+    selectedStaffId.value = record?.staffId ?? props.staffId ?? props.interpreters[0]?.id ?? null
+    settingType.value = record ? (record.kind ?? 'leave') : 'ot'
+    dates.value = toDates(record?.dateKey ?? props.today, record?.endDateKey)
+    reason.value = record?.note ?? ''
+    if (!record) {
+      rangeValue.value = DEFAULT_RANGE.ot
+    } else if (settingType.value === 'leave') {
+      rangeValue.value = record.period
+    } else {
+      const start = toClock(record.start)
+      const end = toClock(record.end)
+      rangeValue.value = rangeOptions.value.find(item => item.start === start && item.end === end)?.value
+    }
   },
   { immediate: true },
 )
 
-watch(settingType, nextType => {
-  setDefaultForType(nextType)
-})
-
-watch(customizeLocale, () => {
-  if (!reasonDirty.value) {
-    reason.value = pickLocale(DEFAULT_REASONS[settingType.value] || DEFAULT_REASONS.ot)
-  }
-})
-
-function onReasonInput(val) {
-  reason.value = val
-  reasonDirty.value = true
-}
+const startDate = computed(() => (Array.isArray(dates.value) ? dates.value[0] : dates.value))
+const endDate = computed(() => (Array.isArray(dates.value) ? dates.value[1] : null) ?? startDate.value)
+const canSave = computed(() => selectedStaffId.value != null && startDate.value instanceof Date)
 
 function submit() {
-  const selectedRange = timeRangeOptions.value.find(item => item.value === timeRange.value) || timeRangeOptions.value[0]
-  const selectedDate = dateOptions.value.find(item => item.value === dateKey.value) || dateOptions.value[0]
-  const trimmedReason = reason.value.trim()
+  if (!canSave.value || props.saving) return
+  const range = rangeOptions.value.find(item => item.value === rangeValue.value) ?? rangeOptions.value[0]
   emit('save', {
-    staffId: staffId.value,
+    id: props.record?.id ?? null,
     type: settingType.value,
-    dateKey: selectedDate?.value || '2026-11-24',
-    dateLabel: selectedDate?.label || '',
-    timeRange: selectedRange?.label || '',
-    timeRangeMap: selectedRange?.labelMap || null,
-    hours: selectedRange?.hours ?? 0,
-    reason: trimmedReason,
-    reasonMap: !reasonDirty.value && trimmedReason ? DEFAULT_REASONS[settingType.value] : null,
+    staffId: selectedStaffId.value,
+    dateKey: dateKey(startDate.value),
+    endDateKey: dateKey(endDate.value),
+    startTime: range.start,
+    endTime: range.end,
+    hours: range.hours,
+    period: settingType.value === 'leave' ? range.value : null,
+    reason: reason.value,
   })
-  emit('update:visible', false)
 }
 </script>
 
@@ -181,11 +129,12 @@ function submit() {
       <div>
         <label class="form-label" :for="`${uid}-staff`">{{ t('labelStaff') }}</label>
         <Select
+          v-model="selectedStaffId"
           :input-id="`${uid}-staff`"
-          v-model="staffId"
           :options="interpreters"
           option-label="name"
           option-value="id"
+          :disabled="isEditing"
           :overlay-class="overlayThemeClass()"
           fluid
         />
@@ -194,13 +143,15 @@ function submit() {
       <div>
         <span class="form-label d-block">{{ t('labelType') }}</span>
         <SelectButton
-          v-model="settingType"
-          :options="shiftSettingTypes"
+          :model-value="settingType"
+          :options="settingTypes"
           option-label="label"
           option-value="id"
           :allow-empty="false"
+          :disabled="isEditing"
           class="choice-pills choice-pills-fluid"
           :aria-label="t('labelType')"
+          @update:model-value="changeType"
         >
           <template #option="{ option }">
             <span class="choice-option" :data-tone="option.id" data-dot="selected">{{ option.label }}</span>
@@ -210,23 +161,27 @@ function submit() {
 
       <div class="row g-3">
         <div class="col-6">
-          <label class="form-label" :for="`${uid}-date`">{{ t('date') }}</label>
-          <Select
+          <label class="form-label" :for="`${uid}-date`">{{ isMultiDay ? t('labelDateRange') : t('date') }}</label>
+          <DatePicker
+            :key="isMultiDay ? 'range' : 'single'"
+            v-model="dates"
             :input-id="`${uid}-date`"
-            v-model="dateKey"
-            :options="dateOptions"
-            option-label="label"
-            option-value="value"
-            :overlay-class="overlayThemeClass()"
+            :selection-mode="isMultiDay ? 'range' : 'single'"
+            :hide-on-range-selection="true"
+            :date-format="isMultiDay ? 'dd/mm/y' : 'dd/mm/yy'"
+            :manual-input="false"
+            show-icon
+            icon-display="input"
+            :panel-class="overlayThemeClass()"
             fluid
           />
         </div>
         <div class="col-6">
           <label class="form-label" :for="`${uid}-range`">{{ t('timeSlot') }}</label>
           <Select
+            v-model="rangeValue"
             :input-id="`${uid}-range`"
-            v-model="timeRange"
-            :options="timeRangeOptions"
+            :options="rangeOptions"
             option-label="label"
             option-value="value"
             :overlay-class="overlayThemeClass()"
@@ -237,13 +192,13 @@ function submit() {
 
       <div>
         <label class="form-label" :for="`${uid}-reason`">{{ t('labelReason') }}</label>
-        <InputText :id="`${uid}-reason`" :model-value="reason" fluid @update:model-value="onReasonInput" />
+        <InputText :id="`${uid}-reason`" v-model="reason" fluid :placeholder="t(`reasonPlaceholder_${settingType}`)" />
       </div>
     </form>
 
     <template #footer>
-      <Button type="button" size="small" class="btn-plain" :label="t('cancel')" @click="emit('update:visible', false)" />
-      <Button type="submit" size="small" :form="`${uid}-form`" :label="t('btnSave')" />
+      <Button type="button" size="small" class="btn-plain" :label="t('cancel')" :disabled="saving" @click="emit('update:visible', false)" />
+      <Button type="submit" size="small" :form="`${uid}-form`" :label="t('btnSave')" :loading="saving" :disabled="!canSave" />
     </template>
   </Dialog>
 </template>

@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref, watch } from 'vue'
+import { computed, ref } from 'vue'
 import Skeleton from 'primevue/skeleton'
 import { useToast } from 'primevue/usetoast'
 import { createTranslator } from '../shared/customizeLocale'
@@ -20,49 +20,52 @@ const toast = useToast()
 const props = defineProps({
   /** แท็บเริ่มต้น ('directory' | 'ot-flex' | 'leave') */
   initialTab: { type: String, default: 'directory' },
+  /** รายชื่อล่าม ส่งแค่ { id, name } ก็ได้ ({ id, code, name, shiftStart, shiftEnd, annualLeave, personalLeave, note, … }[]) */
+  initialInterpreters: { type: Array, default: () => [] },
+  /** รายการ OT / Flex ({ id, staffId, kind: 'ot' | 'flex', dateKey, endDateKey?, start, end, hours, note }[]) */
+  initialOtFlex: { type: Array, default: () => [] },
+  /** รายการวันลา ({ id, staffId, leaveType, dateKey, endDateKey?, period: 'full' | 'am' | 'pm', note }[]) */
+  initialLeaves: { type: Array, default: () => [] },
+  /** คิวงานวันนี้แยกตาม id ล่าม ({ [staffId]: { start, end, service, customer, status }[] }) */
+  todayQueues: { type: Object, default: () => ({}) },
+  /** โควต้า OT ทีมต่อสัปดาห์ (ชั่วโมง) */
+  weeklyOtLimit: { type: Number, default: 20 },
+  /** วันที่ของ "วันนี้" ('YYYY-MM-DD') ว่าง = วันนี้ตามเวลาไทย */
+  today: { type: String, default: '' },
+  /** ฟังก์ชันบันทึกแบบ async ({ saveInterpreter, deleteInterpreter, saveShift }) */
+  actions: { type: Object, default: null },
   /** แสดงโครงร่าง Skeleton ระหว่างรอโหลดข้อมูลล่ามจาก API */
   loading: { type: Boolean, default: false },
 })
 
+const emit = defineEmits(['interpreter-saved', 'interpreter-deleted', 'shift-saved', 'view-schedule', 'action-error'])
+
+// แจ้งผลการบันทึกผ่าน PrimeVue Toast
+function notify(severity, message) {
+  toast.add({
+    severity,
+    summary: t(severity === 'error' ? 'toastError' : 'toastSuccess'),
+    detail: message,
+    life: severity === 'error' ? 4500 : 3200,
+  })
+}
+
 // === สถานะและตัวควบคุมจาก Composable ===
-const { state, views, actions } = useInterpreterManagement({ initialTab: props.initialTab })
+const { state, views, commands } = useInterpreterManagement(props, { emit, notify })
+const { activeTab, searchQuery, shiftFilter, statusFilter, selectedId, todayKey, pending } = state
 const {
   interpreters,
   interpreterMap,
-  activeTab,
-  searchQuery,
-  shiftFilter,
-  statusFilter,
-  selectedId,
-  activeOtFlex,
-  approvedLeaves,
-  feedbackMessage,
-  teamOtLimit,
-} = state
-const {
   filteredInterpreters,
   selectedInterpreter,
   selectedQueues,
-  otHoursApproved,
+  activeOtFlex,
+  approvedLeaves,
+  weekOtItems,
+  weekOtHours,
+  monthLeaves,
   otTimelineRows,
 } = views
-const {
-  saveInterpreter,
-  deleteInterpreter,
-  saveShiftOrLeave,
-} = actions
-
-// แจ้งเตือนผลการจัดการล่ามผ่าน PrimeVue Toast
-watch(feedbackMessage, (message) => {
-  if (!message) return
-  toast.add({
-    severity: 'success',
-    summary: t('toastSuccess'),
-    detail: message,
-    life: 3200,
-  })
-  feedbackMessage.value = ''
-})
 
 // === แท็บหัวการ์ด (รายชื่อล่าม / OT & Flex / วันลา) ===
 const tabs = computed(() => [
@@ -71,32 +74,47 @@ const tabs = computed(() => [
   { value: 'leave', label: t('tabLeave'), count: approvedLeaves.value.length },
 ])
 
-// === Dialog States ===
+// === Dialog: เปิดค้างไว้จนกว่าจะบันทึกสำเร็จ ===
 const formVisible = ref(false)
 const editingInterpreter = ref(null)
 const shiftVisible = ref(false)
-const shiftTargetId = ref('kai')
+const shiftStaffId = ref(null)
+const shiftRecord = ref(null)
 const deleteVisible = ref(false)
 const deletingInterpreter = ref(null)
 
-function openAddDialog() {
-  editingInterpreter.value = null
-  formVisible.value = true
-}
-
-function openEditDialog(person) {
+function openInterpreterForm(person = null) {
   editingInterpreter.value = person
   formVisible.value = true
 }
 
-function openShiftDialog(staffId = selectedInterpreter.value?.id || 'kai') {
-  shiftTargetId.value = staffId
+function openShiftForm(staffId = selectedInterpreter.value?.id ?? null) {
+  shiftRecord.value = null
+  shiftStaffId.value = staffId
+  shiftVisible.value = true
+}
+
+function openShiftRecord(record) {
+  shiftRecord.value = record
+  shiftStaffId.value = record.staffId
   shiftVisible.value = true
 }
 
 function openDeleteDialog(person) {
   deletingInterpreter.value = person
   deleteVisible.value = true
+}
+
+async function onSaveInterpreter(form) {
+  if (await commands.saveInterpreter(form)) formVisible.value = false
+}
+
+async function onSaveShift(form) {
+  if (await commands.saveShift(form)) shiftVisible.value = false
+}
+
+async function onDeleteInterpreter(id) {
+  if (await commands.deleteInterpreter(id)) deleteVisible.value = false
 }
 </script>
 
@@ -175,9 +193,10 @@ function openDeleteDialog(person) {
       <ManagementKpiCards
         :interpreters="interpreters"
         :interpreter-map="interpreterMap"
-        :active-ot-flex="activeOtFlex"
-        :approved-leaves="approvedLeaves"
-        :ot-hours-approved="otHoursApproved"
+        :week-ot-items="weekOtItems"
+        :week-ot-hours="weekOtHours"
+        :month-leaves="monthLeaves"
+        :today="todayKey"
       />
 
       <DirectoryTabPanel
@@ -189,16 +208,18 @@ function openDeleteDialog(person) {
         :status-filter="statusFilter"
         :selected-interpreter="selectedInterpreter"
         :selected-queues="selectedQueues"
+        :today="todayKey"
         @update:search-query="searchQuery = $event"
         @update:shift-filter="shiftFilter = $event"
         @update:status-filter="statusFilter = $event"
         @select="selectedId = $event"
-        @open-shift="openShiftDialog"
-        @open-edit="openEditDialog"
+        @open-shift="openShiftForm"
+        @open-edit="openInterpreterForm"
         @open-delete="openDeleteDialog"
+        @view-schedule="emit('view-schedule', $event)"
       >
         <template #tabs>
-          <ManagementTabs v-model:active-tab="activeTab" :tabs="tabs" @open-shift="openShiftDialog()" @open-add="openAddDialog" />
+          <ManagementTabs v-model:active-tab="activeTab" :tabs="tabs" @open-shift="openShiftForm()" @open-add="openInterpreterForm()" />
         </template>
       </DirectoryTabPanel>
 
@@ -206,13 +227,15 @@ function openDeleteDialog(person) {
         v-else-if="activeTab === 'ot-flex'"
         :interpreter-map="interpreterMap"
         :active-ot-flex="activeOtFlex"
-        :ot-hours-approved="otHoursApproved"
-        :team-ot-limit="teamOtLimit"
+        :week-ot-items="weekOtItems"
+        :week-ot-hours="weekOtHours"
+        :team-ot-limit="weeklyOtLimit"
         :ot-timeline-rows="otTimelineRows"
-        @open-shift="openShiftDialog"
+        @open-shift="openShiftRecord"
+        @view-schedule="emit('view-schedule', $event)"
       >
         <template #tabs>
-          <ManagementTabs v-model:active-tab="activeTab" :tabs="tabs" @open-shift="openShiftDialog()" @open-add="openAddDialog" />
+          <ManagementTabs v-model:active-tab="activeTab" :tabs="tabs" @open-shift="openShiftForm()" @open-add="openInterpreterForm()" />
         </template>
       </OtFlexTabPanel>
 
@@ -220,31 +243,39 @@ function openDeleteDialog(person) {
         v-else
         :interpreter-map="interpreterMap"
         :approved-leaves="approvedLeaves"
+        :month-leaves="monthLeaves"
         :total-staff-count="interpreters.length"
-        @open-shift="openShiftDialog"
+        :today="todayKey"
+        @open-shift="openShiftRecord"
+        @view-schedule="emit('view-schedule', $event)"
       >
         <template #tabs>
-          <ManagementTabs v-model:active-tab="activeTab" :tabs="tabs" @open-shift="openShiftDialog()" @open-add="openAddDialog" />
+          <ManagementTabs v-model:active-tab="activeTab" :tabs="tabs" @open-shift="openShiftForm()" @open-add="openInterpreterForm()" />
         </template>
       </LeaveTabPanel>
 
       <InterpreterFormDialog
         v-model:visible="formVisible"
         :initial-interpreter="editingInterpreter"
-        @save="saveInterpreter"
+        :saving="pending.saveInterpreter"
+        @save="onSaveInterpreter"
       />
 
       <ShiftLeaveDialog
         v-model:visible="shiftVisible"
         :interpreters="interpreters"
-        :initial-staff-id="shiftTargetId"
-        @save="saveShiftOrLeave"
+        :staff-id="shiftStaffId"
+        :record="shiftRecord"
+        :today="todayKey"
+        :saving="pending.saveShift"
+        @save="onSaveShift"
       />
 
       <DeleteInterpreterDialog
         v-model:visible="deleteVisible"
         :interpreter="deletingInterpreter"
-        @confirm="deleteInterpreter"
+        :deleting="pending.deleteInterpreter"
+        @confirm="onDeleteInterpreter"
       />
     </template>
   </section>

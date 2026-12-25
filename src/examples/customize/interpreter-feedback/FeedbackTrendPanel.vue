@@ -130,7 +130,7 @@ const improvements = computed(() => (props.row ?? props.period).improvements)
           :aria-label="t('viewAria')"
         />
         <span
-          v-else
+          v-else-if="period.summary.avg > 0"
           class="d-inline-flex align-items-center gap-1 border rounded-pill tone-load-normal fw-bold text-nowrap px-3 py-1"
           style="font-size: 0.7rem"
         >

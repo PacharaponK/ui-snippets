@@ -3,7 +3,7 @@ import Avatar from 'primevue/avatar'
 import Button from 'primevue/button'
 import Dialog from 'primevue/dialog'
 import { createTranslator, overlayThemeClass } from '../shared/customizeLocale'
-import { staffAvatarStyle } from '../shared/scheduleData'
+import { staffAvatarStyle } from '../shared/scheduleHelpers.js'
 
 const t = createTranslator('DeleteInterpreterDialog')
 
@@ -11,14 +11,15 @@ const t = createTranslator('DeleteInterpreterDialog')
 const props = defineProps({
   visible: { type: Boolean, required: true },
   interpreter: { type: Object, default: null },
+  /** กำลังรอผลลบจาก API */
+  deleting: { type: Boolean, default: false },
 })
 
 const emit = defineEmits(['update:visible', 'confirm'])
 
 function confirmDelete() {
-  if (!props.interpreter) return
+  if (!props.interpreter || props.deleting) return
   emit('confirm', props.interpreter.id)
-  emit('update:visible', false)
 }
 </script>
 
@@ -61,8 +62,8 @@ function confirmDelete() {
     </div>
 
     <template #footer>
-      <Button type="button" size="small" class="btn-plain" :label="t('cancel')" @click="emit('update:visible', false)" />
-      <Button type="button" size="small" class="btn-solid-danger" :label="t('btnConfirm')" @click="confirmDelete">
+      <Button type="button" size="small" class="btn-plain" :label="t('cancel')" :disabled="deleting" @click="emit('update:visible', false)" />
+      <Button type="button" size="small" class="btn-solid-danger" :label="t('btnConfirm')" :loading="deleting" @click="confirmDelete">
         <template #icon><i class="bi bi-trash3 me-1" aria-hidden="true"></i></template>
       </Button>
     </template>

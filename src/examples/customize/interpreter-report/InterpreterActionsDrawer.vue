@@ -6,9 +6,8 @@ import Drawer from 'primevue/drawer'
 import ProgressBar from 'primevue/progressbar'
 import RadioButton from 'primevue/radiobutton'
 import { createTranslator, customizeLocale, overlayThemeClass } from '../shared/customizeLocale.js'
-import { staffAvatarStyle } from '../shared/scheduleData.js'
+import { staffAvatarStyle } from '../shared/scheduleHelpers.js'
 import { dailyTone, formatHours, formatNumber, getToneMeta, workloadPercent } from './reportMetrics.js'
-import { thresholds } from './reportSeedData.js'
 
 // === Props & Events ===
 const props = defineProps({
@@ -16,6 +15,8 @@ const props = defineProps({
   summary: { type: Object, default: null },
   dayLabel: { type: String, required: true },
   queues: { type: Array, default: () => [] },
+  thresholds: { type: Object, required: true },
+  saving: { type: Boolean, default: false },
 })
 
 const emit = defineEmits(['update:visible', 'reassign', 'quick-action'])
@@ -24,7 +25,7 @@ const t = createTranslator('InterpreterActionsDrawer')
 
 const expandedQueueId = ref(null)
 const selectedCandidateId = ref(null)
-const localizedTones = computed(() => getToneMeta(customizeLocale.value))
+const localizedTones = computed(() => getToneMeta(customizeLocale.value, props.thresholds))
 
 // เปิดการ์ดคิวแรกอัตโนมัติและเลือกล่ามที่ภาระงานน้อยสุด (ตาม Penpot: Drawer · Interpreter Actions)
 watch(
@@ -46,7 +47,7 @@ watch(
 )
 
 const ratio = computed(() => (
-  props.summary ? Math.round(workloadPercent(props.summary.hours, thresholds.hoursPerDay)) : 0
+  props.summary ? Math.round(workloadPercent(props.summary.hours, props.thresholds.hoursPerDay)) : 0
 ))
 
 const progressPt = computed(() => ({
@@ -69,12 +70,12 @@ function toggleQueue(queue) {
 }
 
 function confirmReassign(queue) {
-  if (!selectedCandidateId.value) return
+  if (selectedCandidateId.value == null) return
   emit('reassign', { queueId: queue.id, toStaffId: selectedCandidateId.value })
 }
 
 function projectedTone(hours) {
-  return localizedTones.value[dailyTone(hours)]
+  return localizedTones.value[dailyTone(hours, props.thresholds)]
 }
 </script>
 
@@ -218,7 +219,7 @@ function projectedTone(hours) {
                     <span class="d-block fw-bold" style="font-size: 0.72rem" :class="{ 'text-primary': selectedCandidateId === opt.person.id }">
                       {{ t('hoursArrow', { from: formatNumber(opt.currentHours), to: formatNumber(opt.currentHours + queue.hours) }) }}
                     </span>
-                    <span class="d-block fw-semibold" style="font-size: 0.62rem" :style="{ color: `var(--load-${dailyTone(opt.currentHours + queue.hours)}-text)` }">
+                    <span class="d-block fw-semibold" style="font-size: 0.62rem" :style="{ color: `var(--load-${dailyTone(opt.currentHours + queue.hours, thresholds)}-text)` }">
                       {{ projectedTone(opt.currentHours + queue.hours).label }}
                     </span>
                   </span>
@@ -226,12 +227,13 @@ function projectedTone(hours) {
               </div>
 
               <div class="d-flex align-items-center gap-2 mt-3">
-                <Button type="button" size="small" class="btn-plain fw-semibold px-3" :label="t('cancel')" @click="toggleQueue(queue)" />
+                <Button type="button" size="small" class="btn-plain fw-semibold px-3" :disabled="saving" :label="t('cancel')" @click="toggleQueue(queue)" />
                 <Button
                   type="button"
                   size="small"
                   class="flex-fill fw-semibold"
                   :disabled="!selectedCandidate"
+                  :loading="saving"
                   :label="selectedCandidate ? t('confirmReassign', { name: selectedCandidate.person.name }) : t('selectCandidatePrompt')"
                   @click="confirmReassign(queue)"
                 />

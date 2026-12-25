@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { staff } from '../src/examples/customize/shared/scheduleData.js'
+import { staff } from '../src/examples/customize/shared/scheduleSeedData.js'
 import {
   buildAspectLineOption,
   buildAspectStackOption,

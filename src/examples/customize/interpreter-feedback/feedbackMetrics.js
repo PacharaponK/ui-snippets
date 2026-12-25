@@ -1,6 +1,6 @@
 import { createTranslator, customizeLocale, pickLocale } from '../shared/customizeLocale.js'
 import { getShortMonths, monthDayFormat, parseDateKey } from '../shared/dateUtils.js'
-import { getLocalizedMeetingService } from '../shared/scheduleData.js'
+import { getLocalizedMeetingService, sameId, withStaffDefaults } from '../shared/scheduleHelpers.js'
 
 // === Pure helpers สำหรับสรุปผลประเมินล่าม (ไม่มี state, ทดสอบได้ตรงๆ) ===
 
@@ -45,9 +45,76 @@ export const scoreToneMeta = {
   },
 }
 
+/** คำอธิบายเกณฑ์คะแนนบนแถบเครื่องมือ */
+export function getScoreLegend(locale = customizeLocale.value) {
+  return [
+    { tone: 'high', text: `≥ ${excellentScore.toFixed(1)}` },
+    { tone: 'mid', text: '4.0–4.4' },
+    { tone: 'low', text: '< 4.0' },
+  ].map(item => ({ tone: item.tone, text: `${item.text} · ${getScoreToneLabel(item.tone, locale)}` }))
+}
+
 export function getScoreToneLabel(tone, locale = customizeLocale.value) {
   const entry = scoreToneMeta[tone]
   return entry ? pickLocale(entry.labelI18n, locale) : ''
+}
+
+// === แปลงข้อมูลจาก API ให้ครบทุกช่อง ===
+const toScore = value => Number(value) || 0
+
+function fillMonths(values, count) {
+  return Array.from({ length: count }, (_, index) => (values?.[index] == null ? null : Number(values[index])))
+}
+
+// ค่าเฉลี่ยถ่วงน้ำหนักด้วยจำนวนรีวิว
+function weightedAverage(rows, key) {
+  const total = rows.reduce((sum, row) => sum + row.reviews, 0)
+  return total ? rows.reduce((sum, row) => sum + row[key] * row.reviews, 0) / total : 0
+}
+
+function normalizeRow(row, monthCount) {
+  const scores = Object.fromEntries(aspectKeys.map(key => [key, toScore(row[key])]))
+  const aspectAverage = aspectKeys.reduce((sum, key) => sum + scores[key], 0) / aspectKeys.length
+  return {
+    ...row,
+    ...scores,
+    reviews: Number(row.reviews) || 0,
+    avg: row.avg == null ? aspectAverage : toScore(row.avg),
+    improvements: [...(row.improvements ?? [])].sort((a, b) => b.count - a.count),
+    monthly: Object.fromEntries(
+      ['avg', ...aspectKeys].map(key => [key, fillMonths(row.monthly?.[key], monthCount)]),
+    ),
+  }
+}
+
+/**
+ * เติมค่าที่ขาดของผลประเมิน 1 ช่วง — ยอดรวมทีม (totalReviews, summary) ไม่ส่งมาก็คำนวณจาก rows ให้
+ * { months: ['YYYY-MM'], rows, comments, monthlyAvg, improvements, totalReviews?, summary?, key? }
+ */
+export function normalizePeriod(period) {
+  const months = period?.months ?? []
+  const rows = (period?.rows ?? []).map(row => normalizeRow(row, months.length))
+  return {
+    key: period?.key ?? (months.length ? `${months[0]}_${months.at(-1)}` : 'empty'),
+    months,
+    rows,
+    comments: period?.comments ?? [],
+    improvements: [...(period?.improvements ?? [])].sort((a, b) => b.count - a.count),
+    monthlyAvg: fillMonths(period?.monthlyAvg, months.length),
+    totalReviews: period?.totalReviews ?? rows.reduce((sum, row) => sum + row.reviews, 0),
+    summary: Object.fromEntries(
+      ['avg', ...aspectKeys].map(key => [key, toScore(period?.summary?.[key] ?? weightedAverage(rows, key))]),
+    ),
+  }
+}
+
+/** หาข้อมูลล่ามของรายการ (ไม่อยู่ใน staffList แล้ว = ใช้ staffName ที่แนบมากับรายการ) */
+export function personFor(item, staffById) {
+  return staffById[item.staffId] ?? withStaffDefaults({ id: item.staffId, name: item.staffName ?? `#${item.staffId}` })
+}
+
+export function belongsTo(item, staffId) {
+  return sameId(item.staffId, staffId)
 }
 
 // === ป้ายเดือนและช่วงเวลา (monthKey = 'YYYY-MM') ===
@@ -80,10 +147,9 @@ export function formatPeriodRange(months, locale = customizeLocale.value) {
 
 // === ความคิดเห็นจากลูกค้า ===
 export function formatCommentMeta(comment, locale = customizeLocale.value) {
-  const who = comment.anonymous
-    ? `${t('anonymous', null, locale)} (${comment.department})`
-    : `${comment.evaluator} (${comment.department})`
-  const date = monthDayFormat.format(parseDateKey(comment.date), locale)
+  const name = comment.anonymous || !comment.evaluator ? t('anonymous', null, locale) : comment.evaluator
+  const who = comment.department ? `${name} (${comment.department})` : name
+  const date = comment.date ? monthDayFormat.format(parseDateKey(comment.date), locale) : '–'
   return t('evaluatorMeta', { who, date }, locale)
 }
 
@@ -122,7 +188,7 @@ export function buildFeedbackCsv(period, staffById, locale = customizeLocale.val
     t('colTopImprovement', null, locale),
   ]
   const body = period.rows.map(row => [
-    staffById[row.staffId]?.name ?? row.staffId,
+    personFor(row, staffById).name,
     row.reviews,
     row.avg.toFixed(2),
     ...aspectKeys.map(key => row[key].toFixed(1)),

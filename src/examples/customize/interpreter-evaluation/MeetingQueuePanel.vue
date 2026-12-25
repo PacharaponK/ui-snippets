@@ -8,15 +8,17 @@ import Paginator from 'primevue/paginator'
 import SelectButton from 'primevue/selectbutton'
 import Tag from 'primevue/tag'
 import { createTranslator } from '../shared/customizeLocale.js'
-import { getLocalizedMeetingService, staffAvatarStyle } from '../shared/scheduleData.js'
-import { localizeSessionShortDate } from './evaluationSeedData.js'
+import { getLocalizedMeetingService, staffAvatarStyle } from '../shared/scheduleHelpers.js'
+import { sessionShortDate, sessionTimeRange } from './evaluationHelpers.js'
 
 // === Props & Events ===
 const props = defineProps({
   sessions: { type: Array, required: true },
   activeTab: { type: String, required: true },
   searchQuery: { type: String, required: true },
-  selectedId: { type: String, required: true },
+  selectedId: { type: [String, Number], default: null },
+  /** วันที่ของ "วันนี้" ('YYYY-MM-DD') */
+  today: { type: String, required: true },
   pendingCount: { type: Number, required: true },
   evaluatedCount: { type: Number, required: true },
 })
@@ -136,14 +138,14 @@ watch(
 
         <div class="d-flex align-items-center justify-content-between gap-2" style="font-size: 0.69rem">
           <span class="queue-muted text-truncate">
-            {{ localizeSessionShortDate(session) }} · {{ session.timeRange }} · {{ session.room }}
+            {{ [sessionShortDate(session, today), sessionTimeRange(session), session.room].filter(Boolean).join(' · ') }}
           </span>
           <span class="queue-subtle flex-shrink-0 fw-medium">{{ session.code }}</span>
         </div>
       </button>
 
       <div v-if="!sessions.length" class="queue-hint queue-muted text-center rounded-3 py-4" style="font-size: 0.75rem">
-        {{ t('emptySearch') }}
+        {{ searchQuery.trim() ? t('emptySearch') : t(activeTab === 'pending' ? 'emptyPending' : 'emptyEvaluated') }}
       </div>
     </div>
 

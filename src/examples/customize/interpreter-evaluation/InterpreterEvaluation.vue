@@ -3,106 +3,118 @@ import { computed, ref } from 'vue'
 import Skeleton from 'primevue/skeleton'
 import { useToast } from 'primevue/usetoast'
 import { createTranslator } from '../shared/customizeLocale.js'
-import { getLocalizedMeetingService } from '../shared/scheduleData.js'
+import { getThaiNow } from '../shared/dateUtils.js'
+import { getLocalizedMeetingService, sameId } from '../shared/scheduleHelpers.js'
+import { useActionRunner, useHydrate } from '../shared/usePageData.js'
 import '../shared/tokens.css'
 import EvaluationFormCard from './EvaluationFormCard.vue'
 import MeetingQueuePanel from './MeetingQueuePanel.vue'
-import { evaluationCriteria, improvementOptions as defaultImprovementOptions, initialEvaluationSessions } from './evaluationSeedData.js'
+import { normalizeSession } from './evaluationHelpers.js'
 
 const props = defineProps({
-  /** รายการประชุมเริ่มต้นสำหรับแสดงในคิวประเมิน */
-  initialSessions: { type: Array, default: () => initialEvaluationSessions },
+  /** การประชุมที่เสร็จแล้วของผู้ใช้ ({ id, code, staff: { id, name }, service, department, room, dateKey, startTime, endTime, evaluated, scores, improvements, comment, anonymous }[]) */
+  initialSessions: { type: Array, default: () => [] },
   /** หัวข้อประเมินรายด้าน ({ id, title, description }[]) รูปแบบเดียวกับที่หน้าตั้งค่าบันทึก */
-  criteria: { type: Array, default: () => evaluationCriteria },
+  criteria: { type: Array, default: () => [] },
   /** ตัวเลือกสิ่งที่ควรปรับปรุง ({ id, label }[]) รูปแบบเดียวกับที่หน้าตั้งค่าบันทึก */
-  improvementOptions: { type: Array, default: () => defaultImprovementOptions },
+  improvementOptions: { type: Array, default: () => [] },
+  /** วันที่ของ "วันนี้" ('YYYY-MM-DD') ว่าง = วันนี้ตามเวลาไทย */
+  today: { type: String, default: '' },
+  /** ฟังก์ชันบันทึกแบบ async ({ submitEvaluation }) */
+  actions: { type: Object, default: null },
   /** แสดงโครงร่าง Skeleton ระหว่างรอโหลดคิวประเมินจาก API */
   loading: { type: Boolean, default: false },
 })
 
-const emit = defineEmits(['submit'])
+const emit = defineEmits(['submit', 'action-error'])
 
 const t = createTranslator('InterpreterEvaluation')
 const toast = useToast()
 
+const { pending, runAction } = useActionRunner(() => props.actions, ['submitEvaluation'], detail => {
+  toast.add({ severity: 'error', summary: t('toastError'), detail: t('actionFailedNotice'), life: 4500 })
+  emit('action-error', detail)
+})
+
 // === สถานะรายการประชุมและการส่งผลประเมิน ===
-const sessions = ref(props.initialSessions.map(item => ({ ...item, scores: { ...item.scores } })))
+const sessions = ref([])
 const activeTab = ref('pending')
 const searchQuery = ref('')
-const selectedId = ref(sessions.value[0].id)
+const selectedId = ref(null)
 
+const isInTab = (item, tab) => (tab === 'pending' ? !item.evaluated : item.evaluated)
+
+function hydrate() {
+  sessions.value = (props.initialSessions ?? []).map(normalizeSession)
+  if (!sessions.value.some(item => sameId(item.id, selectedId.value))) {
+    selectedId.value = sessions.value.find(item => isInTab(item, activeTab.value))?.id ?? null
+  }
+}
+hydrate()
+useHydrate(props, ['initialSessions'], hydrate)
+
+const todayKey = computed(() => props.today || getThaiNow().dateKey)
 const pendingCount = computed(() => sessions.value.filter(item => !item.evaluated).length)
 const evaluatedCount = computed(() => sessions.value.filter(item => item.evaluated).length)
 
 const visibleSessions = computed(() => {
   const query = searchQuery.value.trim().toLowerCase()
   return sessions.value.filter(item => {
-    const matchesTab = activeTab.value === 'pending' ? !item.evaluated : item.evaluated
-    if (!matchesTab) return false
+    if (!isInTab(item, activeTab.value)) return false
     if (!query) return true
-    const localizedService = getLocalizedMeetingService(item.service).toLowerCase()
-    return (
-      item.service.toLowerCase().includes(query)
-      || localizedService.includes(query)
-      || item.staff.name.toLowerCase().includes(query)
-      || item.code.toLowerCase().includes(query)
-    )
+    return [getLocalizedMeetingService(item.service), item.service, item.staff.name, item.code]
+      .some(text => typeof text === 'string' && text.toLowerCase().includes(query))
   })
 })
 
-const selectedSession = computed(() => {
-  const direct = sessions.value.find(item => item.id === selectedId.value)
-  if (direct) return direct
-  return visibleSessions.value[0] ?? sessions.value[0]
-})
+const selectedSession = computed(() => (
+  sessions.value.find(item => sameId(item.id, selectedId.value)) ?? visibleSessions.value[0] ?? null
+))
 
 function switchTab(nextTab) {
   activeTab.value = nextTab
-  const firstMatch = sessions.value.find(item => (nextTab === 'pending' ? !item.evaluated : item.evaluated))
+  const firstMatch = sessions.value.find(item => isInTab(item, nextTab))
   if (firstMatch) selectedId.value = firstMatch.id
 }
 
-function submitEvaluation(payload) {
-  const index = sessions.value.findIndex(item => item.id === payload.id)
+async function submitEvaluation({ commentEdited, ...payload }) {
+  const { ok } = await runAction('submitEvaluation', payload)
+  if (!ok) return
+
+  const index = sessions.value.findIndex(item => sameId(item.id, payload.id))
   if (index === -1) return
   const current = sessions.value[index]
-  const keepSeedComment = !payload.commentCustom && current.commentI18n
-  sessions.value[index] = {
+  const saved = {
     ...current,
     scores: payload.scores,
     improvements: payload.improvements,
-    comment: payload.comment,
-    commentI18n: keepSeedComment ? current.commentI18n : null,
+    comment: commentEdited ? payload.comment : current.comment,
     anonymous: payload.anonymous,
     evaluated: true,
   }
-  const target = sessions.value[index]
+  sessions.value[index] = saved
   emit('submit', payload)
   toast.add({
     severity: 'success',
     summary: t('toastSuccess'),
     detail: t('submittedBanner', {
-      service: getLocalizedMeetingService(target.service),
-      staff: target.staff.name,
+      service: getLocalizedMeetingService(saved.service),
+      staff: saved.staff.name,
     }),
     life: 3500,
   })
+  if (payload.isUpdate) return
 
   const nextPending = sessions.value.find(item => !item.evaluated)
-  if (nextPending) {
-    selectedId.value = nextPending.id
-  } else {
-    activeTab.value = 'evaluated'
-    selectedId.value = target.id
-  }
+  if (!nextPending) activeTab.value = 'evaluated'
+  selectedId.value = (nextPending ?? saved).id
 }
 
 function skipToNext() {
   const pool = visibleSessions.value
   if (pool.length <= 1) return
-  const idx = pool.findIndex(item => item.id === selectedSession.value.id)
-  const next = pool[(idx + 1) % pool.length]
-  if (next) selectedId.value = next.id
+  const index = pool.findIndex(item => item.id === selectedSession.value.id)
+  selectedId.value = pool[(index + 1) % pool.length].id
 }
 </script>
 
@@ -186,7 +198,8 @@ function skipToNext() {
             :sessions="visibleSessions"
             :active-tab="activeTab"
             :search-query="searchQuery"
-            :selected-id="selectedSession.id"
+            :selected-id="selectedSession?.id ?? null"
+            :today="todayKey"
             :pending-count="pendingCount"
             :evaluated-count="evaluatedCount"
             @update:active-tab="switchTab"
@@ -197,12 +210,19 @@ function skipToNext() {
 
         <div class="min-w-0">
           <EvaluationFormCard
+            v-if="selectedSession"
             :session="selectedSession"
             :criteria="criteria"
             :improvement-options="improvementOptions"
+            :submitting="pending.submitEvaluation"
             @submit="submitEvaluation"
             @skip="skipToNext"
           />
+          <div v-else class="eval-empty h-100 rounded-3 border d-flex flex-column align-items-center justify-content-center text-center gap-2 px-3 py-5">
+            <i class="bi bi-clipboard2-check fs-2" aria-hidden="true"></i>
+            <div class="fw-bold">{{ t('emptyTitle') }}</div>
+            <div class="small">{{ t('emptyHint') }}</div>
+          </div>
         </div>
       </div>
     </template>
@@ -227,6 +247,12 @@ section.interpreter-evaluation {
 .eval-skeleton-card {
   border-color: var(--cz-border, #e2e8f0) !important;
   background: var(--cz-bg, #ffffff) !important;
+}
+
+.eval-empty {
+  border-color: var(--cz-border, #e2e8f0) !important;
+  background: var(--cz-bg, #ffffff);
+  color: var(--cz-text-muted, #64748b);
 }
 
 @container eval-page (min-width: 860px) {

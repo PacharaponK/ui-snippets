@@ -1,82 +1,70 @@
 // === Pure helpers สำหรับคำนวณรายงานชั่วโมงปฏิบัติงานล่าม (ไม่มี state, ทดสอบได้ตรงๆ) ===
-import { createTranslator, customizeLocale, pickLocale } from '../shared/customizeLocale.js'
+import { createTranslator, customizeLocale } from '../shared/customizeLocale.js'
+import { addDays, dateKey, parseDateKey } from '../shared/dateUtils.js'
+import { getLocalizedLeaveLabel, toClock, toMinutes } from '../shared/scheduleHelpers.js'
+import { defaultThresholds, niceAxis, normalizeReportData } from './reportHelpers.js'
 import {
-  allTimeReport,
-  getLocalizedAllTimeMeta,
-  getLocalizedMonthlyMeta,
-  getLocalizedWeeklyMeta,
-  monthlyReport,
-  reportStaffOrder,
-  thresholds,
-  weeklyReport,
-} from './reportSeedData.js'
+  dateRangeLabel,
+  dayLabels,
+  isoWeekNumber,
+  longDateRangeLabel,
+  monthLabels,
+  monthRangeLabel,
+  weekdayRangeLabel,
+  weekLabels,
+} from './reportLabels.js'
 
 // === คำแปล 3 ภาษา (TH / EN / JA) อยู่ใน shared/locales/*.json → namespace "reportMetrics" ===
 const t = createTranslator('reportMetrics')
 
-const TONE_LABELS_I18N = {
-  high: {
-    label: { th: 'ภาระงานสูง', en: 'High Load', ja: '高負荷' },
-    range: { th: '≥ 7 ชม.', en: '≥ 7 hrs', ja: '7時間以上' },
-  },
-  normal: {
-    label: { th: 'เกณฑ์ปกติ', en: 'Normal', ja: '適正範囲' },
-    range: { th: 'เกณฑ์ 5–<7 ชม.', en: 'Target 5–<7 hrs', ja: '基準 5〜7時間未満' },
-  },
-  low: {
-    label: { th: 'ต่ำกว่าเกณฑ์', en: 'Below Target', ja: '基準未満' },
-    range: { th: '< 5 ชม.', en: '< 5 hrs', ja: '5時間未満' },
-  },
+// ตัวเลขเกณฑ์ที่แทนลงในข้อความ ({min}, {max}, {wlMax}, {dayBase})
+function limitParams(thresholds) {
+  return {
+    min: thresholds.dailyLow,
+    max: thresholds.dailyHigh,
+    wlMax: thresholds.wlHigh,
+    dayBase: thresholds.hoursPerDay,
+  }
 }
 
 // === เกณฑ์สี: high = แดงอ่อน · normal = เขียวอ่อน · low = เหลืองอ่อน ===
-export function dailyTone(hours) {
+export function dailyTone(hours, thresholds = defaultThresholds) {
   if (hours >= thresholds.dailyHigh) return 'high'
   if (hours >= thresholds.dailyLow) return 'normal'
   return 'low'
 }
 
-export function wlTone(percent) {
+export function wlTone(percent, thresholds = defaultThresholds) {
   return percent >= thresholds.wlHigh ? 'high' : 'low'
 }
 
-// รายเดือน/ทั้งหมด: WL ≥ 80% มาก่อน ถ้าไม่ถึงจึงดูค่าเฉลี่ยชั่วโมงต่อวัน
-export function loadTone({ wl, avgPerDay }) {
-  return wl >= thresholds.wlHigh ? 'high' : dailyTone(avgPerDay)
+// รายเดือน/ทั้งหมด: WL ถึงเกณฑ์สูงมาก่อน ถ้าไม่ถึงจึงดูค่าเฉลี่ยชั่วโมงต่อวัน
+export function loadTone({ wl, avgPerDay }, thresholds = defaultThresholds) {
+  return wl >= thresholds.wlHigh ? 'high' : dailyTone(avgPerDay, thresholds)
 }
 
 export function workloadPercent(hours, baseHours) {
   return baseHours > 0 ? (hours / baseHours) * 100 : 0
 }
 
+// คลาสสีของแต่ละโทน (CSS variables อยู่ใน shared/tokens.css)
 export const toneMeta = {
-  high: { label: 'ภาระงานสูง', className: 'tone-load-high', range: '≥ 7 ชม.' },
-  normal: { label: 'เกณฑ์ปกติ', className: 'tone-load-normal', range: 'เกณฑ์ 5–<7 ชม.' },
-  low: { label: 'ต่ำกว่าเกณฑ์', className: 'tone-load-low', range: '< 5 ชม.' },
-  primary: { label: '', className: 'tone-primary' },
-  info: { label: '', className: 'tone-info' },
+  high: { className: 'tone-load-high' },
+  normal: { className: 'tone-load-normal' },
+  low: { className: 'tone-load-low' },
+  primary: { className: 'tone-primary' },
+  info: { className: 'tone-info' },
 }
 
-export function getToneMeta(locale = customizeLocale.value) {
-  return {
-    high: {
-      label: pickLocale(TONE_LABELS_I18N.high.label, locale),
-      className: 'tone-load-high',
-      range: pickLocale(TONE_LABELS_I18N.high.range, locale),
-    },
-    normal: {
-      label: pickLocale(TONE_LABELS_I18N.normal.label, locale),
-      className: 'tone-load-normal',
-      range: pickLocale(TONE_LABELS_I18N.normal.range, locale),
-    },
-    low: {
-      label: pickLocale(TONE_LABELS_I18N.low.label, locale),
-      className: 'tone-load-low',
-      range: pickLocale(TONE_LABELS_I18N.low.range, locale),
-    },
-    primary: { label: '', className: 'tone-primary' },
-    info: { label: '', className: 'tone-info' },
-  }
+/** คลาสสีพร้อมชื่อระดับและช่วงชั่วโมงตามภาษาและเกณฑ์ที่ใช้ */
+export function getToneMeta(locale = customizeLocale.value, thresholds = defaultThresholds) {
+  const params = limitParams(thresholds)
+  const withLabel = (tone) => ({
+    ...toneMeta[tone],
+    label: t(`tone_${tone}`, params, locale),
+    range: t(`toneRange_${tone}`, params, locale),
+  })
+  return { ...toneMeta, high: withLabel('high'), normal: withLabel('normal'), low: withLabel('low') }
 }
 
 // === Formatters ===
@@ -119,54 +107,66 @@ function personCell(person) {
   return { kind: 'person', text: person.name, person }
 }
 
-// === โครง Legend ด้านขวาของ Toolbar (เรียงจากต่ำ → ปกติ → สูง ตาม Penpot) ===
-function getDailyLegend(locale) {
-  return [
-    { tone: 'low', text: t('legendDailyLow', null, locale) },
-    { tone: 'normal', text: t('legendDailyNormal', null, locale) },
-    { tone: 'high', text: t('legendDailyHigh', null, locale) },
-  ]
+// === ชั่วโมงและกะของล่าม 1 คนใน 1 วัน (ใช้ทั้งตารางรายวันและ Drawer จัดการคิว) ===
+// null = ลางานทั้งวัน · ไม่มีข้อมูล = 0 ชม.
+function hoursAt(values, index) {
+  const value = values?.[index]
+  return value === null ? null : Number(value) || 0
 }
 
-function getWeeklyLegend(locale) {
-  return [
-    { tone: 'low', text: t('legendWeeklyLow', null, locale) },
-    { tone: 'high', text: t('legendWeeklyHigh', null, locale) },
-  ]
+export function dailyLoad(person, { weekly, dayIndex, dayKey }) {
+  const raw = hoursAt(weekly.hours[person.id], dayIndex)
+  const onLeave = raw === null
+  return {
+    hours: raw ?? 0,
+    onLeave,
+    queues: onLeave ? 0 : hoursAt(weekly.queues[person.id], dayIndex) ?? 0,
+    ot: weekly.ot[person.id]?.[dayKey] ?? null,
+    leaveLabel: weekly.leaves[person.id]?.[dayKey] ?? '',
+  }
 }
 
-function getCombinedLegend(locale) {
+export function shiftTagFor(person, load, locale = customizeLocale.value) {
+  if (load.onLeave) {
+    const text = load.leaveLabel ? getLocalizedLeaveLabel(load.leaveLabel, locale) : t('leaveFullDay', null, locale)
+    return { text, className: 'tone-load-high' }
+  }
+  if (load.ot) {
+    const range = [load.ot.start, load.ot.end].map((value) => toClock(toMinutes(value, 0))).join('–')
+    return { text: `OT ${range}`, className: 'tone-ot' }
+  }
+  if (person.shiftType === 'flex') return { text: t('flexShift', null, locale), className: 'tone-info' }
+  return { text: t('regularShift', null, locale), className: 'bg-body-secondary text-body-secondary', isRegular: true }
+}
+
+function previousMonthKey(monthKey) {
+  return dateKey(addDays(parseDateKey(`${monthKey}-01`), -1)).slice(0, 7)
+}
+
+// Legend ของรายเดือน / ทั้งหมด (เรียงจากต่ำ → ปกติ → สูง ตาม Penpot)
+function combinedLegend(tr) {
   return [
-    { tone: 'low', text: t('underFiveHoursPerDay', null, locale) },
-    { tone: 'normal', text: t('legendCombinedNormal', null, locale) },
-    { tone: 'high', text: t('legendCombinedHigh', null, locale) },
+    { tone: 'low', text: tr('underMinPerDay') },
+    { tone: 'normal', text: tr('legendCombinedNormal') },
+    { tone: 'high', text: tr('legendCombinedHigh') },
   ]
 }
 
 // ===================================================================
 // รายวัน
 // ===================================================================
-function buildDailyReport(people, { dayIndex, adjustments = {}, locale }) {
-  const weeklyMeta = getLocalizedWeeklyMeta(locale)
-  const day = weeklyMeta.days[dayIndex]
-  const isDefaultDay = dayIndex === weeklyReport.defaultDayIndex
-  const tones = getToneMeta(locale)
+function buildDailyReport(people, { data, dayKey, todayKey, thresholds, locale, tr }) {
+  const { weekly } = data
+  const dayIndex = weekly.days.indexOf(dayKey)
+  const day = dayKey ? dayLabels(dayKey, locale) : { label: '–', longLabel: '–' }
+  const isToday = dayKey === todayKey
+  const tones = getToneMeta(locale, thresholds)
 
   const rows = people
     .map((person) => {
-      const raw = weeklyReport.hours[person.id]?.[dayIndex]
-      const onLeave = raw == null
-      const delta = adjustments[person.id] ?? {}
-      const hours = onLeave ? 0 : Math.max(0, raw + (delta.hoursDelta ?? 0))
-      const tone = dailyTone(hours)
-      const note = weeklyReport.shiftNotes[person.id]?.[dayIndex]
-      let shift = { text: t('regularShift', null, locale), className: 'bg-body-secondary text-body-secondary' }
-      if (onLeave) shift = { text: weeklyMeta.leaveLabel, className: 'tone-load-high' }
-      else if (note?.kind === 'ot') shift = { text: note.label, className: 'tone-ot' }
-      else if (person.shiftType === 'flex') shift = { text: t('flexShift', null, locale), className: 'tone-info' }
-      const baseQueues = weeklyReport.queues[person.id]?.[dayIndex] ?? 0
-      const queues = onLeave ? 0 : Math.max(0, baseQueues + (delta.queuesDelta ?? 0))
-      return { id: person.id, person, hours, onLeave, tone, queues, shift, hasOt: note?.kind === 'ot' }
+      const load = dailyLoad(person, { weekly, dayIndex, dayKey })
+      const tone = dailyTone(load.hours, thresholds)
+      return { id: person.id, person, tone, ...load, shift: shiftTagFor(person, load, locale) }
     })
     .sort((a, b) => b.hours - a.hours)
 
@@ -178,55 +178,55 @@ function buildDailyReport(people, { dayIndex, adjustments = {}, locale }) {
     normal: rows.filter((row) => row.tone === 'normal'),
     high: rows.filter((row) => row.tone === 'high'),
   }
-  const hoursText = (row) => (row.onLeave ? t('leaveZero', null, locale) : formatNumber(row.hours))
+  const hoursText = (row) => (row.onLeave ? tr('leaveZero') : formatNumber(row.hours))
 
   const kpis = [
     {
       id: 'total',
-      title: isDefaultDay ? t('dailyKpiTotalToday', null, locale) : t('dailyKpiTotalDay', null, locale),
+      title: isToday ? tr('dailyKpiTotalToday') : tr('dailyKpiTotalDay'),
       icon: 'bi-stopwatch',
       tone: 'primary',
       value: formatHours(total, 1, locale),
-      pill: { text: t('avgHoursPerPerson', { avg: formatNumber(avg) }, locale), tone: 'info' },
-      sub: t('dailyKpiTotalSub', { working: working.length, total: rows.length, leave: rows.length - working.length, day: day.longLabel }, locale),
+      pill: { text: tr('avgHoursPerPerson', { avg: formatNumber(avg) }), tone: 'info' },
+      sub: tr('dailyKpiTotalSub', { working: working.length, total: rows.length, leave: rows.length - working.length, day: day.longLabel }),
     },
     {
       id: 'low',
-      title: t('dailyKpiLow', null, locale),
+      title: tr('dailyKpiLow'),
       icon: 'bi-exclamation-lg',
       tone: 'low',
-      value: t('peopleCount', { count: groups.low.length }, locale),
-      pill: { text: t('teamShare', { pct: share(groups.low.length, rows.length) }, locale), tone: 'low' },
+      value: tr('peopleCount', { count: groups.low.length }),
+      pill: { text: tr('teamShare', { pct: share(groups.low.length, rows.length) }), tone: 'low' },
       sub: nameList(groups.low, hoursText),
     },
     {
       id: 'normal',
-      title: t('dailyKpiNormal', null, locale),
+      title: tr('dailyKpiNormal'),
       icon: 'bi-check-lg',
       tone: 'normal',
-      value: t('peopleCount', { count: groups.normal.length }, locale),
-      pill: { text: t('teamShare', { pct: share(groups.normal.length, rows.length) }, locale), tone: 'normal' },
+      value: tr('peopleCount', { count: groups.normal.length }),
+      pill: { text: tr('teamShare', { pct: share(groups.normal.length, rows.length) }), tone: 'normal' },
       sub: nameList(groups.normal, hoursText),
     },
     {
       id: 'high',
-      title: t('dailyKpiHigh', null, locale),
+      title: tr('dailyKpiHigh'),
       icon: 'bi-caret-up-fill',
       tone: 'high',
-      value: t('peopleCount', { count: groups.high.length }, locale),
-      pill: { text: t('teamShare', { pct: share(groups.high.length, rows.length) }, locale), tone: 'high' },
+      value: tr('peopleCount', { count: groups.high.length }),
+      pill: { text: tr('teamShare', { pct: share(groups.high.length, rows.length) }), tone: 'high' },
       sub: groups.high.length ? groups.high.map((row) => `${row.person.name} (${formatHours(row.hours, 1, locale)})`).join(', ') : '—',
     },
   ]
 
   const columns = [
-    { field: 'person', header: t('interpreter', null, locale) },
-    { field: 'shift', header: t('colShift', null, locale) },
-    { field: 'queues', header: t('colQueues', null, locale), align: 'end' },
-    { field: 'hours', header: isDefaultDay ? t('colHoursToday', null, locale) : t('colHoursWork', null, locale), align: 'center' },
-    { field: 'ratio', header: t('colRatio8h', null, locale) },
-    { field: 'status', header: t('colStatus', null, locale) },
-    { field: 'action', header: t('manage', null, locale), align: 'center', exportable: false, sortable: false },
+    { field: 'person', header: tr('interpreter') },
+    { field: 'shift', header: tr('colShift') },
+    { field: 'queues', header: tr('colQueues'), align: 'end' },
+    { field: 'hours', header: isToday ? tr('colHoursToday') : tr('colHoursWork'), align: 'center' },
+    { field: 'ratio', header: tr('colRatio') },
+    { field: 'status', header: tr('colStatus') },
+    { field: 'action', header: tr('manage'), align: 'center', exportable: false, sortable: false },
   ]
 
   const tableRows = rows.map((row) => {
@@ -245,73 +245,77 @@ function buildDailyReport(people, { dayIndex, adjustments = {}, locale }) {
       cells: {
         person: personCell(row.person),
         shift: { kind: 'tag', text: row.shift.text, className: row.shift.className },
-        queues: { kind: 'text', text: t('queuesCount', { count: row.queues }, locale) },
+        queues: { kind: 'text', text: tr('queuesCount', { count: row.queues }) },
         hours: { kind: 'chip', text: formatHours(row.hours, 1, locale), tone: row.tone },
         ratio: { kind: 'ratio', text: `${ratio}%`, value: Math.min(ratio, 100), tone: row.tone },
         status: {
           kind: 'status',
-          text: row.onLeave ? t('statusLeave', null, locale) : tones[row.tone].label,
+          text: row.onLeave ? tr('statusLeave') : tones[row.tone].label,
           tone: row.tone,
         },
-        action: { kind: 'action', label: t('manage', null, locale), highlight: row.tone === 'high' },
+        action: { kind: 'action', label: tr('manage'), highlight: row.tone === 'high' },
       },
     }
   })
 
   return {
-    titleSuffix: t('dailySuffix', null, locale),
+    titleSuffix: tr('dailySuffix'),
     rangeLabel: day.longLabel,
-    legend: getDailyLegend(locale),
+    legend: [
+      { tone: 'low', text: tr('legendDailyLow') },
+      { tone: 'normal', text: tr('legendDailyNormal') },
+      { tone: 'high', text: tr('legendDailyHigh') },
+    ],
     kpis,
     table: {
-      title: t('dailyTableTitle', null, locale),
-      subtitle: t('dailyTableSubtitle', { day: day.longLabel }, locale),
-      tag: t('itemsCount', { count: rows.length }, locale),
+      title: tr('dailyTableTitle'),
+      subtitle: tr('dailyTableSubtitle', { day: day.longLabel }),
+      tag: tr('itemsCount', { count: rows.length }),
       columns,
       rows: tableRows,
       footer: {
-        label: t('dailyFooterLabel', { count: rows.length, avg: formatNumber(avg, 2) }, locale),
+        label: tr('dailyFooterLabel', { count: rows.length, avg: formatNumber(avg, 2) }),
         span: 2,
         cells: {
-          queues: { kind: 'strong', text: t('queuesCount', { count: sum(rows.map((row) => row.queues)) }, locale) },
+          queues: { kind: 'strong', text: tr('queuesCount', { count: sum(rows.map((row) => row.queues)) }) },
           hours: { kind: 'chip', text: formatHours(total, 1, locale), tone: 'primary' },
         },
       },
     },
     barChart: {
-      title: t('dailyBarTitle', null, locale),
-      subtitle: t('dailyBarSubtitle', null, locale),
-      ariaLabel: t('dailyBarAria', { day: day.longLabel }, locale),
+      title: tr('dailyBarTitle'),
+      subtitle: tr('dailyBarSubtitle'),
+      ariaLabel: tr('dailyBarAria', { day: day.longLabel }),
       items: rows.map((row) => ({ name: firstName(row.person.name), value: row.hours, tone: row.tone, label: formatNumber(row.hours) })),
-      axis: { max: 8, interval: 2, suffix: t('axisHoursSuffix', null, locale) },
+      axis: { max: thresholds.hoursPerDay, interval: 2, suffix: tr('axisHoursSuffix') },
       marks: [
-        { value: thresholds.dailyLow, tone: 'normal', label: t('mark5h', null, locale) },
-        { value: thresholds.dailyHigh, tone: 'high', label: t('mark7h', null, locale) },
+        { value: thresholds.dailyLow, tone: 'normal', label: tr('markMin') },
+        { value: thresholds.dailyHigh, tone: 'high', label: tr('markMax') },
       ],
     },
     insight: {
       kind: 'distribution',
-      title: t('dailyInsightTitle', null, locale),
-      subtitle: t('dailyInsightSubtitle', { count: rows.length }, locale),
+      title: tr('dailyInsightTitle'),
+      subtitle: tr('dailyInsightSubtitle', { count: rows.length }),
       groups: [
         {
           tone: 'low',
-          title: t('underFiveHoursPerDay', null, locale),
-          caption: t('tierLowCaption', null, locale),
+          title: tr('underMinPerDay'),
+          caption: tr('tierLowCaption'),
           rows: groups.low,
           names: groups.low.map((r) => firstName(r.person.name)).join(', ') || '—',
         },
         {
           tone: 'normal',
-          title: t('tierNormalTitle', null, locale),
-          caption: t('withinNormal', null, locale),
+          title: tr('tierNormalTitle'),
+          caption: tr('withinNormal'),
           rows: groups.normal,
           names: groups.normal.map((r) => firstName(r.person.name)).join(', ') || '—',
         },
         {
           tone: 'high',
-          title: t('tierHighTitle', null, locale),
-          caption: t('tierHighCaption', null, locale),
+          title: tr('tierHighTitle'),
+          caption: tr('tierHighCaption'),
           rows: groups.high,
           names: nameList(groups.high, hoursText),
         },
@@ -327,15 +331,20 @@ function buildDailyReport(people, { dayIndex, adjustments = {}, locale }) {
 // ===================================================================
 // รายสัปดาห์ (Hr/Week & WL/Week)
 // ===================================================================
-function buildWeeklyReport(people, { locale }) {
+function buildWeeklyReport(people, { data, thresholds, locale, tr }) {
   const base = thresholds.hoursPerWeek
-  const weeklyMeta = getLocalizedWeeklyMeta(locale)
+  const { weekly } = data
+  const days = weekly.days.map((key) => dayLabels(key, locale))
+  const [startKey, endKey] = [weekly.days[0], weekly.days.at(-1)]
+  const hasDays = weekly.days.length > 0
+  const week = hasDays ? isoWeekNumber(parseDateKey(startKey)) : '–'
+  const dayRange = hasDays ? weekdayRangeLabel(startKey, endKey, locale) : '–'
   const rows = people
     .map((person) => {
-      const days = weeklyReport.hours[person.id] ?? []
-      const total = sum(days)
+      const dayHours = weekly.days.map((_, index) => hoursAt(weekly.hours[person.id], index))
+      const total = sum(dayHours)
       const wl = workloadPercent(total, base)
-      return { id: person.id, person, days, total, wl, tone: wlTone(wl) }
+      return { id: person.id, person, dayHours, total, wl, tone: wlTone(wl, thresholds) }
     })
     .sort((a, b) => b.total - a.total)
 
@@ -345,22 +354,22 @@ function buildWeeklyReport(people, { locale }) {
   const high = rows.filter((row) => row.tone === 'high')
   const low = rows.filter((row) => row.tone === 'low')
   const wlText = (row) => formatPercentShort(row.wl)
-  const dayTotals = weeklyMeta.days.map((_, index) => sum(rows.map((row) => row.days[index])))
+  const dayTotals = days.map((_, index) => sum(rows.map((row) => row.dayHours[index])))
   const wlTargetHours = (base * thresholds.wlHigh) / 100
 
   const kpis = [
     {
       id: 'total',
-      title: t('weeklyKpiTotal', null, locale),
+      title: tr('weeklyKpiTotal'),
       icon: 'bi-stopwatch',
       tone: 'primary',
       value: formatHours(total, 1, locale),
-      pill: { text: t('avgHoursPerPerson', { avg: formatNumber(avgHours) }, locale), tone: 'info' },
-      sub: t('weeklyKpiTotalSub', { week: weeklyReport.weekNumber, range: weeklyMeta.longRangeLabel, base }, locale),
+      pill: { text: tr('avgHoursPerPerson', { avg: formatNumber(avgHours) }), tone: 'info' },
+      sub: tr('weeklyKpiTotalSub', { week, range: hasDays ? longDateRangeLabel(startKey, endKey, locale) : '–', base }),
     },
     {
       id: 'wl',
-      title: t('weeklyKpiWl', null, locale),
+      title: tr('weeklyKpiWl'),
       icon: 'bi-percent',
       tone: 'primary',
       value: formatPercent(avgWl),
@@ -369,27 +378,27 @@ function buildWeeklyReport(people, { locale }) {
     },
     {
       id: 'high',
-      title: t('weeklyKpiHigh', null, locale),
+      title: tr('weeklyKpiHigh'),
       icon: 'bi-caret-up-fill',
       tone: 'high',
-      value: t('peopleCount', { count: high.length }, locale),
-      pill: { text: t('teamShare', { pct: share(high.length, rows.length) }, locale), tone: 'high' },
+      value: tr('peopleCount', { count: high.length }),
+      pill: { text: tr('teamShare', { pct: share(high.length, rows.length) }), tone: 'high' },
       sub: nameList(high, wlText),
     },
     {
       id: 'low',
-      title: t('weeklyKpiLow', null, locale),
+      title: tr('weeklyKpiLow'),
       icon: 'bi-exclamation-lg',
       tone: 'low',
-      value: t('peopleCount', { count: low.length }, locale),
-      pill: { text: t('teamShare', { pct: share(low.length, rows.length) }, locale), tone: 'low' },
+      value: tr('peopleCount', { count: low.length }),
+      pill: { text: tr('teamShare', { pct: share(low.length, rows.length) }), tone: 'low' },
       sub: nameList(low, wlText, 3),
     },
   ]
 
   const columns = [
-    { field: 'person', header: t('interpreter', null, locale) },
-    ...weeklyMeta.days.map((day, index) => ({ field: `d${index}`, header: day.label, align: 'center' })),
+    { field: 'person', header: tr('interpreter') },
+    ...days.map((day, index) => ({ field: `d${index}`, header: day.label, align: 'center' })),
     { field: 'total', header: 'Hr/Week', align: 'end' },
     { field: 'wl', header: 'WL/Week (%)', align: 'center' },
   ]
@@ -397,11 +406,11 @@ function buildWeeklyReport(people, { locale }) {
   const tableRows = rows.map((row) => {
     const cells = { person: personCell(row.person) }
     const sort = { person: row.person.name, total: row.total, wl: row.wl }
-    row.days.forEach((hours, index) => {
+    row.dayHours.forEach((hours, index) => {
       sort[`d${index}`] = hours == null ? -1 : hours
       cells[`d${index}`] = hours == null
-        ? { kind: 'chip', text: t('leaveShort', null, locale), tone: 'low', compact: true }
-        : { kind: 'chip', text: formatNumber(hours), tone: dailyTone(hours), compact: true }
+        ? { kind: 'chip', text: tr('leaveShort'), tone: 'low', compact: true }
+        : { kind: 'chip', text: formatNumber(hours), tone: dailyTone(hours, thresholds), compact: true }
     })
     cells.total = { kind: 'strong', text: formatHours(row.total, 1, locale) }
     cells.wl = { kind: 'chip', text: formatPercent(row.wl), tone: row.tone, wide: true }
@@ -413,53 +422,56 @@ function buildWeeklyReport(people, { locale }) {
     footerCells[`d${index}`] = { kind: 'muted', text: formatNumber(value) }
   })
   footerCells.total = { kind: 'chip', text: formatHours(total, 1, locale), tone: 'primary' }
-  footerCells.wl = { kind: 'chip', text: t('avgPrefix', { val: formatPercent(avgWl) }, locale), tone: wlTone(avgWl), wide: true }
+  footerCells.wl = { kind: 'chip', text: tr('avgPrefix', { val: formatPercent(avgWl) }), tone: wlTone(avgWl, thresholds), wide: true }
 
   const teamDailyTarget = thresholds.dailyLow * rows.length
 
   return {
-    titleSuffix: t('weeklySuffix', null, locale),
-    rangeLabel: t('weeklyRangeLabel', { week: weeklyReport.weekNumber, range: weeklyMeta.rangeLabel }, locale),
-    legend: getWeeklyLegend(locale),
+    titleSuffix: tr('weeklySuffix'),
+    rangeLabel: hasDays ? tr('weeklyRangeLabel', { week, range: dateRangeLabel(startKey, endKey, locale) }) : '–',
+    legend: [
+      { tone: 'low', text: tr('legendWeeklyLow') },
+      { tone: 'high', text: tr('legendWeeklyHigh') },
+    ],
     kpis,
     table: {
-      title: t('weeklyTableTitle', null, locale),
-      subtitle: t('weeklyTableSubtitle', null, locale),
-      tag: t('weeklyTableTag', { base }, locale),
+      title: tr('weeklyTableTitle'),
+      subtitle: tr('weeklyTableSubtitle', { dayRange }),
+      tag: tr('weeklyTableTag', { base }),
       columns,
       rows: tableRows,
-      footer: { label: t('weeklyFooterLabel', { count: rows.length }, locale), span: 1, cells: footerCells },
+      footer: { label: tr('weeklyFooterLabel', { count: rows.length }), span: 1, cells: footerCells },
     },
     barChart: {
-      title: t('weeklyBarTitle', null, locale),
-      subtitle: t('weeklyBarSubtitle', { target: wlTargetHours }, locale),
-      ariaLabel: t('weeklyBarAria', null, locale),
+      title: tr('weeklyBarTitle'),
+      subtitle: tr('weeklyBarSubtitle', { target: wlTargetHours }),
+      ariaLabel: tr('weeklyBarAria'),
       items: rows.map((row) => ({
         name: firstName(row.person.name),
         value: Math.round(row.wl * 10) / 10,
         tone: row.tone,
-        label: t('barHoursWithWl', { hours: formatNumber(row.total, 0), wl: Math.round(row.wl) }, locale),
+        label: tr('barHoursWithWl', { hours: formatNumber(row.total, 0), wl: Math.round(row.wl) }),
       })),
       axis: { max: 100, interval: 20, suffix: '%' },
-      marks: [{ value: thresholds.wlHigh, tone: 'high', label: t('markWl80Hours', { target: wlTargetHours }, locale) }],
+      marks: [{ value: thresholds.wlHigh, tone: 'high', label: tr('markWlHours', { target: wlTargetHours }) }],
     },
     insight: {
       kind: 'weekdays',
-      title: t('weeklyInsightTitle', null, locale),
-      subtitle: t('weeklyInsightSubtitle', null, locale),
+      title: tr('weeklyInsightTitle', { dayRange }),
+      subtitle: tr('weeklyInsightSubtitle'),
       chart: {
-        ariaLabel: t('weeklyInsightAria', null, locale),
-        items: weeklyMeta.days.map((day, index) => ({
+        ariaLabel: tr('weeklyInsightAria'),
+        items: days.map((day, index) => ({
           name: day.label,
           value: dayTotals[index],
           tone: dayTotals[index] < teamDailyTarget ? 'low' : 'primary',
           label: formatNumber(dayTotals[index]),
         })),
-        ref: { value: teamDailyTarget, tone: 'neutral', label: t('weeklyInsightRef', { target: teamDailyTarget }, locale) },
+        ref: { value: teamDailyTarget, tone: 'neutral', label: tr('weeklyInsightRef', { target: teamDailyTarget }) },
       },
       groups: [
-        { tone: 'high', title: t('weeklyGroupHigh', null, locale), rows: high, names: nameList(high, wlText) },
-        { tone: 'low', title: t('weeklyGroupLow', null, locale), rows: low, names: nameList(low, wlText, 3) },
+        { tone: 'high', title: tr('weeklyGroupHigh'), rows: high, names: nameList(high, wlText) },
+        { tone: 'low', title: tr('weeklyGroupLow'), rows: low, names: nameList(low, wlText, 3) },
       ].map((group) => ({ ...group, count: group.rows.length, percent: share(group.rows.length, rows.length) })),
     },
   }
@@ -468,29 +480,29 @@ function buildWeeklyReport(people, { locale }) {
 // ===================================================================
 // รายเดือน / ทั้งหมด (โครงเดียวกัน: ช่วงย่อย + รวม + เฉลี่ย/วัน + WL)
 // ===================================================================
-function buildPeriodRows(people, { hoursMap, workingDays, baseHours }) {
+function buildPeriodRows(people, { hoursMap, partCount, workingDays, baseHours, thresholds }) {
   return people
     .map((person) => {
-      const parts = hoursMap[person.id] ?? []
+      const parts = Array.from({ length: partCount }, (_, index) => hoursAt(hoursMap[person.id], index) ?? 0)
       const total = sum(parts)
-      const avgPerDay = total / workingDays
+      const avgPerDay = workingDays > 0 ? total / workingDays : 0
       const wl = workloadPercent(total, baseHours)
-      return { id: person.id, person, parts, total, avgPerDay, wl, tone: loadTone({ wl, avgPerDay }) }
+      return { id: person.id, person, parts, total, avgPerDay, wl, tone: loadTone({ wl, avgPerDay }, thresholds) }
     })
     .sort((a, b) => b.total - a.total)
 }
 
-function periodTable(rows, { partHeaders, totalHeader, digits, footerLabel, workingDays, baseHours, locale }) {
+function periodTable(rows, { partHeaders, totalHeader, digits, footerLabel, workingDays, baseHours, thresholds, locale, tr }) {
   const total = sum(rows.map((row) => row.total))
-  const teamAvgDay = rows.length ? total / (rows.length * workingDays) : 0
+  const teamAvgDay = rows.length && workingDays > 0 ? total / (rows.length * workingDays) : 0
   const teamWl = rows.length ? workloadPercent(total, rows.length * baseHours) : 0
 
   const columns = [
-    { field: 'person', header: t('interpreter', null, locale) },
+    { field: 'person', header: tr('interpreter') },
     ...partHeaders.map((header, index) => ({ field: `p${index}`, header, align: 'end' })),
     { field: 'total', header: totalHeader, align: 'end' },
-    { field: 'avg', header: t('colAvgDay', null, locale), align: 'center' },
-    { field: 'wl', header: t('colAvgWl', null, locale), align: 'center' },
+    { field: 'avg', header: tr('colAvgDay'), align: 'center' },
+    { field: 'wl', header: tr('colAvgWl'), align: 'center' },
   ]
 
   const tableRows = rows.map((row) => {
@@ -501,8 +513,8 @@ function periodTable(rows, { partHeaders, totalHeader, digits, footerLabel, work
       cells[`p${index}`] = { kind: 'text', text: formatNumber(hours, digits) }
     })
     cells.total = { kind: 'strong', text: formatHours(row.total, digits, locale) }
-    cells.avg = { kind: 'chip', text: formatHours(row.avgPerDay, 2, locale), tone: dailyTone(row.avgPerDay) }
-    cells.wl = { kind: 'chip', text: formatPercent(row.wl), tone: wlTone(row.wl) }
+    cells.avg = { kind: 'chip', text: formatHours(row.avgPerDay, 2, locale), tone: dailyTone(row.avgPerDay, thresholds) }
+    cells.wl = { kind: 'chip', text: formatPercent(row.wl), tone: wlTone(row.wl, thresholds) }
     return { id: row.id, sort, cells }
   })
 
@@ -511,35 +523,35 @@ function periodTable(rows, { partHeaders, totalHeader, digits, footerLabel, work
     footerCells[`p${index}`] = { kind: 'muted', text: formatNumber(sum(rows.map((row) => row.parts[index])), digits) }
   })
   footerCells.total = { kind: 'chip', text: formatHours(total, digits, locale), tone: 'primary' }
-  footerCells.avg = { kind: 'chip', text: formatHours(teamAvgDay, 2, locale), tone: dailyTone(teamAvgDay) }
-  footerCells.wl = { kind: 'chip', text: formatPercent(teamWl), tone: wlTone(teamWl) }
+  footerCells.avg = { kind: 'chip', text: formatHours(teamAvgDay, 2, locale), tone: dailyTone(teamAvgDay, thresholds) }
+  footerCells.wl = { kind: 'chip', text: formatPercent(teamWl), tone: wlTone(teamWl, thresholds) }
 
   return { columns, rows: tableRows, footer: { label: footerLabel, span: 1, cells: footerCells }, total, teamAvgDay, teamWl }
 }
 
-function buildMonthlyReport(people, { isFiltered, locale }) {
-  const { workingDays } = monthlyReport
-  const monthlyMeta = getLocalizedMonthlyMeta(locale)
-  const allTimeMeta = getLocalizedAllTimeMeta(locale)
-  const tones = getToneMeta(locale)
-  const baseHours = monthlyMeta.weeks.length * thresholds.hoursPerWeek
-  const rows = buildPeriodRows(people, { hoursMap: monthlyReport.hours, workingDays, baseHours })
+function buildMonthlyReport(people, { data, isFiltered, thresholds, locale, tr }) {
+  const { monthKey, workingDays, previousMonthHours, hours: hoursMap } = data.monthly
+  const { monthLabel, shortLabel } = monthKey ? monthLabels(monthKey, locale) : { monthLabel: '–', shortLabel: '–' }
+  const weeks = data.monthly.weeks.map((week, index) => weekLabels(week, index, locale))
+  const tones = getToneMeta(locale, thresholds)
+  const baseHours = weeks.length * thresholds.hoursPerWeek
+  const rows = buildPeriodRows(people, { hoursMap, partCount: weeks.length, workingDays, baseHours, thresholds })
   const table = periodTable(rows, {
-    partHeaders: monthlyMeta.weeks.map((week) => t('colPartHours', { label: week.short }, locale)),
-    totalHeader: t('colMonthlyTotal', null, locale),
+    partHeaders: weeks.map((week) => tr('colPartHours', { label: week.short })),
+    totalHeader: tr('colMonthlyTotal'),
     digits: 1,
-    footerLabel: t('monthlyFooterLabel', { short: monthlyMeta.shortLabel }, locale),
+    footerLabel: tr('monthlyFooterLabel', { short: shortLabel }),
     workingDays,
     baseHours,
+    thresholds,
     locale,
+    tr,
   })
   const high = rows.filter((row) => row.wl >= thresholds.wlHigh)
   const top = rows[0]
-  const teamTone = dailyTone(table.teamAvgDay)
-  const months = allTimeMeta.monthlyTotals
-  const prev = months[months.length - 2]
-  const change = ((months[months.length - 1].hours - prev.hours) / prev.hours) * 100
-  const weekTotals = monthlyMeta.weeks.map((_, index) => sum(rows.map((row) => row.parts[index])))
+  const teamTone = dailyTone(table.teamAvgDay, thresholds)
+  const change = previousMonthHours > 0 ? ((table.total - previousMonthHours) / previousMonthHours) * 100 : null
+  const weekTotals = weeks.map((_, index) => sum(rows.map((row) => row.parts[index])))
   const teamWeekBase = thresholds.hoursPerWeek * rows.length
   const dailyTarget = thresholds.dailyLow * workingDays
   const wlTarget = (baseHours * thresholds.wlHigh) / 100
@@ -548,213 +560,225 @@ function buildMonthlyReport(people, { isFiltered, locale }) {
   const kpis = [
     {
       id: 'total',
-      title: t('monthlyKpiTotal', null, locale),
+      title: tr('monthlyKpiTotal'),
       icon: 'bi-stopwatch',
       tone: 'primary',
       value: formatHours(table.total, 1, locale),
       pill: isFiltered
-        ? { text: t('filteredStaff', { count: rows.length }, locale), tone: 'info' }
-        : {
-          text: t('monthlyKpiChange', { sign: change >= 0 ? '+' : '', pct: formatNumber(change), prev: prev.label }, locale),
-          tone: change >= 0 ? 'normal' : 'low',
-        },
-      sub: t('monthlyKpiTotalSub', {
-        month: monthlyMeta.monthLabel,
+        ? { text: tr('filteredStaff', { count: rows.length }), tone: 'info' }
+        : change == null
+          ? null
+          : {
+            text: tr('monthlyKpiChange', {
+              sign: change >= 0 ? '+' : '',
+              pct: formatNumber(change),
+              prev: monthLabels(previousMonthKey(monthKey), locale).monthOnly,
+            }),
+            tone: change >= 0 ? 'normal' : 'low',
+          },
+      sub: tr('monthlyKpiTotalSub', {
+        month: monthLabel,
         days: workingDays,
         avg: formatNumber(rows.length ? table.total / rows.length : 0),
-      }, locale),
+      }),
     },
     {
       id: 'avg',
-      title: t('monthlyKpiAvg', null, locale),
+      title: tr('monthlyKpiAvg'),
       icon: 'bi-check-lg',
       tone: teamTone,
-      value: t('hoursPerDayVal', { val: formatNumber(table.teamAvgDay, 2) }, locale),
+      value: tr('hoursPerDayVal', { val: formatNumber(table.teamAvgDay, 2) }),
       pill: { text: tones[teamTone].range, tone: teamTone },
-      sub: t('monthlyKpiAvgSub', {
-        status: teamTone === 'normal' ? t('withinNormal', null, locale) : tones[teamTone].label,
+      sub: tr('monthlyKpiAvgSub', {
+        status: teamTone === 'normal' ? tr('withinNormal') : tones[teamTone].label,
         wl: formatPercent(table.teamWl),
-      }, locale),
+      }),
     },
     {
       id: 'high',
-      title: t('monthlyKpiHigh', null, locale),
+      title: tr('monthlyKpiHigh'),
       icon: 'bi-caret-up-fill',
       tone: 'high',
-      value: t('peopleCount', { count: high.length }, locale),
-      pill: { text: t('teamShare', { pct: share(high.length, rows.length) }, locale), tone: 'high' },
+      value: tr('peopleCount', { count: high.length }),
+      pill: { text: tr('teamShare', { pct: share(high.length, rows.length) }), tone: 'high' },
       sub: high.length ? high.map((row) => `${firstName(row.person.name)} (${formatPercent(row.wl)})`).join(', ') : '—',
     },
     {
       id: 'top',
-      title: t('monthlyKpiTop', null, locale),
+      title: tr('monthlyKpiTop'),
       icon: 'bi-star-fill',
       tone: 'primary',
       value: top ? formatHours(top.total, 1, locale) : '—',
       pill: top ? { text: top.person.name, tone: 'primary' } : null,
       sub: top
-        ? t('monthlyKpiTopSub', {
+        ? tr('monthlyKpiTopSub', {
           avgDay: formatNumber(top.avgPerDay, 2),
-          avgWeek: formatNumber(top.total / monthlyMeta.weeks.length),
+          avgWeek: formatNumber(top.total / Math.max(weeks.length, 1)),
           wl: formatPercent(top.wl),
-        }, locale)
+        })
         : '—',
     },
   ]
 
   return {
-    titleSuffix: t('monthlySuffix', null, locale),
-    rangeLabel: t('monthlyRangeLabel', { month: monthlyMeta.monthLabel, weeks: monthlyMeta.weeks.length }, locale),
-    legend: getCombinedLegend(locale),
+    titleSuffix: tr('monthlySuffix'),
+    rangeLabel: tr('monthlyRangeLabel', { month: monthLabel, weeks: weeks.length }),
+    legend: combinedLegend(tr),
     kpis,
     table: {
-      title: t('monthlyTableTitle', { month: monthlyMeta.monthLabel }, locale),
-      subtitle: t('monthlyTableSubtitle', null, locale),
-      tag: t('workingDaysCount', { days: workingDays }, locale),
+      title: tr('monthlyTableTitle', { month: monthLabel }),
+      subtitle: tr('monthlyTableSubtitle', { weekRange: weeks.length ? `${weeks[0].short}–${weeks.at(-1).short}` : '–' }),
+      tag: tr('workingDaysCount', { days: workingDays }),
       columns: table.columns,
       rows: table.rows,
       footer: table.footer,
     },
     barChart: {
-      title: t('monthlyBarTitle', null, locale),
-      subtitle: t('monthlyBarSubtitle', { daily: dailyTarget, wl: wlTarget }, locale),
-      ariaLabel: t('monthlyBarAria', { month: monthlyMeta.monthLabel }, locale),
+      title: tr('monthlyBarTitle'),
+      subtitle: tr('monthlyBarSubtitle', { daily: dailyTarget, wl: wlTarget }),
+      ariaLabel: tr('monthlyBarAria', { month: monthLabel }),
       items: rows.map((row) => ({
         name: firstName(row.person.name),
         value: row.total,
         tone: row.tone,
-        label: t('barHoursWithWl', { hours: formatNumber(row.total, 0), wl: Math.round(row.wl) }, locale),
+        label: tr('barHoursWithWl', { hours: formatNumber(row.total, 0), wl: Math.round(row.wl) }),
       })),
-      axis: { max: 160, interval: 40, suffix: t('axisHoursSuffix', null, locale) },
+      axis: { ...niceAxis([...rows.map((row) => row.total), dailyTarget, wlTarget], thresholds.hoursPerWeek), suffix: tr('axisHoursSuffix') },
       marks: [
-        { value: dailyTarget, tone: 'normal', label: t('mark5hDay', { val: dailyTarget }, locale) },
-        { value: wlTarget, tone: 'high', label: t('markWl80Val', { val: wlTarget }, locale) },
+        { value: dailyTarget, tone: 'normal', label: tr('markMinDay', { val: dailyTarget }) },
+        { value: wlTarget, tone: 'high', label: tr('markWlVal', { val: wlTarget }) },
       ],
     },
     insight: {
       kind: 'columns',
-      title: t('monthlyInsightTitle', { short: monthlyMeta.shortLabel }, locale),
-      subtitle: t('monthlyInsightSubtitle', { weeks: monthlyMeta.weeks.length }, locale),
+      title: tr('monthlyInsightTitle', { short: shortLabel }),
+      subtitle: tr('monthlyInsightSubtitle', { weeks: weeks.length }),
       chart: {
-        ariaLabel: t('monthlyInsightAria', null, locale),
-        items: monthlyMeta.weeks.map((week, index) => ({
+        ariaLabel: tr('monthlyInsightAria'),
+        items: weeks.map((week, index) => ({
           name: `${week.label}\n${week.rangeLabel} · ${formatPercent(workloadPercent(weekTotals[index], teamWeekBase))}`,
           value: weekTotals[index],
           tone: 'primary',
           label: formatHours(weekTotals[index], 1, locale),
         })),
-        ref: { value: teamWeekTarget, tone: 'high', label: t('monthlyInsightRef', { val: teamWeekTarget }, locale) },
+        ref: { value: teamWeekTarget, tone: 'high', label: tr('monthlyInsightRef', { val: teamWeekTarget }) },
       },
     },
   }
 }
 
-function buildAllTimeReport(people, { locale }) {
-  const { workingDays, weeks } = allTimeReport
-  const allTimeMeta = getLocalizedAllTimeMeta(locale)
-  const tones = getToneMeta(locale)
+function buildAllTimeReport(people, { data, staffCount, thresholds, locale, tr }) {
+  const { workingDays, weeks, parts, hours: hoursMap } = data.allTime
+  const months = data.allTime.monthlyTotals.map((month) => ({ ...month, label: monthLabels(month.monthKey, locale).monthOnly }))
+  const range = months.length ? monthRangeLabel(months[0].monthKey, months.at(-1).monthKey, locale) : '–'
+  const year = months.length ? months.at(-1).monthKey.slice(0, 4) : '–'
+  const tones = getToneMeta(locale, thresholds)
   const baseHours = weeks * thresholds.hoursPerWeek
-  const rows = buildPeriodRows(people, { hoursMap: allTimeReport.hours, workingDays, baseHours })
+  const rows = buildPeriodRows(people, { hoursMap, partCount: parts.length, workingDays, baseHours, thresholds })
+  const daysPerMonth = months.length ? Math.round(workingDays / months.length) : 0
+  const teamMonthlyTarget = data.allTime.teamMonthlyTarget || thresholds.dailyLow * staffCount * daysPerMonth
   const table = periodTable(rows, {
-    partHeaders: allTimeReport.quarters.map((quarter) => t('colPartHours', { label: quarter }, locale)),
-    totalHeader: t('colAllTimeTotal', null, locale),
+    partHeaders: parts.map((label) => tr('colPartHours', { label })),
+    totalHeader: tr('colAllTimeTotal'),
     digits: 0,
-    footerLabel: t('allFooterLabel', { range: allTimeMeta.rangeLabel }, locale),
+    footerLabel: tr('allFooterLabel', { range }),
     workingDays,
     baseHours,
+    thresholds,
     locale,
+    tr,
   })
   const top = rows[0]
-  const teamTone = dailyTone(table.teamAvgDay)
+  const teamTone = dailyTone(table.teamAvgDay, thresholds)
   const avgPerPerson = rows.length ? table.total / rows.length : 0
+  const avgPerWeek = weeks > 0 ? avgPerPerson / weeks : 0
   const dailyTarget = thresholds.dailyLow * workingDays
   const wlTarget = (baseHours * thresholds.wlHigh) / 100
-  const months = allTimeMeta.monthlyTotals
   const teamTotal = sum(months.map((month) => month.hours))
 
   const kpis = [
     {
       id: 'total',
-      title: t('allKpiTotal', null, locale),
+      title: tr('allKpiTotal'),
       icon: 'bi-stopwatch',
       tone: 'primary',
       value: formatHours(table.total, 0, locale),
-      pill: { text: t('allKpiMonthsPill', { months: months.length, year: allTimeMeta.yearLabel }, locale), tone: 'info' },
-      sub: t('allKpiTotalSub', { range: allTimeMeta.rangeLabel, days: workingDays, avg: formatNumber(avgPerPerson, 0) }, locale),
+      pill: { text: tr('allKpiMonthsPill', { months: months.length, year }), tone: 'info' },
+      sub: tr('allKpiTotalSub', { range, days: workingDays, avg: formatNumber(avgPerPerson, 0) }),
     },
     {
       id: 'avg',
-      title: t('allKpiAvg', null, locale),
+      title: tr('allKpiAvg'),
       icon: 'bi-check-lg',
       tone: teamTone,
-      value: t('hoursPerDayVal', { val: formatNumber(table.teamAvgDay, 2) }, locale),
+      value: tr('hoursPerDayVal', { val: formatNumber(table.teamAvgDay, 2) }),
       pill: { text: tones[teamTone].range, tone: teamTone },
-      sub: t('allKpiAvgSub', {
-        status: teamTone === 'normal' ? t('withinNormal', null, locale) : tones[teamTone].label,
-        avgWeek: formatNumber(avgPerPerson / weeks),
-      }, locale),
+      sub: tr('allKpiAvgSub', {
+        status: teamTone === 'normal' ? tr('withinNormal') : tones[teamTone].label,
+        avgWeek: formatNumber(avgPerWeek),
+      }),
     },
     {
       id: 'wl',
-      title: t('allKpiWl', null, locale),
+      title: tr('allKpiWl'),
       icon: 'bi-percent',
       tone: 'primary',
       value: formatPercent(table.teamWl),
-      pill: { text: `Hr/Week ${formatNumber(avgPerPerson / weeks)}`, tone: 'primary' },
+      pill: { text: `Hr/Week ${formatNumber(avgPerWeek)}`, tone: 'primary' },
       progress: Math.min(table.teamWl, 100),
     },
     {
       id: 'top',
-      title: t('allKpiTop', null, locale),
+      title: tr('allKpiTop'),
       icon: 'bi-star-fill',
-      tone: top ? wlTone(top.wl) : 'primary',
+      tone: top ? wlTone(top.wl, thresholds) : 'primary',
       value: top ? formatHours(top.total, 0, locale) : '—',
-      pill: top ? { text: top.person.name, tone: wlTone(top.wl) } : null,
+      pill: top ? { text: top.person.name, tone: wlTone(top.wl, thresholds) } : null,
       sub: top
-        ? t('allKpiTopSub', {
+        ? tr('allKpiTopSub', {
           avgDay: formatNumber(top.avgPerDay, 2),
           wl: formatPercent(top.wl),
           cmp: top.wl >= thresholds.wlHigh ? '≥' : '<',
-        }, locale)
+        })
         : '—',
     },
   ]
 
   return {
-    titleSuffix: t('allSuffix', null, locale),
-    rangeLabel: t('allRangeLabel', { range: allTimeMeta.rangeLabel }, locale),
-    legend: getCombinedLegend(locale),
+    titleSuffix: tr('allSuffix'),
+    rangeLabel: tr('allRangeLabel', { range }),
+    legend: combinedLegend(tr),
     kpis,
     table: {
-      title: t('allTableTitle', { range: allTimeMeta.rangeLabel }, locale),
-      subtitle: t('allTableSubtitle', null, locale),
-      tag: t('workingDaysCount', { days: workingDays }, locale),
+      title: tr('allTableTitle', { range }),
+      subtitle: tr('allTableSubtitle'),
+      tag: tr('workingDaysCount', { days: workingDays }),
       columns: table.columns,
       rows: table.rows,
       footer: table.footer,
     },
     barChart: {
-      title: t('allBarTitle', null, locale),
-      subtitle: t('allBarSubtitle', { range: allTimeMeta.rangeLabel, daily: formatNumber(dailyTarget, 0), wl: formatNumber(wlTarget, 0) }, locale),
-      ariaLabel: t('allBarAria', null, locale),
+      title: tr('allBarTitle'),
+      subtitle: tr('allBarSubtitle', { range, daily: formatNumber(dailyTarget, 0), wl: formatNumber(wlTarget, 0) }),
+      ariaLabel: tr('allBarAria'),
       items: rows.map((row) => ({
         name: firstName(row.person.name),
         value: row.total,
         tone: row.tone,
         label: `${row.total} (${Math.round(row.wl)}%)`,
       })),
-      axis: { max: 1600, interval: 400, suffix: '' },
+      axis: { ...niceAxis([...rows.map((row) => row.total), dailyTarget, wlTarget], thresholds.hoursPerWeek), suffix: '' },
       marks: [
-        { value: dailyTarget, tone: 'normal', label: t('mark5hDay', { val: formatNumber(dailyTarget, 0) }, locale) },
-        { value: wlTarget, tone: 'high', label: t('markWl80Val', { val: formatNumber(wlTarget, 0) }, locale) },
+        { value: dailyTarget, tone: 'normal', label: tr('markMinDay', { val: formatNumber(dailyTarget, 0) }) },
+        { value: wlTarget, tone: 'high', label: tr('markWlVal', { val: formatNumber(wlTarget, 0) }) },
       ],
     },
     insight: {
       kind: 'columns',
-      title: t('allInsightTitle', { year: allTimeMeta.yearLabel }, locale),
-      subtitle: t('allInsightSubtitle', { count: reportStaffOrder.length, range: allTimeMeta.rangeLabel, total: formatNumber(teamTotal, 0) }, locale),
+      title: tr('allInsightTitle', { year }),
+      subtitle: tr('allInsightSubtitle', { count: staffCount, range, total: formatNumber(teamTotal, 0) }),
       chart: {
-        ariaLabel: t('allInsightAria', null, locale),
+        ariaLabel: tr('allInsightAria'),
         compact: true,
         items: months.map((month, index) => ({
           name: month.label,
@@ -763,9 +787,9 @@ function buildAllTimeReport(people, { locale }) {
           label: String(month.hours),
         })),
         ref: {
-          value: allTimeReport.teamMonthlyTarget,
+          value: teamMonthlyTarget,
           tone: 'normal',
-          label: t('allInsightRef', { val: formatNumber(allTimeReport.teamMonthlyTarget, 0) }, locale),
+          label: tr('allInsightRef', { val: formatNumber(teamMonthlyTarget, 0) }),
         },
       },
     },
@@ -783,13 +807,39 @@ const builders = {
 /**
  * สร้าง view model ของรายงานตามช่วงเวลา
  * @param {'daily'|'weekly'|'monthly'|'all'} period
- * @param {{ staffById: Record<string, object>, selectedIds: string[], dayIndex?: number, adjustments?: object, locale?: string }} options
+ * @param {object} options
+ * @param {object} options.data       ข้อมูลชั่วโมงจาก API ({ weekly, monthly, allTime })
+ * @param {object[]} options.staffList ล่ามทั้งหมด
+ * @param {Array<string|number>} [options.selectedIds] ล่ามที่เลือกแสดง (ไม่ส่ง = ทุกคน)
+ * @param {string} [options.dayKey]    วันที่ของรายงานรายวัน 'YYYY-MM-DD'
+ * @param {string} [options.todayKey]
+ * @param {object} [options.thresholds]
+ * @param {string} [options.locale]
  */
-export function buildReport(period, { staffById, selectedIds, dayIndex = weeklyReport.defaultDayIndex, adjustments = {}, locale = customizeLocale.value }) {
-  const selected = new Set(selectedIds)
-  const people = reportStaffOrder.filter((id) => selected.has(id) && staffById[id]).map((id) => staffById[id])
+export function buildReport(period, {
+  data,
+  staffList,
+  selectedIds = null,
+  dayKey = '',
+  todayKey = '',
+  thresholds: customThresholds = null,
+  locale = customizeLocale.value,
+}) {
+  const thresholds = { ...defaultThresholds, ...customThresholds }
+  const selected = selectedIds ? new Set(selectedIds) : null
+  const people = selected ? staffList.filter((person) => selected.has(person.id)) : staffList
+  const params = limitParams(thresholds)
   const build = builders[period] ?? builders.daily
-  return build(people, { dayIndex, isFiltered: people.length !== reportStaffOrder.length, adjustments, locale })
+  return build(people, {
+    data: normalizeReportData(data),
+    dayKey,
+    todayKey,
+    staffCount: staffList.length,
+    isFiltered: people.length !== staffList.length,
+    thresholds,
+    locale,
+    tr: (key, extra) => t(key, { ...params, ...extra }, locale),
+  })
 }
 
 // === CSV (UTF-8 BOM เพื่อให้ Excel แสดงภาษาไทย/ญี่ปุ่นได้ถูกต้อง) ===

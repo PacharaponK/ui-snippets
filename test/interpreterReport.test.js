@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { staff } from '../src/examples/customize/shared/scheduleData.js'
 import {
   buildCsv,
   buildReport,
@@ -8,9 +7,14 @@ import {
   loadTone,
   wlTone,
 } from '../src/examples/customize/interpreter-report/reportMetrics.js'
+import { reportDemoProps } from '../src/examples/customize/interpreter-report/reportSeedData.js'
 
-const staffById = Object.fromEntries(staff.map(person => [person.id, person]))
-const allIds = staff.map(person => person.id)
+const demo = {
+  data: reportDemoProps.reportData,
+  staffList: reportDemoProps.staffList,
+  dayKey: reportDemoProps.today,
+  todayKey: reportDemoProps.today,
+}
 
 test('daily tone follows the 5 / 7 hour thresholds', () => {
   assert.equal(dailyTone(0), 'low')
@@ -29,7 +33,7 @@ test('weekly workload is high from 80% and low below it', () => {
 })
 
 test('daily report matches the Tue 24 Nov design totals', () => {
-  const report = buildReport('daily', { staffById, selectedIds: allIds })
+  const report = buildReport('daily', demo)
   assert.equal(report.kpis[0].value, '49.5 ชม.')
   assert.deepEqual(report.kpis.slice(1).map(kpi => kpi.value), ['4 คน', '4 คน', '2 คน'])
   assert.equal(report.table.rows[0].cells.person.text, 'Kai Morgan')
@@ -43,7 +47,7 @@ test('daily report matches the Tue 24 Nov design totals', () => {
 })
 
 test('weekly report computes Hr/Week and WL/Week against a 40 hour base', () => {
-  const report = buildReport('weekly', { staffById, selectedIds: allIds })
+  const report = buildReport('weekly', demo)
   assert.equal(report.kpis[0].value, '286.0 ชม.')
   assert.equal(report.kpis[1].value, '71.5%')
   const kai = report.table.rows.find(row => row.id === 'kai')
@@ -54,18 +58,18 @@ test('weekly report computes Hr/Week and WL/Week against a 40 hour base', () => 
 })
 
 test('monthly and all-time totals add up to the design figures', () => {
-  const monthly = buildReport('monthly', { staffById, selectedIds: allIds })
+  const monthly = buildReport('monthly', demo)
   assert.equal(monthly.table.footer.cells.total.text, '1,134.0 ชม.')
   assert.equal(monthly.table.footer.cells.wl.text, '70.9%')
 
-  const all = buildReport('all', { staffById, selectedIds: allIds })
+  const all = buildReport('all', demo)
   assert.equal(all.table.footer.cells.total.text, '12,240 ชม.')
   assert.equal(all.table.footer.cells.avg.text, '5.56 ชม.')
   assert.equal(all.table.footer.cells.wl.text, '70.3%')
 })
 
 test('interpreter filter narrows rows and CSV keeps Thai text with a BOM', () => {
-  const report = buildReport('weekly', { staffById, selectedIds: ['kai', 'zara'] })
+  const report = buildReport('weekly', { ...demo, selectedIds: ['kai', 'zara'] })
   assert.deepEqual(report.table.rows.map(row => row.id), ['kai', 'zara'])
   const csv = buildCsv(report.table)
   assert.ok(csv.startsWith('﻿ล่าม,จ. 23'))
@@ -74,7 +78,7 @@ test('interpreter filter narrows rows and CSV keeps Thai text with a BOM', () =>
 
 test('every report period exposes primitive sort values for sortable columns', () => {
   for (const period of ['daily', 'weekly', 'monthly', 'all']) {
-    const report = buildReport(period, { staffById, selectedIds: allIds })
+    const report = buildReport(period, demo)
     const sortableCols = report.table.columns.filter(col => col.sortable !== false)
     assert.ok(sortableCols.length >= 5, `${period} should have sortable columns`)
     for (const row of report.table.rows) {
@@ -87,6 +91,6 @@ test('every report period exposes primitive sort values for sortable columns', (
       }
     }
   }
-  const daily = buildReport('daily', { staffById, selectedIds: allIds })
+  const daily = buildReport('daily', demo)
   assert.equal(daily.table.columns.find(col => col.field === 'action')?.sortable, false)
 })

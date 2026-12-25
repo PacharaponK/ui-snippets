@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import ProgressBar from 'primevue/progressbar'
 import Tag from 'primevue/tag'
 import { createTranslator } from '../shared/customizeLocale'
+import { isActiveOn } from './managementHelpers.js'
 
 const t = createTranslator('ManagementKpiCards')
 
@@ -10,9 +11,13 @@ const t = createTranslator('ManagementKpiCards')
 const props = defineProps({
   interpreters: { type: Array, required: true },
   interpreterMap: { type: Object, required: true },
-  activeOtFlex: { type: Array, required: true },
-  approvedLeaves: { type: Array, required: true },
-  otHoursApproved: { type: Number, required: true },
+  /** รายการ OT ของสัปดาห์นี้ และชั่วโมงรวม */
+  weekOtItems: { type: Array, required: true },
+  weekOtHours: { type: Number, required: true },
+  /** วันลาที่บันทึกในเดือนนี้ */
+  monthLeaves: { type: Array, required: true },
+  /** วันที่ของ "วันนี้" ('YYYY-MM-DD') */
+  today: { type: String, required: true },
 })
 
 // === สรุปตัวเลข 4 การ์ดด้านบน (ล่ามทั้งหมด · Flex · OT · วันลา) ===
@@ -22,9 +27,8 @@ const cards = computed(() => {
   const available = props.interpreters.filter(person => person.status !== 'leave').length
   const flexCount = countBy('flex')
   const flexPct = total ? Math.round((flexCount / total) * 100) : 0
-  const otItems = props.activeOtFlex.filter(item => item.kind === 'ot')
-  const firstOt = otItems[0]
-  const firstLeave = props.approvedLeaves[0]
+  const todayOt = props.weekOtItems.find(item => isActiveOn(item, props.today))
+  const todayLeave = props.monthLeaves.find(item => isActiveOn(item, props.today))
 
   return [
     {
@@ -56,32 +60,32 @@ const cards = computed(() => {
     {
       id: 'ot',
       title: t('otTitle'),
-      value: t('hoursValue', { hours: props.otHoursApproved }),
+      value: t('hoursValue', { hours: props.weekOtHours }),
       icon: 'bi-clock',
       iconTone: 'neutral',
-      pill: t('otPill', { count: otItems.length }),
+      pill: t('otPill', { count: props.weekOtItems.length }),
       pillTone: 'available',
-      note: firstOt
+      note: todayOt
         ? t('otNoteToday', {
-            name: props.interpreterMap[firstOt.staffId]?.name ?? '—',
-            time: firstOt.timeLabel.replace(/\s*\(.*\)$/, '').replace(/\s*–\s*/, '–'),
+            name: props.interpreterMap[todayOt.staffId]?.name ?? '—',
+            time: todayOt.rangeLabel,
           })
-        : t('otNoteEmpty'),
+        : t(props.weekOtItems.length ? 'otNoteNoneToday' : 'otNoteEmpty'),
     },
     {
       id: 'leave',
       title: t('leaveTitle'),
-      value: t('leaveCount', { count: props.approvedLeaves.length }),
+      value: t('leaveCount', { count: props.monthLeaves.length }),
       icon: 'bi-hourglass-split',
       iconTone: 'warn',
       pill: t('leavePill'),
       pillTone: 'pending',
-      note: firstLeave
+      note: todayLeave
         ? t('leaveNoteToday', {
-            name: props.interpreterMap[firstLeave.staffId]?.name ?? '—',
-            type: firstLeave.leaveType,
+            name: props.interpreterMap[todayLeave.staffId]?.name ?? '—',
+            type: todayLeave.leaveType,
           })
-        : t('leaveNoteEmpty'),
+        : t(props.monthLeaves.length ? 'leaveNoteNoneToday' : 'leaveNoteEmpty'),
     },
   ]
 })

@@ -7,7 +7,7 @@ import DataTable from 'primevue/datatable'
 import ProgressBar from 'primevue/progressbar'
 import Tag from 'primevue/tag'
 import { createTranslator, overlayThemeClass } from '../shared/customizeLocale'
-import { staffAvatarStyle } from '../shared/scheduleData'
+import { staffAvatarStyle } from '../shared/scheduleHelpers.js'
 
 const t = createTranslator('OtFlexTabPanel')
 
@@ -15,23 +15,28 @@ const t = createTranslator('OtFlexTabPanel')
 const props = defineProps({
   interpreterMap: { type: Object, required: true },
   activeOtFlex: { type: Array, required: true },
-  otHoursApproved: { type: Number, required: true },
+  /** รายการ OT ของสัปดาห์นี้ และชั่วโมงรวม */
+  weekOtItems: { type: Array, required: true },
+  weekOtHours: { type: Number, required: true },
   teamOtLimit: { type: Number, required: true },
   otTimelineRows: { type: Array, required: true },
 })
 
-const emit = defineEmits(['open-shift'])
+const emit = defineEmits(['open-shift', 'view-schedule'])
 
-// ไทม์ไลน์ 07:00 – 19:00 (12 ชม.)
-function barLeftPct(startHour) {
-  return ((startHour - 7) / 12) * 100
-}
-
-function barWidthPct(startHour, endHour) {
-  return ((endHour - startHour) / 12) * 100
-}
-
+// ไทม์ไลน์ 07:00 – 19:00 (หน่วยเป็นนาทีของวัน เวลานอกช่วงถูกตัดที่ขอบ)
+const AXIS_START = 7 * 60
+const AXIS_END = 19 * 60
 const axisHours = [7, 9, 12, 15, 18]
+
+function leftPct(minutes) {
+  const clamped = Math.min(AXIS_END, Math.max(AXIS_START, minutes))
+  return ((clamped - AXIS_START) / (AXIS_END - AXIS_START)) * 100
+}
+
+function barStyle(start, end) {
+  return { left: `${leftPct(start)}%`, width: `${Math.max(0, leftPct(end) - leftPct(start))}%` }
+}
 
 const barColors = {
   regular: 'rgb(148 163 184 / 0.85)',
@@ -42,8 +47,8 @@ const barColors = {
 const otStaffNames = computed(() => {
   const seen = new Set()
   const names = []
-  for (const item of props.activeOtFlex) {
-    if (item.kind !== 'ot' || seen.has(item.staffId)) continue
+  for (const item of props.weekOtItems) {
+    if (seen.has(item.staffId)) continue
     seen.add(item.staffId)
     const fullName = props.interpreterMap[item.staffId]?.name
     if (fullName) names.push(fullName.split(' ')[0])
@@ -52,18 +57,21 @@ const otStaffNames = computed(() => {
 })
 
 const quotaSummary = computed(() => {
-  const left = Math.max(0, props.teamOtLimit - props.otHoursApproved)
-  if (!props.otHoursApproved || !otStaffNames.value) {
+  const left = Math.max(0, props.teamOtLimit - props.weekOtHours)
+  if (!props.weekOtHours || !otStaffNames.value) {
     return t('quotaSummaryEmpty', { left })
   }
-  return t('quotaSummaryNamed', { used: props.otHoursApproved, names: otStaffNames.value, left })
+  return t('quotaSummaryNamed', { used: props.weekOtHours, names: otStaffNames.value, left })
 })
+
+// สัดส่วนโควต้า OT ที่ใช้แล้ว (ไม่มีโควต้า = 0%)
+const quotaPct = computed(() => (props.teamOtLimit > 0 ? (props.weekOtHours / props.teamOtLimit) * 100 : 0))
 
 const sortableOtRows = computed(() =>
   props.activeOtFlex.map(item => ({
     ...item,
     staffName: props.interpreterMap[item.staffId]?.name || '',
-    sortDate: item.dateKey || item.dateLabel || '',
+    sortDate: item.dateKey,
   })),
 )
 
@@ -159,7 +167,7 @@ watch(
 
           <Column :header="t('action')">
             <template #body="{ data: item }">
-              <Button size="small" class="btn-soft-primary table-action" :label="t('btnEdit')" @click="emit('open-shift', item.staffId)" />
+              <Button size="small" class="btn-soft-primary table-action" :label="t('btnEdit')" @click="emit('open-shift', item)" />
             </template>
           </Column>
 
@@ -170,7 +178,7 @@ watch(
 
         <div class="panel-footer d-flex align-items-center justify-content-between flex-wrap gap-2 px-3 py-2">
           <span><i class="bi bi-info-circle me-1" aria-hidden="true"></i>{{ t('footerHint') }}</span>
-          <span class="fw-semibold footer-link">{{ t('viewFullSchedule') }}</span>
+          <Button link class="fw-semibold footer-link p-0" :label="t('viewFullSchedule')" @click="emit('view-schedule', {})" />
         </div>
       </div>
     </div>
@@ -197,15 +205,15 @@ watch(
               <span class="fw-bold accent-text">
                 {{
                   t('quotaValue', {
-                    used: otHoursApproved,
+                    used: weekOtHours,
                     limit: teamOtLimit,
-                    pct: Math.round((otHoursApproved / teamOtLimit) * 100),
+                    pct: Math.round(quotaPct),
                   })
                 }}
               </span>
             </div>
             <ProgressBar
-              :value="(otHoursApproved / teamOtLimit) * 100"
+              :value="Math.min(100, quotaPct)"
               :show-value="false"
               style="height: 0.5rem"
               :aria-label="t('quotaAria')"
@@ -225,7 +233,7 @@ watch(
                   v-for="hour in axisHours"
                   :key="hour"
                   class="position-absolute top-0"
-                  :style="{ left: `${barLeftPct(hour)}%`, transform: 'translateX(-50%)' }"
+                  :style="{ left: `${leftPct(hour * 60)}%`, transform: 'translateX(-50%)' }"
                 >{{ String(hour).padStart(2, '0') }}:00</span>
               </div>
 
@@ -235,12 +243,12 @@ watch(
                   <div class="position-relative rounded-1 overflow-hidden timeline-track">
                     <span
                       class="position-absolute top-0 bottom-0 rounded-1"
-                      :style="{ left: `${barLeftPct(row.startHour)}%`, width: `${barWidthPct(row.startHour, row.endHour)}%`, background: barColors[row.tone] }"
+                      :style="{ ...barStyle(row.start, row.end), background: barColors[row.tone] }"
                     ></span>
                     <span
-                      v-if="row.otEndHour"
+                      v-if="row.otEnd"
                       class="position-absolute top-0 bottom-0 rounded-1 ot-bar-segment"
-                      :style="{ left: `${barLeftPct(row.endHour)}%`, width: `${barWidthPct(row.endHour, row.otEndHour)}%` }"
+                      :style="barStyle(row.end, row.otEnd)"
                     ></span>
                   </div>
                   <div class="mt-1 timeline-sub">{{ row.timeLabel.replace(/\s*–\s*/, '–') }}</div>
@@ -272,7 +280,7 @@ watch(
 .panel-header { min-height: 3.5rem; border-bottom: 1px solid var(--cz-border, #e2e8f0); background: var(--cz-bg-subtle, #f8fafc); }
 .panel-heading { color: var(--cz-text, #0f172a); font-size: 0.875rem; }
 .panel-footer { border-top: 1px solid var(--cz-border, #e2e8f0); background: var(--cz-bg-subtle, #f8fafc); color: var(--cz-text-muted, #64748b); font-size: 0.69rem; }
-.footer-link { color: var(--bs-primary, #4f46e5); font-size: 0.75rem; }
+.footer-link.p-button { color: var(--bs-primary, #4f46e5); font-size: 0.75rem; }
 .soft-box { border: 1px solid var(--cz-border, #e2e8f0); background: var(--cz-bg-subtle, #f8fafc); }
 
 .panel-table {

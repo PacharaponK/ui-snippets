@@ -1,43 +1,97 @@
 import { createTranslator, customizeLocale } from '../shared/customizeLocale.js'
 import { formatDurationCompact, formatRange } from '../shared/dateUtils.js'
-import { getLocalizedMeetingService, getStatusLabel, staff } from '../shared/scheduleData.js'
+import { getLocalizedMeetingService, getStatusLabel, sameId, toMinutes } from '../shared/scheduleHelpers.js'
 import {
+  dailyHighHours,
+  dailyLowHours,
+  defaultLunch,
   firstMinute,
   lastMinute,
-  lunchEnd,
-  lunchStart,
   regularEndMinute,
   regularStartMinute,
   slotMinutes,
   times,
-} from './calendarSeedData.js'
+  weeklyHighPercent,
+} from './scheduleConstants.js'
 
-const staffLookup = Object.fromEntries(staff.map(person => [person.id, person]))
-
-// === ขอบเขตเวลาปฏิบัติงานของล่ามแต่ละคน (รองรับ Flex, OT และวันลา) ===
-export function shiftBoundsFor(staffOrId, dayKey, todayKey) {
-  const person = typeof staffOrId === 'string' ? staffLookup[staffOrId] : staffOrId
-  if (!person) return { start: regularStartMinute, end: regularEndMinute, onLeave: false }
-  const isToday = todayKey ? dayKey === todayKey : false
-  if (isToday && person.status === 'leave') {
-    return { start: regularStartMinute, end: regularEndMinute, onLeave: true }
+// === เตรียมรายการจองจาก API ===
+/**
+ * แปลงรายการจอง 1 รายการให้พร้อมใช้ในตาราง
+ * - start / end รับได้ทั้งนาทีของวัน (570) และข้อความ ('09:30')
+ * - isMine: เป็นคิวของผู้ใช้ที่ล็อกอินหรือไม่ (เทียบ requesterId ก่อน ถ้าไม่มีใช้ชื่อผู้จอง)
+ */
+export function normalizeEntry(entry, { staffMap = {}, currentUser = null } = {}) {
+  const hasIds = entry.requesterId != null && currentUser?.id != null
+  const isMine = hasIds
+    ? sameId(entry.requesterId, currentUser.id)
+    : Boolean(currentUser?.name) && entry.name === currentUser.name
+  return {
+    code: '',
+    name: '',
+    service: '',
+    department: '',
+    location: '',
+    phone: '',
+    note: '',
+    isPrivate: false,
+    isOt: false,
+    ...entry,
+    staffId: staffMap[entry.staffId]?.id ?? entry.staffId,
+    status: entry.status || 'confirmed',
+    start: toMinutes(entry.start, regularStartMinute),
+    end: toMinutes(entry.end, regularStartMinute + slotMinutes),
+    isMine: entry.isMine ?? isMine,
   }
-  const start = person.shiftStart ?? regularStartMinute
-  const baseEnd = person.shiftEnd ?? regularEndMinute
-  const end = isToday && person.otInfo ? Math.max(baseEnd, person.otInfo.end) : baseEnd
-  return { start, end, onLeave: false }
 }
 
-export function offShiftBandsFor(person, isToday) {
-  if (isToday && person.status === 'leave') return []
-  const bounds = shiftBoundsFor(person, isToday ? 'today' : 'other', isToday ? 'today' : '')
+/** แปลงช่วงพักเที่ยงจาก { start: '12:00', end: '12:40' } เป็นนาที (null = ไม่มีพักเที่ยง) */
+export function normalizeLunch(lunchBreak) {
+  if (!lunchBreak) return { start: 0, end: 0 }
+  return {
+    start: toMinutes(lunchBreak.start, defaultLunch.start),
+    end: toMinutes(lunchBreak.end, defaultLunch.end),
+  }
+}
+
+export function overlapsLunch(start, end, lunch) {
+  return start < lunch.end && end > lunch.start
+}
+
+// === ขอบเขตเวลาปฏิบัติงานของล่ามแต่ละคน (รองรับ Flex, OT และวันลา) ===
+const clampToGrid = minute => Math.min(lastMinute, Math.max(firstMinute, minute))
+
+/**
+ * เวลาทำงานของล่ามในวันที่กำหนด
+ * - person.dayShifts['YYYY-MM-DD'] = { start, end, isOt? } หรือ { onLeave: true } ใช้ก่อนเสมอ
+ * - ถ้าไม่มี: วันนี้ดูจาก status 'leave' และ otInfo วันอื่นใช้กะประจำ
+ */
+export function shiftBoundsFor(person, dayKey, todayKey) {
+  const regular = { start: regularStartMinute, end: regularEndMinute, onLeave: false, otEnd: null }
+  if (!person) return regular
+  const start = toMinutes(person.shiftStart, regularStartMinute)
+  const end = toMinutes(person.shiftEnd, regularEndMinute)
+  const override = person.dayShifts?.[dayKey]
+  if (override) {
+    if (override.onLeave) return { ...regular, onLeave: true }
+    const dayEnd = toMinutes(override.end, end)
+    return {
+      start: clampToGrid(toMinutes(override.start, start)),
+      end: clampToGrid(dayEnd),
+      onLeave: false,
+      otEnd: override.isOt ? dayEnd : null,
+    }
+  }
+  const isToday = Boolean(dayKey) && dayKey === todayKey
+  if (isToday && person.status === 'leave') return { ...regular, onLeave: true }
+  const otEnd = isToday && person.otInfo ? toMinutes(person.otInfo.end, end) : null
+  return { start: clampToGrid(start), end: clampToGrid(Math.max(end, otEnd ?? end)), onLeave: false, otEnd }
+}
+
+export function offShiftBandsFor(bounds) {
+  if (bounds.onLeave) return []
   const bands = []
-  if (bounds.start > firstMinute) {
-    bands.push({ start: firstMinute, end: bounds.start })
-  }
-  if (bounds.end < lastMinute) {
-    bands.push({ start: bounds.end, end: lastMinute })
-  }
+  if (bounds.start > firstMinute) bands.push({ start: firstMinute, end: bounds.start })
+  if (bounds.end < lastMinute) bands.push({ start: bounds.end, end: lastMinute })
   return bands
 }
 
@@ -46,26 +100,33 @@ export function rowAt(minutes) {
   return (minutes - firstMinute) / slotMinutes + 1
 }
 
-/** ค่า grid-row ของช่วงเวลา (เวลาที่ไม่ลงช่องพอดีจะขยายให้เต็มช่อง) */
+/** ค่า grid-row ของช่วงเวลา (เวลาที่ไม่ลงช่องพอดีจะขยายให้เต็มช่อง และไม่ล้นออกนอกตาราง) */
 export function gridRowFor(start, end) {
-  return `${Math.floor(rowAt(start))} / ${Math.ceil(rowAt(end))}`
+  const top = Math.min(clampToGrid(start), lastMinute - slotMinutes)
+  const bottom = Math.max(clampToGrid(end), top + slotMinutes)
+  return `${Math.floor(rowAt(top))} / ${Math.ceil(rowAt(bottom))}`
 }
 
 export function effectiveStatus(entry, todayKey, nowDate) {
   if (entry.isOt) return 'ot'
   if (entry.status === 'blocked') return 'blocked'
-  if (entry.date < todayKey) return 'completed'
-  if (entry.date === todayKey) {
+  if (entry.dateKey < todayKey) return 'completed'
+  if (entry.dateKey === todayKey) {
     const minute = nowDate.getHours() * 60 + nowDate.getMinutes()
     if (minute >= entry.end) return 'completed'
   }
   return entry.status === 'completed' ? 'confirmed' : entry.status
 }
 
+/** สถานะที่ใช้กับตัวกรอง (งาน OT นับตามสถานะการจองจริง) */
+export function filterStatusFor(entry, todayKey, nowDate) {
+  return entry.isOt ? entry.status : effectiveStatus(entry, todayKey, nowDate)
+}
+
 export function elapsedRatio(entry, todayKey, nowDate) {
   if (entry.status === 'blocked' || entry.isOt) return 0
-  if (entry.date < todayKey) return 1
-  if (entry.date > todayKey) return 0
+  if (entry.dateKey < todayKey) return 1
+  if (entry.dateKey > todayKey) return 0
 
   const minute = nowDate.getHours() * 60 + nowDate.getMinutes()
   if (minute <= entry.start) return 0
@@ -83,19 +144,20 @@ export function isElapsedPartial(entry, todayKey, nowDate) {
 }
 
 // === ช่วงเวลาว่างและการชนกันของคิว ===
-export function availableWindowsFor(entries, staffId, dayKey, todayKey = dayKey) {
-  const bounds = shiftBoundsFor(staffId, dayKey, todayKey)
+export function availableWindowsFor(entries, person, dayKey, todayKey = dayKey, lunch = defaultLunch) {
+  const bounds = shiftBoundsFor(person, dayKey, todayKey)
   if (bounds.onLeave) return []
 
   const busy = entries
-    .filter(entry => entry.date === dayKey && entry.staffId === staffId)
+    .filter(entry => entry.dateKey === dayKey && entry.staffId === person?.id)
     .map(entry => ({ start: entry.start, end: entry.end }))
-  busy.push({ start: lunchStart, end: lunchEnd })
+  if (lunch.end > lunch.start) busy.push({ ...lunch })
   busy.sort((first, second) => first.start - second.start)
 
   const windows = []
   let cursor = bounds.start
   for (const item of busy) {
+    if (cursor >= bounds.end) break
     if (item.start > cursor) windows.push({ start: cursor, end: Math.min(item.start, bounds.end) })
     if (item.end > cursor) cursor = item.end
   }
@@ -103,14 +165,12 @@ export function availableWindowsFor(entries, staffId, dayKey, todayKey = dayKey)
   return windows
 }
 
-export function openSlotsFor(person, isToday = false) {
-  if (isToday && person.status === 'leave') return []
-  const bounds = shiftBoundsFor(person, isToday ? 'today' : 'other', isToday ? 'today' : '')
+export function openSlotsFor(person, lunch = defaultLunch) {
+  const bounds = person.bounds ?? shiftBoundsFor(person)
+  if (bounds.onLeave) return []
   const taken = new Set()
-  for (let minute = lunchStart; minute < lunchEnd; minute += slotMinutes) {
-    taken.add(minute)
-  }
-  for (const item of person.entries) {
+  const busy = lunch.end > lunch.start ? [lunch, ...person.entries] : person.entries
+  for (const item of busy) {
     const firstSlot = firstMinute + Math.floor((item.start - firstMinute) / slotMinutes) * slotMinutes
     for (let minute = firstSlot; minute < item.end; minute += slotMinutes) {
       taken.add(minute)
@@ -125,7 +185,7 @@ export function hasScheduleConflict(entries, candidate) {
   return entries.some(
     existing =>
       existing.id !== candidate.id &&
-      existing.date === candidate.date &&
+      existing.dateKey === candidate.dateKey &&
       existing.staffId === candidate.staffId &&
       existing.start < candidate.end &&
       existing.end > candidate.start,
@@ -134,41 +194,8 @@ export function hasScheduleConflict(entries, candidate) {
 
 const t = createTranslator('scheduleLayout')
 
-const EXTRA_CALENDAR_TEXT_I18N = {
-  'อบรมคำศัพท์': { th: 'อบรมคำศัพท์', en: 'Terminology Training', ja: '専門用語研修' },
-  'เตรียมคำศัพท์เฉพาะ': { th: 'เตรียมคำศัพท์เฉพาะ', en: 'Terminology Prep', ja: '専門用語準備' },
-  'แปลเอกสารประกอบ': { th: 'แปลเอกสารประกอบ', en: 'Reference Doc Translation', ja: '関連資料翻訳' },
-  'ประชุมคู่ค้า': { th: 'ประชุมคู่ค้า', en: 'Partner Meeting', ja: 'パートナー会議' },
-  'คู่ค้าต่างประเทศ': { th: 'คู่ค้าต่างประเทศ', en: 'Overseas Partner', ja: '海外パートナー' },
-  'ประชุมวางแผนการตลาดไตรมาส 4 มีสไลด์นำเสนอประกอบ': {
-    th: 'ประชุมวางแผนการตลาดไตรมาส 4 มีสไลด์นำเสนอประกอบ',
-    en: 'Q4 marketing planning meeting with presentation slides',
-    ja: '第4四半期マーケティング計画会議（プレゼン資料あり）',
-  },
-  'พาแขกต่างชาติเที่ยวชมสถานที่สำคัญรอบเมือง': {
-    th: 'พาแขกต่างชาติเที่ยวชมสถานที่สำคัญรอบเมือง',
-    en: 'Accompany international guests on a city highlights tour',
-    ja: '海外ゲストの市内名所視察アテンド',
-  },
-  'คำขอจองด่วนเริ่มภายใน 2 ชั่วโมง': {
-    th: 'คำขอจองด่วนเริ่มภายใน 2 ชั่วโมง',
-    en: 'Urgent booking request starting within 2 hours',
-    ja: '2時間以内に開始する緊急予約リクエスト',
-  },
-  'อนุมัติ OT ล่วงเวลา 17:00 – 18:00 น.': {
-    th: 'อนุมัติ OT ล่วงเวลา 17:00 – 18:00 น.',
-    en: 'Approved overtime 17:00 – 18:00',
-    ja: '残業承認済み 17:00 – 18:00',
-  },
-}
-
+/** ข้อความจาก API: เป็นข้อความธรรมดา หรือ { th, en, ja } ก็ได้ */
 export function localizeCalendarText(text, locale = customizeLocale.value) {
-  if (!text) return ''
-  if (text.startsWith('OT · ')) {
-    return `OT · ${localizeCalendarText(text.slice(5), locale)}`
-  }
-  const extra = EXTRA_CALENDAR_TEXT_I18N[text]
-  if (extra) return extra[locale] ?? extra.en ?? extra.th
   return getLocalizedMeetingService(text, locale)
 }
 
@@ -189,9 +216,9 @@ export function entryLabel(entry, todayKey, nowDate) {
   return parts.filter(Boolean).join(', ')
 }
 
-export function buildWeekCellData(entries, dayKey, staffId, todayKey, nowDate) {
+export function buildWeekCellData(entries, dayKey, person, { todayKey, nowDate, lunch = defaultLunch }) {
   const locale = customizeLocale.value
-  const bounds = shiftBoundsFor(staffId, dayKey, todayKey)
+  const bounds = shiftBoundsFor(person, dayKey, todayKey)
   if (bounds.onLeave) {
     return {
       segments: [{ kind: 'leave', start: regularStartMinute, end: regularEndMinute }],
@@ -204,7 +231,7 @@ export function buildWeekCellData(entries, dayKey, staffId, todayKey, nowDate) {
   const windowStart = Math.min(regularStartMinute, bounds.start)
   const windowEnd = Math.max(regularEndMinute, bounds.end)
   const dayItems = entries
-    .filter(entry => entry.date === dayKey && entry.staffId === staffId)
+    .filter(entry => entry.dateKey === dayKey && entry.staffId === person.id)
     .sort((first, second) => first.start - second.start)
 
   const segments = []
@@ -236,7 +263,7 @@ export function buildWeekCellData(entries, dayKey, staffId, todayKey, nowDate) {
   else if (completedCount > 0) badge = { kind: 'completed', text: getStatusLabel('completed', { locale }) }
   else if (blockedCount > 0) badge = { kind: 'blocked', text: t('blockedBadge', { n: blockedCount }, locale) }
 
-  const freeMinutes = availableWindowsFor(entries, staffId, dayKey, todayKey).reduce(
+  const freeMinutes = availableWindowsFor(entries, person, dayKey, todayKey, lunch).reduce(
     (sum, win) => sum + (win.end - win.start),
     0,
   )
@@ -273,14 +300,14 @@ export function sumBookingHours(items) {
 }
 
 export function dailyHoursTone(hours) {
-  if (hours >= 7) return 'high'
-  if (hours >= 5) return 'normal'
+  if (hours >= dailyHighHours) return 'high'
+  if (hours >= dailyLowHours) return 'normal'
   return 'low'
 }
 
 export function weeklyHoursTone(hours, baseHours) {
   if (baseHours <= 0) return 'low'
-  return (hours / baseHours) * 100 >= 80 ? 'high' : 'low'
+  return (hours / baseHours) * 100 >= weeklyHighPercent ? 'high' : 'low'
 }
 
 export function formatHoursShort(value, locale = customizeLocale.value) {
@@ -293,16 +320,16 @@ export function formatHoursShort(value, locale = customizeLocale.value) {
 
 /**
  * วางแผนย้ายคิวอัตโนมัติโดยไม่เปลี่ยนเวลาลูกค้า (ล็อกงานที่เสร็จสิ้นแล้ว, ไม่ว่าง และ OT)
- * หากเป็นช่วงท้ายวันจนงานส่วนใหญ่ผ่านเวลาไปแล้ว จะจำลองปรับสมดุลจากคิวที่ยังไม่ถูกตั้งสถานะเป็น completed
+ * includePast = true: ถ้าคิวของวันนี้ผ่านเวลาไปหมดแล้ว ให้ลองปรับสมดุลจากคิวเหล่านั้นแทน (ใช้ในตัวอย่าง)
  */
-export function planAutoBalance(allEntries, dayKey, todayKey, nowDate) {
-  const activeStaff = staff.filter(person => !shiftBoundsFor(person, dayKey, todayKey).onLeave)
+export function planAutoBalance(allEntries, { staffList, dayKey, todayKey, nowDate, lunch = defaultLunch, includePast = false }) {
+  const activeStaff = staffList.filter(person => !shiftBoundsFor(person, dayKey, todayKey).onLeave)
 
   function runPass(respectClock) {
     const working = allEntries.map(entry => ({ ...entry }))
-    const dayItems = () => working.filter(entry => entry.date === dayKey)
+    const dayItems = () => working.filter(entry => entry.dateKey === dayKey)
     const hoursMap = () => Object.fromEntries(
-      staff.map(person => [person.id, sumBookingHours(dayItems().filter(e => e.staffId === person.id))]),
+      staffList.map(person => [person.id, sumBookingHours(dayItems().filter(e => e.staffId === person.id))]),
     )
 
     const beforeHours = hoursMap()
@@ -325,7 +352,7 @@ export function planAutoBalance(allEntries, dayKey, todayKey, nowDate) {
           if (candidate.id === entry.staffId) continue
           const bounds = shiftBoundsFor(candidate, dayKey, todayKey)
           if (entry.start < bounds.start || entry.end > bounds.end) continue
-          if (entry.start < lunchEnd && entry.end > lunchStart) continue
+          if (overlapsLunch(entry.start, entry.end, lunch)) continue
           if (hasScheduleConflict(working, { ...entry, staffId: candidate.id })) continue
 
           const toHours = current[candidate.id] ?? 0
@@ -363,22 +390,21 @@ export function planAutoBalance(allEntries, dayKey, todayKey, nowDate) {
   }
 
   let result = runPass(true)
-  // หากเปิดทดสอบในช่วงบ่ายแก่ๆ/ค่ำของวันนี้จนคิวผ่านเวลาไปหมดแล้ว ให้ปรับสมดุลจากคิวที่สถานะยังไม่ completed
-  if (result.moves.length === 0 && dayKey === todayKey) {
+  if (includePast && result.moves.length === 0 && dayKey === todayKey) {
     result = runPass(false)
   }
 
   const { working, beforeHours, afterHours, moves } = result
   // เรียงรายการย้ายตามเวลาเริ่ม (เช้า → เย็น) เพื่อให้หมายเลขลูกศร 1–N ไล่จากบนลงล่าง
-  moves.sort((a, b) => a.start - b.start || a.end - b.end || a.entryId - b.entryId)
+  moves.sort((a, b) => a.start - b.start || a.end - b.end || String(a.entryId).localeCompare(String(b.entryId), undefined, { numeric: true }))
 
   const stats = (map) => {
     const vals = activeStaff.map(p => map[p.id] ?? 0)
     const max = vals.length ? Math.max(...vals) : 0
     const min = vals.length ? Math.min(...vals) : 0
     return {
-      overloaded: vals.filter(h => h >= 7).length,
-      normal: vals.filter(h => h >= 5 && h < 7).length,
+      overloaded: vals.filter(h => h >= dailyHighHours).length,
+      normal: vals.filter(h => h >= dailyLowHours && h < dailyHighHours).length,
       spread: Math.round((max - min) * 10) / 10,
     }
   }

@@ -13,7 +13,6 @@ import {
   fullDateFormat,
   getMonWeekdays,
   getShortMonths,
-  getSpecialHolidayKeys,
   getThaiNow,
   isWeekend,
   monthTitleFormat,
@@ -32,10 +31,9 @@ const pickerModes = computed(() => [
 const shortMonths = computed(() => getShortMonths(customizeLocale.value))
 const monWeekdays = computed(() => getMonWeekdays(customizeLocale.value))
 
-const now = getThaiNow().date
-const initialToday = new Date(now.getFullYear(), now.getMonth(), now.getDate())
-
 const props = defineProps({
+  /** วันหยุดพิเศษ ({ dateKey, name }[]) */
+  holidays: { type: Array, default: () => [] },
   /** โหมดเริ่มต้นของปฏิทิน ('date' | 'month') */
   initialMode: { type: String, default: 'date' },
   /** ควบคุมโหมดจากภายนอก (ใช้เมื่อฝังร่วมกับหน้าปฏิทิน) */
@@ -76,12 +74,12 @@ watch(selectedDate, next => {
 })
 
 // === ช่องปฏิทิน 42 ช่องและวันหยุดพิเศษ ===
-const specialHolidayKeys = computed(() =>
-  getSpecialHolidayKeys(cursorMonth.value.getFullYear(), cursorMonth.value.getMonth(), initialToday),
-)
+const specialHolidayKeys = computed(() => new Set(props.holidays.map(item => item?.dateKey ?? item)))
 
 const specialHolidayDaysLabel = computed(() => {
+  const monthPrefix = dateKey(cursorMonth.value).slice(0, 7)
   const days = Array.from(specialHolidayKeys.value)
+    .filter(key => key.startsWith(monthPrefix))
     .map(key => parseDateKey(key).getDate())
     .sort((a, b) => a - b)
   if (!days.length) return ''

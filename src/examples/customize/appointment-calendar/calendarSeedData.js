@@ -1,18 +1,7 @@
-import { dateKey, isWeekend } from '../shared/dateUtils.js'
-import { departments, meetingTopics, staff } from '../shared/scheduleData.js'
+import { addDays, dateKey, getThaiNow, isWeekend, startOfWeek } from '../shared/dateUtils.js'
+import { buildDemoHolidays, departments, meetingTopics, staff } from '../shared/scheduleSeedData.js'
 
-// === ค่าคงที่เวลาทำงานและช่วงพักเที่ยง (07:00 – 18:00 ครอบคลุมกะ Flex & OT) ===
-export const firstMinute = 7 * 60
-export const lastMinute = 18 * 60
-export const regularStartMinute = 8 * 60
-export const regularEndMinute = 17 * 60
-export const lunchStart = 12 * 60
-export const lunchEnd = 13 * 60
-export const slotMinutes = 30
-export const slots = (lastMinute - firstMinute) / slotMinutes
-export const times = Array.from({ length: slots + 1 }, (_, index) => firstMinute + index * slotMinutes)
-export const hourMarks = times.filter(time => time % 60 === 0 && time <= lastMinute)
-export const defaultSlotDuration = 60
+// === ข้อมูลตัวอย่างสำหรับพรีวิวเท่านั้น (ไม่ต้องก็อปไปเว็บจริง) ===
 
 // === ข้อมูลคิวตัวอย่างของวันนี้ ===
 // [staffId, start, end, name, service, status, department, location, phone, note, isPrivate, isOt]
@@ -51,6 +40,18 @@ export const todaySeedEntries = [
   ['theo', 780, 810, 'แปลเอกสารประกอบ', '', 'blocked', '', '', '', '', false, false],
 ]
 
+// === รูปแบบคิวต่อวันของล่าม 1 คน: [เวลาเริ่ม, ความยาว] เป็นนาที ===
+const dayPlans = [
+  [[480, 60], [600, 60], [780, 60], [900, 60]],
+  [[540, 30], [630, 60], [840, 90]],
+  [[510, 60], [660, 60], [810, 30], [930, 60]],
+  [[570, 60], [780, 60]],
+  [[600, 90], [780, 30], [870, 60]],
+]
+const blockedDayPlan = [[480, 60], [570, 60], [870, 60]]
+const sampleBookers = ['Jordan Lee', 'Charlie Kim', 'Robin Wells', 'Tessa Chen', 'Omar King', 'Hana Cole', 'Luca Gray', 'Rina Moore']
+const sampleRooms = ['ROOM101', 'ROOM204', 'ROOM301', 'Plant A', 'Online']
+
 // === สร้างรายการจองเริ่มต้นทั้งเดือน ===
 export function buildInitialEntries(initialToday, specialHolidayKeys) {
   const list = []
@@ -61,7 +62,7 @@ export function buildInitialEntries(initialToday, specialHolidayKeys) {
     list.push({
       id: seq,
       code: `#INT-${initialToday.getFullYear()}-${String(seq).padStart(4, '0')}`,
-      date: todayStr,
+      dateKey: todayStr,
       staffId,
       start,
       end,
@@ -78,72 +79,80 @@ export function buildInitialEntries(initialToday, specialHolidayKeys) {
     seq += 1
   }
 
-  // Populate surrounding working days in the current month for Week, Month & Overview views
+  // วันทำการอื่นในปฏิทินเดือนนี้ (6 สัปดาห์) สำหรับมุมมองสัปดาห์ / เดือน / ภาพรวม
   const year = initialToday.getFullYear()
-  const month = initialToday.getMonth()
-  const daysInMonth = new Date(year, month + 1, 0).getDate()
-  const sampleBookers = ['Jordan Lee', 'Charlie Kim', 'Robin Wells', 'Tessa Chen', 'Omar King', 'Hana Cole', 'Luca Gray', 'Rina Moore']
-  const sampleRooms = ['ROOM101', 'ROOM204', 'ROOM301', 'Plant A', 'Online']
+  const gridStart = startOfWeek(new Date(year, initialToday.getMonth(), 1))
 
-  for (let day = 1; day <= daysInMonth; day += 1) {
-    const date = new Date(year, month, day)
+  for (let offset = 0; offset < 42; offset += 1) {
+    const date = addDays(gridStart, offset)
     const key = dateKey(date)
     if (key === todayStr || isWeekend(date) || specialHolidayKeys.has(key)) continue
-    const isPastDay = key < todayStr
+    const day = date.getDate()
 
-    staff.forEach((person, staffIndex) => {
-      const seed = (day * 13 + staffIndex * 7) % 10
-      if (seed === 2 || seed === 7) {
-        const bStart = seed === 2 ? 660 : 780
-        list.push({
-          id: seq,
-          code: `#INT-${year}-${String(seq).padStart(4, '0')}`,
-          date: key,
-          staffId: person.id,
-          start: bStart,
-          end: bStart + 60,
-          name: seed === 2 ? 'เตรียมคำศัพท์เฉพาะ' : 'อบรมคำศัพท์',
-          service: '',
-          status: 'blocked',
-          department: '',
-          location: '',
-          phone: '',
-          note: '',
-          isPrivate: false,
-          isOt: false,
-        })
-        seq += 1
-        return
-      }
-
-      const topic = meetingTopics[(day + staffIndex) % meetingTopics.length]
-      const minStart = person.shiftStart ?? regularStartMinute
-      const maxEnd = person.shiftEnd ?? regularEndMinute
-      const candidateSlots = [480, 540, 600, 630, 780, 840, 900].filter(slot => slot >= minStart && slot + 30 <= maxEnd)
-      const startSlot = candidateSlots[(day + staffIndex * 2) % candidateSlots.length] ?? minStart
-      const endSlot = Math.min(startSlot < lunchStart ? lunchStart : maxEnd, startSlot + topic.duration)
-      const status = isPastDay ? 'completed' : seed % 3 === 0 ? 'pending' : 'confirmed'
-
+    const add = (staffId, start, end, details) => {
       list.push({
         id: seq,
-        code: `#INT-${year}-${String(seq).padStart(4, '0')}`,
-        date: key,
-        staffId: person.id,
-        start: startSlot,
-        end: endSlot,
-        name: sampleBookers[(day + staffIndex) % sampleBookers.length],
-        service: topic.service,
-        status,
-        department: departments[(day + staffIndex) % departments.length],
-        location: sampleRooms[(day + staffIndex) % sampleRooms.length],
-        phone: `08${(day % 8) + 1}-${100 + staffIndex * 37}-${4000 + day * 11}`,
+        code: `#INT-${date.getFullYear()}-${String(seq).padStart(4, '0')}`,
+        dateKey: key,
+        staffId,
+        start,
+        end,
+        department: '',
+        location: '',
+        phone: '',
         note: '',
         isPrivate: false,
         isOt: false,
+        ...details,
       })
       seq += 1
+    }
+
+    staff.forEach((person, staffIndex) => {
+      const seed = (day * 13 + staffIndex * 7) % 10
+      const hasBlock = seed === 2 || seed === 7
+      if (hasBlock) {
+        const start = seed === 2 ? 660 : 780
+        add(person.id, start, start + 60, {
+          name: seed === 2 ? 'เตรียมคำศัพท์เฉพาะ' : 'อบรมคำศัพท์',
+          service: '',
+          status: 'blocked',
+        })
+      }
+
+      const plan = hasBlock ? blockedDayPlan : dayPlans[(day + staffIndex * 2) % dayPlans.length]
+      plan.forEach(([start, minutes], index) => {
+        if (start < person.shiftStart || start + minutes > person.shiftEnd) return
+        const pick = day + staffIndex + index
+        add(person.id, start, start + minutes, {
+          name: sampleBookers[pick % sampleBookers.length],
+          service: meetingTopics[pick % meetingTopics.length].service,
+          status: key < todayStr ? 'completed' : pick % 5 === 0 ? 'pending' : 'confirmed',
+          department: departments[pick % departments.length],
+          location: sampleRooms[pick % sampleRooms.length],
+          phone: `08${(day % 8) + 1}-${100 + staffIndex * 37}-${4000 + day * 11}`,
+        })
+      })
     })
   }
 
   return { list, nextSeq: seq }
 }
+
+// === ชุด props สำเร็จรูปสำหรับพรีวิว (คิวอ้างอิงวันนี้ตามเวลาไทย) ===
+const today = getThaiNow().date
+const holidays = buildDemoHolidays(today)
+
+export const calendarDemoProps = {
+  entries: buildInitialEntries(today, new Set(holidays.map(item => item.dateKey))).list,
+  staffList: staff,
+  holidays,
+  lunchBreak: { start: '12:00', end: '13:00' },
+  topics: meetingTopics,
+  departments,
+  currentUser: { name: 'Jordan Lee', phone: '089-412-8831', department: 'Marketing' },
+  balancePastEntries: true,
+}
+
+// หน้า InterpreterSchedule ใช้ชุดเดียวกัน เพิ่มชั่วโมงเดือนก่อนสำหรับ KPI รายเดือน
+export const scheduleDemoProps = { ...calendarDemoProps, previousMonthHours: 560 }

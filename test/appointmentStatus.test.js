@@ -14,15 +14,15 @@ test('effectiveStatus and elapsed helpers only mark entries gray once their time
   const dk = dateKey(today)
   const now0820 = new Date(2026, 11, 22, 8, 20)
 
-  const upcomingConfirmed = { date: dk, start: 570, end: 630, status: 'confirmed', isOt: false }
-  const upcomingPending = { date: dk, start: 630, end: 720, status: 'pending', isOt: false }
-  const upcomingStaleCompleted = { date: dk, start: 570, end: 630, status: 'completed', isOt: false }
-  const inProgress = { date: dk, start: 480, end: 600, status: 'confirmed', isOt: false }
-  const finished = { date: dk, start: 420, end: 480, status: 'confirmed', isOt: false }
-  const pastDay = { date: '2026-12-21', start: 900, end: 960, status: 'pending', isOt: false }
-  const futureDay = { date: '2026-12-23', start: 480, end: 540, status: 'pending', isOt: false }
-  const blocked = { date: dk, start: 420, end: 480, status: 'blocked', isOt: false }
-  const ot = { date: dk, start: 1020, end: 1080, status: 'confirmed', isOt: true }
+  const upcomingConfirmed = { dateKey: dk, start: 570, end: 630, status: 'confirmed', isOt: false }
+  const upcomingPending = { dateKey: dk, start: 630, end: 720, status: 'pending', isOt: false }
+  const upcomingStaleCompleted = { dateKey: dk, start: 570, end: 630, status: 'completed', isOt: false }
+  const inProgress = { dateKey: dk, start: 480, end: 600, status: 'confirmed', isOt: false }
+  const finished = { dateKey: dk, start: 420, end: 480, status: 'confirmed', isOt: false }
+  const pastDay = { dateKey: '2026-12-21', start: 900, end: 960, status: 'pending', isOt: false }
+  const futureDay = { dateKey: '2026-12-23', start: 480, end: 540, status: 'pending', isOt: false }
+  const blocked = { dateKey: dk, start: 420, end: 480, status: 'blocked', isOt: false }
+  const ot = { dateKey: dk, start: 1020, end: 1080, status: 'confirmed', isOt: true }
 
   // Upcoming today entries keep their own status color and are not elapsed
   assert.equal(effectiveStatus(upcomingConfirmed, dk, now0820), 'confirmed')
@@ -66,7 +66,7 @@ test('today seed entries before end time are never marked completed prematurely'
   const today = new Date(2026, 11, 22)
   const dk = dateKey(today)
   const { list } = buildInitialEntries(today, new Set())
-  const todayItems = list.filter(item => item.date === dk)
+  const todayItems = list.filter(item => item.dateKey === dk)
 
   // At 08:20, no entry ending after 08:20 should be completed or fully elapsed
   const now0820 = new Date(2026, 11, 22, 8, 20)

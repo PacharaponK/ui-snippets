@@ -4,8 +4,9 @@ import Button from 'primevue/button'
 import Dialog from 'primevue/dialog'
 import InputText from 'primevue/inputtext'
 import Select from 'primevue/select'
-import { createTranslator, customizeLocale, overlayThemeClass } from '../shared/customizeLocale'
-import { getWorkPatternOptions, resolveText } from './managementSeedData'
+import { createTranslator, overlayThemeClass } from '../shared/customizeLocale'
+import { toClock } from '../shared/scheduleHelpers.js'
+import { getWorkPatternOptions, resolveText, workPatternFor } from './managementHelpers.js'
 
 const t = createTranslator('InterpreterFormDialog')
 
@@ -13,63 +14,64 @@ const t = createTranslator('InterpreterFormDialog')
 const props = defineProps({
   visible: { type: Boolean, required: true },
   initialInterpreter: { type: Object, default: null },
+  /** กำลังรอผลบันทึกจาก API */
+  saving: { type: Boolean, default: false },
 })
 
 const emit = defineEmits(['update:visible', 'save'])
 const uid = useId()
 
-const timeOptions = ['07:00', '08:00', '09:00', '16:00', '17:00', '18:00']
+// เวลาเข้า-ออกงานที่เลือกได้ 06:00 – 20:00
+const FORM_TIMES = Array.from({ length: 29 }, (_, index) => toClock(6 * 60 + index * 30))
+
 const name = ref('')
-const pattern = ref('regular')
 const startTime = ref('08:00')
 const endTime = ref('17:00')
 const note = ref('')
 
-const isEditing = computed(() => Boolean(props.initialInterpreter?.id))
-const workPatternOptions = computed(() => getWorkPatternOptions(customizeLocale.value))
+const isEditing = computed(() => props.initialInterpreter?.id != null)
+const pattern = computed(() => workPatternFor(startTime.value, endTime.value))
+const workPatternOptions = computed(() => {
+  const options = getWorkPatternOptions()
+  return pattern.value === 'custom' ? [...options, { value: 'custom', label: t('patternCustom') }] : options
+})
+const startOptions = computed(() => timeOptionsWith(startTime.value))
+const endOptions = computed(() => timeOptionsWith(endTime.value).filter(time => time > startTime.value))
+const canSave = computed(() => Boolean(name.value.trim()) && endTime.value > startTime.value)
+
+function timeOptionsWith(current) {
+  return FORM_TIMES.includes(current) ? FORM_TIMES : [...FORM_TIMES, current].sort()
+}
 
 watch(
   () => [props.visible, props.initialInterpreter],
   ([isOpen, target]) => {
     if (!isOpen) return
-    if (target?.id) {
-      name.value = target.name
-      const [s, e] = (target.shiftLabel || '08:00 – 17:00').split('–').map(part => part.trim())
-      startTime.value = s || '08:00'
-      endTime.value = e || '17:00'
-      pattern.value = target.shiftType === 'flex' ? (startTime.value === '07:00' ? 'flex-early' : 'flex-late') : 'regular'
-      note.value = resolveText(target.note) || ''
-    } else {
-      name.value = ''
-      pattern.value = 'regular'
-      startTime.value = '08:00'
-      endTime.value = '17:00'
-      note.value = ''
-    }
+    name.value = target?.name ?? ''
+    startTime.value = target ? toClock(target.baseShift.start) : '08:00'
+    endTime.value = target ? toClock(target.baseShift.end) : '17:00'
+    note.value = resolveText(target?.note)
   },
   { immediate: true },
 )
 
 function onPatternChange(nextPattern) {
-  pattern.value = nextPattern
   const match = workPatternOptions.value.find(item => item.value === nextPattern)
-  if (match) {
-    startTime.value = match.start
-    endTime.value = match.end
-  }
+  if (!match?.start) return
+  startTime.value = match.start
+  endTime.value = match.end
 }
 
 function submit() {
-  if (!name.value.trim()) return
+  if (!canSave.value || props.saving) return
   emit('save', {
-    id: props.initialInterpreter?.id || null,
+    id: props.initialInterpreter?.id ?? null,
     name: name.value,
     pattern: pattern.value,
     startTime: startTime.value,
     endTime: endTime.value,
     note: note.value,
   })
-  emit('update:visible', false)
 }
 </script>
 
@@ -91,7 +93,7 @@ function submit() {
     <form :id="`${uid}-form`" class="d-grid gap-3" @submit.prevent="submit">
       <div>
         <label class="form-label" :for="`${uid}-name`">{{ t('labelName') }}</label>
-        <InputText :id="`${uid}-name`" v-model="name" fluid placeholder="Hannah Sato" required autofocus />
+        <InputText :id="`${uid}-name`" v-model="name" fluid :placeholder="t('namePlaceholder')" required autofocus />
       </div>
 
       <div>
@@ -111,11 +113,11 @@ function submit() {
       <div class="row g-3">
         <div class="col-6">
           <label class="form-label" :for="`${uid}-start`">{{ t('labelStart') }}</label>
-          <Select :input-id="`${uid}-start`" v-model="startTime" :options="timeOptions" :overlay-class="overlayThemeClass()" fluid />
+          <Select :input-id="`${uid}-start`" v-model="startTime" :options="startOptions" :overlay-class="overlayThemeClass()" fluid />
         </div>
         <div class="col-6">
           <label class="form-label" :for="`${uid}-end`">{{ t('labelEnd') }}</label>
-          <Select :input-id="`${uid}-end`" v-model="endTime" :options="timeOptions" :overlay-class="overlayThemeClass()" fluid />
+          <Select :input-id="`${uid}-end`" v-model="endTime" :options="endOptions" :overlay-class="overlayThemeClass()" fluid />
         </div>
       </div>
 
@@ -126,8 +128,8 @@ function submit() {
     </form>
 
     <template #footer>
-      <Button type="button" size="small" class="btn-plain" :label="t('cancel')" @click="emit('update:visible', false)" />
-      <Button type="submit" size="small" :form="`${uid}-form`" :label="isEditing ? t('saveChanges') : t('btnSaveAdd')" />
+      <Button type="button" size="small" class="btn-plain" :label="t('cancel')" :disabled="saving" @click="emit('update:visible', false)" />
+      <Button type="submit" size="small" :form="`${uid}-form`" :label="isEditing ? t('saveChanges') : t('btnSaveAdd')" :loading="saving" :disabled="!canSave" />
     </template>
   </Dialog>
 </template>

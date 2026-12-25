@@ -1,81 +1,72 @@
 import { computed, ref } from 'vue'
-import { createTranslator, customizeLocale } from '../shared/customizeLocale'
-import { getShortMonths, parseDateKey, shortThaiDate } from '../shared/dateUtils'
-import { customerSwatches, getLocalizedMeetingService, initialsFor } from '../shared/scheduleData'
+import { createTranslator } from '../shared/customizeLocale.js'
+import { getThaiNow, thaiWallTimeToServerUtcNoOffset } from '../shared/dateUtils.js'
+import { sameId, toMinutes } from '../shared/scheduleHelpers.js'
+import { useActionRunner, useHydrate } from '../shared/usePageData.js'
 import {
-  buildInitialInterpreters,
-  initialActiveOtFlex,
-  initialApprovedLeaves,
-  resolveText,
-  staffTodayQueues,
-} from './managementSeedData'
-
-const LOCALIZED_RECORDS = {
-  otTitle: { th: 'OT · ล่วงเวลา', en: 'OT · Overtime', ja: 'OT · 残業' },
-  otApprovedNote: { th: 'อนุมัติงานล่วงเวลา', en: 'Approved overtime', ja: '承認済み残業' },
-  otDefaultNote: { th: 'งานล่วงเวลา', en: 'Overtime assignment', ja: '残業業務' },
-  otBadge: { th: 'OT ล่วงเวลา', en: 'Overtime (OT)', ja: '残業 (OT)' },
-  flexBadge: { th: 'Flex Shift', en: 'Flex Shift', ja: 'フレックス' },
-  flexDefaultNote: { th: 'ปรับกะเวลาทำงานยืดหยุ่น', en: 'Flexible shift adjustment', ja: 'フレックスシフト調整' },
-  leaveRecordedType: { th: 'ลางานที่ผู้จัดการบันทึก', en: 'Manager-recorded Leave', ja: '管理者登録の休暇' },
-  leaveBlockedStatus: { th: 'บล็อกตารางตามช่วงเวลาแล้ว', en: 'Time slot blocked', ja: '該当時間帯ブロック済み' },
-  leaveDefaultNote: { th: 'บันทึกโดยผู้จัดการ', en: 'Recorded by manager', ja: '管理者による登録' },
-}
+  buildInterpreter,
+  describeLeave,
+  describeOtFlex,
+  describeQueue,
+  isActiveOn,
+  monthRangeKeys,
+  normalizeLeave,
+  normalizeOtFlex,
+  overlapsRange,
+  weekRangeKeys,
+} from './managementHelpers.js'
 
 const t = createTranslator('useInterpreterManagement')
 
-export function useInterpreterManagement({ initialTab = 'directory' } = {}) {
-  // === สถานะหลักของข้อมูลล่าม OT/Flex และวันลา ===
-  const interpreters = ref(buildInitialInterpreters())
-  const activeTab = ref(initialTab)
+/**
+ * State และการบันทึกของหน้าจัดการล่าม
+ * @param {object} props  props ของ InterpreterManagement.vue
+ * @param {{ emit: Function, notify: (severity: 'success' | 'error', message: string) => void }} options
+ */
+export function useInterpreterManagement(props, { emit, notify }) {
+  // === ข้อมูลจาก API (คัดลอกเข้า state แล้วอัปเดตเมื่อบันทึกสำเร็จ) ===
+  const people = ref([])
+  const otFlexRecords = ref([])
+  const leaveRecords = ref([])
+
+  function hydrate() {
+    people.value = (props.initialInterpreters ?? []).map(person => ({ ...person }))
+    otFlexRecords.value = (props.initialOtFlex ?? []).map(normalizeOtFlex)
+    leaveRecords.value = (props.initialLeaves ?? []).map(normalizeLeave)
+  }
+  hydrate()
+  useHydrate(props, ['initialInterpreters', 'initialOtFlex', 'initialLeaves'], hydrate)
+
+  const { pending, runAction } = useActionRunner(
+    () => props.actions,
+    ['saveInterpreter', 'deleteInterpreter', 'saveShift'],
+    detail => {
+      notify('error', t('actionFailedNotice'))
+      emit('action-error', detail)
+    },
+  )
+
+  // === ตัวกรองและล่ามที่เลือก ===
+  const activeTab = ref(props.initialTab)
   const searchQuery = ref('')
   const shiftFilter = ref('all')
   const statusFilter = ref('all')
-  const selectedId = ref('kai')
+  const selectedId = ref(null)
 
-  const rawActiveOtFlex = ref(initialActiveOtFlex.map(item => ({ ...item })))
-  const rawApprovedLeaves = ref(initialApprovedLeaves.map(item => ({ ...item })))
-  const feedbackState = ref(null)
-  const teamOtLimit = 20
+  const todayKey = computed(() => props.today || getThaiNow().dateKey)
 
-  let nextCodeSeq = interpreters.value.length + 1
-  let nextActionSeq = 100
+  function queuesFor(id) {
+    return props.todayQueues?.[id] ?? []
+  }
 
-  const feedbackMessage = computed({
-    get: () => (feedbackState.value ? t(feedbackState.value.key, feedbackState.value.params) : ''),
-    set: value => {
-      if (!value) feedbackState.value = null
-    },
-  })
-
-  const activeOtFlex = computed(() => {
-    const locale = customizeLocale.value
-    return rawActiveOtFlex.value.map(item => ({
-      ...item,
-      badgeLabel: resolveText(item.badgeLabel, locale),
-      dateLabel: item.dateKey ? shortThaiDate(parseDateKey(item.dateKey), locale) : resolveText(item.dateLabel, locale),
-      timeLabel: resolveText(item.timeLabel, locale),
-      note: resolveText(item.note, locale),
-    }))
-  })
-
-  const approvedLeaves = computed(() => {
-    const locale = customizeLocale.value
-    const shortMonths = getShortMonths(locale)
-    return rawApprovedLeaves.value.map(item => {
-      const parsedDate = item.dateKey ? parseDateKey(item.dateKey) : null
-      return {
-        ...item,
-        leaveType: resolveText(item.leaveType, locale),
-        dateLabel: parsedDate ? shortThaiDate(parsedDate, locale) : resolveText(item.dateLabel, locale),
-        shortDay: parsedDate ? String(parsedDate.getDate()) : item.shortDay,
-        shortMonth: parsedDate ? shortMonths[parsedDate.getMonth()] : resolveText(item.shortMonth, locale),
-        scheduleStatus: resolveText(item.scheduleStatus, locale),
-        note: resolveText(item.note, locale),
-      }
-    })
-  })
-
+  const interpreters = computed(() =>
+    people.value.map(person => buildInterpreter(person, {
+      otFlex: otFlexRecords.value,
+      leaves: leaveRecords.value,
+      queues: queuesFor(person.id),
+      todayKey: todayKey.value,
+    })),
+  )
   const interpreterMap = computed(() =>
     Object.fromEntries(interpreters.value.map(person => [person.id, person])),
   )
@@ -86,7 +77,7 @@ export function useInterpreterManagement({ initialTab = 'directory' } = {}) {
       if (shiftFilter.value !== 'all' && person.shiftType !== shiftFilter.value) return false
       if (statusFilter.value !== 'all' && person.status !== statusFilter.value) return false
       if (!query) return true
-      return person.name.toLowerCase().includes(query) || person.code.toLowerCase().includes(query)
+      return person.name.toLowerCase().includes(query) || String(person.code).toLowerCase().includes(query)
     })
   })
 
@@ -95,235 +86,186 @@ export function useInterpreterManagement({ initialTab = 'directory' } = {}) {
   )
 
   const selectedQueues = computed(() => {
-    const locale = customizeLocale.value
     const target = selectedInterpreter.value
     if (!target) return []
-    if (target.status === 'leave') return []
-    if (staffTodayQueues[target.id]) {
-      return staffTodayQueues[target.id].map(queue => ({
-        ...queue,
-        title: resolveText(queue.title, locale),
-      }))
-    }
-    const fallbackTopics = ['ประชุมแผนการตลาด', 'ประชุมด่วนทีมขาย', 'เจรจาสัญญาคู่ค้า']
-    return Array.from({ length: Math.min(3, target.count || 0) }, (_, idx) => ({
-      time: ['09:00 – 10:00', '13:30 – 14:30', '15:00 – 16:00'][idx],
-      title: getLocalizedMeetingService(fallbackTopics[idx], locale),
-    }))
+    const isFullDayLeave = target.status === 'leave' && (target.leavePeriod ?? 'full') === 'full'
+    return isFullDayLeave ? [] : queuesFor(target.id).map(describeQueue)
   })
 
-  const otHoursApproved = computed(() =>
-    rawActiveOtFlex.value
-      .filter(item => item.kind === 'ot')
-      .reduce((sum, item) => sum + (item.hours || 0), 0),
-  )
+  // === รายการ OT / Flex และวันลา ===
+  const activeOtFlex = computed(() => otFlexRecords.value.map(describeOtFlex))
+  const approvedLeaves = computed(() => leaveRecords.value.map(describeLeave))
 
+  const weekOtItems = computed(() => {
+    const [start, end] = weekRangeKeys(todayKey.value)
+    return activeOtFlex.value.filter(item => item.kind === 'ot' && overlapsRange(item, start, end))
+  })
+  const weekOtHours = computed(() => weekOtItems.value.reduce((sum, item) => sum + item.hours, 0))
+
+  const monthLeaves = computed(() => {
+    const [start, end] = monthRangeKeys(todayKey.value)
+    return approvedLeaves.value
+      .filter(item => overlapsRange(item, start, end))
+      .map(item => {
+        const onLeave = new Set(
+          leaveRecords.value.filter(record => isActiveOn(record, item.dateKey)).map(record => String(record.staffId)),
+        )
+        return { ...item, availableCount: Math.max(0, people.value.length - onLeave.size) }
+      })
+  })
+
+  // === ไทม์ไลน์เวลาทำงานวันนี้ (กะปกติ → Flex → OT) ===
   const otTimelineRows = computed(() => {
+    const rows = []
+    for (const person of interpreters.value) {
+      const row = {
+        id: person.id,
+        label: person.name,
+        start: person.shiftStart,
+        end: person.shiftEnd,
+        otEnd: null,
+      }
+      if (person.shiftType === 'flex') {
+        rows.push({ ...row, timeLabel: t('flexSuffix', { shift: person.shiftLabel }), tone: 'flex' })
+      } else if (person.shiftType === 'ot' && person.otInfo) {
+        rows.push({ ...row, timeLabel: t('otSuffix', { shift: person.shiftLabel }), otEnd: person.otInfo.end, tone: 'ot' })
+      }
+    }
+    const toneOrder = { flex: 0, ot: 1 }
+    rows.sort((a, b) => toneOrder[a.tone] - toneOrder[b.tone] || a.start - b.start)
+
     const regularCount = interpreters.value.filter(item => item.shiftType === 'regular').length
-    const rows = [
+    return [
       {
         id: 'regular-group',
         label: t('regularGroupLabel', { count: regularCount }),
         timeLabel: '08:00–17:00',
-        startHour: 8,
-        endHour: 17,
-        otEndHour: null,
+        start: 8 * 60,
+        end: 17 * 60,
+        otEnd: null,
         tone: 'regular',
       },
+      ...rows,
     ]
-    for (const person of interpreters.value) {
-      if (person.shiftType === 'flex') {
-        const startHour = Math.round((person.shiftStart ?? 480) / 60)
-        const endHour = Math.round((person.shiftEnd ?? 1020) / 60)
-        rows.push({
-          id: person.id,
-          label: person.name,
-          timeLabel: t('flexSuffix', { shift: person.shiftLabel }),
-          startHour,
-          endHour,
-          otEndHour: null,
-          tone: 'flex',
-        })
-      } else if (person.otInfo) {
-        const otEndHour = Math.min(19, Math.round((person.otInfo.end ?? 1080) / 60))
-        rows.push({
-          id: person.id,
-          label: person.name,
-          timeLabel: t('otSuffix', { shift: person.shiftLabel }),
-          startHour: 8,
-          endHour: 17,
-          otEndHour,
-          tone: 'ot',
-        })
-      }
-    }
-    // เรียงตามแบบ: กะปกติ → Flex (เริ่มเช้าก่อน) → OT
-    const toneOrder = { regular: 0, flex: 1, ot: 2 }
-    return rows.sort((a, b) => toneOrder[a.tone] - toneOrder[b.tone] || a.startHour - b.startHour)
   })
 
-  // === จัดการรายชื่อล่าม ===
-  function saveInterpreter(payload) {
-    const cleanName = payload.name.trim()
-    if (!cleanName) return
-
-    const shiftType = payload.pattern === 'regular' ? 'regular' : 'flex'
-    const shiftLabel = `${payload.startTime} – ${payload.endTime}`
-    const [sh] = payload.startTime.split(':').map(Number)
-    const [eh] = payload.endTime.split(':').map(Number)
-
-    if (payload.id) {
-      const idx = interpreters.value.findIndex(item => item.id === payload.id)
-      if (idx !== -1) {
-        interpreters.value[idx] = {
-          ...interpreters.value[idx],
-          name: cleanName,
-          initials: initialsFor(cleanName),
-          shiftType: interpreters.value[idx].otInfo ? 'ot' : shiftType,
-          shiftLabel,
-          shiftStart: sh * 60,
-          shiftEnd: eh * 60,
-          note: payload.note || '',
-        }
-        feedbackState.value = { key: 'updatedInterpreter', params: { name: cleanName } }
-      }
-      return
-    }
-
-    const id = `int-${nextCodeSeq}`
-    const color = customerSwatches[nextCodeSeq % customerSwatches.length]
-    const created = {
-      id,
-      code: `#INT-${String(nextCodeSeq).padStart(3, '0')}`,
-      name: cleanName,
-      initials: initialsFor(cleanName),
-      color,
-      textColor: '#0f172a',
-      dot: '#4f46e5',
-      count: 0,
-      shiftStart: sh * 60,
-      shiftEnd: eh * 60,
-      shiftType,
-      shiftLabel,
-      status: 'available',
-      hoursToday: 0,
-      roleLabel: 'ล่ามภาษาอังกฤษ–ไทย',
-      annualLeave: { left: 10, total: 10 },
-      personalLeave: { left: 6, total: 6 },
-      note: payload.note || '',
-    }
-    nextCodeSeq += 1
-    interpreters.value.push(created)
-    selectedId.value = created.id
-    feedbackState.value = { key: 'addedInterpreter', params: { name: cleanName } }
+  // === บันทึกรายชื่อล่าม (คืนค่า true เมื่อสำเร็จ) ===
+  let localSeq = 0
+  function localId() {
+    localSeq += 1
+    return `local-${localSeq}`
   }
 
-  function deleteInterpreter(id) {
-    const target = interpreterMap.value[id]
-    interpreters.value = interpreters.value.filter(item => item.id !== id)
-    rawActiveOtFlex.value = rawActiveOtFlex.value.filter(item => item.staffId !== id)
-    rawApprovedLeaves.value = rawApprovedLeaves.value.filter(item => item.staffId !== id)
-    if (selectedId.value === id) {
-      selectedId.value = interpreters.value[0]?.id ?? ''
+  async function saveInterpreter(form) {
+    const payload = {
+      id: form.id ?? null,
+      name: form.name.trim(),
+      pattern: form.pattern,
+      shiftType: form.pattern === 'regular' ? 'regular' : 'flex',
+      startTime: form.startTime,
+      endTime: form.endTime,
+      note: form.note.trim(),
     }
-    if (target) {
-      feedbackState.value = { key: 'deletedInterpreter', params: { name: target.name } }
+    const { ok, result } = await runAction('saveInterpreter', payload)
+    if (!ok) return false
+
+    const changes = {
+      name: payload.name,
+      shiftType: payload.shiftType,
+      shiftStart: toMinutes(payload.startTime),
+      shiftEnd: toMinutes(payload.endTime),
+      note: payload.note,
+      // ให้คำนวณใหม่จากชื่อและเวลากะล่าสุด
+      initials: undefined,
+      shiftLabel: undefined,
     }
-  }
-
-  // === จัดการ OT / Flex และวันลาโดยผู้จัดการ ===
-  function saveShiftOrLeave(payload) {
-    const target = interpreterMap.value[payload.staffId]
-    if (!target) return
-
-    const localizedReason = payload.reasonMap || payload.reason
-
-    if (payload.type === 'ot') {
-      const hours = payload.hours ?? (String(payload.timeRange || '').includes('+2') ? 2 : 1)
-      target.shiftType = 'ot'
-      target.status = 'available'
-      target.otInfo = {
-        start: 1020,
-        end: 1020 + hours * 60,
-        title: LOCALIZED_RECORDS.otTitle,
-        note: localizedReason || LOCALIZED_RECORDS.otApprovedNote,
-        hours,
-      }
-      rawActiveOtFlex.value.unshift({
-        id: `active-${nextActionSeq++}`,
-        staffId: target.id,
-        kind: 'ot',
-        badgeLabel: LOCALIZED_RECORDS.otBadge,
-        dateKey: payload.dateKey || null,
-        dateLabel: payload.dateLabel,
-        timeLabel: payload.timeRangeMap || payload.timeRange,
-        note: localizedReason || LOCALIZED_RECORDS.otDefaultNote,
-        hours,
-      })
-      feedbackState.value = { key: 'savedOt', params: { name: target.name } }
-    } else if (payload.type === 'flex') {
-      const isEarly = String(payload.timeRange || '').includes('07:00')
-      target.shiftType = 'flex'
-      target.status = 'available'
-      target.shiftLabel = isEarly ? '07:00 – 16:00' : '09:00 – 18:00'
-      target.shiftStart = isEarly ? 420 : 540
-      target.shiftEnd = isEarly ? 960 : 1080
-      rawActiveOtFlex.value.unshift({
-        id: `active-${nextActionSeq++}`,
-        staffId: target.id,
-        kind: 'flex',
-        badgeLabel: LOCALIZED_RECORDS.flexBadge,
-        dateKey: payload.dateKey || null,
-        dateLabel: payload.dateLabel,
-        timeLabel: target.shiftLabel,
-        note: localizedReason || LOCALIZED_RECORDS.flexDefaultNote,
-        hours: 0,
-      })
-      feedbackState.value = { key: 'savedFlex', params: { name: target.name } }
+    let saved
+    if (payload.id != null) {
+      const index = people.value.findIndex(item => sameId(item.id, payload.id))
+      saved = { ...people.value[index], ...changes, ...result, id: payload.id }
+      if (index !== -1) people.value[index] = saved
     } else {
-      target.shiftType = 'leave'
-      target.status = 'leave'
-      target.leaveLabel = 'ลางาน'
-      rawApprovedLeaves.value.unshift({
-        id: `leave-app-${nextActionSeq++}`,
-        staffId: target.id,
-        leaveType: LOCALIZED_RECORDS.leaveRecordedType,
-        dateKey: payload.dateKey || '2026-11-24',
-        dateLabel: payload.dateLabel,
-        shortDay: '24',
-        shortMonth: { th: 'พ.ย.', en: 'Nov', ja: '11月' },
-        scheduleStatus: LOCALIZED_RECORDS.leaveBlockedStatus,
-        note: localizedReason || LOCALIZED_RECORDS.leaveDefaultNote,
-      })
-      feedbackState.value = { key: 'savedLeave', params: { name: target.name } }
+      saved = { ...changes, ...result, id: result?.id ?? localId() }
+      people.value.push(saved)
+      selectedId.value = saved.id
     }
+    notify('success', t(payload.id != null ? 'updatedInterpreter' : 'addedInterpreter', { name: payload.name }))
+    emit('interpreter-saved', { ...payload, id: saved.id, code: saved.code ?? '' })
+    return true
+  }
+
+  async function deleteInterpreter(id) {
+    const target = interpreterMap.value[id]
+    if (!target) return false
+    const payload = { id: target.id, name: target.name }
+    const { ok } = await runAction('deleteInterpreter', payload)
+    if (!ok) return false
+
+    people.value = people.value.filter(item => !sameId(item.id, id))
+    otFlexRecords.value = otFlexRecords.value.filter(item => !sameId(item.staffId, id))
+    leaveRecords.value = leaveRecords.value.filter(item => !sameId(item.staffId, id))
+    if (sameId(selectedId.value, id)) selectedId.value = null
+    notify('success', t('deletedInterpreter', { name: target.name }))
+    emit('interpreter-deleted', payload)
+    return true
+  }
+
+  // === บันทึก OT / Flex / วันลา (id = null คือเพิ่มใหม่) ===
+  async function saveShift(form) {
+    const target = interpreterMap.value[form.staffId]
+    if (!target) return false
+    const endDateKey = form.endDateKey || form.dateKey
+    const payload = {
+      ...form,
+      staffId: target.id,
+      endDateKey,
+      reason: form.reason.trim(),
+      startAtUtc: thaiWallTimeToServerUtcNoOffset(form.dateKey, form.startTime),
+      endAtUtc: thaiWallTimeToServerUtcNoOffset(endDateKey, form.endTime),
+    }
+    const { ok, result } = await runAction('saveShift', payload)
+    if (!ok) return false
+
+    const isLeave = payload.type === 'leave'
+    const list = isLeave ? leaveRecords : otFlexRecords
+    const existing = payload.id == null ? null : list.value.find(item => sameId(item.id, payload.id))
+    const raw = {
+      ...existing,
+      id: payload.id ?? result?.id ?? localId(),
+      staffId: target.id,
+      dateKey: payload.dateKey,
+      endDateKey,
+      note: payload.reason,
+      ...(isLeave
+        ? { period: payload.period }
+        : { kind: payload.type, start: payload.startTime, end: payload.endTime, hours: payload.hours }),
+    }
+    const record = isLeave ? normalizeLeave(raw) : normalizeOtFlex(raw)
+    list.value = existing
+      ? list.value.map(item => (item === existing ? record : item))
+      : [record, ...list.value]
+
+    const noticeKey = { ot: 'savedOt', flex: 'savedFlex', leave: 'savedLeave' }[payload.type]
+    notify('success', t(noticeKey, { name: target.name }))
+    emit('shift-saved', { ...payload, id: record.id })
+    return true
   }
 
   return {
-    state: {
+    state: { activeTab, searchQuery, shiftFilter, statusFilter, selectedId, todayKey, pending },
+    views: {
       interpreters,
       interpreterMap,
-      activeTab,
-      searchQuery,
-      shiftFilter,
-      statusFilter,
-      selectedId,
-      activeOtFlex,
-      approvedLeaves,
-      feedbackMessage,
-      teamOtLimit,
-    },
-    views: {
       filteredInterpreters,
       selectedInterpreter,
       selectedQueues,
-      otHoursApproved,
+      activeOtFlex,
+      approvedLeaves,
+      weekOtItems,
+      weekOtHours,
+      monthLeaves,
       otTimelineRows,
     },
-    actions: {
-      saveInterpreter,
-      deleteInterpreter,
-      saveShiftOrLeave,
-    },
+    commands: { saveInterpreter, deleteInterpreter, saveShift },
   }
 }

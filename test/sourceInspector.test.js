@@ -33,7 +33,7 @@ test('extractFileApi parses Vue props/emits, JS exports, and CSS tokens with col
   const dayViewApi = extractFileApi(dayViewSrc, 'vue')
   assert.deepEqual(
     dayViewApi.props.map(prop => prop.name),
-    ['staffSchedule', 'todayKey', 'now', 'currentMinute', 'dragHoverTarget', 'roleMode', 'currentCustomerName', 'lastMovedId', 'previewOverlay'],
+    ['staffSchedule', 'todayKey', 'now', 'currentMinute', 'dragHoverTarget', 'roleMode', 'lunch', 'previewOverlay'],
   )
   assert.equal(dayViewApi.props.find(prop => prop.name === 'staffSchedule')?.required, true)
   assert.equal(dayViewApi.emits.length, 6)
@@ -51,12 +51,12 @@ test('extractFileApi parses Vue props/emits, JS exports, and CSS tokens with col
 })
 
 test('findFocusRange locates matching line and expands balanced block ranges', async () => {
-  const [seedSrc, composableSrc] = await Promise.all([
-    readFile(new URL('../src/examples/customize/appointment-calendar/calendarSeedData.js', import.meta.url), 'utf8'),
+  const [constantsSrc, composableSrc] = await Promise.all([
+    readFile(new URL('../src/examples/customize/appointment-calendar/scheduleConstants.js', import.meta.url), 'utf8'),
     readFile(new URL('../src/examples/customize/appointment-calendar/useCalendarSchedule.js', import.meta.url), 'utf8'),
   ])
 
-  const lunchRange = findFocusRange(seedSrc, 'lunchStart')
+  const lunchRange = findFocusRange(constantsSrc, 'defaultLunch')
   assert.ok(lunchRange)
   assert.ok(lunchRange.matchedLine >= 1)
   assert.ok(lunchRange.endLine >= lunchRange.startLine)
@@ -65,7 +65,7 @@ test('findFocusRange locates matching line and expands balanced block ranges', a
   assert.ok(saveRange)
   assert.equal(saveRange.startLine, saveRange.matchedLine)
   assert.ok(saveRange.endLine > saveRange.startLine)
-  assert.equal(findFocusRange(seedSrc, 'definitelyNotPresentToken'), null)
+  assert.equal(findFocusRange(constantsSrc, 'definitelyNotPresentToken'), null)
 })
 
 test('extractFileApi parses multiline props, JSDoc comments, defineModel, object emits, and slots', () => {

@@ -1,5 +1,5 @@
 import { evaluationCriteria, improvementOptions } from '../interpreter-evaluation/evaluationSeedData.js'
-import { staff } from '../shared/scheduleData.js'
+import { staff } from '../shared/scheduleSeedData.js'
 
 // ข้อมูลตัวอย่างสำหรับพรีวิวในแกลเลอรี ui-snippets เท่านั้น
 // คอมโพเนนต์จริง (InterpreterSettings.vue) ไม่ได้ import ไฟล์นี้ จึงไม่ต้องก็อปไปเว็บจริง

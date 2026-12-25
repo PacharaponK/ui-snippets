@@ -1,23 +1,7 @@
-// === Seed data หน้าสรุปผลประเมินและ Feedback ล่าม (อ้างอิง Penpot: Manager · Feedback) ===
-// ข้อความทุกช่อง (label, service, text) ใส่เป็นข้อความธรรมดา หรือ { th, en, ja } ก็ได้
+import { staff } from '../shared/scheduleSeedData.js'
 
-export const feedbackLegend = [
-  {
-    tone: 'high',
-    text: '≥ 4.5 · ดีมาก',
-    textI18n: { th: '≥ 4.5 · ดีมาก', en: '≥ 4.5 · Excellent', ja: '≥ 4.5 · 非常に良い' },
-  },
-  {
-    tone: 'mid',
-    text: '4.0–4.4 · ดี',
-    textI18n: { th: '4.0–4.4 · ดี', en: '4.0–4.4 · Good', ja: '4.0–4.4 · 良い' },
-  },
-  {
-    tone: 'low',
-    text: '< 4.0 · ติดตาม',
-    textI18n: { th: '< 4.0 · ติดตาม', en: '< 4.0 · Follow-up', ja: '< 4.0 · 要フォロー' },
-  },
-]
+// === ข้อมูลตัวอย่างสำหรับพรีวิวเท่านั้น (ไม่ต้องก็อปไปเว็บจริง) อ้างอิง Penpot: Manager · Feedback ===
+// ข้อความทุกช่อง (label, service, text) ใส่เป็นข้อความธรรมดา หรือ { th, en, ja } ก็ได้
 
 // === สิ่งที่ควรปรับปรุง (ชุดเดียวกับตัวเลือกในแบบประเมิน) ===
 const TERMINOLOGY = { th: 'คำศัพท์เฉพาะทาง', en: 'Specialized terminology', ja: '専門用語の強化' }
@@ -337,3 +321,8 @@ export const feedbackPeriods = [
     ],
   },
 ]
+
+export const feedbackDemoProps = {
+  periods: feedbackPeriods,
+  staffList: staff,
+}

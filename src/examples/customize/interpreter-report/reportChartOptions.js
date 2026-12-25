@@ -76,6 +76,9 @@ export function resolveChartPalette(element) {
 
 const baseTextStyle = (palette) => ({ fontFamily: palette.fontFamily, fontSize: 11, color: palette.labelText })
 
+// ชื่อล่ามมาจาก API จึงต้อง escape ก่อนใส่ใน tooltip ที่เป็น HTML
+const escapeHtml = (text) => String(text).replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`)
+
 // พื้นหลังใต้ตัวเลข (ปรับสีตาม Light/Dark ผ่าน palette.labelBacking) เพื่อให้อ่านได้แม้เส้นเกณฑ์ลากผ่าน
 const getLabelBacking = (palette) => ({
   backgroundColor: palette.labelBacking || tokenFallbacks['--cz-chart-backing'],
@@ -159,7 +162,7 @@ export function buildPersonBarOption(chart, palette) {
       ...getTooltipStyle(palette),
       formatter: (params) => {
         const point = params[0]
-        return `${point.name}<br/><b>${items[point.dataIndex].label}</b>`
+        return `${escapeHtml(point.name)}<br/><b>${escapeHtml(items[point.dataIndex].label)}</b>`
       },
     },
     xAxis: {
@@ -217,7 +220,7 @@ export function buildColumnOption(chart, palette) {
       trigger: 'axis',
       axisPointer: { type: 'shadow' },
       ...getTooltipStyle(palette),
-      formatter: (params) => `${params[0].name.replace('\n', '<br/>')}<br/><b>${chart.items[params[0].dataIndex].label}</b>`,
+      formatter: (params) => `${escapeHtml(params[0].name).replace('\n', '<br/>')}<br/><b>${escapeHtml(chart.items[params[0].dataIndex].label)}</b>`,
     },
     xAxis: {
       type: 'category',
@@ -235,7 +238,7 @@ export function buildColumnOption(chart, palette) {
       type: 'value',
       show: false,
       min: 0,
-      max: Math.ceil(maxValue * 1.3),
+      max: Math.ceil(maxValue * 1.3) || 1,
     },
     series: [
       ...(chart.ref ? [markLineSeries([chart.ref], palette, 'yAxis')] : []),

@@ -4,16 +4,15 @@ import ProgressBar from 'primevue/progressbar'
 import SelectButton from 'primevue/selectbutton'
 import Skeleton from 'primevue/skeleton'
 import Tag from 'primevue/tag'
-import { createTranslator, customizeLocale } from '../shared/customizeLocale'
-import { defaultKpiPeriods, getLocalizedKpiPeriods } from './kpiSeedData'
+import { createTranslator, customizeLocale, pickLocale } from '../shared/customizeLocale'
 import '../shared/tokens.css'
 
 const t = createTranslator('ScheduleKpiCards')
 
 // === Props & สถานะช่วงเวลา ===
 const props = defineProps({
-  /** ข้อมูลตัวชี้วัดแยกตามช่วงเวลา */
-  periods: { type: Array, default: () => defaultKpiPeriods },
+  /** ข้อมูลตัวชี้วัดแยกตามช่วงเวลา ({ id, label, bookingTitle, bookingCount, … }[]) ข้อความเป็น string หรือ { th, en, ja } */
+  periods: { type: Array, default: () => [] },
   /** ช่วงเวลาเริ่มต้นที่เลือก ('day' | 'week' | 'month' | 'manage') */
   initialPeriod: { type: String, default: 'day' },
   /** ควบคุมช่วงเวลาจากภายนอก (ใช้เมื่อฝังร่วมกับหน้าปฏิทิน) */
@@ -32,8 +31,11 @@ watch(() => props.period, value => {
 })
 watch(selectedPeriod, value => emit('change', value))
 
-const localizedPeriods = computed(() => getLocalizedKpiPeriods(props.periods, customizeLocale.value))
-const metrics = computed(() => localizedPeriods.value.find(item => item.id === selectedPeriod.value) ?? localizedPeriods.value[0])
+const isLocalized = value => Boolean(value) && typeof value === 'object'
+const localizedPeriods = computed(() => props.periods.map(item => Object.fromEntries(
+  Object.entries(item).map(([key, value]) => [key, isLocalized(value) ? pickLocale(value, customizeLocale.value) : value]),
+)))
+const metrics = computed(() => localizedPeriods.value.find(item => item.id === selectedPeriod.value) ?? localizedPeriods.value[0] ?? null)
 
 // โทนสีของ pill และกล่องไอคอนตามแบบ (รองรับทั้งโหมดสว่างและโหมดมืดผ่าน data-kpi-tone)
 const pillTones = {
@@ -45,6 +47,7 @@ const pillTones = {
 
 const cards = computed(() => {
   const m = metrics.value
+  if (!m) return []
   return [
     {
       id: 'bookings',
@@ -71,7 +74,7 @@ const cards = computed(() => {
       title: m.hoursTitle,
       value: m.totalHours,
       pill: m.hoursBadge,
-      pillTone: pillTones.green,
+      pillTone: pillTones[m.hoursBadgeTone] || pillTones.green,
       icon: 'bi-clock',
       iconTone: 'neutral',
       note: m.avgText,
@@ -91,7 +94,7 @@ const cards = computed(() => {
 
 // อัตราใช้งานสูง (≥ 85%) เปลี่ยนแถบเป็นสีเหลืองอำพันเพื่อเตือน
 const progressPt = computed(() => (
-  metrics.value.utilization >= 85
+  metrics.value?.utilization >= 85
     ? { value: { style: { background: '#d97706' } } }
     : undefined
 ))
@@ -147,7 +150,7 @@ const progressPt = computed(() => (
                 <div class="kpi-title">{{ card.title }}</div>
                 <div class="d-flex align-items-center flex-wrap gap-2 mt-2">
                   <span class="kpi-value fw-bold lh-1">{{ card.value }}</span>
-                  <Tag :value="card.pill" class="status-pill kpi-pill" data-dot="false" :data-kpi-tone="card.pillTone" />
+                  <Tag v-if="card.pill" :value="card.pill" class="status-pill kpi-pill" data-dot="false" :data-kpi-tone="card.pillTone" />
                 </div>
               </div>
               <span class="kpi-icon d-inline-flex align-items-center justify-content-center rounded-2 flex-shrink-0" :data-kpi-tone="card.iconTone" aria-hidden="true">

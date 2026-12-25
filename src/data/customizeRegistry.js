@@ -20,7 +20,15 @@ import InterpreterReport from '../examples/customize/interpreter-report/Interpre
 import interpreterReportSource from '../examples/customize/interpreter-report/InterpreterReport.vue?snippet-workspace'
 import InterpreterSettings from '../examples/customize/interpreter-settings/InterpreterSettings.vue'
 import interpreterSettingsSource from '../examples/customize/interpreter-settings/InterpreterSettings.vue?snippet-workspace'
+import { calendarDemoProps, scheduleDemoProps } from '../examples/customize/appointment-calendar/calendarSeedData.js'
+import { evaluationDemoProps } from '../examples/customize/interpreter-evaluation/evaluationSeedData.js'
+import { feedbackDemoProps } from '../examples/customize/interpreter-feedback/feedbackSeedData.js'
+import { managementDemoProps } from '../examples/customize/interpreter-management/managementSeedData.js'
+import { reportDemoProps } from '../examples/customize/interpreter-report/reportSeedData.js'
 import { settingsDemoProps } from '../examples/customize/interpreter-settings/settingsSeedData.js'
+import { kpiDemoProps } from '../examples/customize/schedule-kpi-cards/kpiSeedData.js'
+import { filterPanelDemoProps, miniCalendarDemoProps } from '../examples/customize/shared/scheduleSeedData.js'
+import { shellDemoProps } from '../examples/customize/workspace-app-shell/shellSeedData.js'
 import { customizeApiDocs } from './customizeApiDocs'
 import {
   customizeHandoffDocs,
@@ -42,6 +50,7 @@ import {
   scheduleKpiCardsId,
   workspaceAppShellId,
 } from './libraryAccess'
+import { buildHandoffFiles } from '../utils/handoffFiles'
 
 const entries = [
   {
@@ -59,6 +68,7 @@ const entries = [
     moduleGroup: 'Interpreter Schedule Kit',
     tags: ['calendar', 'schedule', 'staff', 'manager', 'customer', 'bootstrap'],
     previewComponent: InterpreterSchedule,
+    defaultPreviewProps: scheduleDemoProps,
     ...interpreterScheduleSource,
     widePreview: true,
     supportsLoading: true,
@@ -69,8 +79,11 @@ const entries = [
       'schedule-kpi-cards/ScheduleKpiCards.vue': 'แถบการ์ด KPI 4 ใบด้านบน ซิงก์ช่วง วัน/สัปดาห์/เดือน ตามมุมมองปฏิทิน',
       'mini-calendar/MiniCalendar.vue': 'ปฏิทินย่อด้านซ้าย คลิกเลือกวันเพื่อเปลี่ยนวันที่ในตารางหลักได้ทันที',
       'schedule-filter-panel/ScheduleFilterPanel.vue': 'แผงกรองด้านซ้ายสำหรับค้นหาและกรองสถานะ/รายชื่อล่าม (ซ่อนตัวสลับบทบาทที่ซ้ำ)',
-      'shared/scheduleData.js': 'รายชื่อล่าม 10 คน กะ Flex/OT/วันลา และตัวเลือกสถานะที่ใช้ร่วมกัน',
-      'shared/dateUtils.js': 'ตัวจัดรูปแบบวันที่/เวลาภาษาไทย (Intl) และ helper วันหยุดพิเศษ',
+      'interpreter-schedule/scheduleStats.js': 'Pure helpers: ช่วงวันที่ที่ต้องโหลด (range-change), นับจำนวนตามสถานะ/ล่าม และคำนวณ KPI วัน/สัปดาห์/เดือน จากรายการจองจริง',
+      'appointment-calendar/scheduleConstants.js': 'เวลาเริ่ม/สิ้นสุดของตาราง 07:00–18:00, slot 30 นาที และเกณฑ์ภาระงาน',
+      'shared/scheduleHelpers.js': 'ค่าตั้งต้นของล่าม (ตัวย่อ/สี Avatar), ตัวเลือกสถานะ และป้ายกะ/วันลา 3 ภาษา',
+      'shared/usePageData.js': 'ตัวช่วยเรียก actions แบบรอผล และซิงก์ข้อมูลเมื่อโหลดเสร็จ',
+      'shared/dateUtils.js': 'ตัวจัดรูปแบบวันที่/เวลา 3 ภาษา (Intl) และแปลงเวลา UTC ↔ เวลาไทย',
       'shared/tokens.css': 'ตัวแปรสีสถานะ [data-status] และธีม .schedule-theme',
     },
     editGuide: [
@@ -87,16 +100,16 @@ const entries = [
         query: 'const filteredEntries',
       },
       {
-        goal: 'เปลี่ยนเวลาทำงาน, slot 30 นาที หรือเวลาพักเที่ยง',
-        file: 'appointment-calendar/calendarSeedData.js',
-        hint: 'แก้ไขค่า firstMinute, lastMinute, slotMinutes, lunchStart หรือ lunchEnd',
-        query: 'lunchStart',
+        goal: 'เปลี่ยนช่วงเวลาของตาราง (07:00–18:00) หรือเวลาพักเที่ยง',
+        file: 'appointment-calendar/scheduleConstants.js',
+        hint: 'แก้ firstMinute / lastMinute ที่ไฟล์นี้ที่เดียว ส่วนเวลาพักส่งผ่าน prop :lunch-break',
+        query: 'firstMinute',
       },
       {
-        goal: 'แก้ไขรายชื่อล่าม กะ Flex/OT หรือตัวเลือกสถานะ',
-        file: 'shared/scheduleData.js',
-        hint: 'อัปเดต staff และ statusItems',
-        query: 'export const staff',
+        goal: 'ส่งรายการจอง รายชื่อล่าม และฟังก์ชันบันทึกจาก API',
+        file: 'interpreter-schedule/InterpreterSchedule.vue',
+        hint: 'ส่ง :entries, :staff-list, :holidays และ :actions จากหน้าเว็บ แล้วโหลดใหม่เมื่อได้ @range-change ไม่ต้องแก้ไฟล์นี้',
+        query: 'defineProps',
       },
       {
         goal: 'เปลี่ยนสีหลักหรือชุดสีสถานะบนตารางเวลา',
@@ -151,31 +164,33 @@ const entries = [
     moduleGroup: 'Interpreter Schedule Kit',
     tags: ['calendar', 'schedule', 'booking', 'overview', 'bootstrap'],
     previewComponent: AppointmentCalendar,
+    defaultPreviewProps: calendarDemoProps,
     ...appointmentCalendarSource,
     widePreview: true,
     supportsLoading: true,
     fileNotes: {
       'appointment-calendar/AppointmentCalendar.vue': 'Entry component ที่สลับบทบาทผู้จัดการ/ลูกค้า มุมมอง Day/Week/Month/Overview Dialogs และ Toast แจ้งเตือน',
       'appointment-calendar/useCalendarSchedule.js': 'Composable หลักสำหรับจัดการ state ของปฏิทิน 4 มุมมอง บทบาทผู้ใช้ อนุมัติ/ปฏิเสธคำขอ และ Toast',
-      'appointment-calendar/scheduleLayout.js': 'Pure helpers สำหรับคำนวณตำแหน่งแถว 07:00–18:00 ช่วงนอกเวลากะ วันลา สถานะ OT และสรุปรายสัปดาห์',
+      'appointment-calendar/scheduleLayout.js': 'Pure helpers สำหรับจัดรูปรายการจอง คำนวณตำแหน่งแถว ช่วงนอกเวลากะ วันลา สถานะ OT ช่วงเวลาว่าง และปรับสมดุล',
       'appointment-calendar/useScheduleDrag.js': 'Composable เฉพาะทางสำหรับ Drag & Drop การ์ดการจองในมุมมอง Day โดยตรวจสอบกะทำงานและวันลา',
-      'appointment-calendar/calendarSeedData.js': 'ค่าคงที่เวลาทำงาน 07:00–18:00, slot 30 นาที, พักเที่ยง และ seed data ของคิวปกติ/OT/Private',
+      'appointment-calendar/scheduleConstants.js': 'เวลาเริ่ม/สิ้นสุดของตาราง 07:00–18:00, slot 30 นาที, พักเที่ยงเริ่มต้น และเกณฑ์ภาระงาน',
       'appointment-calendar/CalendarDayView.vue': 'Timeline รายวัน 07:00–18:00 แยกตามล่าม พร้อมช่วงนอกกะ พักเที่ยง Overlay ลางาน แถบสรุปชั่วโมงรวมรายวัน และพรีวิวปรับสมดุลพร้อมลูกศรเส้นโค้ง',
       'appointment-calendar/CalendarWeekView.vue': 'ตารางภาพรวม 5 วันทำการ แสดงแถบช่วงเวลาและ PrimeVue Tag สรุปสถานะของล่ามแต่ละคน',
       'appointment-calendar/CalendarMonthView.vue': 'ปฏิทินรายเดือนที่ไฮไลต์วันนี้ วันหยุดสุดสัปดาห์ วันหยุดพิเศษ และสรุปจำนวนคิวต่อวันด้วย PrimeVue Tag',
       'appointment-calendar/CalendarOverviewView.vue': 'มุมมองภาพรวมรายวันทั้งเดือน แสดงการ์ด 5 วันทำการต่อแถวครบทุกสัปดาห์ พร้อมคลิกเจาะเข้าหน้ารายวัน',
       'appointment-calendar/AppointmentDetailsDialog.vue': 'PrimeVue Dialog แสดงรายละเอียดการจอง, โหมดอนุมัติคำขอ (Pending Approval) และแถบแจ้งซ่อนรายละเอียด (Privacy)',
       'appointment-calendar/AppointmentEditorDialog.vue': 'PrimeVue Dialog แบบฟอร์มสร้าง/แก้ไขการจองสำหรับผู้จัดการ (มี Checkbox ซ่อนรายละเอียด) และฟอร์มจองแบบกระชับสำหรับลูกค้า',
-      'shared/scheduleData.js': 'ข้อมูลล่าม แผนก คู่ภาษา หัวข้อประชุม เวลากะ Flex/OT/วันลา และชุดสีสถานะที่ใช้ร่วมกัน',
-      'shared/dateUtils.js': 'ตัวจัดรูปแบบวันที่/เวลาภาษาไทย (Intl), ฟังก์ชันคำนวณระยะเวลา และ helper วันหยุดพิเศษ',
+      'shared/scheduleHelpers.js': 'ค่าตั้งต้นของล่าม (ตัวย่อ/สี Avatar), ตัวเลือกสถานะ และป้ายหัวข้อประชุม/วันลา 3 ภาษา',
+      'shared/usePageData.js': 'ตัวช่วยเรียก actions แบบรอผล และซิงก์ข้อมูลเมื่อโหลดเสร็จ',
+      'shared/dateUtils.js': 'ตัวจัดรูปแบบวันที่/เวลา 3 ภาษา (Intl), ฟังก์ชันคำนวณระยะเวลา และแปลงเวลา UTC ↔ เวลาไทย',
       'shared/tokens.css': 'ตัวแปรสีสถานะ [data-status] รวมสถานะ OT, ลางาน, ซ่อนรายละเอียด และความสูง slot ของตาราง',
     },
     editGuide: [
       {
-        goal: 'ปรับเวลาทำงาน, slot หรือเวลาพักเที่ยง',
-        file: 'appointment-calendar/calendarSeedData.js',
-        hint: 'แก้ไขค่า firstMinute, lastMinute, slotMinutes, lunchStart หรือ lunchEnd',
-        query: 'lunchStart',
+        goal: 'ปรับช่วงเวลาของตาราง (07:00–18:00), slot หรือเวลาพักเที่ยง',
+        file: 'appointment-calendar/scheduleConstants.js',
+        hint: 'แก้ firstMinute, lastMinute หรือ slotMinutes ที่ไฟล์นี้ที่เดียว ส่วนเวลาพักส่งผ่าน prop :lunch-break',
+        query: 'firstMinute',
       },
       {
         goal: 'ปรับเงื่อนไขบทบาทผู้จัดการ/ลูกค้า หรือการอนุมัติคำขอ',
@@ -190,10 +205,10 @@ const entries = [
         query: 'offShiftBandsFor',
       },
       {
-        goal: 'แก้ไขรายชื่อล่าม กะ Flex, OT หรือสถานะวันลา',
-        file: 'shared/scheduleData.js',
-        hint: 'อัปเดตตัวแปร staff, shiftType, otInfo หรือ statusItems',
-        query: 'export const staff',
+        goal: 'ส่งรายการจอง รายชื่อล่าม (กะ/OT/วันลา) และฟังก์ชันบันทึกจาก API',
+        file: 'appointment-calendar/AppointmentCalendar.vue',
+        hint: 'ส่ง :entries, :staff-list (กะรายวันใส่ใน dayShifts) และ :actions จากหน้าแม่ ไม่ต้องแก้ไฟล์นี้',
+        query: 'defineProps',
       },
       {
         goal: 'เปลี่ยนสีหลักหรือชุดสีสถานะบนตารางเวลา',
@@ -228,10 +243,10 @@ const entries = [
       {
         id: 'lunch',
         label: 'แถบพักเที่ยง 12:00–13:00',
-        description: 'แถบปิดช่วงเวลาพักเที่ยงกลางตารางและค่าคงที่ช่วงเวลา',
+        description: 'แถบปิดช่วงเวลาพักเที่ยงกลางตาราง ปรับเวลาได้ผ่าน prop :lunch-break',
         selector: '.lunch-break-band',
-        file: 'appointment-calendar/calendarSeedData.js',
-        query: 'lunchStart',
+        file: 'appointment-calendar/CalendarDayView.vue',
+        query: 'lunch-break-band',
       },
       {
         id: 'timeline',
@@ -262,19 +277,19 @@ const entries = [
     moduleGroup: 'Interpreter Schedule Kit',
     tags: ['kpi', 'metrics', 'summary', 'cards', 'schedule', 'bootstrap'],
     previewComponent: ScheduleKpiCards,
+    defaultPreviewProps: kpiDemoProps,
     ...scheduleKpiCardsSource,
     widePreview: true,
     supportsLoading: true,
     fileNotes: {
       'schedule-kpi-cards/ScheduleKpiCards.vue': 'ไฟล์หลัก แสดงการ์ด KPI 4 ใบและตัวสลับช่วงเวลา',
-      'schedule-kpi-cards/kpiSeedData.js': 'ข้อมูลตัวอย่าง defaultKpiPeriods แยกตามช่วงเวลา วัน / สัปดาห์ / เดือน / จัดการล่าม',
     },
     editGuide: [
       {
-        goal: 'เชื่อมข้อมูล KPI จริงหรือแก้ไขตัวเลขตัวอย่าง',
-        file: 'schedule-kpi-cards/kpiSeedData.js',
-        hint: 'ปรับข้อมูลใน defaultKpiPeriods หรือส่ง prop :periods จาก parent component',
-        query: 'export const defaultKpiPeriods',
+        goal: 'เชื่อมข้อมูล KPI จริง',
+        file: 'schedule-kpi-cards/ScheduleKpiCards.vue',
+        hint: 'ส่ง prop :periods จากหน้าแม่ (ดูตัวอย่างการคำนวณใน interpreter-schedule/scheduleStats.js) ไม่ต้องแก้ไฟล์นี้',
+        query: 'defineProps',
       },
       {
         goal: 'เปลี่ยนเกณฑ์เตือนอัตราการใช้งานสูง (85%)',
@@ -333,11 +348,12 @@ const entries = [
     moduleGroup: 'Interpreter Schedule Kit',
     tags: ['calendar', 'mini', 'datepicker', 'sidebar', 'holiday', 'bootstrap'],
     previewComponent: MiniCalendar,
+    defaultPreviewProps: miniCalendarDemoProps,
     ...miniCalendarSource,
     supportsLoading: true,
     fileNotes: {
       'mini-calendar/MiniCalendar.vue': 'ไฟล์หลัก สลับโหมดเลือกวันที่และเลือกเดือน พ.ศ. พร้อมไฮไลต์วันหยุด',
-      'shared/dateUtils.js': 'ชื่อเดือนย่อภาษาไทย, ตัวจัดรูปแบบวันที่, การเรียงวันต้นสัปดาห์ และ helper วันหยุดพิเศษ',
+      'shared/dateUtils.js': 'ชื่อเดือนย่อ 3 ภาษา, ตัวจัดรูปแบบวันที่ และการเรียงวันต้นสัปดาห์',
     },
     editGuide: [
       {
@@ -347,10 +363,10 @@ const entries = [
         query: 'const selectedDate',
       },
       {
-        goal: 'ปรับกฎวันหยุดพิเศษหรือรูปแบบวันที่ภาษาไทย',
-        file: 'shared/dateUtils.js',
-        hint: 'แก้ไขฟังก์ชัน getSpecialHolidayKeys() หรือรูปแบบ Intl.DateTimeFormat',
-        query: 'getSpecialHolidayKeys',
+        goal: 'แสดงวันหยุดพิเศษจากระบบจริง',
+        file: 'mini-calendar/MiniCalendar.vue',
+        hint: 'ส่ง prop :holidays เป็น [{ dateKey, name }] ชุดเดียวกับหน้าตั้งค่า',
+        query: 'holidays',
       },
       {
         goal: 'ปรับความกว้างหรือสไตล์วันที่เลือก/วันหยุด',
@@ -395,11 +411,12 @@ const entries = [
     moduleGroup: 'Interpreter Schedule Kit',
     tags: ['filter', 'search', 'sidebar', 'checkbox', 'bootstrap'],
     previewComponent: ScheduleFilterPanel,
+    defaultPreviewProps: filterPanelDemoProps,
     ...scheduleFilterPanelSource,
     supportsLoading: true,
     fileNotes: {
       'schedule-filter-panel/ScheduleFilterPanel.vue': 'Sidebar filter panel รองรับโหมดผู้จัดการ/ลูกค้า แสดงจุดสีสถานะ/ล่ามและจำนวนรายการแบบตัวเลขเรียบ',
-      'shared/scheduleData.js': 'รายการล่าม staff พร้อม shiftType และ statusItems พร้อมสีจุดสถานะและตัวเลขจำนวนล่าสุด',
+      'shared/scheduleHelpers.js': 'ตัวเลือกสถานะ statusItems (สีจุดสถานะ) และค่าตั้งต้นของล่าม',
     },
     editGuide: [
       {
@@ -409,9 +426,9 @@ const entries = [
         query: 'selectedStatuses',
       },
       {
-        goal: 'แก้ไขตัวเลือกสถานะ, สีจุดสถานะ หรือรายชื่อล่าม',
-        file: 'shared/scheduleData.js',
-        hint: 'ปรับข้อมูลใน array statusItems และ staff',
+        goal: 'แก้ไขตัวเลือกสถานะหรือสีจุดสถานะ',
+        file: 'shared/scheduleHelpers.js',
+        hint: 'ปรับ statusItems หรือส่ง prop :statuses ส่วนรายชื่อล่ามส่งผ่าน :staff-list',
         query: 'export const statusItems',
       },
       {
@@ -439,9 +456,9 @@ const entries = [
       {
         id: 'status-checkboxes',
         label: 'ตัวเลือกสถานะและรายชื่อล่าม',
-        description: 'PrimeVue Checkbox + Badge + Tag กะพิเศษ และข้อมูลจาก scheduleData.js',
+        description: 'PrimeVue Checkbox พร้อมจุดสี ป้ายกะพิเศษ และจำนวนรายการ (แสดงเมื่อส่ง count)',
         selector: '.filter-check-row',
-        file: 'shared/scheduleData.js',
+        file: 'shared/scheduleHelpers.js',
         query: 'export const statusItems',
       },
     ],
@@ -458,26 +475,28 @@ const entries = [
     moduleGroup: 'Interpreter Schedule Kit',
     tags: ['navigation', 'notifications', 'sidebar', 'manager', 'customer', 'bootstrap'],
     previewComponent: WorkspaceAppShell,
+    defaultPreviewProps: shellDemoProps,
     ...workspaceAppShellSource,
     widePreview: true,
     supportsLoading: true,
     fileNotes: {
-      'workspace-app-shell/WorkspaceAppShell.vue': 'Entry component รวม Topbar, Sidebar, พื้นที่แสดงผลหลัก, Footer และ Dialog คีย์ลัด',
+      'workspace-app-shell/WorkspaceAppShell.vue': 'Entry component รวม Topbar, Sidebar, พื้นที่เนื้อหา (slot สำหรับ <RouterView />), Footer และ Dialog คีย์ลัด — รับข้อมูลผ่าน props ทั้งหมด',
       'workspace-app-shell/NotificationPopover.vue': 'PrimeVue Popover แสดงการ์ดแจ้งเตือน (รออนุมัติ = เหลืองอำพัน, วันลา = เทา) พร้อมปุ่มปิด อ่านทั้งหมด และลิงก์ไปหน้าจัดการ',
-      'workspace-app-shell/shellSeedData.js': 'เมนูนำทางฝั่งผู้จัดการ/ลูกค้า รายการแจ้งเตือนเริ่มต้น และรายการคีย์ลัด',
+      'workspace-app-shell/shellNavigation.js': 'รายการเมนูของผู้จัดการ/ลูกค้า และรายการคีย์ลัด (ข้อความอยู่ใน locales)',
+      'shared/usePageData.js': 'ตัวช่วยเรียก actions แบบรอผล และซิงก์ข้อมูลเมื่อโหลดเสร็จ',
     },
     editGuide: [
       {
         goal: 'เพิ่มหรือแก้ไขเมนูนำทางใน Sidebar ของผู้จัดการและลูกค้า',
-        file: 'workspace-app-shell/shellSeedData.js',
-        hint: 'อัปเดต managerNavItems และ customerNavItems',
-        query: 'managerNavItems',
+        file: 'workspace-app-shell/shellNavigation.js',
+        hint: 'อัปเดต NAV_ITEMS และเพิ่มข้อความใน locales → WorkspaceAppShell',
+        query: 'NAV_ITEMS',
       },
       {
         goal: 'เชื่อมรายการแจ้งเตือนจาก API จริง',
         file: 'workspace-app-shell/WorkspaceAppShell.vue',
-        hint: 'เปลี่ยน notifications ref ให้ดึงข้อมูลจาก store หรือ API และส่งต่อให้ NotificationPopover',
-        query: 'markNotificationRead',
+        hint: 'ส่ง :notifications และ :actions="{ markNotificationRead, markAllNotificationsRead }" จากหน้าเว็บ ไม่ต้องแก้ไฟล์นี้',
+        query: 'openNotification',
       },
       {
         goal: 'ปรับรูปแบบการ์ดใน Popover การแจ้งเตือน',
@@ -498,10 +517,10 @@ const entries = [
       {
         id: 'shell-sidebar',
         label: 'App Sidebar (เมนูด้านซ้าย)',
-        description: 'แถบเมนูแนวตั้งปรับรายการตามบทบาทผู้จัดการ (4 เมนู) และลูกค้า (3 เมนู + Badge)',
+        description: 'แถบเมนูแนวตั้งปรับรายการตามบทบาทผู้จัดการ (5 เมนู) และลูกค้า (3 เมนู + Badge)',
         selector: '.shell-sidebar',
-        file: 'workspace-app-shell/shellSeedData.js',
-        query: 'customerNavItems',
+        file: 'workspace-app-shell/shellNavigation.js',
+        query: 'NAV_ITEMS',
       },
       {
         id: 'shell-footer',
@@ -527,6 +546,7 @@ const entries = [
     moduleGroup: 'Interpreter Schedule Kit',
     tags: ['evaluation', 'rating', 'customer', 'summary', 'search', 'bootstrap'],
     previewComponent: InterpreterEvaluation,
+    defaultPreviewProps: evaluationDemoProps,
     ...interpreterEvaluationSource,
     widePreview: true,
     supportsLoading: true,
@@ -534,15 +554,16 @@ const entries = [
       'interpreter-evaluation/InterpreterEvaluation.vue': 'Entry component เชื่อมรายการคิวประชุมด้านซ้ายเข้ากับแบบฟอร์มประเมินด้านขวา',
       'interpreter-evaluation/MeetingQueuePanel.vue': 'แผงรายการประชุมของลูกค้า แยกแท็บรอประเมิน/ประเมินแล้ว พร้อมช่องค้นหา',
       'interpreter-evaluation/EvaluationFormCard.vue': 'การ์ดสรุปรอบประชุมและแบบฟอร์มประเมินตาม criteria / improvementOptions ที่ส่งเข้ามา คำนวณคะแนนเฉลี่ยอัตโนมัติ',
-      'interpreter-evaluation/evaluationSeedData.js': 'หัวข้อประเมินรายด้าน 4 ข้อ ตัวเลือกสิ่งที่ควรปรับปรุง (อ้างอิงด้วย id) และข้อมูลประชุมตัวอย่าง',
-      'shared/scheduleData.js': 'ข้อมูลล่าม (ชื่อ, ตัวย่อ, สีอวาตาร์) ที่ใช้แสดงในการ์ดสรุปและคิวประชุม',
+      'interpreter-evaluation/evaluationHelpers.js': 'Pure helpers: จัดรูปรอบประชุมที่ได้จาก API, ป้ายวันเวลา/ระยะเวลา 3 ภาษา และคำนวณคะแนนเฉลี่ย',
+      'shared/scheduleHelpers.js': 'ค่าตั้งต้นของล่าม (ตัวย่อ, สีอวาตาร์) เมื่อ API ส่งมาเฉพาะ id และชื่อ',
+      'shared/usePageData.js': 'ตัวช่วยเรียก actions แบบรอผล และซิงก์ข้อมูลเมื่อโหลดเสร็จ',
     },
     editGuide: [
       {
-        goal: 'แก้ไขหัวข้อประเมินรายด้านหรือตัวเลือกสิ่งที่ควรปรับปรุง',
-        file: 'interpreter-evaluation/evaluationSeedData.js',
-        hint: 'ปรับ evaluationCriteria และ improvementOptions หรือส่ง props :criteria / :improvement-options ที่บันทึกจากหน้าตั้งค่า',
-        query: 'evaluationCriteria',
+        goal: 'ส่งรอบประชุม หัวข้อประเมิน และตัวเลือกสิ่งที่ควรปรับปรุงจาก API',
+        file: 'interpreter-evaluation/InterpreterEvaluation.vue',
+        hint: 'ส่ง :initial-sessions, :criteria และ :improvement-options (ชุดเดียวกับที่บันทึกจากหน้าตั้งค่า) ไม่ต้องแก้ไฟล์นี้',
+        query: 'defineProps',
       },
       {
         goal: 'ปรับการคำนวณคะแนนรวมและเกณฑ์ข้อความระดับคะแนน',
@@ -553,7 +574,7 @@ const entries = [
       {
         goal: 'เชื่อมการส่งแบบประเมินเข้ากับ Backend API',
         file: 'interpreter-evaluation/InterpreterEvaluation.vue',
-        hint: 'อัปเดตฟังก์ชัน submitEvaluation เพื่อเรียก API และอัปเดตสถานะใน sessions',
+        hint: 'ส่ง :actions="{ submitEvaluation }" จากหน้าเว็บ (async และ throw เมื่อผิดพลาด) ไม่ต้องแก้ไฟล์นี้',
         query: 'submitEvaluation',
       },
     ],
@@ -598,6 +619,7 @@ const entries = [
     moduleGroup: 'Interpreter Schedule Kit',
     tags: ['management', 'staff', 'shift', 'leave', 'ot', 'manager', 'bootstrap'],
     previewComponent: InterpreterManagement,
+    defaultPreviewProps: managementDemoProps,
     ...interpreterManagementSource,
     widePreview: true,
     supportsLoading: true,
@@ -612,16 +634,17 @@ const entries = [
       'interpreter-management/InterpreterFormDialog.vue': 'PrimeVue Dialog สำหรับเพิ่มล่ามใหม่หรือแก้ไขข้อมูลกะงานของล่าม',
       'interpreter-management/ShiftLeaveDialog.vue': 'PrimeVue Dialog สำหรับตั้งค่า OT ล่วงเวลา, เวลา Flex หรือบันทึกวันลา',
       'interpreter-management/DeleteInterpreterDialog.vue': 'PrimeVue Dialog ยืนยันการลบรายชื่อล่ามพร้อมข้อความแจ้งเตือนผลกระทบ',
-      'interpreter-management/managementSeedData.js': 'ตัวเลือกฟิลเตอร์ ข้อมูล OT/Flex/วันลาที่บันทึกไว้ และคิวงานตัวอย่างของล่าม',
-      'shared/scheduleData.js': 'ข้อมูลตั้งต้นรายชื่อล่าม 10 คน กะงาน และสีประจำตัว',
+      'interpreter-management/managementHelpers.js': 'ตัวเลือกฟิลเตอร์/ประเภทกะ และ pure helpers จัดรูปข้อมูล OT/Flex/วันลา ช่วงวันที่ และชั่วโมง',
+      'shared/scheduleHelpers.js': 'ค่าตั้งต้นของล่าม (ตัวย่อ, สีประจำตัว) และป้ายกะ/วันลา 3 ภาษา',
+      'shared/usePageData.js': 'ตัวช่วยเรียก actions แบบรอผล และซิงก์ข้อมูลเมื่อโหลดเสร็จ',
       'shared/tokens.css': 'Design Token กลาง: .status-pill (โทน ot/flex/leave/available ฯลฯ), .sched-dialog, ปุ่ม .btn-plain/.btn-soft-primary และสี OT ล่วงเวลา (Teal)',
     },
     editGuide: [
       {
-        goal: 'ปรับโควต้า OT ทีมหรือลอจิกบันทึก OT/Flex/วันลา',
-        file: 'interpreter-management/useInterpreterManagement.js',
-        hint: 'แก้ไข teamOtLimit และฟังก์ชัน saveShiftOrLeave',
-        query: 'saveShiftOrLeave',
+        goal: 'ส่งรายชื่อล่าม OT/Flex วันลา โควต้า OT และฟังก์ชันบันทึกจาก API',
+        file: 'interpreter-management/InterpreterManagement.vue',
+        hint: 'ส่ง :initial-interpreters, :initial-ot-flex, :initial-leaves, :weekly-ot-limit และ :actions จากหน้าเว็บ ไม่ต้องแก้ไฟล์นี้',
+        query: 'defineProps',
       },
       {
         goal: 'ปรับตารางรายชื่อล่ามหรือข้อมูลใน Inspector ด้านขวา',
@@ -632,8 +655,8 @@ const entries = [
       {
         goal: 'แก้ไขฟอร์มเพิ่ม/แก้ไขล่าม หรือฟอร์มตั้งค่า OT/Flex/วันลา',
         file: 'interpreter-management/ShiftLeaveDialog.vue',
-        hint: 'ปรับตัวเลือก timeRangeOptions หรือ shiftSettingTypes',
-        query: 'timeRangeOptions',
+        hint: 'ปรับช่วงเวลาให้เลือกได้ที่ getShiftRangeOptions / WORK_PATTERNS ใน managementHelpers.js',
+        query: 'getShiftRangeOptions',
       },
     ],
     inspectRegions: [
@@ -677,6 +700,7 @@ const entries = [
     moduleGroup: 'Interpreter Schedule Kit',
     tags: ['report', 'hours', 'workload', 'echarts', 'datatable', 'staff', 'manager', 'bootstrap'],
     previewComponent: InterpreterReport,
+    defaultPreviewProps: reportDemoProps,
     ...interpreterReportSource,
     widePreview: true,
     supportsLoading: true,
@@ -685,22 +709,24 @@ const entries = [
       'interpreter-report/useInterpreterReport.js': 'Composable หลัก: ช่วงรายงาน, เลื่อนวัน, กรองล่าม และส่งออก CSV (UTF-8 BOM)',
       'interpreter-report/reportMetrics.js': 'Pure helpers: เกณฑ์สี dailyTone / wlTone / loadTone, ตัวจัดรูปแบบตัวเลข และ buildReport() สำหรับทั้ง 4 ช่วง',
       'interpreter-report/reportChartOptions.js': 'สร้าง ECharts option (แท่งแนวนอนรายบุคคล + markLine เกณฑ์, แท่งแนวตั้งทั้งทีม) และอ่านพาเลตต์จาก CSS variables',
-      'interpreter-report/reportSeedData.js': 'ค่าเกณฑ์ (5 / 7 ชม., WL 80%, ฐาน 40 ชม./สัปดาห์) และชั่วโมงดิบรายวัน/สัปดาห์/ไตรมาส ของล่าม 10 คน',
+      'interpreter-report/reportHelpers.js': 'ค่าเกณฑ์เริ่มต้น (5 / 7 ชม., WL 80%, ฐาน 40 ชม./สัปดาห์) และตัวจัดรูปข้อมูลชั่วโมง/คิวที่ได้จาก API',
+      'interpreter-report/reportLabels.js': 'ป้ายวัน สัปดาห์ เดือน และช่วงวันที่ 3 ภาษา คำนวณจาก dateKey',
       'interpreter-report/ReportKpiCards.vue': 'การ์ด KPI 4 ใบ (PrimeVue Card + ProgressBar) พร้อม pill สีตามเกณฑ์',
       'interpreter-report/ReportToolbar.vue': 'SelectButton ช่วงรายงาน, ตัวเลื่อนวันที่, MultiSelect กรองล่าม, Legend เกณฑ์สี, ปุ่มส่งออก CSV และปุ่มปรับสมดุลตาราง (รายวัน)',
       'interpreter-report/ReportHoursTable.vue': 'PrimeVue DataTable แบบคอลัมน์ไดนามิก พร้อมปุ่มจัดการ (รายวัน) และ ColumnGroup footer สรุปทั้งทีม',
       'interpreter-report/InterpreterActionsDrawer.vue': 'PrimeVue Drawer ด้านขวาสำหรับดูภาระงานวันนี้และย้ายคิวที่ยังไม่เสร็จให้ล่ามที่ว่างแทนแบบเรียลไทม์',
       'interpreter-report/ReportChart.vue': 'Wrapper ของ ECharts (SVG renderer) ที่ resize อัตโนมัติด้วย ResizeObserver',
       'interpreter-report/ReportInsightPanel.vue': 'แผงขวาล่าง: สัดส่วนตามเกณฑ์ (รายวัน), ชั่วโมงรวมรายวัน + สรุป WL (รายสัปดาห์), แนวโน้มรายสัปดาห์/รายเดือน',
-      'shared/scheduleData.js': 'รายชื่อล่าม 10 คน ชื่อย่อ สี Avatar และเวลากะที่ใช้ในคอลัมน์ล่าม',
+      'shared/scheduleHelpers.js': 'ค่าตั้งต้นของล่าม (ตัวย่อ, สี Avatar) ที่ใช้ในคอลัมน์ล่าม',
+      'shared/usePageData.js': 'ตัวช่วยเรียก actions แบบรอผล และซิงก์ข้อมูลเมื่อโหลดเสร็จ',
       'shared/tokens.css': 'Design Token เกณฑ์ภาระงาน --load-high/normal/low-* และคลาส .tone-load-* / .tone-ot',
     },
     editGuide: [
       {
         goal: 'เปลี่ยนเกณฑ์ชั่วโมงต่อวัน (5 / 7 ชม.) หรือเกณฑ์ WL 80%',
-        file: 'interpreter-report/reportSeedData.js',
-        hint: 'แก้ไขค่าใน thresholds: dailyLow, dailyHigh, wlHigh และ hoursPerWeek',
-        query: 'export const thresholds',
+        file: 'interpreter-report/reportHelpers.js',
+        hint: 'ส่ง prop :thresholds="{ dailyLow, dailyHigh, wlHigh, hoursPerDay, hoursPerWeek }" หรือแก้ค่าเริ่มต้นใน defaultThresholds',
+        query: 'export const defaultThresholds',
       },
       {
         goal: 'ปรับสีแดง/เขียว/เหลืองอ่อนของเกณฑ์ภาระงาน',
@@ -762,6 +788,7 @@ const entries = [
     moduleGroup: 'Interpreter Schedule Kit',
     tags: ['feedback', 'evaluation', 'rating', 'datatable', 'chart', 'staff', 'manager', 'bootstrap'],
     previewComponent: InterpreterFeedback,
+    defaultPreviewProps: feedbackDemoProps,
     ...interpreterFeedbackSource,
     widePreview: true,
     supportsLoading: true,
@@ -773,8 +800,7 @@ const entries = [
       'interpreter-report/ReportChart.vue': 'ตัวครอบ ECharts ที่ใช้ร่วมกับหน้ารายงาน (สีตามธีม ปรับขนาดอัตโนมัติ)',
       'interpreter-feedback/FeedbackCommentsPanel.vue': 'รายการความคิดเห็นจากลูกค้า (ทั้งทีมหรือเฉพาะล่ามที่เลือก) ซ่อนชื่อผู้ประเมินและรหัสงานเมื่อเป็นแบบไม่ระบุตัวตน',
       'interpreter-feedback/feedbackMetrics.js': 'Pure helpers สำหรับเกณฑ์สีคะแนน (≥ 4.5 / 4.0–4.4 / < 4.0), จัดรูปแบบช่วงเดือน/ผู้ประเมิน และสร้าง CSV (UTF-8 BOM)',
-      'interpreter-feedback/feedbackSeedData.js': 'ข้อมูลตัวอย่างรอบ 6 เดือน (มิ.ย.–พ.ย. 2026) อ้างอิง Penpot Manager · Feedback',
-      'shared/scheduleData.js': 'รายชื่อล่าม 10 คน ชื่อย่อ และสี Avatar ที่ใช้ร่วมกัน',
+      'shared/scheduleHelpers.js': 'ค่าตั้งต้นของล่าม (ตัวย่อ, สี Avatar) เมื่อ API ส่งมาเฉพาะ id และชื่อ',
       'shared/tokens.css': 'Design Token โทนสี .tone-load-normal / .tone-load-low / .tone-load-high และ .tone-primary',
     },
     editGuide: [
@@ -785,10 +811,10 @@ const entries = [
         query: 'export function scoreTone',
       },
       {
-        goal: 'เพิ่มหรือแก้ไขข้อมูลผลประเมินแต่ละช่วง',
-        file: 'interpreter-feedback/feedbackSeedData.js',
-        hint: 'อัปเดตอาร์เรย์ feedbackPeriods (months, summary, monthlyAvg, improvements, rows, comments)',
-        query: 'export const feedbackPeriods',
+        goal: 'ส่งข้อมูลผลประเมินแต่ละช่วงจาก API',
+        file: 'interpreter-feedback/InterpreterFeedback.vue',
+        hint: 'ส่ง :periods และ :staff-list จากหน้าเว็บ แล้วโหลดเพิ่มเมื่อได้ @period-change ไม่ต้องแก้ไฟล์นี้',
+        query: 'defineProps',
       },
       {
         goal: 'ปรับสีหัวข้อประเมินหรือหน้าตากราฟแนวโน้ม',
@@ -935,13 +961,21 @@ const entries = [
   },
 ]
 
+// หน้าที่รวมชิ้นส่วนนี้ไว้แล้ว (ใช้ชี้จาก Setup ของชิ้นส่วนไปยังคู่มือย้ายของหน้านั้น)
+function handoffPageFor(entry) {
+  const page = entries.find(item => item.id === entry.usedInPages?.[0])
+  return page ? { id: page.id, name: page.name } : null
+}
+
 export default entries.map(entry => ({
   ...entry,
   apiDocs: customizeApiDocs[entry.id] ?? null,
   changelog: handoffChangelog,
+  handoffPage: handoffPageFor(entry),
   handoff: customizeHandoffDocs[entry.id]
     ? {
         ...customizeHandoffDocs[entry.id],
+        files: buildHandoffFiles(entry.workspaceFiles),
         firstTimeSetup: handoffFirstTimeSetup,
         pageStatus: handoffPageStatus,
         changelog: handoffChangelog,

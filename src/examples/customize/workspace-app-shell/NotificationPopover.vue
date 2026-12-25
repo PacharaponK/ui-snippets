@@ -4,21 +4,27 @@ import Button from 'primevue/button'
 import Paginator from 'primevue/paginator'
 import Popover from 'primevue/popover'
 import Tag from 'primevue/tag'
-import { createTranslator, customizeLocale, overlayThemeClass } from '../shared/customizeLocale'
-import { localizeNotification } from './shellSeedData'
+import { createTranslator, customizeLocale, overlayThemeClass, pickLocale } from '../shared/customizeLocale.js'
 
 const t = createTranslator('NotificationPopover')
 
 // === Props & Events ===
 const props = defineProps({
   notifications: { type: Array, required: true },
+  /** กำลังรอผล "อ่านทั้งหมด" จาก API */
+  markingAll: { type: Boolean, default: false },
 })
 
-const emit = defineEmits(['mark-read', 'mark-all-read', 'open-all'])
+const emit = defineEmits(['open-item', 'mark-all-read', 'open-all'])
 
 const popoverRef = ref(null)
 const localizedNotifications = computed(() =>
-  props.notifications.map(item => localizeNotification(item, customizeLocale.value)),
+  props.notifications.map(item => ({
+    ...item,
+    title: pickLocale(item.title, customizeLocale.value) ?? '',
+    sub: pickLocale(item.sub, customizeLocale.value) ?? '',
+    tagLabel: pickLocale(item.tagLabel, customizeLocale.value) ?? '',
+  })),
 )
 const pendingCount = computed(() => props.notifications.filter(item => item.severity === 'warn').length)
 
@@ -80,18 +86,19 @@ defineExpose({ toggle, hide })
           class="notif-card d-flex align-items-start gap-2 rounded-3 px-3 py-2 text-start"
           :data-tone="item.severity"
           :data-unread="item.unread"
-          :aria-label="`${item.title} · ${item.tagLabel}${item.unread ? t('unreadSuffix') : ''}`"
-          @click="emit('mark-read', item.id)"
+          :aria-label="`${[item.title, item.tagLabel].filter(Boolean).join(' · ')}${item.unread ? t('unreadSuffix') : ''}`"
+          @click="emit('open-item', item.id)"
         >
           <span class="notif-dot flex-shrink-0" aria-hidden="true"></span>
           <span class="min-w-0 d-grid gap-1">
             <span class="notif-title fw-semibold text-truncate">{{ item.title }}</span>
             <span class="notif-sub text-truncate">{{ item.sub }}</span>
-            <span>
+            <span v-if="item.tagLabel">
               <Tag :value="item.tagLabel" class="status-pill notif-pill px-2" :data-tone="item.severity === 'danger' ? 'holiday' : 'pending'" data-dot="false" />
             </span>
           </span>
         </button>
+        <p v-if="!localizedNotifications.length" class="notif-sub text-center mb-0 py-4">{{ t('empty') }}</p>
       </div>
 
       <Paginator
@@ -106,7 +113,7 @@ defineExpose({ toggle, hide })
       />
 
       <div class="popover-footer d-flex align-items-center justify-content-between gap-2 px-3">
-        <Button text size="small" :label="t('markAllRead')" class="footer-link is-muted" @click="emit('mark-all-read')" />
+        <Button text size="small" :label="t('markAllRead')" class="footer-link is-muted" :loading="markingAll" :disabled="!localizedNotifications.some(item => item.unread)" @click="emit('mark-all-read')" />
         <Button text size="small" :label="t('viewAll')" class="footer-link" @click="emit('open-all'); hide()" />
       </div>
     </div>

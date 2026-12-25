@@ -145,32 +145,6 @@ export function isWeekend(date) {
   return day === 0 || day === 6
 }
 
-// === วันหยุดพิเศษประจำเดือน ===
-export function getSpecialHolidayKeys(year, month, today, { preferCurrentWeekThursday = false } = {}) {
-  const daysInMonth = new Date(year, month + 1, 0).getDate()
-  const todayStr = dateKey(today)
-  const result = new Set()
-
-  if (preferCurrentWeekThursday) {
-    const thursday = addDays(startOfWeek(today), 3)
-    if (thursday.getFullYear() === year && thursday.getMonth() === month && dateKey(thursday) !== todayStr) {
-      result.add(dateKey(thursday))
-    }
-  }
-
-  for (const candidateDay of [11, 26, 15, 22]) {
-    if (result.size >= 2) break
-    if (candidateDay > daysInMonth) continue
-    const candidate = new Date(year, month, candidateDay)
-    const key = dateKey(candidate)
-    if (!isWeekend(candidate) && key !== todayStr) {
-      result.add(key)
-    }
-  }
-
-  return result
-}
-
 // === วันที่แบบย่อตามภาษา เช่น "อ. 24 พ.ย. 2569" / "Tue, Nov 24, 2026" / "2026年11月24日(火)" ===
 export function shortThaiDate(date, locale = customizeLocale.value) {
   const wd = (SHORT_WEEKDAYS_SUN[locale] || SHORT_WEEKDAYS_SUN.th)[date.getDay()]
@@ -192,6 +166,25 @@ export function weekdayDayLabel(date, locale = customizeLocale.value) {
   const wd = (SHORT_WEEKDAYS_SUN[locale] || SHORT_WEEKDAYS_SUN.th)[date.getDay()]
   if (locale === 'ja') return `${date.getDate()}日(${wd})`
   return `${wd} ${date.getDate()}`
+}
+
+/**
+ * ช่วงวันที่แบบย่อจาก 'YYYY-MM-DD' สองค่า เช่น "จ. 23 – ศ. 27 พ.ย." / "Mon 23 – Fri 27 Nov" / "11月23日(月) – 27日(金)"
+ * วันเดียวกัน (หรือไม่ส่ง endKey) แสดงเป็นวันที่เต็มวันเดียว
+ */
+export function shortDateRange(startKey, endKey = startKey, locale = customizeLocale.value) {
+  const start = parseDateKey(startKey)
+  const end = parseDateKey(endKey || startKey)
+  if (dateKey(start) === dateKey(end)) return shortThaiDate(start, locale)
+  const months = getShortMonths(locale)
+  const sameMonth = start.getMonth() === end.getMonth() && start.getFullYear() === end.getFullYear()
+  const startMonth = months[start.getMonth()]
+  const endMonth = months[end.getMonth()]
+  if (locale === 'ja') {
+    return `${startMonth}${weekdayDayLabel(start, locale)} – ${sameMonth ? '' : endMonth}${weekdayDayLabel(end, locale)}`
+  }
+  const startText = weekdayDayLabel(start, locale) + (sameMonth ? '' : ` ${startMonth}`)
+  return `${startText} – ${weekdayDayLabel(end, locale)} ${endMonth}`
 }
 
 // =====================================================================

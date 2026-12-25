@@ -414,6 +414,8 @@
    ใส่ class "indigo-theme" ที่ root ของคอมโพเนนต์ (Dialog ใช้ .sched-dialog ซึ่งรวมไว้แล้ว) */
 .indigo-theme,
 .sched-dialog {
+  /* ขนาดตัวอักษรพื้นฐาน 14px ให้เท่ากันทุกเว็บ ไม่ขึ้นกับ font-size ของ body */
+  font-size: 0.875rem;
   --bs-primary: #4f46e5;
   --bs-primary-rgb: 79, 70, 229;
   --bs-primary-text-emphasis: #3730a3;

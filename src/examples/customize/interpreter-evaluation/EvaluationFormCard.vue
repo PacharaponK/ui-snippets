@@ -7,12 +7,8 @@ import Rating from 'primevue/rating'
 import Tag from 'primevue/tag'
 import Textarea from 'primevue/textarea'
 import { createTranslator, customizeLocale, pickLocale } from '../shared/customizeLocale.js'
-import { getLocalizedMeetingService, staffAvatarStyle } from '../shared/scheduleData.js'
-import {
-  localizeSessionComment,
-  localizeSessionDateLabel,
-  localizeSessionDuration,
-} from './evaluationSeedData.js'
+import { getLocalizedMeetingService, staffAvatarStyle } from '../shared/scheduleHelpers.js'
+import { sessionComment, sessionDateLabel, sessionDuration, sessionTimeRange } from './evaluationHelpers.js'
 
 // === Props & Events ===
 const props = defineProps({
@@ -21,6 +17,8 @@ const props = defineProps({
   criteria: { type: Array, required: true },
   /** ตัวเลือกสิ่งที่ควรปรับปรุง ({ id, label }[]) */
   improvementOptions: { type: Array, required: true },
+  /** กำลังรอผลส่งแบบประเมินจาก API */
+  submitting: { type: Boolean, default: false },
 })
 
 const emit = defineEmits(['submit', 'skip'])
@@ -28,32 +26,30 @@ const uid = useId()
 
 const t = createTranslator('EvaluationFormCard')
 
-const scores = ref({ ...props.session.scores })
-const selectedImprovements = ref([...(props.session.improvements ?? [])])
-const comment = ref(localizeSessionComment(props.session))
+const scores = ref({})
+const selectedImprovements = ref([])
+const comment = ref('')
 const commentEdited = ref(false)
-const anonymous = ref(Boolean(props.session.anonymous))
+const anonymous = ref(true)
 
 watch(
   () => props.session,
   next => {
     scores.value = { ...next.scores }
-    selectedImprovements.value = [...(next.improvements ?? [])]
-    comment.value = localizeSessionComment(next)
+    selectedImprovements.value = [...next.improvements]
+    comment.value = sessionComment(next)
     commentEdited.value = false
-    anonymous.value = Boolean(next.anonymous)
+    anonymous.value = next.anonymous
   },
-  { deep: true },
+  { immediate: true },
 )
 
 watch(customizeLocale, () => {
-  if (!commentEdited.value) {
-    comment.value = localizeSessionComment(props.session)
-  }
+  if (!commentEdited.value) comment.value = sessionComment(props.session)
 })
 
 const scoreOf = criterion => Number(scores.value[criterion.id]) || 0
-const isComplete = computed(() => props.criteria.every(item => scoreOf(item) > 0))
+const isComplete = computed(() => props.criteria.length > 0 && props.criteria.every(item => scoreOf(item) > 0))
 
 // เฉลี่ยเฉพาะหัวข้อที่ให้คะแนนแล้ว
 const overallScore = computed(() => {
@@ -65,10 +61,23 @@ const overallScore = computed(() => {
 
 const overallBadge = computed(() => {
   const score = overallScore.value
+  if (!score) return { label: t('badgeEmpty'), tone: 'neutral' }
   if (score >= 4.5) return { label: t('badgeExcellent', { score }), tone: 'pending' }
   if (score >= 3.5) return { label: t('badgeGood', { score }), tone: 'available' }
   if (score >= 2.5) return { label: t('badgeAverage', { score }), tone: 'primary' }
   return { label: t('badgeImprove', { score }), tone: 'leave' }
+})
+
+// วันที่ · เวลา (ระยะเวลา) · ห้อง · แผนก · รหัส (ข้ามช่องที่ API ไม่ได้ส่งมา)
+const summaryParts = computed(() => {
+  const { session } = props
+  return [
+    sessionDateLabel(session),
+    `${sessionTimeRange(session)} (${sessionDuration(session)})`,
+    session.room,
+    session.department,
+    session.code,
+  ].filter(Boolean)
 })
 
 const isImprovementSelected = option => selectedImprovements.value.includes(option.id)
@@ -84,13 +93,16 @@ function onCommentInput(val) {
   commentEdited.value = true
 }
 
+// ส่งเฉพาะหัวข้อและตัวเลือกที่ยังอยู่ในแบบประเมินปัจจุบัน
 function submitForm() {
+  if (!isComplete.value || props.submitting) return
   emit('submit', {
     id: props.session.id,
-    scores: { ...scores.value },
-    improvements: [...selectedImprovements.value],
+    isUpdate: props.session.evaluated,
+    scores: Object.fromEntries(props.criteria.map(item => [item.id, scoreOf(item)])),
+    improvements: props.improvementOptions.filter(isImprovementSelected).map(option => option.id),
     comment: comment.value.trim(),
-    commentCustom: commentEdited.value,
+    commentEdited: commentEdited.value,
     anonymous: anonymous.value,
   })
 }
@@ -108,7 +120,7 @@ function submitForm() {
           <Tag :value="t('completedTag')" class="status-pill px-3" data-tone="available" data-variant="soft" data-dot="false" />
         </div>
         <div class="eval-muted mt-2" style="font-size: 0.75rem">
-          {{ localizeSessionDateLabel(session) }}&nbsp; · &nbsp;{{ session.timeRange }} ({{ localizeSessionDuration(session) }})&nbsp; · &nbsp;{{ session.room }}&nbsp; · &nbsp;{{ session.department }}&nbsp; · &nbsp;{{ session.code }}
+          <template v-for="(part, index) in summaryParts" :key="part"><template v-if="index">&nbsp; · &nbsp;</template>{{ part }}</template>
         </div>
       </div>
 
@@ -241,6 +253,7 @@ function submitForm() {
             class="footer-button"
             style="min-width: 9.5rem"
             :disabled="!isComplete"
+            :loading="submitting"
             :label="session.evaluated ? t('updateBtn') : t('submitBtn')"
           />
         </div>

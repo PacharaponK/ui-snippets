@@ -8,15 +8,15 @@ import ColumnGroup from 'primevue/columngroup'
 import DataTable from 'primevue/datatable'
 import Row from 'primevue/row'
 import { createTranslator, customizeLocale, overlayThemeClass } from '../shared/customizeLocale.js'
-import { staffAvatarStyle } from '../shared/scheduleData.js'
+import { staffAvatarStyle } from '../shared/scheduleHelpers.js'
 import { formatImprovement, formatPeriodRange, scoreTone, scoreToneMeta } from './feedbackMetrics.js'
 
 // === Props & Events ===
 const props = defineProps({
   period: { type: Object, required: true },
   rows: { type: Array, required: true },
-  /** id ของล่ามที่เลือกดูรายบุคคล ('' = ภาพรวมทั้งทีม) */
-  selectedStaffId: { type: String, default: '' },
+  /** id ของล่ามที่เลือกดูรายบุคคล (null = ภาพรวมทั้งทีม) */
+  selectedStaffId: { type: [String, Number], default: null },
 })
 
 const emit = defineEmits(['update:selectedStaffId'])
@@ -36,7 +36,7 @@ const sortableRows = computed(() =>
 // คลิกแถวเพื่อดูรายบุคคล คลิกซ้ำเพื่อกลับไปภาพรวม
 const selectedRow = computed({
   get: () => sortableRows.value.find(row => row.staffId === props.selectedStaffId) ?? null,
-  set: row => emit('update:selectedStaffId', row?.staffId ?? ''),
+  set: row => emit('update:selectedStaffId', row?.staffId ?? null),
 })
 
 // === สถานะ Pagination ของตาราง ===
@@ -71,7 +71,8 @@ const centerPt = {
 }
 
 const scoreChipClass = (score) => scoreToneMeta[scoreTone(score)].className
-const subScoreClass = (score) => (score < 4.0 ? 'fw-semibold sub-score-low' : 'fw-medium text-body')
+// เทียบจากค่าที่แสดง (ทศนิยม 1 ตำแหน่ง) เช่น 3.95 แสดงเป็น 4.0 จึงไม่ใช่สีแดง
+const subScoreClass = (score) => (Number(Number(score).toFixed(1)) < 4 ? 'fw-semibold sub-score-low' : 'fw-medium text-body')
 </script>
 
 <template>
@@ -91,12 +92,12 @@ const subScoreClass = (score) => (score < 4.0 ? 'fw-semibold sub-score-low' : 'f
         </div>
         <div class="d-flex align-items-center justify-content-end flex-wrap gap-2 flex-shrink-0">
           <Button
-            v-if="selectedStaffId"
+            v-if="selectedStaffId != null"
             type="button"
             size="small"
             class="btn-soft-primary feedback-back-btn"
             :label="t('backToTeam')"
-            @click="emit('update:selectedStaffId', '')"
+            @click="emit('update:selectedStaffId', null)"
           >
             <template #icon><i class="bi bi-chevron-left" aria-hidden="true"></i></template>
           </Button>
@@ -192,7 +193,11 @@ const subScoreClass = (score) => (score < 4.0 ? 'fw-semibold sub-score-low' : 'f
           </template>
         </Column>
 
-        <ColumnGroup type="footer">
+        <template #empty>
+          <div class="feedback-card-sub text-center py-4">{{ t('emptyRows') }}</div>
+        </template>
+
+        <ColumnGroup v-if="rows.length" type="footer">
           <Row>
             <Column :footer="t('teamFooter', { staffCount: rows.length, reviews: period.totalReviews })" footer-class="feedback-footer-label fw-semibold" />
             <Column footer-class="text-center">

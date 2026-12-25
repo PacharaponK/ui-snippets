@@ -1,92 +1,7 @@
-import { customizeLocale, pickLocale } from '../shared/customizeLocale.js'
+// === ข้อมูลตัวชี้วัดตัวอย่างสำหรับพรีวิวเท่านั้น (ไม่ต้องก็อปไปเว็บจริง) ===
+// ข้อความแต่ละช่องเป็น string หรือ { th, en, ja } ก็ได้
 
-// === ข้อมูลตัวชี้วัดตัวอย่างแยกตามช่วงเวลา (TH default เพื่อความเข้ากันได้เดิม) ===
-export const defaultKpiPeriods = [
-  {
-    id: 'day',
-    label: 'วัน',
-    bookingTitle: 'การจองล่ามวันนี้',
-    bookingCount: 31,
-    bookingBadge: '+12% จากอังคารก่อน',
-    bookingBadgeTone: 'green',
-    bookingSub: 'ยืนยัน 13 · รอยืนยัน 7 · เสร็จสิ้น 11',
-    utilTitle: 'อัตราการใช้งานล่าม',
-    utilization: 40,
-    utilBadge: 'พร้อมปฏิบัติงาน 9 / 10 คน · ลา 1',
-    hoursTitle: 'ชั่วโมงล่ามรวมวันนี้',
-    totalHours: '28.5 ชม.',
-    hoursBadge: '+8.4% จากอังคารก่อน',
-    avgText: 'เฉลี่ย 55 นาทีต่อรอบ · จาก 72 ชม.',
-    pendingTitle: 'รายการรอยืนยันวันนี้',
-    pendingValue: '7 รายการ',
-    pendingBadge: 'เร่งด่วน 3 รายการ',
-    pendingSub: '3 รายการเริ่มใน 2 ชม. · รอจัดสรร 2',
-  },
-  {
-    id: 'week',
-    label: 'สัปดาห์',
-    bookingTitle: 'การจองล่ามสัปดาห์นี้',
-    bookingCount: 128,
-    bookingBadge: '4 วันทำการ · หยุดพิเศษ 1 วัน',
-    bookingBadgeTone: 'neutral',
-    bookingSub: 'ยืนยัน 56 · รอยืนยัน 26 · เสร็จสิ้น 46',
-    utilTitle: 'อัตราการใช้งานล่ามเฉลี่ย',
-    utilization: 34,
-    utilBadge: 'ปฏิบัติงาน 10 / 10 คน',
-    hoursTitle: 'ชั่วโมงล่ามรวมสัปดาห์นี้',
-    totalHours: '108 ชม.',
-    hoursBadge: '+6.4% จากสัปดาห์ก่อน',
-    avgText: 'เฉลี่ย 51 นาทีต่อรอบ · จาก 320 ชม.',
-    pendingTitle: 'รายการรอยืนยันสัปดาห์นี้',
-    pendingValue: '26 รายการ',
-    pendingBadge: 'วันนี้ 7 รายการ',
-    pendingSub: 'พรุ่งนี้ 9 · วันศุกร์ 10 รายการ',
-  },
-  {
-    id: 'month',
-    label: 'เดือน',
-    bookingTitle: 'การจองล่ามเดือนนี้',
-    bookingCount: 608,
-    bookingBadge: '19 วันทำการ · หยุดพิเศษ 2 วัน',
-    bookingBadgeTone: 'neutral',
-    bookingSub: 'ยืนยัน 74 · รอยืนยัน 40 · เสร็จสิ้น 494',
-    utilTitle: 'อัตราการใช้งานล่ามเฉลี่ย',
-    utilization: 34,
-    utilBadge: 'ปฏิบัติงาน 10 / 10 คน',
-    hoursTitle: 'ชั่วโมงล่ามรวมเดือนนี้',
-    totalHours: '512 ชม.',
-    hoursBadge: '+14.2% จากเดือนก่อน',
-    avgText: 'เฉลี่ย 51 นาทีต่อรอบ · จาก 1,520 ชม.',
-    pendingTitle: 'รายการรอยืนยันเดือนนี้',
-    pendingValue: '40 รายการ',
-    pendingBadge: 'สัปดาห์นี้ 26 รายการ',
-    pendingSub: 'สัปดาห์หน้าขึ้นไป 14 รายการ',
-  },
-  {
-    id: 'manage',
-    label: 'จัดการล่าม',
-    bookingTitle: 'ล่ามทั้งหมด',
-    bookingCount: '10 คน',
-    bookingBadge: 'พร้อมปฏิบัติงาน 9 คน',
-    bookingBadgeTone: 'green',
-    bookingSub: 'กะปกติ 6 · Flex 2 · OT 1 · ลางาน 1',
-    utilTitle: 'เวลาทำงานยืดหยุ่น (Flex)',
-    utilization: 20,
-    utilDisplay: '2 คน',
-    utilBadge: '20% ของทีม',
-    hoursTitle: 'งานล่วงเวลา (OT) สัปดาห์นี้',
-    totalHours: '3 ชม.',
-    hoursBadge: 'อนุมัติ 1 · รอ 1',
-    avgText: 'วันนี้: Kai Morgan (17:00–18:00)',
-    pendingTitle: 'คำขอรออนุมัติ',
-    pendingValue: '3 รายการ',
-    pendingBadge: 'ต้องตรวจสอบ',
-    pendingSub: 'OT 1 รายการ · วันลา 2 รายการ',
-  },
-]
-
-// === คำแปล 3 ภาษา (TH / EN / JA) สำหรับตัวชี้วัดแต่ละช่วงเวลา ===
-export const kpiPeriodTranslations = {
+const periodTexts = {
   day: {
     label: { th: 'วัน', en: 'Day', ja: '日' },
     bookingTitle: { th: 'การจองล่ามวันนี้', en: 'Bookings Today', ja: '本日の予約' },
@@ -223,37 +138,11 @@ export const kpiPeriodTranslations = {
   },
 }
 
-const LOCALIZABLE_FIELDS = [
-  'label',
-  'bookingTitle',
-  'bookingCount',
-  'bookingBadge',
-  'bookingSub',
-  'utilTitle',
-  'utilDisplay',
-  'utilBadge',
-  'hoursTitle',
-  'totalHours',
-  'hoursBadge',
-  'avgText',
-  'pendingTitle',
-  'pendingValue',
-  'pendingBadge',
-  'pendingSub',
-]
-
-export function getLocalizedKpiPeriods(periods = defaultKpiPeriods, locale = customizeLocale.value) {
-  return periods.map(item => {
-    const dict = kpiPeriodTranslations[item.id]
-    const localized = { ...item }
-    for (const field of LOCALIZABLE_FIELDS) {
-      const val = item[field]
-      if (val && typeof val === 'object') {
-        localized[field] = pickLocale(val, locale)
-      } else if (dict?.[field] && val === dict[field].th) {
-        localized[field] = pickLocale(dict[field], locale)
-      }
-    }
-    return localized
-  })
+export const kpiDemoProps = {
+  periods: [
+    { id: 'day', bookingCount: 31, bookingBadgeTone: 'green', utilization: 40, ...periodTexts.day },
+    { id: 'week', bookingCount: 128, bookingBadgeTone: 'neutral', utilization: 34, ...periodTexts.week },
+    { id: 'month', bookingCount: 608, bookingBadgeTone: 'neutral', utilization: 34, ...periodTexts.month },
+    { id: 'manage', bookingBadgeTone: 'green', utilization: 20, ...periodTexts.manage },
+  ],
 }

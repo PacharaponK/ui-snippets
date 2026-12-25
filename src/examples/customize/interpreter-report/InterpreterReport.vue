@@ -1,5 +1,5 @@
 <script setup>
-import { computed, watch } from 'vue'
+import { computed } from 'vue'
 import Card from 'primevue/card'
 import Skeleton from 'primevue/skeleton'
 import { useToast } from 'primevue/usetoast'
@@ -16,32 +16,42 @@ import '../shared/tokens.css'
 
 // === Props ===
 const props = defineProps({
+  /** ข้อมูลชั่วโมงปฏิบัติงาน ({ weekly, monthly, allTime }) ช่วงที่ยังไม่โหลดไม่ต้องส่ง */
+  reportData: { type: Object, default: null },
+  /** รายชื่อล่าม ส่งแค่ { id, name } ก็ได้ ({ id, name, shiftStart, shiftEnd, shiftType, … }[]) */
+  staffList: { type: Array, default: () => [] },
+  /** คิวที่ย้ายได้ ({ id, staffId, dateKey, service, customer, start, end, status, candidates? }[]) */
+  movableQueues: { type: Array, default: () => [] },
+  /** เกณฑ์ภาระงาน ส่งเฉพาะค่าที่ต่างจากค่าเริ่มต้น ({ dailyLow: 5, dailyHigh: 7, wlHigh: 80, hoursPerDay: 8, hoursPerWeek: 40 }) */
+  thresholds: { type: Object, default: null },
   /** ช่วงเวลาเริ่มต้นของรายงาน ('daily' | 'weekly' | 'monthly' | 'all') */
   initialPeriod: { type: String, default: 'daily' },
+  /** เปิดปุ่มเลื่อนไปสัปดาห์ / เดือนอื่น (หน้าเว็บต้องรับ event range-change แล้วโหลดข้อมูลใหม่) */
+  navigable: { type: Boolean, default: false },
+  /** วันที่ของ "วันนี้" ('YYYY-MM-DD') ว่าง = วันนี้ตามเวลาไทย */
+  today: { type: String, default: '' },
+  /** ฟังก์ชันบันทึกแบบ async ({ reassignQueue }) */
+  actions: { type: Object, default: null },
   /** แสดงโครงร่าง Skeleton ระหว่างรอโหลดข้อมูลรายงานจาก API */
   loading: { type: Boolean, default: false },
 })
 
+const emit = defineEmits(['range-change', 'queue-reassigned', 'open-shift', 'open-schedule', 'action-error'])
+
 const t = createTranslator('InterpreterReport')
 const toast = useToast()
 
-// === สถานะและตัวควบคุมจาก Composable ===
-const { state, views, actions } = useInterpreterReport({ initialPeriod: props.initialPeriod })
-const { period, selectedIds, feedbackMessage, drawerVisible } = state
-const { report, canPrev, canNext, interpreterOptions, activePersonSummary, activePersonQueues } = views
-const { shiftRange, setSelectedIds, openDrawer, reassignQueue, balanceSchedule, handleQuickAction, exportCsv } = actions
+// แจ้งผลการทำงานผ่าน PrimeVue Toast
+const TOAST_SUMMARY = { success: 'toastSuccess', info: 'toastInfo', error: 'toastError' }
+function notify(severity, message) {
+  toast.add({ severity, summary: t(TOAST_SUMMARY[severity]), detail: message, life: 3200 })
+}
 
-// แจ้งเตือนผลการทำงานของรายงานผ่าน PrimeVue Toast
-watch(feedbackMessage, (message) => {
-  if (!message) return
-  toast.add({
-    severity: 'success',
-    summary: t('toastSuccess'),
-    detail: message,
-    life: 3200,
-  })
-  feedbackMessage.value = ''
-})
+// === สถานะและตัวควบคุมจาก Composable ===
+const { state, views, commands } = useInterpreterReport(props, { emit, notify })
+const { period, selectedIds, drawerVisible, pending } = state
+const { report, thresholds: limits, canPrev, canNext, people, activePersonSummary, activePersonQueues } = views
+const { shiftRange, setSelectedIds, openDrawer, reassignQueue, balanceSchedule, handleQuickAction, exportCsv } = commands
 
 // สร้างฟังก์ชันใหม่ทุกครั้งที่รายงานเปลี่ยน เพื่อให้ ReportChart วาดกราฟใหม่
 const barOption = computed(() => {
@@ -127,7 +137,7 @@ const barOption = computed(() => {
         :range-label="report.rangeLabel"
         :can-prev="canPrev"
         :can-next="canNext"
-        :interpreter-options="interpreterOptions"
+        :interpreter-options="people"
         :selected-ids="selectedIds"
         :legend="report.legend"
         @update:selected-ids="setSelectedIds"
@@ -168,6 +178,8 @@ const barOption = computed(() => {
         :summary="activePersonSummary"
         :day-label="report.rangeLabel"
         :queues="activePersonQueues"
+        :thresholds="limits"
+        :saving="pending.reassignQueue"
         @reassign="reassignQueue"
         @quick-action="handleQuickAction"
       />

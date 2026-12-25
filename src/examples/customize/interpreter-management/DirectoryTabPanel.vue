@@ -9,10 +9,10 @@ import InputIcon from 'primevue/inputicon'
 import InputText from 'primevue/inputtext'
 import Select from 'primevue/select'
 import Tag from 'primevue/tag'
-import { createTranslator, customizeLocale, overlayThemeClass } from '../shared/customizeLocale'
-import { formatTime } from '../shared/dateUtils'
-import { getLocalizedLeaveLabel, getStatusLabel, staffAvatarStyle } from '../shared/scheduleData'
-import { getShiftFilterOptions, getStatusFilterOptions, resolveText } from './managementSeedData'
+import { createTranslator, overlayThemeClass } from '../shared/customizeLocale'
+import { formatTime, parseDateKey, shortThaiDate } from '../shared/dateUtils'
+import { getLocalizedLeaveLabel, getStatusLabel, staffAvatarStyle } from '../shared/scheduleHelpers.js'
+import { getShiftFilterOptions, getStatusFilterOptions, resolveText } from './managementHelpers.js'
 
 const t = createTranslator('DirectoryTabPanel')
 
@@ -25,6 +25,8 @@ const props = defineProps({
   statusFilter: { type: String, required: true },
   selectedInterpreter: { type: Object, default: null },
   selectedQueues: { type: Array, required: true },
+  /** วันที่ของ "วันนี้" ('YYYY-MM-DD') */
+  today: { type: String, required: true },
 })
 
 const emit = defineEmits([
@@ -35,12 +37,13 @@ const emit = defineEmits([
   'open-shift',
   'open-edit',
   'open-delete',
+  'view-schedule',
 ])
 
 const uid = useId()
 
-const shiftOptions = computed(() => getShiftFilterOptions(customizeLocale.value))
-const statusOptions = computed(() => getStatusFilterOptions(customizeLocale.value))
+const shiftOptions = computed(() => getShiftFilterOptions())
+const statusOptions = computed(() => getStatusFilterOptions())
 
 const sortableInterpreters = computed(() =>
   props.interpreters.map(person => ({
@@ -84,7 +87,7 @@ function rowClass(person) {
 }
 
 function onRowClick(event) {
-  if (event?.data?.id) emit('select', event.data.id)
+  if (event?.data?.id != null) emit('select', event.data.id)
 }
 
 function otRangeCompact(otInfo) {
@@ -106,7 +109,7 @@ function shiftTagFor(person) {
   }
   if (person.shiftType === 'flex') return { label: t('flexShift'), tone: 'flex' }
   if (person.shiftType === 'leave') {
-    return { label: getLocalizedLeaveLabel(person.leaveLabel || 'ลางาน', customizeLocale.value), tone: 'leave' }
+    return { label: getLocalizedLeaveLabel(person.leaveLabel || 'ลางาน'), tone: 'leave' }
   }
   return null
 }
@@ -122,12 +125,9 @@ function workloadPct(person) {
 }
 
 // จุดสีของคิวงานในแผงด้านขวา
-function queueDot(queue) {
-  if (queue.isOt || queue.title.startsWith('OT')) return '#4f46e5'
-  if (queue.pending || queue.title.includes('รอยืนยัน') || queue.title.includes('Pending') || queue.title.includes('承認待ち')) return '#d97706'
-  if (queue.done) return '#64748b'
-  return '#059669'
-}
+const QUEUE_DOTS = { ot: '#4f46e5', pending: '#d97706', completed: '#64748b', confirmed: '#059669' }
+
+const todayLabel = computed(() => shortThaiDate(parseDateKey(props.today)))
 </script>
 
 <template>
@@ -263,7 +263,7 @@ function queueDot(queue) {
 
         <div class="panel-footer d-flex align-items-center justify-content-between flex-wrap gap-2 px-3 py-2">
           <span><i class="bi bi-info-circle me-1" aria-hidden="true"></i>{{ t('footerHint') }}</span>
-          <span class="fw-semibold footer-link">{{ t('viewFullSchedule') }}</span>
+          <Button link class="fw-semibold footer-link p-0" :label="t('viewFullSchedule')" @click="emit('view-schedule', {})" />
         </div>
       </div>
     </div>
@@ -278,7 +278,7 @@ function queueDot(queue) {
             </span>
             <span>{{ t('inspectorTitle') }}</span>
           </h3>
-          <Tag :value="selectedInterpreter.code" class="status-pill" data-tone="primary" data-dot="false" />
+          <Tag v-if="selectedInterpreter.code" :value="selectedInterpreter.code" class="status-pill" data-tone="primary" data-dot="false" />
         </div>
 
         <div class="d-grid gap-3 p-3">
@@ -345,7 +345,7 @@ function queueDot(queue) {
                   })
                 }}
               </div>
-              <div class="text-ot mt-1" style="font-size: 0.69rem">{{ resolveText(selectedInterpreter.otInfo.note) }}</div>
+              <div v-if="selectedInterpreter.otInfo.note" class="text-ot mt-1" style="font-size: 0.69rem">{{ resolveText(selectedInterpreter.otInfo.note) }}</div>
             </div>
           </div>
 
@@ -377,7 +377,7 @@ function queueDot(queue) {
           <div class="border-top pt-3">
             <div class="section-title d-flex align-items-center gap-2 mb-2">
               <i class="bi bi-list-task text-primary" aria-hidden="true"></i>
-              <span>{{ t('todayQueuesTitle') }}</span>
+              <span>{{ t('todayQueuesTitle', { date: todayLabel }) }}</span>
             </div>
             <div v-if="selectedQueues.length" class="d-grid gap-2">
               <div
@@ -385,7 +385,7 @@ function queueDot(queue) {
                 :key="idx"
                 class="queue-row d-flex align-items-center gap-3 rounded-2 px-2"
               >
-                <span class="rounded-circle flex-shrink-0" :style="{ width: '0.375rem', height: '0.375rem', background: queueDot(queue) }"></span>
+                <span class="rounded-circle flex-shrink-0" :style="{ width: '0.375rem', height: '0.375rem', background: QUEUE_DOTS[queue.tone] }"></span>
                 <span class="fw-semibold flex-shrink-0 queue-time">{{ queue.time }}</span>
                 <span class="fw-medium text-truncate queue-title">{{ queue.title }}</span>
               </div>
@@ -430,7 +430,7 @@ function queueDot(queue) {
 .panel-header { min-height: 3.5rem; border-bottom: 1px solid var(--cz-border, #e2e8f0); background: var(--cz-bg-subtle, #f8fafc); }
 .panel-heading { color: var(--cz-text, #0f172a); font-size: 0.875rem; }
 .panel-footer { border-top: 1px solid var(--cz-border, #e2e8f0); background: var(--cz-bg-subtle, #f8fafc); color: var(--cz-text-muted, #64748b); font-size: 0.69rem; }
-.footer-link { color: var(--bs-primary, #4f46e5); font-size: 0.75rem; }
+.footer-link.p-button { color: var(--bs-primary, #4f46e5); font-size: 0.75rem; }
 .filter-bar { background: var(--cz-bg-subtle, #f8fafc); }
 .filter-bar :deep(.p-inputtext),
 .filter-chip :deep(.p-select-label) { padding-block: 0.4rem; font-size: 0.69rem; }

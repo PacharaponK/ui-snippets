@@ -17,7 +17,8 @@ import {
   getShortMonths,
   shortThaiDate,
 } from '../src/examples/customize/shared/dateUtils.js'
-import { getLocalizedMeetingService, getStatusLabel } from '../src/examples/customize/shared/scheduleData.js'
+import '../src/examples/customize/shared/scheduleSeedData.js' // ลงทะเบียนคำแปลหัวข้อประชุมของข้อมูลตัวอย่าง
+import { getLocalizedMeetingService, getStatusLabel } from '../src/examples/customize/shared/scheduleHelpers.js'
 
 test('customizeLocale and customizeTheme update reactively and reject invalid values', () => {
   setCustomizeTheme('dark')
@@ -49,7 +50,7 @@ test('createTranslator and pickLocale format TH / EN / JA strings cleanly', () =
   assert.equal(formatMessage('Hello {name}', { name: 'Kai' }), 'Hello Kai')
 })
 
-test('dateUtils and scheduleData localize dates, durations, statuses, and meetings in TH / EN / JA', () => {
+test('dateUtils and scheduleHelpers localize dates, durations, statuses, and meetings in TH / EN / JA', () => {
   const sample = new Date(2026, 10, 24) // Tue, Nov 24, 2026
   assert.equal(shortThaiDate(sample, 'th'), 'อ. 24 พ.ย. 2569')
   assert.equal(shortThaiDate(sample, 'en'), 'Tue, Nov 24, 2026')

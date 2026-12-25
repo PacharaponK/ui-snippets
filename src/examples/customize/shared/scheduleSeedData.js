@@ -1,4 +1,7 @@
-import { customizeLocale, pickLocale } from './customizeLocale.js'
+import { addDays, dateKey, getThaiNow, isWeekend, startOfWeek } from './dateUtils.js'
+import { registerMeetingServiceLabels, statusItems } from './scheduleHelpers.js'
+
+// === ข้อมูลตัวอย่างสำหรับพรีวิวเท่านั้น (ไม่ต้องก็อปไปเว็บจริง) ===
 
 // === รายชื่อล่ามและข้อมูลตัวเลือก ===
 export const staff = [
@@ -223,96 +226,9 @@ export const meetingTopics = [
 ]
 
 export const departments = ['Marketing', 'Engineering', 'Sales', 'Operations', 'Tourism', 'HR', 'Legal']
-export const customerSwatches = ['#e0e7ff', '#dcfce7', '#fef3c7', '#f3e8ff', '#ffe4e6', '#ccfbf1']
 
-// === สถานะการจอง ===
-export const statuses = {
-  confirmed: 'ยืนยันแล้ว',
-  pending: 'รอยืนยัน',
-  completed: 'เสร็จสิ้น',
-  blocked: 'ไม่ว่าง',
-  ot: 'OT ล่วงเวลา',
-  leave: 'ลางาน',
-}
-
-export const statusSeverities = {
-  confirmed: 'success',
-  pending: 'warn',
-  completed: 'secondary',
-  blocked: 'contrast',
-  ot: 'info',
-  leave: 'danger',
-}
-
-export const statusItems = [
-  { key: 'confirmed', label: statuses.confirmed, dot: '#059669', count: 13 },
-  { key: 'pending', label: statuses.pending, dot: '#d97706', count: 7 },
-  { key: 'completed', label: statuses.completed, dot: '#94a3b8', count: 11 },
-  { key: 'blocked', label: statuses.blocked, dot: '#475569', count: 5 },
-]
-
-export const bookingStatuses = ['confirmed', 'pending']
-
-// === ยูทิลิตี้สร้างตัวย่อและสีอวาตาร์ ===
-export function initialsFor(name) {
-  return name
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map(part => (Array.from(part)[0] ?? '').toUpperCase())
-    .join('')
-}
-
-export function avatarColorFor(name) {
-  let hash = 0
-  for (let index = 0; index < name.length; index += 1) {
-    hash = (hash * 31 + name.charCodeAt(index)) >>> 0
-  }
-  return customerSwatches[hash % customerSwatches.length]
-}
-
-// === สไตล์อวาตาร์ล่าม (สีพื้น ตัวอักษร และขอบประจำตัว) ใช้คู่กับ class="staff-avatar" ===
-export function staffAvatarStyle(person, size = '1.75rem', fontSize = '0.62rem') {
-  return {
-    '--avatar-fill': person?.color,
-    '--avatar-text': person?.textColor,
-    '--avatar-ring': person?.ring,
-    width: size,
-    height: size,
-    fontSize,
-  }
-}
-
-// === คำแปล 3 ภาษา (TH / EN / JA) สำหรับสถานะ, ตำแหน่งล่าม, ประเภทลา และหัวข้อประชุม ===
-const STATUS_LABELS_I18N = {
-  confirmed: { th: 'ยืนยันแล้ว', en: 'Confirmed', ja: '確定済み' },
-  pending: { th: 'รอยืนยัน', en: 'Pending', ja: '承認待ち' },
-  completed: { th: 'เสร็จสิ้น', en: 'Completed', ja: '完了' },
-  blocked: { th: 'ไม่ว่าง', en: 'Unavailable', ja: '対応不可' },
-  blockedCustomer: { th: 'ปิดช่วงเวลา', en: 'Blocked', ja: '受付停止' },
-  ot: { th: 'OT ล่วงเวลา', en: 'Overtime (OT)', ja: '残業 (OT)' },
-  leave: { th: 'ลางาน', en: 'On Leave', ja: '休暇中' },
-  available: { th: 'พร้อมปฏิบัติงาน', en: 'Available', ja: '対応可能' },
-}
-
-const ROLE_LABEL_I18N = {
-  'ล่ามภาษาอังกฤษ–ไทย': { th: 'ล่ามภาษาอังกฤษ–ไทย', en: 'EN–TH Interpreter', ja: '英・タイ通訳' },
-  'ล่ามภาษาญี่ปุ่น–ไทย': { th: 'ล่ามภาษาญี่ปุ่น–ไทย', en: 'JA–TH Interpreter', ja: '日・タイ通訳' },
-  'ล่ามภาษาญี่ปุ่น/จีน–ไทย': { th: 'ล่ามภาษาญี่ปุ่น/จีน–ไทย', en: 'JA/ZH–TH Interpreter', ja: '日・中・タイ通訳' },
-  'ล่ามภาษาจีน–ไทย': { th: 'ล่ามภาษาจีน–ไทย', en: 'ZH–TH Interpreter', ja: '中・タイ通訳' },
-  'ล่ามภาษาเกาหลี–ไทย': { th: 'ล่ามภาษาเกาหลี–ไทย', en: 'KO–TH Interpreter', ja: '韓・タイ通訳' },
-  'ล่ามภาษาอังกฤษ/ญี่ปุ่น–ไทย': { th: 'ล่ามภาษาอังกฤษ/ญี่ปุ่น–ไทย', en: 'EN/JA–TH Interpreter', ja: '英・日・タイ通訳' },
-}
-
-const LEAVE_LABEL_I18N = {
-  'ลากิจเต็มวัน': { th: 'ลากิจเต็มวัน', en: 'Full-day Personal Leave', ja: '終日私用休暇' },
-  'ลาพักร้อน': { th: 'ลาพักร้อน', en: 'Annual Leave', ja: '年次有給休暇' },
-  'ลาป่วย': { th: 'ลาป่วย', en: 'Sick Leave', ja: '病気休暇' },
-  'ลากิจ': { th: 'ลากิจ', en: 'Personal Leave', ja: '私用休暇' },
-  'ลางาน': { th: 'ลางาน', en: 'On Leave', ja: '休暇中' },
-}
-
-const MEETING_SERVICE_I18N = {
+// === คำแปลหัวข้อประชุมและข้อความตัวอย่าง ===
+registerMeetingServiceLabels({
   'ประชุมแผนการตลาด': { th: 'ประชุมแผนการตลาด', en: 'Marketing Strategy Meeting', ja: 'マーケティング戦略会議' },
   'ประชุมทีมวิศวกรรม': { th: 'ประชุมทีมวิศวกรรม', en: 'Engineering Team Sync', ja: 'エンジニアリング定例会議' },
   'เจรจาสัญญาคู่ค้า': { th: 'เจรจาสัญญาคู่ค้า', en: 'Partner Contract Negotiation', ja: 'パートナー契約交渉' },
@@ -329,44 +245,74 @@ const MEETING_SERVICE_I18N = {
   'ปิดช่วงเวลา': { th: 'ปิดช่วงเวลา', en: 'Blocked Time', ja: 'ブロック時間' },
   'ประชุมสรุปผลไตรมาส': { th: 'ประชุมสรุปผลไตรมาส', en: 'Quarterly Review Meeting', ja: '四半期レビュー会議' },
   'ประชุมทีมออกแบบผลิตภัณฑ์': { th: 'ประชุมทีมออกแบบผลิตภัณฑ์', en: 'Product Design Review', ja: '製品デザイン会議' },
-}
+  'อบรมคำศัพท์': { th: 'อบรมคำศัพท์', en: 'Terminology Training', ja: '専門用語研修' },
+  'เตรียมคำศัพท์เฉพาะ': { th: 'เตรียมคำศัพท์เฉพาะ', en: 'Terminology Prep', ja: '専門用語準備' },
+  'แปลเอกสารประกอบ': { th: 'แปลเอกสารประกอบ', en: 'Reference Doc Translation', ja: '関連資料翻訳' },
+  'ประชุมคู่ค้า': { th: 'ประชุมคู่ค้า', en: 'Partner Meeting', ja: 'パートナー会議' },
+  'ประชุมคู่ค้าต่างประเทศ': { th: 'ประชุมคู่ค้าต่างประเทศ', en: 'International Partner Meeting', ja: '海外パートナー商談' },
+  'คู่ค้าต่างประเทศ': { th: 'คู่ค้าต่างประเทศ', en: 'Overseas Partner', ja: '海外パートナー' },
+  'ประชุมวางแผนการตลาดไตรมาส 4 มีสไลด์นำเสนอประกอบ': {
+    th: 'ประชุมวางแผนการตลาดไตรมาส 4 มีสไลด์นำเสนอประกอบ',
+    en: 'Q4 marketing planning meeting with presentation slides',
+    ja: '第4四半期マーケティング計画会議（プレゼン資料あり）',
+  },
+  'พาแขกต่างชาติเที่ยวชมสถานที่สำคัญรอบเมือง': {
+    th: 'พาแขกต่างชาติเที่ยวชมสถานที่สำคัญรอบเมือง',
+    en: 'Accompany international guests on a city highlights tour',
+    ja: '海外ゲストの市内名所視察アテンド',
+  },
+  'คำขอจองด่วนเริ่มภายใน 2 ชั่วโมง': {
+    th: 'คำขอจองด่วนเริ่มภายใน 2 ชั่วโมง',
+    en: 'Urgent booking request starting within 2 hours',
+    ja: '2時間以内に開始する緊急予約リクエスト',
+  },
+  'อนุมัติ OT ล่วงเวลา 17:00 – 18:00 น.': {
+    th: 'อนุมัติ OT ล่วงเวลา 17:00 – 18:00 น.',
+    en: 'Approved overtime 17:00 – 18:00',
+    ja: '残業承認済み 17:00 – 18:00',
+  },
+})
 
-export function getStatusLabel(key, { roleMode = 'manager', locale = customizeLocale.value } = {}) {
-  if (key === 'blocked' && roleMode === 'customer') {
-    return pickLocale(STATUS_LABELS_I18N.blockedCustomer, locale)
-  }
-  const entry = STATUS_LABELS_I18N[key]
-  return entry ? pickLocale(entry, locale) : (statuses[key] ?? key)
-}
+// === วันหยุดพิเศษตัวอย่าง (เดือนละ 2 วัน) ===
+function demoHolidayKeys(year, month, today, { preferCurrentWeekThursday = false } = {}) {
+  const daysInMonth = new Date(year, month + 1, 0).getDate()
+  const todayStr = dateKey(today)
+  const result = new Set()
 
-export function getLocalizedRoleLabel(roleLabel, locale = customizeLocale.value) {
-  const entry = ROLE_LABEL_I18N[roleLabel]
-  return entry ? pickLocale(entry, locale) : roleLabel
-}
-
-export function getLocalizedLeaveLabel(leaveLabel, locale = customizeLocale.value) {
-  const entry = LEAVE_LABEL_I18N[leaveLabel]
-  return entry ? pickLocale(entry, locale) : leaveLabel
-}
-
-export function getLocalizedMeetingService(service, locale = customizeLocale.value) {
-  if (!service) return ''
-  const entry = MEETING_SERVICE_I18N[service]
-  if (entry) return pickLocale(entry, locale)
-  if (service.startsWith('OT · ')) {
-    return `OT · ${getLocalizedMeetingService(service.slice(5), locale)}`
-  }
-  return service
-}
-
-export function getLocalizedMeetingTopics(locale = customizeLocale.value) {
-  const unit = locale === 'en' ? 'min' : locale === 'ja' ? '分' : 'นาที'
-  return meetingTopics.map(item => {
-    const localized = getLocalizedMeetingService(item.service, locale)
-    return {
-      ...item,
-      service: localized,
-      label: `${localized} · ${item.duration} ${unit}`,
+  if (preferCurrentWeekThursday) {
+    const thursday = addDays(startOfWeek(today), 3)
+    if (thursday.getFullYear() === year && thursday.getMonth() === month && dateKey(thursday) !== todayStr) {
+      result.add(dateKey(thursday))
     }
+  }
+
+  for (const candidateDay of [11, 26, 15, 22]) {
+    if (result.size >= 2) break
+    if (candidateDay > daysInMonth) continue
+    const candidate = new Date(year, month, candidateDay)
+    const key = dateKey(candidate)
+    if (!isWeekend(candidate) && key !== todayStr) {
+      result.add(key)
+    }
+  }
+
+  return result
+}
+
+/** วันหยุดพิเศษตัวอย่างของเดือนก่อนหน้าถึงเดือนถัดไป ในรูปแบบ [{ dateKey, name }] */
+export function buildDemoHolidays(today) {
+  return [-1, 0, 1].flatMap(offset => {
+    const month = new Date(today.getFullYear(), today.getMonth() + offset, 1)
+    const keys = demoHolidayKeys(month.getFullYear(), month.getMonth(), today, { preferCurrentWeekThursday: true })
+    return [...keys].map(key => ({ dateKey: key, name: '' }))
   })
+}
+
+// === ชุด props สำเร็จรูปสำหรับพรีวิวปฏิทินย่อและตัวกรอง ===
+export const miniCalendarDemoProps = { holidays: buildDemoHolidays(getThaiNow().date) }
+
+const demoStatusCounts = { confirmed: 21, pending: 6, completed: 4, blocked: 1 }
+export const filterPanelDemoProps = {
+  staffList: staff,
+  statuses: statusItems.map(item => ({ ...item, count: demoStatusCounts[item.key] })),
 }

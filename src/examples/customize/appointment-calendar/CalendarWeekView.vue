@@ -1,13 +1,15 @@
 <script setup>
+import { computed } from 'vue'
 import Avatar from 'primevue/avatar'
 import Tag from 'primevue/tag'
 import { createTranslator, customizeLocale } from '../shared/customizeLocale'
 import { monthShortFormat, weekdayDayLabel } from '../shared/dateUtils'
-import { getStatusLabel, staff, staffAvatarStyle } from '../shared/scheduleData'
+import { getStatusLabel, staffAvatarStyle } from '../shared/scheduleHelpers.js'
+import { regularEndMinute, regularStartMinute } from './scheduleConstants'
 import { formatHoursShort, weeklyHoursTone } from './scheduleLayout'
 
 // === Props & Events ===
-defineProps({
+const props = defineProps({
   selectedDate: { type: Date, required: true },
   weekDays: { type: Array, required: true },
   todayKey: { type: String, required: true },
@@ -15,7 +17,9 @@ defineProps({
   weekCellData: { type: Function, required: true },
   weekSummary: { type: Object, default: null },
   roleMode: { type: String, default: 'manager' },
-  staffList: { type: Array, default: () => staff },
+  staffList: { type: Array, default: () => [] },
+  holidayLabel: { type: Function, required: true },
+  lunch: { type: Object, required: true },
 })
 
 const emit = defineEmits(['open-day'])
@@ -29,10 +33,18 @@ function formatQueueCount(count) {
   return `${count} คิว`
 }
 
-// ขีดบอกชั่วโมง 08–17 (แสดงตัวเลขเฉพาะชั่วโมงคู่) และช่วงพักเที่ยง 12–13
-const hourTicks = Array.from({ length: 10 }, (_, index) => {
-  const hour = 8 + index
-  return { hour, label: hour % 2 === 0 && hour < 17 ? String(hour).padStart(2, '0') : '', isLunch: hour === 12 || hour === 13 }
+// ขีดบอกชั่วโมง 08–17 (แสดงตัวเลขเฉพาะชั่วโมงคู่) และช่วงพักเที่ยง
+const hourTicks = computed(() => {
+  const { start, end } = props.lunch
+  return Array.from({ length: (regularEndMinute - regularStartMinute) / 60 + 1 }, (_, index) => {
+    const minute = regularStartMinute + index * 60
+    const hour = minute / 60
+    return {
+      hour,
+      label: hour % 2 === 0 && minute < regularEndMinute ? String(hour).padStart(2, '0') : '',
+      isLunch: end > start && minute >= Math.floor(start / 60) * 60 && minute <= Math.ceil(end / 60) * 60,
+    }
+  })
 })
 
 // ป้ายสถานะ "ว่าง" ใช้โทนกลาง ส่วนสถานะอื่นใช้สีตามสถานะ
@@ -81,9 +93,9 @@ function badgeTone(kind) {
         <div
           v-if="isSpecialHoliday(day.key)"
           class="week-holiday-banner d-flex align-items-center justify-content-center"
-          :style="{ gridColumn: `2 / span ${staffList.length}` }"
+          :style="{ gridColumn: `2 / span ${Math.max(1, staffList.length)}` }"
         >
-          <Tag :value="t('specialHoliday')" class="status-pill px-3 py-1" data-tone="holiday" style="font-size: 0.75rem; font-weight: 500" />
+          <Tag :value="holidayLabel(day.key)" class="status-pill px-3 py-1" data-tone="holiday" style="font-size: 0.75rem; font-weight: 500" />
         </div>
 
         <template v-else>

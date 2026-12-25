@@ -3,6 +3,8 @@ import { test } from 'node:test'
 import { buildInitialEntries } from '../src/examples/customize/appointment-calendar/calendarSeedData.js'
 import { hasScheduleConflict, planAutoBalance } from '../src/examples/customize/appointment-calendar/scheduleLayout.js'
 import { dateKey } from '../src/examples/customize/shared/dateUtils.js'
+import { staff } from '../src/examples/customize/shared/scheduleSeedData.js'
+import { withStaffDefaults } from '../src/examples/customize/shared/scheduleHelpers.js'
 
 test('planAutoBalance rebalances overloaded staff cleanly in both morning and evening', () => {
   const today = new Date(2026, 11, 21)
@@ -10,7 +12,13 @@ test('planAutoBalance rebalances overloaded staff cleanly in both morning and ev
   const { list } = buildInitialEntries(today, new Set())
 
   for (const hour of [9, 17, 21]) {
-    const plan = planAutoBalance(list, dk, dk, new Date(2026, 11, 21, hour, 30))
+    const plan = planAutoBalance(list, {
+      staffList: staff.map(withStaffDefaults),
+      dayKey: dk,
+      todayKey: dk,
+      nowDate: new Date(2026, 11, 21, hour, 30),
+      includePast: true,
+    })
     assert.ok(plan.moves.length >= 2, `expected moves at ${hour}:30, got ${plan.moves.length}`)
     assert.ok(plan.afterStats.overloaded < plan.beforeStats.overloaded, 'overloaded staff should decrease')
     assert.ok(plan.afterStats.spread < plan.beforeStats.spread, 'hour spread should narrow')
@@ -29,9 +37,20 @@ test('planAutoBalance rebalances overloaded staff cleanly in both morning and ev
     }
 
     // Zero conflicts in resulting preview entries
-    const dayPreview = plan.previewEntries.filter(e => e.date === dk)
+    const dayPreview = plan.previewEntries.filter(e => e.dateKey === dk)
     for (const entry of dayPreview) {
       assert.equal(hasScheduleConflict(dayPreview, entry), false, `conflict for entry ${entry.id}`)
     }
   }
+})
+
+test('planAutoBalance leaves past entries alone unless includePast is set', () => {
+  const dk = '2026-12-21'
+  const staffList = [{ id: 1, name: 'A' }, { id: 2, name: 'B' }].map(withStaffDefaults)
+  const entries = [540, 600, 780, 840, 900, 960].map((start, index) => (
+    { id: index, dateKey: dk, staffId: 1, start, end: start + 60, status: 'confirmed', isOt: false }
+  ))
+  const options = { staffList, dayKey: dk, todayKey: dk, nowDate: new Date(2026, 11, 21, 17, 30) }
+  assert.equal(planAutoBalance(entries, options).moves.length, 0)
+  assert.ok(planAutoBalance(entries, { ...options, includePast: true }).moves.length > 0)
 })

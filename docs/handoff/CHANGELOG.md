@@ -5,6 +5,77 @@ path ในรายการเทียบจาก `src/components/` ขอ�
 
 > สร้างอัตโนมัติจาก `src/data/handoffChangelogSpecs.js` + `git diff` ด้วยคำสั่ง `node scripts/sync-changelog-diffs.mjs`
 
+## 2026-12-24: ทุกหน้าพร้อมย้าย: รับข้อมูลผ่าน props บันทึกผ่าน actions และไม่มี mock data ในไฟล์ที่ก็อป
+
+**ไฟล์ที่เปลี่ยน (55 ไฟล์)**
+
+- `shared/dateUtils.js`
+- `shared/locales/en.json`
+- `shared/locales/ja.json`
+- `shared/locales/th.json`
+- `shared/scheduleData.js`
+- `shared/scheduleHelpers.js`
+- `shared/tokens.css`
+- `shared/usePageData.js`
+- `appointment-calendar/AppointmentCalendar.vue`
+- `appointment-calendar/AppointmentDetailsDialog.vue`
+- `appointment-calendar/AppointmentEditorDialog.vue`
+- `appointment-calendar/CalendarDayView.vue`
+- `appointment-calendar/CalendarMonthView.vue`
+- `appointment-calendar/CalendarOverviewView.vue`
+- `appointment-calendar/CalendarWeekView.vue`
+- `appointment-calendar/scheduleConstants.js`
+- `appointment-calendar/scheduleLayout.js`
+- `appointment-calendar/useCalendarSchedule.js`
+- `appointment-calendar/useScheduleDrag.js`
+- `interpreter-evaluation/EvaluationFormCard.vue`
+- `interpreter-evaluation/InterpreterEvaluation.vue`
+- `interpreter-evaluation/MeetingQueuePanel.vue`
+- `interpreter-evaluation/evaluationHelpers.js`
+- `interpreter-feedback/FeedbackCommentsPanel.vue`
+- `interpreter-feedback/FeedbackTable.vue`
+- `interpreter-feedback/FeedbackTrendPanel.vue`
+- `interpreter-feedback/InterpreterFeedback.vue`
+- `interpreter-feedback/feedbackMetrics.js`
+- `interpreter-management/DeleteInterpreterDialog.vue`
+- `interpreter-management/DirectoryTabPanel.vue`
+- `interpreter-management/InterpreterFormDialog.vue`
+- `interpreter-management/InterpreterManagement.vue`
+- `interpreter-management/LeaveTabPanel.vue`
+- `interpreter-management/ManagementKpiCards.vue`
+- `interpreter-management/OtFlexTabPanel.vue`
+- `interpreter-management/ShiftLeaveDialog.vue`
+- `interpreter-management/managementHelpers.js`
+- `interpreter-management/useInterpreterManagement.js`
+- `interpreter-report/InterpreterActionsDrawer.vue`
+- `interpreter-report/InterpreterReport.vue`
+- `interpreter-report/ReportHoursTable.vue`
+- `interpreter-report/ReportToolbar.vue`
+- `interpreter-report/reportChartOptions.js`
+- `interpreter-report/reportHelpers.js`
+- `interpreter-report/reportLabels.js`
+- `interpreter-report/reportMetrics.js`
+- `interpreter-report/useInterpreterReport.js`
+- `interpreter-schedule/InterpreterSchedule.vue`
+- `interpreter-schedule/scheduleStats.js`
+- `mini-calendar/MiniCalendar.vue`
+- `schedule-filter-panel/ScheduleFilterPanel.vue`
+- `schedule-kpi-cards/ScheduleKpiCards.vue`
+- `workspace-app-shell/NotificationPopover.vue`
+- `workspace-app-shell/WorkspaceAppShell.vue`
+- `workspace-app-shell/shellNavigation.js`
+
+**มีอะไรใหม่**
+
+- App Shell, Management, Evaluation, Feedback, Report และ Schedule รับข้อมูลทั้งหมดผ่าน props และบันทึกผ่าน actions แบบ async เหมือนหน้า Settings (ปุ่มแสดง loading, บันทึกไม่สำเร็จแล้วค่าบนหน้าจอไม่เปลี่ยน)
+- ข้อมูลตัวอย่างทั้งหมดย้ายไปอยู่ในไฟล์ *SeedData.js ที่ใช้เฉพาะพรีวิว ไม่อยู่ในรายการไฟล์ที่ต้องก็อป
+- ตารางนัดหมายใช้เวลาพักกลางวัน วันหยุด กะรายวัน และผู้ใช้จริงจาก props KPI และจำนวนในตัวกรองคำนวณจากรายการจอง และเปลี่ยนเดือนแล้วส่ง range-change ให้โหลดข้อมูล
+- หน้ารายงานส่งแค่ชั่วโมงดิบ หน้าผลประเมินคำนวณยอดรวมทีมให้ และทุกหน้ารองรับกรณียังไม่มีข้อมูล
+- tokens.css กำหนดขนาดตัวอักษรพื้นฐาน 14px ให้คอมโพเนนต์ หน้าตาจึงเท่ากันทุกเว็บ
+- แท็บ Setup มีปุ่มคัดลอกรายไฟล์ จำว่าไฟล์ไหนก็อปแล้ว และมีตัวอย่าง mapper / service / view / router ครบทุกหน้า
+
+**ต้องแก้ฝั่งเว็บ:** ถ้าย้ายหน้า Settings ไปแล้ว: ก็อป shared/dateUtils.js, shared/tokens.css และ shared/locales/ ทั้ง 3 ไฟล์ไปวางทับ (ไฟล์ใน interpreter-settings/ ไม่เปลี่ยน) แล้วแก้ src/App.vue ให้ใส่ class customize-dark และ data-bs-theme ที่ <html> ตามตัวอย่างใหม่ ไม่เช่นนั้นโหมดมืดจะไม่ขึ้น · shared/scheduleData.js เปลี่ยนเป็น shared/scheduleHelpers.js ลบไฟล์เดิมได้
+
 ## 2026-12-24: ตารางรายชื่อล่ามแสดงหน้าละ 10 คน และปรับขนาดแถวตาม Penpot
 
 Commit: `3284380..349745e` · รวม `+107 / -72` (10 ไฟล์)

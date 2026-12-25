@@ -1,5 +1,6 @@
 <script setup>
 import { computed, nextTick, onMounted, onUnmounted, ref, useTemplateRef, watch } from 'vue'
+import { useCopyTracker } from '../../utils/copyTracker'
 import { annotateLineForIde, buildWorkspaceIndex, createFileNavigator } from '../../utils/ideNavigation'
 import { extractFileApi, extractFileOutline, findFocusRange } from '../../utils/sourceInspector'
 import { buildFileGraph, ROLE_META } from '../../utils/workspaceAnatomy'
@@ -52,6 +53,7 @@ const activePropKey = ref('') // `${ownerPath}#${prop}` — highlights every pla
 const ctrlHeld = ref(false)
 const copiedFile = ref(false)
 const copiedToken = ref('')
+const { mark: markCopied } = useCopyTracker()
 
 // Hover / Peek definition card state
 const peekState = ref(null) // { target, x, y, pinned }
@@ -678,6 +680,7 @@ function toggleInspector(mode) {
 async function copyActiveFile() {
   try {
     await navigator.clipboard?.writeText(activeFile.value.sourceCode || '')
+    markCopied(activeFile.value.path, activeFile.value.sourceCode || '')
     clearTimeout(copyFileTimer)
     copiedFile.value = true
     copyFileTimer = setTimeout(() => { copiedFile.value = false }, 2000)

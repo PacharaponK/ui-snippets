@@ -1,5 +1,7 @@
-import { customizeLocale, pickLocale } from '../shared/customizeLocale.js'
-import { staff } from '../shared/scheduleData.js'
+import { staff } from '../shared/scheduleSeedData.js'
+
+// === ข้อมูลตัวอย่างสำหรับพรีวิวเท่านั้น (ไม่ต้องก็อปไปเว็บจริง) ===
+const TODAY = '2026-11-24'
 
 const staffById = Object.fromEntries(staff.map(person => [person.id, person]))
 
@@ -53,53 +55,22 @@ export const improvementOptions = [
   { id: 'clarity', label: { th: 'น้ำเสียงและความชัดเจน', en: 'Tone & clarity', ja: '声のトーンと明瞭さ' } },
 ]
 
-export function localizeSessionDateLabel(session, locale = customizeLocale.value) {
-  if (!session) return ''
-  return session.dateLabelI18n ? pickLocale(session.dateLabelI18n, locale) : (session.dateLabel ?? '')
-}
-
-export function localizeSessionShortDate(session, locale = customizeLocale.value) {
-  if (!session) return ''
-  return session.shortDateI18n ? pickLocale(session.shortDateI18n, locale) : (session.shortDate ?? '')
-}
-
-export function localizeSessionDuration(session, locale = customizeLocale.value) {
-  if (!session) return ''
-  return session.durationI18n ? pickLocale(session.durationI18n, locale) : (session.duration ?? '')
-}
-
-export function localizeSessionComment(session, locale = customizeLocale.value) {
-  if (!session) return ''
-  if (session.commentI18n) return pickLocale(session.commentI18n, locale)
-  return session.comment ?? ''
-}
-
 // === รายการประชุมรอประเมิน (3) และประเมินแล้ว (5) ===
-export const initialEvaluationSessions = [
+const sessions = [
   {
-    id: 'eval-842',
+    id: 842,
     code: '#INT-2026-0842',
-    staffId: 'maya',
     staff: staffById.maya,
     service: 'ประชุมแผนการตลาด',
     department: 'Marketing',
     room: 'ROOM101',
-    dateLabel: 'วันอังคารที่ 24 พ.ย. 2569',
-    dateLabelI18n: {
-      th: 'วันอังคารที่ 24 พ.ย. 2569',
-      en: 'Tuesday, Nov 24, 2026',
-      ja: '2026年11月24日（火）',
-    },
-    shortDate: 'วันนี้',
-    shortDateI18n: { th: 'วันนี้', en: 'Today', ja: '今日' },
-    timeRange: '09:30 – 10:30',
-    duration: '60 นาที',
-    durationI18n: { th: '60 นาที', en: '60 min', ja: '60分' },
+    dateKey: '2026-11-24',
+    startTime: '09:30',
+    endTime: '10:30',
     evaluated: false,
     scores: { accuracy: 5, fluency: 5, terminology: 4, punctuality: 5 },
     improvements: ['terminology', 'preparation'],
-    comment: 'ล่ามเตรียมตัวมาดีมาก เข้าใจสไลด์แผนการตลาด Q4 และช่วยสรุปประเด็นสำคัญกับคู่ค้าได้ชัดเจนครับ',
-    commentI18n: {
+    comment: {
       th: 'ล่ามเตรียมตัวมาดีมาก เข้าใจสไลด์แผนการตลาด Q4 และช่วยสรุปประเด็นสำคัญกับคู่ค้าได้ชัดเจนครับ',
       en: 'Very well prepared—understood the Q4 marketing slides thoroughly and summarized key points clearly for our partner.',
       ja: '事前準備がとても丁寧で、Q4マーケティング計画のスライドをしっかり理解し、取引先へ要点を明確に伝えてくれました。',
@@ -107,24 +78,15 @@ export const initialEvaluationSessions = [
     anonymous: true,
   },
   {
-    id: 'eval-835',
+    id: 835,
     code: '#INT-2026-0835',
-    staffId: 'leo',
     staff: staffById.leo,
     service: 'ตรวจเยี่ยมโรงงาน',
     department: 'Operations',
     room: 'Plant A',
-    dateLabel: 'วันจันทร์ที่ 23 พ.ย. 2569',
-    dateLabelI18n: {
-      th: 'วันจันทร์ที่ 23 พ.ย. 2569',
-      en: 'Monday, Nov 23, 2026',
-      ja: '2026年11月23日（月）',
-    },
-    shortDate: 'เมื่อวาน',
-    shortDateI18n: { th: 'เมื่อวาน', en: 'Yesterday', ja: '昨日' },
-    timeRange: '14:00 – 15:00',
-    duration: '60 นาที',
-    durationI18n: { th: '60 นาที', en: '60 min', ja: '60分' },
+    dateKey: '2026-11-23',
+    startTime: '14:00',
+    endTime: '15:00',
     evaluated: false,
     scores: { accuracy: 5, fluency: 4, terminology: 5, punctuality: 5 },
     improvements: [],
@@ -132,24 +94,15 @@ export const initialEvaluationSessions = [
     anonymous: true,
   },
   {
-    id: 'eval-821',
+    id: 821,
     code: '#INT-2026-0821',
-    staffId: 'nia',
     staff: staffById.nia,
     service: 'เจรจาสัญญาคู่ค้า',
     department: 'Legal',
     room: 'ROOM401',
-    dateLabel: 'วันศุกร์ที่ 20 พ.ย. 2569',
-    dateLabelI18n: {
-      th: 'วันศุกร์ที่ 20 พ.ย. 2569',
-      en: 'Friday, Nov 20, 2026',
-      ja: '2026年11月20日（金）',
-    },
-    shortDate: '20 พ.ย.',
-    shortDateI18n: { th: '20 พ.ย.', en: 'Nov 20', ja: '11月20日' },
-    timeRange: '10:30 – 11:30',
-    duration: '60 นาที',
-    durationI18n: { th: '60 นาที', en: '60 min', ja: '60分' },
+    dateKey: '2026-11-20',
+    startTime: '10:30',
+    endTime: '11:30',
     evaluated: false,
     scores: { accuracy: 4, fluency: 5, terminology: 4, punctuality: 5 },
     improvements: [],
@@ -157,29 +110,19 @@ export const initialEvaluationSessions = [
     anonymous: true,
   },
   {
-    id: 'eval-814',
+    id: 814,
     code: '#INT-2026-0814',
-    staffId: 'kai',
     staff: staffById.kai,
     service: 'ประชุมทีมวิศวกรรม',
     department: 'Engineering',
     room: 'ROOM302',
-    dateLabel: 'วันพฤหัสบดีที่ 19 พ.ย. 2569',
-    dateLabelI18n: {
-      th: 'วันพฤหัสบดีที่ 19 พ.ย. 2569',
-      en: 'Thursday, Nov 19, 2026',
-      ja: '2026年11月19日（木）',
-    },
-    shortDate: '19 พ.ย.',
-    shortDateI18n: { th: '19 พ.ย.', en: 'Nov 19', ja: '11月19日' },
-    timeRange: '13:00 – 14:00',
-    duration: '60 นาที',
-    durationI18n: { th: '60 นาที', en: '60 min', ja: '60分' },
+    dateKey: '2026-11-19',
+    startTime: '13:00',
+    endTime: '14:00',
     evaluated: true,
     scores: { accuracy: 5, fluency: 5, terminology: 5, punctuality: 5 },
     improvements: [],
-    comment: 'เข้าใจศัพท์สายผลิตและเครื่องจักรเป็นอย่างดี',
-    commentI18n: {
+    comment: {
       th: 'เข้าใจศัพท์สายผลิตและเครื่องจักรเป็นอย่างดี',
       en: 'Strong command of production line and machinery terminology.',
       ja: '製造ラインや機械に関する専門用語をしっかり理解していました。',
@@ -187,29 +130,19 @@ export const initialEvaluationSessions = [
     anonymous: true,
   },
   {
-    id: 'eval-809',
+    id: 809,
     code: '#INT-2026-0809',
-    staffId: 'iris',
     staff: staffById.iris,
     service: 'ประชุมออนไลน์',
     department: 'Sales',
     room: 'Online',
-    dateLabel: 'วันพุธที่ 18 พ.ย. 2569',
-    dateLabelI18n: {
-      th: 'วันพุธที่ 18 พ.ย. 2569',
-      en: 'Wednesday, Nov 18, 2026',
-      ja: '2026年11月18日（水）',
-    },
-    shortDate: '18 พ.ย.',
-    shortDateI18n: { th: '18 พ.ย.', en: 'Nov 18', ja: '11月18日' },
-    timeRange: '15:00 – 16:00',
-    duration: '60 นาที',
-    durationI18n: { th: '60 นาที', en: '60 min', ja: '60分' },
+    dateKey: '2026-11-18',
+    startTime: '15:00',
+    endTime: '16:00',
     evaluated: true,
     scores: { accuracy: 5, fluency: 4, terminology: 4, punctuality: 5 },
     improvements: [],
-    comment: 'ประสานงานกับลูกค้าญี่ปุ่นได้ราบรื่นมาก',
-    commentI18n: {
+    comment: {
       th: 'ประสานงานกับลูกค้าญี่ปุ่นได้ราบรื่นมาก',
       en: 'Very smooth coordination with our Japanese client.',
       ja: '日本のクライアントとの連携が非常にスムーズでした。',
@@ -217,24 +150,15 @@ export const initialEvaluationSessions = [
     anonymous: false,
   },
   {
-    id: 'eval-802',
+    id: 802,
     code: '#INT-2026-0802',
-    staffId: 'rosa',
     staff: staffById.rosa,
     service: 'เจรจาสัญญาคู่ค้า',
     department: 'Legal',
     room: 'ROOM402',
-    dateLabel: 'วันอังคารที่ 17 พ.ย. 2569',
-    dateLabelI18n: {
-      th: 'วันอังคารที่ 17 พ.ย. 2569',
-      en: 'Tuesday, Nov 17, 2026',
-      ja: '2026年11月17日（火）',
-    },
-    shortDate: '17 พ.ย.',
-    shortDateI18n: { th: '17 พ.ย.', en: 'Nov 17', ja: '11月17日' },
-    timeRange: '09:00 – 10:00',
-    duration: '60 นาที',
-    durationI18n: { th: '60 นาที', en: '60 min', ja: '60分' },
+    dateKey: '2026-11-17',
+    startTime: '09:00',
+    endTime: '10:00',
     evaluated: true,
     scores: { accuracy: 5, fluency: 5, terminology: 4, punctuality: 4 },
     improvements: [],
@@ -242,24 +166,15 @@ export const initialEvaluationSessions = [
     anonymous: true,
   },
   {
-    id: 'eval-796',
+    id: 796,
     code: '#INT-2026-0796',
-    staffId: 'owen',
     staff: staffById.owen,
     service: 'ประชุมแผนการตลาด',
     department: 'Marketing',
     room: 'ROOM104',
-    dateLabel: 'วันจันทร์ที่ 16 พ.ย. 2569',
-    dateLabelI18n: {
-      th: 'วันจันทร์ที่ 16 พ.ย. 2569',
-      en: 'Monday, Nov 16, 2026',
-      ja: '2026年11月16日（月）',
-    },
-    shortDate: '16 พ.ย.',
-    shortDateI18n: { th: '16 พ.ย.', en: 'Nov 16', ja: '11月16日' },
-    timeRange: '14:00 – 15:00',
-    duration: '60 นาที',
-    durationI18n: { th: '60 นาที', en: '60 min', ja: '60分' },
+    dateKey: '2026-11-16',
+    startTime: '14:00',
+    endTime: '15:00',
     evaluated: true,
     scores: { accuracy: 4, fluency: 4, terminology: 4, punctuality: 5 },
     improvements: ['pace'],
@@ -267,29 +182,19 @@ export const initialEvaluationSessions = [
     anonymous: true,
   },
   {
-    id: 'eval-788',
+    id: 788,
     code: '#INT-2026-0788',
-    staffId: 'theo',
     staff: staffById.theo,
     service: 'ประชุมด่วนทีมขาย',
     department: 'Sales',
     room: 'ROOM204',
-    dateLabel: 'วันศุกร์ที่ 13 พ.ย. 2569',
-    dateLabelI18n: {
-      th: 'วันศุกร์ที่ 13 พ.ย. 2569',
-      en: 'Friday, Nov 13, 2026',
-      ja: '2026年11月13日（金）',
-    },
-    shortDate: '13 พ.ย.',
-    shortDateI18n: { th: '13 พ.ย.', en: 'Nov 13', ja: '11月13日' },
-    timeRange: '11:00 – 11:30',
-    duration: '30 นาที',
-    durationI18n: { th: '30 นาที', en: '30 min', ja: '30分' },
+    dateKey: '2026-11-13',
+    startTime: '11:00',
+    endTime: '11:30',
     evaluated: true,
     scores: { accuracy: 5, fluency: 5, terminology: 5, punctuality: 5 },
     improvements: [],
-    comment: 'สรุปข้อตกลงได้ไวและแม่นยำ',
-    commentI18n: {
+    comment: {
       th: 'สรุปข้อตกลงได้ไวและแม่นยำ',
       en: 'Summarized the agreements quickly and accurately.',
       ja: '合意事項を素早く正確にまとめてくれました。',
@@ -297,3 +202,10 @@ export const initialEvaluationSessions = [
     anonymous: true,
   },
 ]
+
+export const evaluationDemoProps = {
+  today: TODAY,
+  initialSessions: sessions,
+  criteria: evaluationCriteria,
+  improvementOptions,
+}

@@ -1,36 +1,84 @@
 <script setup>
-import { computed, ref, watch } from 'vue'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import Badge from 'primevue/badge'
 import Button from 'primevue/button'
 import Skeleton from 'primevue/skeleton'
 import AppointmentCalendar from '../appointment-calendar/AppointmentCalendar.vue'
+import { normalizeEntry, normalizeLunch } from '../appointment-calendar/scheduleLayout'
 import MiniCalendar from '../mini-calendar/MiniCalendar.vue'
 import ScheduleFilterPanel from '../schedule-filter-panel/ScheduleFilterPanel.vue'
 import ScheduleKpiCards from '../schedule-kpi-cards/ScheduleKpiCards.vue'
 import { createTranslator } from '../shared/customizeLocale'
 import { getThaiNow } from '../shared/dateUtils'
-import { staff, statusItems } from '../shared/scheduleData'
+import { statusItems, withStaffDefaults } from '../shared/scheduleHelpers.js'
+import { buildSchedulePeriod, countEntries, monthGridRange } from './scheduleStats'
 
 const t = createTranslator('InterpreterSchedule')
 
 // === Props ===
 const props = defineProps({
+  /** รายการจองทั้งหมดในช่วงที่โหลด ({ id, code, dateKey, start, end, staffId, name, service, status, … }[]) */
+  entries: { type: Array, default: () => [] },
+  /** รายชื่อล่าม ส่งแค่ { id, name } ก็ได้ ({ id, name, shiftStart, shiftEnd, status, otInfo, dayShifts, … }[]) */
+  staffList: { type: Array, default: () => [] },
+  /** วันหยุดพิเศษ ({ dateKey, name }[]) */
+  holidays: { type: Array, default: () => [] },
+  /** ช่วงพักเที่ยง ({ start: '12:00', end: '13:00' }) ส่ง null = ไม่มีพักเที่ยง */
+  lunchBreak: { type: Object, default: () => ({ start: '12:00', end: '13:00' }) },
+  /** ตัวเลือกหัวข้อการประชุม ({ id, service }[]) */
+  topics: { type: Array, default: () => [] },
+  /** ตัวเลือกแผนก (ข้อความ หรือ { id, name }) */
+  departments: { type: Array, default: () => [] },
+  /** ผู้ใช้ที่ล็อกอิน ({ id, name, phone, department }) */
+  currentUser: { type: Object, default: null },
+  /** ชั่วโมงรวมของเดือนก่อน ใช้เทียบใน KPI รายเดือน (ไม่ส่ง = ไม่แสดง) */
+  previousMonthHours: { type: Number, default: 0 },
   /** บทบาทเริ่มต้น ('manager' | 'customer') */
   initialRole: { type: String, default: 'manager' },
   /** มุมมองปฏิทินเริ่มต้น ('day' | 'week' | 'month' | 'overview') */
   initialView: { type: String, default: 'day' },
+  /** วันที่ที่เปิดเมื่อเริ่มต้น (Date) ว่าง = วันนี้ตามเวลาไทย */
+  initialDate: { type: Date, default: null },
   /** แสดงแถบ KPI Cards ด้านบน (ซ่อนได้ในโหมดลูกค้าหากต้องการ) */
   showKpi: { type: Boolean, default: true },
   /** แสดงตัวสลับบทบาท ผู้จัดการ/ลูกค้า บนแถบเครื่องมือปฏิทิน (ปิดในเว็บจริงที่อิงบทบาทจากผู้ใช้ที่ล็อกอิน) */
   showRoleSwitch: { type: Boolean, default: true },
   /** เปิดแถบปฏิทินและตัวกรองด้านซ้ายตั้งแต่เริ่มต้น */
   initialSidebarOpen: { type: Boolean, default: true },
+  /** ให้ปรับสมดุลอัตโนมัติจากคิวที่ผ่านเวลาไปแล้วได้ (เปิดเฉพาะตัวอย่าง) */
+  balancePastEntries: { type: Boolean, default: false },
+  /** ฟังก์ชันบันทึกแบบ async ({ createEntry, updateEntry, approveEntry, rejectEntry, deleteEntry, saveMoves }) */
+  actions: { type: Object, default: null },
   /** แสดงโครงร่าง Skeleton ระหว่างรอโหลดข้อมูลตารางนัดหมายจาก API */
   loading: { type: Boolean, default: false },
 })
 
-const now = getThaiNow().date
-const selectedDate = ref(new Date(now.getFullYear(), now.getMonth(), now.getDate()))
+const emit = defineEmits([
+  'range-change',
+  'entry-created',
+  'entry-updated',
+  'entry-approved',
+  'entry-rejected',
+  'entry-deleted',
+  'moves-saved',
+  'action-error',
+])
+
+// ส่งต่อ event จากปฏิทินไปหน้าแม่
+const calendarEvents = Object.fromEntries(
+  ['entry-created', 'entry-updated', 'entry-approved', 'entry-rejected', 'entry-deleted', 'moves-saved', 'action-error']
+    .map(name => [name, payload => emit(name, payload)]),
+)
+
+const now = ref(getThaiNow().date)
+let clock
+onMounted(() => {
+  clock = setInterval(() => { now.value = getThaiNow().date }, 60_000)
+})
+onUnmounted(() => clearInterval(clock))
+
+const startDate = props.initialDate ?? now.value
+const selectedDate = ref(new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate()))
 const roleMode = ref(props.initialRole)
 const viewMode = ref(props.initialView)
 const activeFilters = ref(null)
@@ -45,9 +93,43 @@ watch(() => props.initialSidebarOpen, next => {
   sidebarOpen.value = next
 })
 
-// ซิงก์ช่วงเวลา KPI ตามมุมมองปฏิทิน (overview แสดงสรุปรายเดือน)
+// === ช่วงวันที่ที่ต้องโหลด: แจ้งตอนเปิดหน้าและทุกครั้งที่เปลี่ยนเดือน ===
+const loadRange = computed(() => monthGridRange(selectedDate.value))
+watch(() => loadRange.value.startDateKey, () => emit('range-change', { ...loadRange.value }), { immediate: true })
+
+// === ข้อมูลล่าสุด (รวมรายการที่เพิ่งบันทึก) ใช้คำนวณ KPI และจำนวนในตัวกรอง ===
+const liveEntries = ref(props.entries)
+watch(() => props.entries, next => { liveEntries.value = next })
+
+const people = computed(() => props.staffList.map(withStaffDefaults))
+const normalizedEntries = computed(() => {
+  const staffMap = Object.fromEntries(people.value.map(person => [person.id, person]))
+  return liveEntries.value.map(entry => normalizeEntry(entry, { staffMap, currentUser: props.currentUser }))
+})
+
+// ช่วงเวลา KPI ตามมุมมองปฏิทิน (overview แสดงสรุปรายเดือน)
 const kpiPeriod = computed(() => (viewMode.value === 'overview' ? 'month' : viewMode.value))
 const showKpiRow = computed(() => props.showKpi && roleMode.value === 'manager')
+
+const kpiPeriods = computed(() => (showKpiRow.value
+  ? [buildSchedulePeriod(kpiPeriod.value, {
+      entries: normalizedEntries.value,
+      staffList: people.value,
+      holidayKeys: new Set(props.holidays.map(item => item?.dateKey ?? item)),
+      date: selectedDate.value,
+      now: now.value,
+      lunch: normalizeLunch(props.lunchBreak),
+      previousMonthHours: props.previousMonthHours,
+    })]
+  : []))
+
+const entryCounts = computed(() => countEntries(normalizedEntries.value, {
+  period: kpiPeriod.value,
+  date: selectedDate.value,
+  now: now.value,
+}))
+const filterStatuses = computed(() => statusItems.map(item => ({ ...item, count: entryCounts.value.byStatus[item.key] ?? 0 })))
+const filterStaff = computed(() => people.value.map(person => ({ ...person, count: entryCounts.value.byStaff[person.id] ?? 0 })))
 
 // นับจำนวนตัวกรองที่กำลังใช้งานอยู่ เพื่อแสดงป้ายแจ้งเตือนเมื่อพับแถบซ้าย
 const activeFilterCount = computed(() => {
@@ -55,7 +137,7 @@ const activeFilterCount = computed(() => {
   let count = 0
   if (activeFilters.value.searchQuery?.trim()) count += 1
   if (activeFilters.value.selectedStatuses.length < statusItems.length) count += 1
-  if (activeFilters.value.selectedStaffIds.length < staff.length) count += 1
+  if (activeFilters.value.selectedStaffIds.length < people.value.length) count += 1
   return count
 })
 
@@ -152,90 +234,103 @@ function toggleSidebar() {
       </div>
     </template>
 
-    <template v-else>
-      <div v-if="showKpiRow" class="schedule-page-kpi">
-        <ScheduleKpiCards :period="kpiPeriod" :show-period-switch="false" />
+    <!-- ระหว่าง loading ซ่อนไว้เฉยๆ (ไม่ถอดออก) เพื่อให้วันที่ มุมมอง และตัวกรองที่เลือกไว้ยังอยู่หลังโหลดเดือนใหม่ -->
+    <div v-if="showKpiRow" v-show="!loading" class="schedule-page-kpi">
+      <ScheduleKpiCards :periods="kpiPeriods" :period="kpiPeriod" :show-period-switch="false" />
+    </div>
+
+    <div
+      v-show="!loading"
+      class="schedule-page-body"
+      :class="{
+        'is-sidebar-collapsed': !sidebarOpen && !isBalancePreview,
+        'is-balance-preview': isBalancePreview,
+      }"
+    >
+      <div v-show="!sidebarOpen && !isBalancePreview" class="schedule-sidebar-rail">
+        <Button
+          type="button"
+          text
+          size="small"
+          class="schedule-rail-expand-btn"
+          :aria-label="t('showSidebar')"
+          :aria-expanded="sidebarOpen"
+          :title="t('showSidebar')"
+          @click="toggleSidebar"
+        >
+          <span class="position-relative d-inline-flex align-items-center justify-content-center">
+            <i class="bi bi-layout-sidebar" aria-hidden="true"></i>
+            <Badge v-if="activeFilterCount" :value="activeFilterCount" class="schedule-rail-badge" />
+          </span>
+          <span class="schedule-rail-label">{{ t('sidebarLabel') }}</span>
+        </Button>
       </div>
 
-      <div
-        class="schedule-page-body"
-        :class="{
-          'is-sidebar-collapsed': !sidebarOpen && !isBalancePreview,
-          'is-balance-preview': isBalancePreview,
-        }"
-      >
-        <div v-show="!sidebarOpen && !isBalancePreview" class="schedule-sidebar-rail">
+      <aside v-show="sidebarOpen && !isBalancePreview" class="schedule-page-sidebar" :aria-label="t('sidebarAria')">
+        <div class="schedule-sidebar-header d-flex align-items-center justify-content-between gap-2 px-2 py-1">
+          <span class="schedule-sidebar-title d-inline-flex align-items-center gap-1">
+            <i class="bi bi-sliders2" aria-hidden="true"></i>
+            <span>{{ t('sidebarLabel') }}</span>
+            <Badge v-if="activeFilterCount" :value="activeFilterCount" severity="contrast" class="schedule-header-badge" />
+          </span>
           <Button
             type="button"
             text
+            rounded
             size="small"
-            class="schedule-rail-expand-btn"
-            :aria-label="t('showSidebar')"
+            class="schedule-sidebar-toggle"
+            :aria-label="t('hideSidebarAria')"
             :aria-expanded="sidebarOpen"
-            :title="t('showSidebar')"
+            :title="t('hideSidebarTitle')"
             @click="toggleSidebar"
           >
-            <span class="position-relative d-inline-flex align-items-center justify-content-center">
-              <i class="bi bi-layout-sidebar" aria-hidden="true"></i>
-              <Badge v-if="activeFilterCount" :value="activeFilterCount" class="schedule-rail-badge" />
-            </span>
-            <span class="schedule-rail-label">{{ t('sidebarLabel') }}</span>
+            <template #icon><i class="bi bi-layout-sidebar-inset" aria-hidden="true"></i></template>
           </Button>
         </div>
 
-        <aside v-show="sidebarOpen && !isBalancePreview" class="schedule-page-sidebar" :aria-label="t('sidebarAria')">
-          <div class="schedule-sidebar-header d-flex align-items-center justify-content-between gap-2 px-2 py-1">
-            <span class="schedule-sidebar-title d-inline-flex align-items-center gap-1">
-              <i class="bi bi-sliders2" aria-hidden="true"></i>
-              <span>{{ t('sidebarLabel') }}</span>
-              <Badge v-if="activeFilterCount" :value="activeFilterCount" severity="contrast" class="schedule-header-badge" />
-            </span>
-            <Button
-              type="button"
-              text
-              rounded
-              size="small"
-              class="schedule-sidebar-toggle"
-              :aria-label="t('hideSidebarAria')"
-              :aria-expanded="sidebarOpen"
-              :title="t('hideSidebarTitle')"
-              @click="toggleSidebar"
-            >
-              <template #icon><i class="bi bi-layout-sidebar-inset" aria-hidden="true"></i></template>
-            </Button>
-          </div>
-
-          <div class="schedule-sidebar-mini">
-            <MiniCalendar
-              v-model="selectedDate"
-              :mode="viewMode === 'month' || viewMode === 'overview' ? 'month' : 'date'"
-              :show-mode-switch="false"
-              :show-footer="false"
-            />
-          </div>
-          <div class="schedule-sidebar-filter">
-            <ScheduleFilterPanel
-              :role="roleMode"
-              :show-role-switch="false"
-              @change="handleFilterChange"
-            />
-          </div>
-        </aside>
-
-        <div class="schedule-page-main">
-          <AppointmentCalendar
-            v-model:date="selectedDate"
-            :initial-role="initialRole"
-            :initial-view="initialView"
-            :show-role-switch="showRoleSwitch"
-            :filters="activeFilters"
-            @update:role="roleMode = $event"
-            @update:view="viewMode = $event"
-            @update:balance-preview="isBalancePreview = $event"
+        <div class="schedule-sidebar-mini">
+          <MiniCalendar
+            v-model="selectedDate"
+            :mode="viewMode === 'month' || viewMode === 'overview' ? 'month' : 'date'"
+            :show-mode-switch="false"
+            :show-footer="false"
+            :holidays="holidays"
           />
         </div>
+        <div class="schedule-sidebar-filter">
+          <ScheduleFilterPanel
+            :role="roleMode"
+            :show-role-switch="false"
+            :staff-list="filterStaff"
+            :statuses="filterStatuses"
+            @change="handleFilterChange"
+          />
+        </div>
+      </aside>
+
+      <div class="schedule-page-main">
+        <AppointmentCalendar
+          v-model:date="selectedDate"
+          v-model:entries="liveEntries"
+          :staff-list="staffList"
+          :holidays="holidays"
+          :lunch-break="lunchBreak"
+          :topics="topics"
+          :departments="departments"
+          :current-user="currentUser"
+          :balance-past-entries="balancePastEntries"
+          :actions="actions"
+          :initial-role="initialRole"
+          :initial-view="initialView"
+          :show-role-switch="showRoleSwitch"
+          :filters="activeFilters"
+          v-on="calendarEvents"
+          @update:role="roleMode = $event"
+          @update:view="viewMode = $event"
+          @update:balance-preview="isBalancePreview = $event"
+        />
       </div>
-    </template>
+    </div>
   </section>
 </template>
 

@@ -4,7 +4,7 @@ import Button from 'primevue/button'
 import MultiSelect from 'primevue/multiselect'
 import SelectButton from 'primevue/selectbutton'
 import { createTranslator, customizeLocale, overlayThemeClass } from '../shared/customizeLocale.js'
-import { getPeriodOptions } from './reportSeedData.js'
+import { getPeriodOptions } from './reportLabels.js'
 import { toneMeta } from './reportMetrics.js'
 
 // === Props & Events ===
@@ -76,6 +76,7 @@ const filterLabel = computed(() => {
       option-label="name"
       option-value="id"
       filter
+      :placeholder="filterLabel"
       :filter-placeholder="t('searchInterpreter')"
       :show-toggle-all="true"
       :overlay-class="overlayThemeClass()"

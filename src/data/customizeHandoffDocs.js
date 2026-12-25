@@ -1,6 +1,10 @@
 // คู่มือย้าย UI ระบบจองล่ามไปเว็บจริง (แสดงในแท็บ Setup สำหรับสมาชิกที่ล็อกอินเท่านั้น)
 import changelogDiffMap from 'virtual:customize-changelog-diffs'
 import { handoffChangelogSpecs } from './handoffChangelogSpecs.js'
+import { handoffPages } from './handoffPages.js'
+
+// ตัวอย่างโค้ดฝั่งเว็บของแต่ละหน้า (ไฟล์จริงใน docs/handoff/web/<slug>/)
+const webSources = import.meta.glob('../../docs/handoff/web/**/*', { query: '?raw', import: 'default', eager: true })
 
 export const handoffFirstTimeSetup = {
   packages: [
@@ -10,14 +14,14 @@ export const handoffFirstTimeSetup = {
     { name: 'bootstrap', version: '^5.3', note: '' },
     { name: 'bootstrap-icons', version: '^1.13', note: '' },
     { name: 'primeicons', version: '^7.0', note: '' },
-    { name: 'echarts', version: '^6.1', note: 'ใช้เฉพาะหน้า Report' },
+    { name: 'echarts', version: '^6.1', note: 'ใช้เฉพาะหน้า Report และ Feedback' },
     { name: 'vite', version: '^7', note: 'shared/customizeLocale.js ใช้ import ... with { type: "json" } ถ้า build ไม่ผ่านให้แจ้งแก้ต้นฉบับ' },
   ],
   copyRules: [
     'ก็อปทั้งไฟล์เสมอ (Ctrl+A แล้ววางทับทั้งไฟล์ รวมไฟล์ .json ด้วย)',
     'วางที่ src/components/<โฟลเดอร์เดิม>/<ไฟล์เดิม> โดยไม่ครอบโฟลเดอร์เพิ่ม และไม่แก้ไฟล์ใน src/components/ ฝั่งเว็บ',
     'แยกโค้ดเรียก API ไว้ที่ src/services/, แปลงข้อมูลไว้ที่ src/services/mappers/, และหน้าเว็บไว้ที่ src/views/',
-    'จดวันที่ก็อปล่าสุดไว้ แล้วตรวจ Changelog ด้านล่างเมื่อต้องการอัปเดตเฉพาะไฟล์ที่เปลี่ยน',
+    'ตารางไฟล์ในข้อ 1 จำว่าไฟล์ไหนก็อปแล้ว และขึ้น "มีเวอร์ชันใหม่" เมื่อต้นฉบับเปลี่ยน (จำแยกตามเบราว์เซอร์)',
   ],
   snippets: [
     {
@@ -115,7 +119,12 @@ import { setCustomizeLocale, setCustomizeTheme } from '@/components/shared/custo
 
 // webLocale / webTheme คือ state ภาษาและธีมของเว็บคุณ (เช่นจาก vue-i18n หรือ store)
 watch(webLocale, value => setCustomizeLocale(value), { immediate: true })   // 'th' | 'en' | 'ja'
-watch(webTheme, value => setCustomizeTheme(value), { immediate: true })     // 'light' | 'dark'
+watch(webTheme, value => {                                                  // 'light' | 'dark'
+  setCustomizeTheme(value)
+  // เปิดโหมดมืดทั้งหน้า รวม Dialog และ Toast (ถ้าขาดบรรทัดใดบรรทัดหนึ่ง ตัวอักษรบางส่วนจะจม)
+  document.documentElement.classList.toggle('customize-dark', value === 'dark') // PrimeVue + คอมโพเนนต์
+  document.documentElement.setAttribute('data-bs-theme', value)                 // Bootstrap
+}, { immediate: true })
 </script>
 
 <template>
@@ -143,9 +152,9 @@ watch(webTheme, value => setCustomizeTheme(value), { immediate: true })     // '
 ใช้เฉพาะ component ชุดนี้: ข้อความ 3 ภาษา (shared/locales/), ธีมสว่าง/มืด,
 ฟังก์ชันวันที่ และ CSS tokens (shared/tokens.css)
 
-## ไฟล์ *Helpers.js / *SeedData.js
-- หน้าที่แยก mock data ออกแล้ว (เช่น Settings) ใช้ \`*Helpers.js\` สำหรับฟังก์ชันคำนวณ/จัดรูปแบบโดยไม่มีข้อมูลจำลองติดมาด้วย
-- หน้าที่ยังมี \`*SeedData.js\` เป็นค่าตั้งต้นและตัวเลือกสำหรับพรีวิว ใช้งานจริงให้ส่งข้อมูลจาก API ผ่าน props แทน
+## ไฟล์ .js ในแต่ละโฟลเดอร์
+- \`use*.js\` เก็บ state และขั้นตอนบันทึกของหน้านั้น
+- \`*Helpers.js\`, \`*Metrics.js\`, \`*Layout.js\` เป็นฟังก์ชันคำนวณ/จัดรูปแบบ ไม่มีข้อมูลจำลอง
 
 ## ชื่อ customize / cz
 คำว่า customize (เช่น customizeLocale.js, class .customize-dark) และ prefix --cz-*
@@ -159,13 +168,13 @@ watch(webTheme, value => setCustomizeTheme(value), { immediate: true })     // '
 }
 
 export const handoffPageStatus = [
-  { order: 1, name: 'Settings', folder: 'interpreter-settings/', ready: true, note: 'พร้อมย้ายแล้ว (15 ไฟล์ · ไม่มี mock data)' },
-  { order: 2, name: 'App Shell', folder: 'workspace-app-shell/', ready: false, note: 'ยังดึงข้อมูลแจ้งเตือน/ผู้ใช้จาก seed' },
-  { order: 3, name: 'Management', folder: 'interpreter-management/', ready: false, note: 'รอเพิ่ม props และ async actions' },
-  { order: 4, name: 'Evaluation', folder: 'interpreter-evaluation/', ready: false, note: 'รอรับรายชื่อล่ามผ่าน props' },
-  { order: 4, name: 'Feedback', folder: 'interpreter-feedback/', ready: false, note: 'รอรับรายชื่อล่ามผ่าน props' },
-  { order: 5, name: 'Report', folder: 'interpreter-report/', ready: false, note: 'รอรับข้อมูลรายงานและเกณฑ์ผ่าน props' },
-  { order: 6, name: 'Schedule', folder: 'interpreter-schedule/ + appointment-calendar/', ready: false, note: 'รอรับคิว, ล่าม, เวลาพักกลางวัน และ actions' },
+  { order: 1, name: 'Settings', folder: 'interpreter-settings/', ready: true, note: 'พร้อมย้าย' },
+  { order: 2, name: 'App Shell', folder: 'workspace-app-shell/', ready: true, note: 'พร้อมย้าย · ย้ายก่อนหน้าอื่นเพราะครอบทุกหน้า' },
+  { order: 3, name: 'Management', folder: 'interpreter-management/', ready: true, note: 'พร้อมย้าย' },
+  { order: 4, name: 'Evaluation', folder: 'interpreter-evaluation/', ready: true, note: 'พร้อมย้าย · ใช้คำถามจากหน้า Settings' },
+  { order: 4, name: 'Feedback', folder: 'interpreter-feedback/', ready: true, note: 'พร้อมย้าย · ต้องมี echarts' },
+  { order: 5, name: 'Report', folder: 'interpreter-report/', ready: true, note: 'พร้อมย้าย · ต้องมี echarts' },
+  { order: 6, name: 'Schedule', folder: 'interpreter-schedule/ + 4 โฟลเดอร์ย่อย', ready: true, note: 'พร้อมย้าย · รวม KPI ปฏิทินย่อ ตัวกรอง และตารางหลัก' },
 ]
 
 export const handoffChangelog = handoffChangelogSpecs.map(entry => ({
@@ -173,28 +182,26 @@ export const handoffChangelog = handoffChangelogSpecs.map(entry => ({
   fileDiffs: changelogDiffMap?.[entry.id] ?? {},
 }))
 
+function toHandoffDoc({ slug, webFiles, ...page }) {
+  return {
+    status: 'ready',
+    ...page,
+    webExamples: webFiles.map(file => ({
+      id: `${slug}-${file.path}`,
+      title: `src/${file.path}`,
+      summary: file.summary,
+      code: webSources[`../../docs/handoff/web/${slug}/${file.path}`].trimEnd(),
+    })),
+  }
+}
+
 export const customizeHandoffDocs = {
+  ...Object.fromEntries(Object.entries(handoffPages).map(([id, page]) => [id, toHandoffDoc(page)])),
+
   'interpreter-settings': {
     status: 'ready',
     updatedAt: '2026-12-24',
-    summary: 'พร้อมก็อปไปวางในเว็บจริงแล้วครบทั้ง 15 ไฟล์ (ไม่มีไฟล์ mock data ติดมาด้วย) — กดปุ่ม "เปิดโค้ด" ในแต่ละแถวเพื่อเปิดไฟล์แล้วกด Copy ได้ทันที',
-    files: [
-      { sourcePath: 'shared/ConfirmActionDialog.vue', destPath: 'src/components/shared/ConfirmActionDialog.vue' },
-      { sourcePath: 'shared/customizeLocale.js', destPath: 'src/components/shared/customizeLocale.js' },
-      { sourcePath: 'shared/dateUtils.js', destPath: 'src/components/shared/dateUtils.js' },
-      { sourcePath: 'shared/tokens.css', destPath: 'src/components/shared/tokens.css' },
-      { sourcePath: 'shared/locales/th.json', destPath: 'src/components/shared/locales/th.json' },
-      { sourcePath: 'shared/locales/en.json', destPath: 'src/components/shared/locales/en.json' },
-      { sourcePath: 'shared/locales/ja.json', destPath: 'src/components/shared/locales/ja.json' },
-      { sourcePath: 'interpreter-settings/InterpreterSettings.vue', destPath: 'src/components/interpreter-settings/InterpreterSettings.vue' },
-      { sourcePath: 'interpreter-settings/LunchSlotCard.vue', destPath: 'src/components/interpreter-settings/LunchSlotCard.vue' },
-      { sourcePath: 'interpreter-settings/SpecialHolidaysCard.vue', destPath: 'src/components/interpreter-settings/SpecialHolidaysCard.vue' },
-      { sourcePath: 'interpreter-settings/ActingManagerCard.vue', destPath: 'src/components/interpreter-settings/ActingManagerCard.vue' },
-      { sourcePath: 'interpreter-settings/ProfileSettingsCard.vue', destPath: 'src/components/interpreter-settings/ProfileSettingsCard.vue' },
-      { sourcePath: 'interpreter-settings/EvaluationFormSettingsCard.vue', destPath: 'src/components/interpreter-settings/EvaluationFormSettingsCard.vue' },
-      { sourcePath: 'interpreter-settings/settingsHelpers.js', destPath: 'src/components/interpreter-settings/settingsHelpers.js' },
-      { sourcePath: 'interpreter-settings/useInterpreterSettings.js', destPath: 'src/components/interpreter-settings/useInterpreterSettings.js' },
-    ],
+    summary: 'ตั้งค่าเวลาพัก วันหยุด ผู้จัดการชั่วคราว โปรไฟล์ และคำถามแบบประเมิน บันทึกผ่าน 7 ฟังก์ชัน',
     actions: [
       { name: 'saveLunchSlot', receives: '{ slotId, start, end, minutes }', returns: 'ไม่ต้องคืน' },
       { name: 'addHoliday', receives: '{ dateKey, dateThaiIso, dateUtc, name }', returns: '{ id } ที่ได้จาก DB (ใช้ตอนลบภายหลัง)' },

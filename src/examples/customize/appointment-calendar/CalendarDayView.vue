@@ -3,8 +3,8 @@ import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import Avatar from 'primevue/avatar'
 import { createTranslator } from '../shared/customizeLocale'
 import { formatRange, formatTime } from '../shared/dateUtils'
-import { avatarColorFor, getStatusLabel, initialsFor, staffAvatarStyle } from '../shared/scheduleData'
-import { firstMinute, hourMarks, lunchEnd, slotMinutes, slots } from './calendarSeedData'
+import { avatarColorFor, getStatusLabel, initialsFor, staffAvatarStyle } from '../shared/scheduleHelpers.js'
+import { firstMinute, hourMarks, hoursPerDay, slotMinutes, slots } from './scheduleConstants'
 import {
   dailyHoursTone,
   effectiveStatus,
@@ -31,8 +31,7 @@ const props = defineProps({
   currentMinute: { type: Number, default: null },
   dragHoverTarget: { type: String, default: null },
   roleMode: { type: String, default: 'manager' },
-  currentCustomerName: { type: String, default: 'Jordan Lee' },
-  lastMovedId: { type: Number, default: null },
+  lunch: { type: Object, required: true },
   previewOverlay: { type: Object, default: () => ({ active: false, ghosts: [], moves: [], movedFrom: {}, deltas: {} }) },
 })
 
@@ -111,7 +110,7 @@ const balanceArrows = computed(() => {
 
       // เลือกทิศโค้งหลบการ์ดด้านล่าง: คิวที่เริ่มติดหลังพักเที่ยงโค้งขึ้นสู่พื้นที่ว่างพักเที่ยง และคิวที่เวลาซ้อนกันโค้งคนละฝั่ง
       let arcDir
-      if (move.start >= lunchEnd && move.start < lunchEnd + slotMinutes) {
+      if (move.start >= props.lunch.end && move.start < props.lunch.end + slotMinutes) {
         arcDir = -1
       } else if (move.start < prevEnd) {
         arcDir = -prevDir
@@ -154,12 +153,17 @@ const balanceArrows = computed(() => {
 })
 
 // แถบพักเที่ยงไม่พาดทับคอลัมน์ของล่ามที่ลางาน
-const lunchSegments = computed(() => lunchSegmentsFor(props.staffSchedule))
+const hasLunch = computed(() => props.lunch.end > props.lunch.start)
+const lunchSegments = computed(() => (hasLunch.value ? lunchSegmentsFor(props.staffSchedule) : []))
+const lunchBandStyle = computed(() => ({
+  '--lunch-row': rowAt(props.lunch.start) - 1,
+  '--lunch-span': (props.lunch.end - props.lunch.start) / slotMinutes,
+}))
 
 function isMaskedForCustomer(entry) {
   if (props.roleMode !== 'customer') return false
   if (entry.status === 'blocked') return false
-  return entry.name !== props.currentCustomerName
+  return !entry.isMine
 }
 
 function displayStatus(entry) {
@@ -171,12 +175,12 @@ function displayStatus(entry) {
 function staffSubtitle(person) {
   if (person.onLeave) return { text: t('leave'), color: 'var(--cz-text-muted)' }
   if (person.shiftType === 'flex') return { text: person.shiftLabel.replace(/\s*–\s*/, '–'), color: '#0284c7' }
-  if (person.isToday && person.otInfo) return { text: 'OT 18:00', color: 'var(--ot-solid)' }
+  if (person.bounds.otEnd) return { text: `OT ${formatTime(person.bounds.otEnd)}`, color: 'var(--ot-solid)' }
   return null
 }
 
 function isOwnEntry(entry) {
-  return props.roleMode === 'customer' && entry.status !== 'blocked' && entry.name === props.currentCustomerName
+  return props.roleMode === 'customer' && entry.status !== 'blocked' && entry.isMine
 }
 
 const isDragDraft = computed(() => props.previewOverlay.mode === 'drag')
@@ -206,7 +210,7 @@ function deltaInfo(staffId) {
 }
 
 function percentText(person) {
-  const pct = Math.round((person.totalHours / 8) * 100)
+  const pct = Math.round((person.totalHours / hoursPerDay) * 100)
   return person.hasOt ? `${pct}%·OT` : `${pct}%`
 }
 
@@ -257,16 +261,16 @@ const footerHint = computed(() => {
         </span>
       </div>
 
-      <!-- แถบพักเที่ยง 12:00 – 13:00 (ข้ามคอลัมน์ล่ามที่ลางาน) -->
+      <!-- แถบพักเที่ยง (ข้ามคอลัมน์ล่ามที่ลางาน) -->
       <div
         v-for="segment in lunchSegments"
         :key="`lunch-${segment.start}`"
         class="lunch-break-band d-flex align-items-center justify-content-center"
-        :style="{ gridColumn: `${segment.start + 2} / span ${segment.span}` }"
+        :style="{ gridColumn: `${segment.start + 2} / span ${segment.span}`, ...lunchBandStyle }"
       >
         <span v-if="segment.showLabel" class="d-inline-flex align-items-center gap-2 px-3 py-1 border rounded-pill bg-white shadow-sm fw-semibold" style="font-size: 0.72rem; color: var(--cz-text)">
           <span class="rounded-circle bg-secondary" style="width: 0.4rem; height: 0.4rem"></span>
-          {{ t('lunchBreak') }}
+          {{ t('lunchBreak', { range: formatRange(lunch.start, lunch.end) }) }}
         </span>
       </div>
 
@@ -280,7 +284,7 @@ const footerHint = computed(() => {
       >
         <!-- ช่วงนอกเวลากะของล่าม (เช่น ก่อน 08:00, กะ Flex หรือหลัง 17:00) -->
         <div
-          v-for="(band, bandIdx) in offShiftBandsFor(person, person.isToday)"
+          v-for="(band, bandIdx) in offShiftBandsFor(person.bounds)"
           :key="`off-${bandIdx}`"
           class="off-shift-band"
           :style="{ gridRow: gridRowFor(band.start, band.end) }"
@@ -304,7 +308,7 @@ const footerHint = computed(() => {
 
         <template v-else>
           <button
-            v-for="slotStart in openSlotsFor(person, person.isToday)"
+            v-for="slotStart in openSlotsFor(person, lunch)"
             :key="slotStart"
             type="button"
             class="open-slot-target"
@@ -361,7 +365,6 @@ const footerHint = computed(() => {
             'is-preview-moved': previewOverlay.active && Boolean(previewOverlay.movedFrom[entry.id]),
             'is-preview-focused': previewOverlay.active && activeMoveId === entry.id,
             'is-draft-moved': isDraftMoved(entry.id),
-            'is-just-moved': !previewOverlay.active && !isDragDraft && entry.id === lastMovedId,
           }"
           :data-status="displayStatus(entry)"
           :data-masked="isMaskedForCustomer(entry) || null"
@@ -414,9 +417,6 @@ const footerHint = computed(() => {
             </span>
             <span v-else-if="isDraftMoved(entry.id)" class="move-pill is-draft-pill">
               {{ previewOverlay.movedFrom[entry.id] ? t('movedFrom', { name: previewOverlay.movedFrom[entry.id] }) : t('timeMoved') }}
-            </span>
-            <span v-else-if="!previewOverlay.active && entry.id === lastMovedId" class="move-pill">
-              {{ t('justMoved') }}
             </span>
           </template>
         </button>
@@ -508,7 +508,7 @@ const footerHint = computed(() => {
             <span
               class="hours-bar-fill"
               :style="{
-                width: `${Math.min(100, Math.round((person.totalHours / 8) * 100))}%`,
+                width: `${Math.min(100, Math.round((person.totalHours / hoursPerDay) * 100))}%`,
                 background: `var(--load-${dailyHoursTone(person.totalHours)}-solid)`,
               }"
             ></span>
@@ -630,14 +630,14 @@ const footerHint = computed(() => {
 :global(.customize-dark .leave-customer-sub) { color: #fecaca; }
 .customer-mini-avatar { color: #0f172a; }
 
-/* === ช่วงพักเที่ยงและเส้นเวลาปัจจุบัน (เริ่ม 07:00 → พัก 12:00 ที่ช่อง 10) === */
+/* === ช่วงพักเที่ยงและเส้นเวลาปัจจุบัน === */
 .lunch-break-band {
   position: relative;
   z-index: 2;
   grid-row: 2;
   align-self: start;
-  margin-top: calc(10 * var(--sched-slot-height));
-  height: calc(2 * var(--sched-slot-height));
+  margin-top: calc(var(--lunch-row) * var(--sched-slot-height));
+  height: calc(var(--lunch-span) * var(--sched-slot-height));
   border-block: 1px solid #94a3b8;
   border-left: 3px solid #475569;
   background: repeating-linear-gradient(135deg, #e2e8f0 0 6px, var(--sched-hour-line) 6px 7px);
@@ -765,7 +765,6 @@ const footerHint = computed(() => {
 .appointment-entry.is-preview-moved,
 .appointment-entry.is-draft-moved { border-color: #4f46e5; border-width: 1.5px; box-shadow: inset 3px 0 0 #4f46e5, 0 2px 8px rgb(79 70 229 / 0.16); z-index: 2; }
 .appointment-entry.is-preview-focused { border-color: #4338ca; border-width: 2px; box-shadow: inset 3px 0 0 #4338ca, 0 4px 14px rgb(79 70 229 / 0.32); z-index: 3; }
-.appointment-entry.is-just-moved { border-color: #059669; box-shadow: inset 3px 0 0 #059669, 0 2px 6px rgb(5 150 105 / 0.14); }
 
 /* === เลเยอร์เส้นลูกศรย้ายคิว Auto-Balance === */
 .balance-arrows-layer {

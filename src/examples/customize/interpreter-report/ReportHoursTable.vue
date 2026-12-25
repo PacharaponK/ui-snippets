@@ -169,7 +169,11 @@ const columnPt = (align) => ({
           </template>
         </Column>
 
-        <ColumnGroup type="footer">
+        <template #empty>
+          <div class="report-card-sub text-center py-4">{{ t('emptyRows') }}</div>
+        </template>
+
+        <ColumnGroup v-if="table.rows.length" type="footer">
           <Row>
             <Column :footer="table.footer.label" :colspan="table.footer.span" footer-class="report-footer-label fw-semibold" />
             <Column v-for="column in footerColumns" :key="column.field" :footer-class="alignClass(column.align)">

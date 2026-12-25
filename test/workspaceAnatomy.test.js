@@ -95,8 +95,8 @@ test('summarizeCustomizeKit counts unique files across components without double
   assert.equal(kit.componentCount, 3)
   assert.equal(kit.pageCount, 1)
   assert.equal(kit.componentOnlyCount, 2)
-  // calWs has 19 files (including shared/ConfirmActionDialog.vue + shared/customizeLocale.js + shared/locales/{th,en,ja}.json), miniWs adds mini-calendar/MiniCalendar.vue (shared files overlap)
-  assert.equal(kit.uniqueFileCount, 20)
+  // calWs has 20 files (including scheduleConstants.js + shared/usePageData.js + shared/ConfirmActionDialog.vue + shared/customizeLocale.js + shared/locales/{th,en,ja}.json), miniWs adds mini-calendar/MiniCalendar.vue (shared files overlap)
+  assert.equal(kit.uniqueFileCount, 21)
 
   const dateUtils = kit.sharedFiles.find(file => file.path === 'shared/dateUtils.js')
   assert.deepEqual(dateUtils.usedByComponents, ['Appointment Calendar', 'Mini Calendar', 'Interpreter Schedule'])
@@ -141,6 +141,6 @@ test('summarizePackageNames and buildWorkspaceSetup include echarts and icon CSS
   assert.match(setup.installCommand, /^npm install .*echarts/)
   assert.match(setup.cssImportsSnippet, /bootstrap-icons\/font\/bootstrap-icons\.css/)
   assert.match(setup.usageSnippet, /<InterpreterReport \/>/)
-  assert.ok(setup.seedFiles.some(file => file.name === 'reportSeedData.js'))
+  assert.deepEqual(setup.seedFiles, [])
   assert.equal(setup.tokensFile?.path, 'shared/tokens.css')
 })

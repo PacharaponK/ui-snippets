@@ -33,6 +33,20 @@ const previewStageOptions = computed(() => [
 ])
 
 const props = defineProps({
+  /** รายการจองทั้งหมดในช่วงที่โหลด ({ id, code, dateKey, start, end, staffId, name, service, status, … }[]) */
+  entries: { type: Array, default: () => [] },
+  /** รายชื่อล่าม ส่งแค่ { id, name } ก็ได้ ({ id, name, shiftStart, shiftEnd, status, otInfo, dayShifts, … }[]) */
+  staffList: { type: Array, default: () => [] },
+  /** วันหยุดพิเศษ ({ dateKey, name }[]) */
+  holidays: { type: Array, default: () => [] },
+  /** ช่วงพักเที่ยง ({ start: '12:00', end: '13:00' }) ส่ง null = ไม่มีพักเที่ยง */
+  lunchBreak: { type: Object, default: () => ({ start: '12:00', end: '13:00' }) },
+  /** ตัวเลือกหัวข้อการประชุม ({ id, service }[]) */
+  topics: { type: Array, default: () => [] },
+  /** ตัวเลือกแผนก (ข้อความ หรือ { id, name }) */
+  departments: { type: Array, default: () => [] },
+  /** ผู้ใช้ที่ล็อกอิน ({ id, name, phone, department }) ใช้เติมฟอร์มและหาคิวของตัวเองในมุมมองลูกค้า */
+  currentUser: { type: Object, default: null },
   /** บทบาทเริ่มต้น ('manager' | 'customer') */
   initialRole: { type: String, default: 'manager' },
   /** มุมมองปฏิทินเริ่มต้น ('day' | 'week' | 'month' | 'overview') */
@@ -43,21 +57,42 @@ const props = defineProps({
   date: { type: Date, default: null },
   /** ตัวกรองจากภายนอก ({ searchQuery, selectedStatuses, selectedStaffIds }) */
   filters: { type: Object, default: null },
+  /** ให้ปรับสมดุลอัตโนมัติจากคิวที่ผ่านเวลาไปแล้วได้ (เปิดเฉพาะตัวอย่าง) */
+  balancePastEntries: { type: Boolean, default: false },
+  /** ฟังก์ชันบันทึกแบบ async ({ createEntry, updateEntry, approveEntry, rejectEntry, deleteEntry, saveMoves }) */
+  actions: { type: Object, default: null },
   /** แสดงโครงร่าง Skeleton ระหว่างรอโหลดตารางนัดหมายจาก API */
   loading: { type: Boolean, default: false },
 })
 
-const emit = defineEmits(['update:date', 'update:role', 'update:view', 'update:balance-preview'])
+const emit = defineEmits([
+  'update:date',
+  'update:role',
+  'update:view',
+  'update:entries',
+  'update:balance-preview',
+  'entry-created',
+  'entry-updated',
+  'entry-approved',
+  'entry-rejected',
+  'entry-deleted',
+  'moves-saved',
+  'action-error',
+])
 
-const filtersRef = computed(() => props.filters)
+// แจ้งผลการบันทึกผ่าน PrimeVue Toast
+function notify(severity, title, detail) {
+  toast.add({
+    severity,
+    summary: severity === 'error' ? t('toastError') : title,
+    detail: severity === 'error' ? title : detail,
+    life: 3500,
+  })
+}
 
-const { state, views, drag, actions } = useCalendarSchedule({
-  initialRole: props.initialRole,
-  initialView: props.initialView,
-  filters: filtersRef,
-})
-const { selectedDate, viewMode, roleMode, currentCustomerName, todayKey, currentMinute, now, staffMap, toastMessage, lastMove, balancePreview, previewStage, hasPendingDrag, pendingDragCount } = state
-const { dateLabel, weekDays, visibleStaff, staffSchedule, weekSummary, previewOverlay, monthCells, overviewWeeks, isSpecialHoliday, weekCellData } = views
+const { state, views, drag, commands } = useCalendarSchedule(props, { emit, notify })
+const { selectedDate, viewMode, roleMode, todayKey, currentMinute, now, pending, balancePreview, previewStage, hasPendingDrag, pendingDragCount } = state
+const { entries: allEntries, people, staffMap, lunch, dateLabel, weekDays, visibleStaff, staffSchedule, weekSummary, previewOverlay, monthCells, overviewWeeks, isSpecialHoliday, holidayLabel, weekCellData } = views
 const { dragHoverTarget, onDragStart, onDragEnd, onDropSlot } = drag
 const {
   selectDate,
@@ -70,25 +105,13 @@ const {
   approveEntry,
   rejectEntry,
   deleteEntry,
-  dismissToast,
   undoDragStep,
   discardDragDraft,
   applyDragDraft,
   startAutoBalance,
   cancelAutoBalance,
   applyAutoBalance,
-} = actions
-
-watch(toastMessage, (next) => {
-  if (!next) return
-  toast.add({
-    severity: 'success',
-    summary: next.title,
-    detail: next.subtitle,
-    life: 3500,
-  })
-  dismissToast()
-})
+} = commands
 
 watch(() => props.initialRole, next => {
   if (next && next !== roleMode.value) roleMode.value = next
@@ -122,8 +145,9 @@ const viewModes = computed(() => {
 
 // === การควบคุม Dialog รายละเอียดและฟอร์มแก้ไข ===
 const detailsVisible = ref(false)
-const inspectedEntry = ref(null)
-const inspectedStaff = computed(() => staffMap[inspectedEntry.value?.staffId])
+const inspectedId = ref(null)
+const inspectedEntry = computed(() => allEntries.value.find(entry => entry.id === inspectedId.value) ?? null)
+const inspectedStaff = computed(() => staffMap.value[inspectedEntry.value?.staffId])
 const inspectedStatus = computed(() =>
   inspectedEntry.value ? effectiveStatus(inspectedEntry.value, todayKey.value, now.value) : 'confirmed',
 )
@@ -132,7 +156,7 @@ const editorVisible = ref(false)
 const editorDraft = ref(null)
 
 function inspectEntry(entry) {
-  inspectedEntry.value = entry
+  inspectedId.value = entry.id
   detailsVisible.value = true
 }
 
@@ -152,10 +176,8 @@ function editFromDetails(entry) {
   editorVisible.value = true
 }
 
-function approveFromDetails(id) {
-  approveEntry(id)
-  detailsVisible.value = false
-  inspectedEntry.value = null
+async function approveFromDetails(id) {
+  if (await approveEntry(id)) detailsVisible.value = false
 }
 
 // === Dialog ยืนยันก่อนดำเนินการที่อันตราย (ยกเลิกการจอง / ลบช่วงไม่ว่าง / ปฏิเสธคำขอ / ยกเลิกการย้ายคิว) ===
@@ -170,7 +192,7 @@ const confirmVisible = computed({
 function entryConfirmSummary(entry) {
   const isBlock = entry?.status === 'blocked'
   const title = localizeCalendarText(isBlock ? entry.name : (entry.service || entry.name))
-  const person = staffMap[entry.staffId]?.name
+  const person = staffMap.value[entry.staffId]?.name
   const timeRange = formatRange(entry.start, entry.end)
   const meta = [person, timeRange, entry.code].filter(Boolean).join(' · ')
   return { isBlock, title, meta }
@@ -225,19 +247,16 @@ function requestDiscardDragDraft() {
   }
 }
 
-function executePendingConfirm() {
+// บันทึกไม่สำเร็จ = Dialog ยังเปิดอยู่ให้ลองใหม่
+async function executePendingConfirm() {
   const current = pendingConfirm.value
   if (!current) return
-  if (current.kind === 'reject') {
-    rejectEntry(current.id)
-    detailsVisible.value = false
-    inspectedEntry.value = null
-  } else if (current.kind === 'delete') {
-    deleteEntry(current.id)
-    detailsVisible.value = false
-    inspectedEntry.value = null
-  } else if (current.kind === 'discard-drag') {
+  if (current.kind === 'discard-drag') {
     discardDragDraft()
+  } else {
+    const isDone = await (current.kind === 'reject' ? rejectEntry(current.id) : deleteEntry(current.id))
+    if (!isDone) return
+    detailsVisible.value = false
   }
   pendingConfirm.value = null
 }
@@ -324,8 +343,8 @@ function executePendingConfirm() {
           class="view-switch"
           :aria-label="t('previewSwitchAria')"
         />
-        <Button class="btn-plain" size="small" :label="t('discard')" @click="cancelAutoBalance" />
-        <Button size="small" class="fw-bold px-4" :label="t('saveSchedule')" @click="applyAutoBalance" />
+        <Button class="btn-plain" size="small" :label="t('discard')" :disabled="pending.saveMoves" @click="cancelAutoBalance" />
+        <Button size="small" class="fw-bold px-4" :label="t('saveSchedule')" :loading="pending.saveMoves" @click="applyAutoBalance" />
       </div>
     </div>
 
@@ -345,11 +364,11 @@ function executePendingConfirm() {
       </div>
 
       <div class="d-flex align-items-center flex-wrap gap-2 ms-auto">
-        <Button class="btn-plain" size="small" :label="t('undo')" @click="undoDragStep">
+        <Button class="btn-plain" size="small" :label="t('undo')" :disabled="pending.saveMoves" @click="undoDragStep">
           <template #icon><i class="bi bi-arrow-counterclockwise me-1" aria-hidden="true"></i></template>
         </Button>
-        <Button class="btn-plain" size="small" :label="t('discard')" @click="requestDiscardDragDraft" />
-        <Button size="small" class="fw-bold px-4" :label="t('saveSchedule')" @click="applyDragDraft" />
+        <Button class="btn-plain" size="small" :label="t('discard')" :disabled="pending.saveMoves" @click="requestDiscardDragDraft" />
+        <Button size="small" class="fw-bold px-4" :label="t('saveSchedule')" :loading="pending.saveMoves" @click="applyDragDraft" />
       </div>
     </div>
 
@@ -481,8 +500,7 @@ function executePendingConfirm() {
       :current-minute="currentMinute"
       :drag-hover-target="dragHoverTarget"
       :role-mode="roleMode"
-      :current-customer-name="currentCustomerName"
-      :last-moved-id="lastMove?.entryId ?? null"
+      :lunch="lunch"
       :preview-overlay="previewOverlay"
       @select-slot="openSlotDialog"
       @inspect-entry="inspectEntry"
@@ -498,8 +516,10 @@ function executePendingConfirm() {
       :week-days="weekDays"
       :today-key="todayKey"
       :is-special-holiday="isSpecialHoliday"
+      :holiday-label="holidayLabel"
       :week-cell-data="weekCellData"
       :week-summary="weekSummary"
+      :lunch="lunch"
       :role-mode="roleMode"
       :staff-list="visibleStaff"
       @open-day="openDayFromOverview"
@@ -518,6 +538,7 @@ function executePendingConfirm() {
       :overview-weeks="overviewWeeks"
       :today-key="todayKey"
       :now="now"
+      :lunch="lunch"
       @open-day="openDayFromOverview"
       @inspect-entry="inspectEntry"
     />
@@ -528,6 +549,7 @@ function executePendingConfirm() {
       :status="inspectedStatus"
       :staff-member="inspectedStaff"
       :role-mode="roleMode"
+      :approving="pending.approveEntry"
       @edit="editFromDetails"
       @approve="approveFromDetails"
       @reject="rejectFromDetails"
@@ -539,6 +561,10 @@ function executePendingConfirm() {
       :initial-draft="editorDraft"
       :on-save="saveEntry"
       :role-mode="roleMode"
+      :staff-list="people"
+      :topics="topics"
+      :departments="departments"
+      :lunch="lunch"
     />
 
     <ConfirmActionDialog
@@ -551,6 +577,7 @@ function executePendingConfirm() {
       :warning-desc="pendingConfirm?.warningDesc || ''"
       :confirm-label="pendingConfirm?.confirmLabel || ''"
       :severity="pendingConfirm?.severity || 'danger'"
+      :loading="pending.rejectEntry || pending.deleteEntry"
       @confirm="executePendingConfirm"
     />
     </template>

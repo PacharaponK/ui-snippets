@@ -8,7 +8,7 @@ import InputText from 'primevue/inputtext'
 import SelectButton from 'primevue/selectbutton'
 import Skeleton from 'primevue/skeleton'
 import { createTranslator } from '../shared/customizeLocale'
-import { getStatusLabel, staff, statusItems } from '../shared/scheduleData'
+import { getStatusLabel, statusItems, withStaffDefaults } from '../shared/scheduleHelpers.js'
 import '../shared/tokens.css'
 
 const t = createTranslator('ScheduleFilterPanel')
@@ -16,9 +16,9 @@ const t = createTranslator('ScheduleFilterPanel')
 const props = defineProps({
   /** บทบาทเริ่มต้น ('manager' | 'customer') */
   initialRole: { type: String, default: 'manager' },
-  /** รายชื่อล่ามทั้งหมดสำหรับกรอง */
-  staffList: { type: Array, default: () => staff },
-  /** รายการตัวเลือกสถานะพร้อมจุดสีและจำนวน */
+  /** รายชื่อล่ามทั้งหมดสำหรับกรอง ({ id, name, dot?, count? }[]) */
+  staffList: { type: Array, default: () => [] },
+  /** รายการตัวเลือกสถานะ ({ key, dot, label?, count? }[]) */
   statuses: { type: Array, default: () => statusItems },
   /** ซิงก์บทบาทจากภายนอก (ใช้เมื่อฝังร่วมกับหน้าปฏิทิน) */
   role: { type: String, default: '' },
@@ -45,6 +45,14 @@ const searchQuery = ref('')
 const selectedStatuses = ref(props.statuses.map(item => item.key))
 const selectedStaffIds = ref(props.staffList.map(person => person.id))
 
+// รายชื่อจาก API มาทีหลังหรือเปลี่ยน: ถ้าเดิมเลือกครบให้เลือกครบต่อ ไม่อย่างนั้นคงเฉพาะคนที่ยังมีอยู่
+watch(() => props.staffList.map(person => person.id), (ids, previousIds) => {
+  if (ids.join() === previousIds.join()) return
+  const hadAll = selectedStaffIds.value.length === previousIds.length
+  selectedStaffIds.value = hadAll ? ids : selectedStaffIds.value.filter(id => ids.includes(id))
+})
+
+const people = computed(() => props.staffList.map(withStaffDefaults))
 const allStaffSelected = computed(() => selectedStaffIds.value.length === props.staffList.length)
 
 const displayedStatusItems = computed(() =>
@@ -59,8 +67,8 @@ const displayedStatusItems = computed(() =>
 
 const visibleStaffList = computed(() => {
   const query = searchQuery.value.trim().toLowerCase()
-  if (!query) return props.staffList
-  return props.staffList.filter(person => person.name.toLowerCase().includes(query))
+  if (!query) return people.value
+  return people.value.filter(person => person.name.toLowerCase().includes(query))
 })
 
 watch([roleMode, searchQuery, selectedStatuses, selectedStaffIds], () => {
@@ -181,7 +189,7 @@ function resetFilters() {
                 <span class="filter-dot" :style="{ backgroundColor: item.dot }" aria-hidden="true"></span>
                 <span class="text-truncate">{{ item.label }}</span>
               </label>
-              <span class="filter-count">{{ item.count }}</span>
+              <span v-if="item.count != null" class="filter-count">{{ item.count }}</span>
             </div>
           </div>
         </div>
@@ -215,7 +223,7 @@ function resetFilters() {
                 <span class="filter-dot" :style="{ backgroundColor: person.dot }" aria-hidden="true"></span>
                 <span class="text-truncate">{{ person.name }}</span>
               </label>
-              <span class="filter-count">{{ person.count }}</span>
+              <span v-if="person.count != null" class="filter-count">{{ person.count }}</span>
             </div>
             <p v-if="!visibleStaffList.length" class="filter-empty mb-0">{{ t('emptyStaff') }}</p>
           </div>

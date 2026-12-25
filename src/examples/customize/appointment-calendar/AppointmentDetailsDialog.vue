@@ -6,7 +6,7 @@ import Dialog from 'primevue/dialog'
 import Tag from 'primevue/tag'
 import { createTranslator, overlayThemeClass } from '../shared/customizeLocale'
 import { formatRange, fullDateFormat, parseDateKey } from '../shared/dateUtils'
-import { getStatusLabel, staffAvatarStyle } from '../shared/scheduleData'
+import { getStatusLabel, staffAvatarStyle } from '../shared/scheduleHelpers.js'
 import { localizeCalendarText } from './scheduleLayout'
 
 // === Props & Events ===
@@ -16,6 +16,7 @@ const props = defineProps({
   status: { type: String, default: 'confirmed' },
   staffMember: { type: Object, default: null },
   roleMode: { type: String, default: 'manager' },
+  approving: { type: Boolean, default: false },
 })
 
 const emit = defineEmits(['update:visible', 'edit', 'delete', 'approve', 'reject'])
@@ -33,7 +34,7 @@ const dialogTitle = computed(() => {
 })
 
 const dialogSubtitle = computed(() => {
-  if (!props.entry) return ''
+  if (!props.entry?.code) return ''
   if (isPendingApproval.value) return t('subtitlePending', { code: props.entry.code })
   return t('subtitleCode', { code: props.entry.code })
 })
@@ -60,7 +61,7 @@ const accentColors = {
       <div class="d-flex align-items-center justify-content-between gap-2 flex-fill pe-3">
         <div>
           <div class="dialog-title">{{ dialogTitle }}</div>
-          <div v-if="entry" class="dialog-subtitle mt-1">{{ dialogSubtitle }}</div>
+          <div v-if="dialogSubtitle" class="dialog-subtitle mt-1">{{ dialogSubtitle }}</div>
         </div>
         <Tag v-if="entry" :value="getStatusLabel(status, { roleMode })" class="status-pill" :data-tone="status" />
       </div>
@@ -84,7 +85,7 @@ const accentColors = {
       <div class="row g-3">
         <div class="col-6">
           <div class="detail-label">{{ t('date') }}</div>
-          <div class="detail-value">{{ fullDateFormat.format(parseDateKey(entry.date)) }}</div>
+          <div class="detail-value">{{ fullDateFormat.format(parseDateKey(entry.dateKey)) }}</div>
         </div>
         <div class="col-6">
           <div class="detail-label">{{ t('timeAndDuration') }}</div>
@@ -102,7 +103,7 @@ const accentColors = {
               class="staff-avatar"
               :style="staffAvatarStyle(staffMember, '1.625rem', '0.62rem')"
             />
-            <span>{{ staffMember?.name }}</span>
+            <span>{{ staffMember?.name ?? '—' }}</span>
           </div>
         </div>
         <div v-if="!isBlock" class="col-6">
@@ -142,10 +143,10 @@ const accentColors = {
 
     <template #footer>
       <div v-if="entry && isPendingApproval" class="d-flex align-items-center justify-content-between gap-2 w-100">
-        <Button type="button" size="small" class="btn-soft-danger" :label="t('reject')" @click="emit('reject', entry.id)" />
+        <Button type="button" size="small" class="btn-soft-danger" :label="t('reject')" :disabled="approving" @click="emit('reject', entry.id)" />
         <div class="d-flex gap-2">
-          <Button type="button" size="small" class="btn-plain" :label="t('edit')" @click="emit('edit', entry)" />
-          <Button type="button" size="small" class="btn-solid-success" :label="t('approve')" @click="emit('approve', entry.id)" />
+          <Button type="button" size="small" class="btn-plain" :label="t('edit')" :disabled="approving" @click="emit('edit', entry)" />
+          <Button type="button" size="small" class="btn-solid-success" :label="t('approve')" :loading="approving" @click="emit('approve', entry.id)" />
         </div>
       </div>
 

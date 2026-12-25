@@ -3,48 +3,49 @@ import { computed, ref } from 'vue'
 import Button from 'primevue/button'
 import Skeleton from 'primevue/skeleton'
 import { useToast } from 'primevue/usetoast'
-import { createTranslator, customizeLocale, pickLocale } from '../shared/customizeLocale.js'
-import { staff } from '../shared/scheduleData.js'
+import { createTranslator, customizeLocale } from '../shared/customizeLocale.js'
+import { withStaffDefaults } from '../shared/scheduleHelpers.js'
 import '../shared/tokens.css'
 import FeedbackCommentsPanel from './FeedbackCommentsPanel.vue'
 import FeedbackTable from './FeedbackTable.vue'
 import FeedbackTrendPanel from './FeedbackTrendPanel.vue'
-import { buildFeedbackCsv, formatPeriodRange, scoreToneMeta } from './feedbackMetrics.js'
-import { feedbackLegend, feedbackPeriods } from './feedbackSeedData.js'
+import {
+  belongsTo,
+  buildFeedbackCsv,
+  formatPeriodRange,
+  getScoreLegend,
+  normalizePeriod,
+  personFor,
+  scoreToneMeta,
+} from './feedbackMetrics.js'
 
 const props = defineProps({
-  /** ชุดข้อมูลผลประเมินแยกตามช่วง (เก่าไปใหม่) */
-  periods: { type: Array, default: () => feedbackPeriods },
-  /** index ของช่วงเริ่มต้นที่แสดง (ไม่ส่งมา = ช่วงล่าสุด) */
+  /** ผลประเมินแยกตามช่วง เรียงเก่าไปใหม่ ({ months, rows, comments, monthlyAvg, improvements, … }[]) */
+  periods: { type: Array, default: () => [] },
+  /** รายชื่อล่าม ({ id, name }[]) ใช้แสดงชื่อและอวาตาร์ของแต่ละแถว */
+  staffList: { type: Array, default: () => [] },
+  /** index ของช่วงเริ่มต้นที่แสดง (-1 = ช่วงล่าสุด) */
   initialPeriodIndex: { type: Number, default: -1 },
   /** แสดงโครงร่าง Skeleton ระหว่างรอโหลดข้อมูลผลประเมินจาก API */
   loading: { type: Boolean, default: false },
 })
 
+const emit = defineEmits(['period-change'])
+
 const t = createTranslator('InterpreterFeedback')
 const toast = useToast()
 
 // === ช่วงเวลาที่เลือกและข้อมูลล่าม ===
-const staffById = Object.fromEntries(staff.map(person => [person.id, person]))
+const staffById = computed(() =>
+  Object.fromEntries(props.staffList.map(person => [person.id, withStaffDefaults(person)])),
+)
 const periodStep = ref(props.initialPeriodIndex)
-
-// ใช้เมื่อ API ยังไม่มีข้อมูลช่วงใดเลย
-const emptyPeriod = {
-  key: 'empty',
-  months: [],
-  totalReviews: 0,
-  summary: { avg: 0, accuracy: 0, fluency: 0, terminology: 0, punctuality: 0 },
-  monthlyAvg: [],
-  improvements: [],
-  rows: [],
-  comments: [],
-}
 
 const lastPeriodIndex = computed(() => props.periods.length - 1)
 const periodIndex = computed(() => (
   periodStep.value < 0 ? lastPeriodIndex.value : Math.min(periodStep.value, lastPeriodIndex.value)
 ))
-const currentPeriod = computed(() => props.periods[periodIndex.value] ?? emptyPeriod)
+const currentPeriod = computed(() => normalizePeriod(props.periods[periodIndex.value]))
 const periodLabel = computed(() => {
   const { months } = currentPeriod.value
   return months.length
@@ -53,34 +54,32 @@ const periodLabel = computed(() => {
 })
 const canPrev = computed(() => periodIndex.value > 0)
 const canNext = computed(() => periodIndex.value < lastPeriodIndex.value)
+const scoreLegend = computed(() => getScoreLegend(customizeLocale.value))
 
 const enrichedRows = computed(() =>
-  currentPeriod.value.rows
-    .map(row => ({ ...row, person: staffById[row.staffId] }))
-    .filter(row => row.person),
+  currentPeriod.value.rows.map(row => ({ ...row, person: personFor(row, staffById.value) })),
 )
 
 // === ล่ามที่เลือกจากตาราง (null = ภาพรวมทั้งทีม) ===
-const selectedStaffId = ref('')
-const selectedRow = computed(() => enrichedRows.value.find(row => row.staffId === selectedStaffId.value) ?? null)
+const selectedStaffId = ref(null)
+const selectedRow = computed(() => enrichedRows.value.find(row => belongsTo(row, selectedStaffId.value)) ?? null)
 
 // ภาพรวมแสดงความคิดเห็นล่าสุด 4 รายการ ส่วนรายบุคคลแสดงทั้งหมดของคนนั้น
 const latestCommentCount = 4
 const visibleComments = computed(() => {
-  const comments = currentPeriod.value.comments
-    .map(item => ({ ...item, person: staffById[item.staffId] }))
-    .filter(item => item.person)
+  const comments = currentPeriod.value.comments.map(item => ({ ...item, person: personFor(item, staffById.value) }))
   return selectedRow.value
-    ? comments.filter(item => item.staffId === selectedRow.value.staffId)
+    ? comments.filter(item => belongsTo(item, selectedRow.value.staffId))
     : comments.slice(0, latestCommentCount)
 })
 
 function shiftPeriod(step) {
   periodStep.value = Math.min(Math.max(periodIndex.value + step, 0), lastPeriodIndex.value)
+  emit('period-change', { index: periodIndex.value, key: currentPeriod.value.key, months: currentPeriod.value.months })
 }
 
 function exportCsv() {
-  const csv = buildFeedbackCsv(currentPeriod.value, staffById)
+  const csv = buildFeedbackCsv(currentPeriod.value, staffById.value)
   const fileName = `interpreter-feedback-${currentPeriod.value.key}.csv`
   const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }))
   const link = document.createElement('a')
@@ -191,18 +190,18 @@ function exportCsv() {
 
         <ul class="d-flex flex-wrap align-items-center gap-2 list-unstyled mb-0 ms-lg-auto" :aria-label="t('legendAria')">
           <li
-            v-for="item in feedbackLegend"
+            v-for="item in scoreLegend"
             :key="item.tone"
             class="d-inline-flex align-items-center gap-1 border rounded-pill px-3 py-1 fw-semibold"
             :class="scoreToneMeta[item.tone].className"
             style="font-size: 0.7rem"
           >
             <i class="bi bi-circle-fill" style="font-size: 0.42rem" aria-hidden="true"></i>
-            {{ pickLocale(item.textI18n) }}
+            {{ item.text }}
           </li>
         </ul>
 
-        <Button severity="secondary" outlined size="small" :label="t('exportCsv')" @click="exportCsv">
+        <Button severity="secondary" outlined size="small" :label="t('exportCsv')" :disabled="!enrichedRows.length" @click="exportCsv">
           <template #icon><i class="bi bi-download me-1" aria-hidden="true"></i></template>
         </Button>
       </div>
@@ -213,7 +212,7 @@ function exportCsv() {
           <FeedbackTable
             :period="currentPeriod"
             :rows="enrichedRows"
-            :selected-staff-id="selectedRow?.staffId ?? ''"
+            :selected-staff-id="selectedRow?.staffId ?? null"
             @update:selected-staff-id="selectedStaffId = $event"
           />
         </div>

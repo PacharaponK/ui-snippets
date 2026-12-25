@@ -12,21 +12,23 @@ import { createTranslator, customizeLocale, overlayThemeClass } from '../shared/
 import { addDays, dateKey, formatDurationCompact, formatTime, longThaiDate, parseDateKey, shortThaiDate } from '../shared/dateUtils'
 import {
   bookingStatuses,
-  departments,
   getLocalizedMeetingService,
   getLocalizedRoleLabel,
   getStatusLabel,
-  meetingTopics,
-  staff,
-} from '../shared/scheduleData'
-import { lastMinute, lunchEnd, lunchStart, times } from './calendarSeedData'
+} from '../shared/scheduleHelpers.js'
+import { lastMinute, times } from './scheduleConstants'
 
 // === Props & Events ===
 const props = defineProps({
   visible: { type: Boolean, required: true },
   initialDraft: { type: Object, default: null },
+  /** async (draft) => ({ ok, error }) — Dialog ปิดเมื่อ ok เท่านั้น */
   onSave: { type: Function, required: true },
   roleMode: { type: String, default: 'manager' },
+  staffList: { type: Array, default: () => [] },
+  topics: { type: Array, default: () => [] },
+  departments: { type: Array, default: () => [] },
+  lunch: { type: Object, required: true },
 })
 
 const emit = defineEmits(['update:visible'])
@@ -38,22 +40,30 @@ const uid = useId()
 const formId = `${uid}-editor-form`
 const draft = ref(null)
 const error = ref('')
+const saving = ref(false)
 
 const selectOverlayPt = computed(() => ({ overlay: { class: overlayThemeClass() } }))
 const statusOptions = computed(() =>
   bookingStatuses.map(value => ({ label: getStatusLabel(value), value })),
 )
 const staffOptions = computed(() =>
-  staff.map(person => ({
+  props.staffList.map(person => ({
     ...person,
-    customerLabel: `${person.name} · ${getLocalizedRoleLabel(person.roleLabel)}`,
+    customerLabel: [person.name, getLocalizedRoleLabel(person.roleLabel)].filter(Boolean).join(' · '),
   })),
 )
+
+// ค่าเดิมของรายการที่ไม่มีในตัวเลือกแล้วยังต้องแสดงและบันทึกต่อได้
+const withCurrentText = (values, current) => [...new Set([...values, current].filter(Boolean))]
+
 const topicOptions = computed(() =>
-  meetingTopics.map(item => ({
-    value: item.service,
-    label: getLocalizedMeetingService(item.service, customizeLocale.value),
+  withCurrentText(props.topics.map(item => item.service), draft.value?.service).map(value => ({
+    value,
+    label: getLocalizedMeetingService(value, customizeLocale.value),
   })),
+)
+const departmentOptions = computed(() =>
+  withCurrentText(props.departments.map(item => item?.name ?? item), draft.value?.department),
 )
 
 watch(
@@ -62,14 +72,14 @@ watch(
     if (!isOpen || !nextDraft) return
     const isBlockedDraft = nextDraft.status === 'blocked'
     draft.value = {
-      department: isBlockedDraft ? '' : 'Marketing',
-      location: isBlockedDraft ? '' : 'ROOM101',
+      department: '',
+      location: '',
       phone: '',
       note: '',
       isPrivate: false,
       ...nextDraft,
       status: isBlockedDraft ? 'blocked' : (nextDraft.status === 'pending' ? 'pending' : 'confirmed'),
-      service: isBlockedDraft ? '' : nextDraft.service || meetingTopics[0].service,
+      service: isBlockedDraft ? '' : nextDraft.service || props.topics[0]?.service || '',
     }
     error.value = ''
   },
@@ -97,8 +107,8 @@ const saveLabel = computed(() => {
 // === ตัวเลือกวันที่แบบ 3 ภาษา ±30 วันรอบวันที่ของรายการ ===
 const dateOptions = computed(() => {
   const locale = customizeLocale.value
-  if (!draft.value?.date) return []
-  const center = parseDateKey(draft.value.date)
+  if (!draft.value?.dateKey) return []
+  const center = parseDateKey(draft.value.dateKey)
   const format = isCustomerForm.value ? longThaiDate : shortThaiDate
   return Array.from({ length: 61 }, (_, index) => {
     const date = addDays(center, index - 30)
@@ -107,14 +117,14 @@ const dateOptions = computed(() => {
 })
 
 // === เวลาเริ่ม / เวลาสิ้นสุด (เวลาสิ้นสุดอยู่หลังเวลาเริ่มเสมอ และไม่คร่อมพักเที่ยง) ===
-const latestEndFor = start => (start < lunchStart ? lunchStart : lastMinute)
+const latestEndFor = start => (start < props.lunch.start ? props.lunch.start : lastMinute)
 
 // เวลาเดิมของรายการที่ไม่ลงช่องพอดียังต้องเลือกค้างไว้ได้ จึงรวมเข้าไปในตัวเลือกด้วย
 const withCurrent = (values, current) =>
   [...new Set([...values, current])].filter(Number.isFinite).sort((a, b) => a - b)
 
 const startTimeOptions = computed(() => {
-  const values = times.filter(value => value < lastMinute && (value < lunchStart || value >= lunchEnd))
+  const values = times.filter(value => value < lastMinute && (value < props.lunch.start || value >= props.lunch.end))
   return withCurrent(values, draft.value?.start).map(value => ({ label: formatTime(value), value }))
 })
 
@@ -137,9 +147,11 @@ function onStartChange(start) {
 }
 
 // === การส่งข้อมูล ===
-function submit() {
-  if (!draft.value) return
-  const result = props.onSave({
+async function submit() {
+  if (!draft.value || saving.value) return
+  saving.value = true
+  error.value = ''
+  const result = await props.onSave({
     ...draft.value,
     name: draft.value.name.trim(),
     service: (draft.value.service ?? '').trim(),
@@ -147,11 +159,14 @@ function submit() {
     location: (draft.value.location ?? '').trim(),
     note: (draft.value.note ?? '').trim(),
   })
-  if (!result.ok) {
-    error.value = result.error
-    return
-  }
-  emit('update:visible', false)
+  saving.value = false
+  if (result.ok) emit('update:visible', false)
+  else error.value = result.error
+}
+
+function setVisible(next) {
+  if (!next && saving.value) return
+  emit('update:visible', next)
 }
 </script>
 
@@ -160,8 +175,9 @@ function submit() {
     :visible="visible"
     modal
     :class="['sched-dialog', { 'sched-dialog--customer': isCustomerForm }, overlayThemeClass()]"
+    :closable="!saving"
     :style="{ width: 'min(30rem, 94vw)' }"
-    @update:visible="emit('update:visible', $event)"
+    @update:visible="setVisible"
   >
     <template #header>
       <div>
@@ -187,7 +203,16 @@ function submit() {
       <!-- หัวข้อการประชุม (ทั้งผู้จัดการและลูกค้า) -->
       <div v-else>
         <label class="form-label" :for="`${uid}-topic`">{{ t('topicLabel') }}</label>
+        <InputText
+          v-if="!topics.length"
+          :id="`${uid}-topic`"
+          v-model="draft.service"
+          fluid
+          :placeholder="t('topicPlaceholder')"
+          required
+        />
         <Select
+          v-else
           :input-id="`${uid}-topic`"
           v-model="draft.service"
           :options="topicOptions"
@@ -215,7 +240,7 @@ function submit() {
           <label class="form-label" :for="`${uid}-date`">{{ t('date') }}</label>
           <Select
             :input-id="`${uid}-date`"
-            v-model="draft.date"
+            v-model="draft.dateKey"
             :options="dateOptions"
             option-label="label"
             option-value="value"
@@ -228,9 +253,10 @@ function submit() {
           <Select
             :input-id="`${uid}-staff`"
             v-model="draft.staffId"
-            :options="staff"
+            :options="staffList"
             option-label="name"
             option-value="id"
+            :placeholder="t('staffPlaceholder')"
             :pt="selectOverlayPt"
             fluid
           />
@@ -272,17 +298,18 @@ function submit() {
         </div>
 
         <template v-if="!isBlock && !isCustomerForm">
-          <div class="col-6">
+          <div v-if="departmentOptions.length" class="col-6">
             <label class="form-label" :for="`${uid}-department`">{{ t('departmentLabel') }}</label>
             <Select
               :input-id="`${uid}-department`"
               v-model="draft.department"
-              :options="departments"
+              :options="departmentOptions"
+              :placeholder="t('departmentPlaceholder')"
               :pt="selectOverlayPt"
               fluid
             />
           </div>
-          <div class="col-6">
+          <div :class="departmentOptions.length ? 'col-6' : 'col-12'">
             <label class="form-label" :for="`${uid}-location`">{{ t('locationLabel') }}</label>
             <InputText :id="`${uid}-location`" v-model="draft.location" fluid placeholder="ROOM101" />
           </div>
@@ -299,6 +326,7 @@ function submit() {
             :options="staffOptions"
             option-label="customerLabel"
             option-value="id"
+            :placeholder="t('staffPlaceholder')"
             :pt="selectOverlayPt"
             fluid
           />
@@ -359,8 +387,8 @@ function submit() {
     </form>
 
     <template #footer>
-      <Button type="button" size="small" class="btn-plain" :label="t('cancel')" @click="emit('update:visible', false)" />
-      <Button type="submit" size="small" :form="formId" :label="saveLabel" />
+      <Button type="button" size="small" class="btn-plain" :label="t('cancel')" :disabled="saving" @click="setVisible(false)" />
+      <Button type="submit" size="small" :form="formId" :label="saveLabel" :loading="saving" />
     </template>
   </Dialog>
 </template>

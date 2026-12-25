@@ -22,7 +22,7 @@
 | `src/examples/customize/interpreter-settings/settingsHelpers.js` | `src/components/interpreter-settings/settingsHelpers.js` |
 | `src/examples/customize/interpreter-settings/useInterpreterSettings.js` | `src/components/interpreter-settings/useInterpreterSettings.js` |
 
-> ไม่ต้องก็อป `settingsSeedData.js` และ `shared/scheduleData.js` — ทั้งสองไฟล์ใช้เฉพาะพรีวิวใน `ui-snippets` เท่านั้น
+> ไม่ต้องก็อป `settingsSeedData.js` และ `shared/scheduleSeedData.js` เพราะใช้เฉพาะพรีวิวใน `ui-snippets`
 
 ## 2. Props
 

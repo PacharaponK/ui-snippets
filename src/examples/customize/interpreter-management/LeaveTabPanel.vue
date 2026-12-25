@@ -7,7 +7,8 @@ import DataTable from 'primevue/datatable'
 import Paginator from 'primevue/paginator'
 import Tag from 'primevue/tag'
 import { createTranslator, overlayThemeClass } from '../shared/customizeLocale'
-import { staffAvatarStyle } from '../shared/scheduleData'
+import { monthTitleFormat, parseDateKey } from '../shared/dateUtils'
+import { staffAvatarStyle } from '../shared/scheduleHelpers.js'
 
 const t = createTranslator('LeaveTabPanel')
 
@@ -15,16 +16,20 @@ const t = createTranslator('LeaveTabPanel')
 const props = defineProps({
   interpreterMap: { type: Object, required: true },
   approvedLeaves: { type: Array, required: true },
+  /** วันลาของเดือนนี้ พร้อมจำนวนล่ามที่พร้อมงานในวันนั้น (availableCount) */
+  monthLeaves: { type: Array, required: true },
   totalStaffCount: { type: Number, required: true },
+  /** วันที่ของ "วันนี้" ('YYYY-MM-DD') */
+  today: { type: String, required: true },
 })
 
-const emit = defineEmits(['open-shift'])
+const emit = defineEmits(['open-shift', 'view-schedule'])
 
 const sortableLeaves = computed(() =>
   props.approvedLeaves.map(item => ({
     ...item,
     staffName: props.interpreterMap[item.staffId]?.name || '',
-    sortDate: item.dateKey || item.dateLabel || '',
+    sortDate: item.dateKey,
   })),
 )
 
@@ -42,8 +47,9 @@ const paginatorPt = computed(() => ({
 const overviewFirst = ref(0)
 const overviewRows = 4
 const pagedOverviewLeaves = computed(() =>
-  props.approvedLeaves.slice(overviewFirst.value, overviewFirst.value + overviewRows),
+  props.monthLeaves.slice(overviewFirst.value, overviewFirst.value + overviewRows),
 )
+const monthLabel = computed(() => monthTitleFormat.format(parseDateKey(props.today)))
 
 watch(
   () => sortableLeaves.value.length,
@@ -51,6 +57,12 @@ watch(
     if (first.value >= len) {
       first.value = Math.max(0, Math.floor(Math.max(len - 1, 0) / rows.value) * rows.value)
     }
+  },
+)
+
+watch(
+  () => props.monthLeaves.length,
+  (len) => {
     if (overviewFirst.value >= len) {
       overviewFirst.value = Math.max(0, Math.floor(Math.max(len - 1, 0) / overviewRows) * overviewRows)
     }
@@ -129,7 +141,7 @@ watch(
 
           <Column :header="t('action')">
             <template #body="{ data: item }">
-              <Button size="small" class="btn-soft-primary table-action" :label="t('btnEdit')" @click="emit('open-shift', item.staffId)" />
+              <Button size="small" class="btn-soft-primary table-action" :label="t('btnEdit')" @click="emit('open-shift', item)" />
             </template>
           </Column>
 
@@ -140,7 +152,7 @@ watch(
 
         <div class="panel-footer d-flex align-items-center justify-content-between flex-wrap gap-2 px-3 py-2">
           <span><i class="bi bi-info-circle me-1" aria-hidden="true"></i>{{ t('footerHint') }}</span>
-          <span class="fw-semibold footer-link">{{ t('viewFullSchedule') }}</span>
+          <Button link class="fw-semibold footer-link p-0" :label="t('viewFullSchedule')" @click="emit('view-schedule', {})" />
         </div>
       </div>
     </div>
@@ -153,7 +165,7 @@ watch(
             <span class="cz-section-icon cz-section-icon-sm" data-tone="holiday" aria-hidden="true">
               <i class="bi bi-calendar2-week"></i>
             </span>
-            <span>{{ t('overviewTitle') }}</span>
+            <span>{{ t('overviewTitle', { month: monthLabel }) }}</span>
           </h3>
         </div>
 
@@ -174,7 +186,7 @@ watch(
               <div class="leave-capacity">
                 {{
                   t('capacityLine', {
-                    available: Math.max(0, totalStaffCount - approvedLeaves.length),
+                    available: item.availableCount,
                     total: totalStaffCount,
                   })
                 }}
@@ -182,16 +194,16 @@ watch(
             </div>
           </div>
           <Paginator
-            v-if="approvedLeaves.length > overviewRows"
+            v-if="monthLeaves.length > overviewRows"
             v-model:first="overviewFirst"
             :rows="overviewRows"
-            :total-records="approvedLeaves.length"
+            :total-records="monthLeaves.length"
             :page-link-size="3"
             template="CurrentPageReport PrevPageLink PageLinks NextPageLink"
             :current-page-report-template="t('paginatorCompactReport')"
             class="cz-paginator-compact"
           />
-          <div v-if="!approvedLeaves.length" class="soft-box rounded-3 p-3 empty-overview">
+          <div v-if="!monthLeaves.length" class="soft-box rounded-3 p-3 empty-overview">
             {{ t('emptyOverview') }}
           </div>
 
@@ -204,7 +216,7 @@ watch(
               <li>{{ t('syncBullet1') }}</li>
               <li>{{ t('syncBullet2') }}</li>
             </ul>
-            <Button size="small" class="btn-plain link-button" :label="t('btnCheckSchedule')" />
+            <Button size="small" class="btn-plain link-button" :label="t('btnCheckSchedule')" @click="emit('view-schedule', { dateKey: today })" />
           </div>
         </div>
       </div>
@@ -217,7 +229,7 @@ watch(
 .panel-header { min-height: 3.5rem; border-bottom: 1px solid var(--cz-border, #e2e8f0); background: var(--cz-bg-subtle, #f8fafc); }
 .panel-heading { color: var(--cz-text, #0f172a); font-size: 0.875rem; }
 .panel-footer { border-top: 1px solid var(--cz-border, #e2e8f0); background: var(--cz-bg-subtle, #f8fafc); color: var(--cz-text-muted, #64748b); font-size: 0.69rem; }
-.footer-link { color: var(--bs-primary, #4f46e5); font-size: 0.75rem; }
+.footer-link.p-button { color: var(--bs-primary, #4f46e5); font-size: 0.75rem; }
 .soft-box { border: 1px solid var(--cz-border, #e2e8f0); background: var(--cz-bg-subtle, #f8fafc); }
 
 .panel-table {

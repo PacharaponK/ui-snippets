@@ -40,7 +40,7 @@ test('collectWorkspaceFiles auto-traces only dependencies used by each customize
   assert.ok(miniPaths.includes('mini-calendar/MiniCalendar.vue'))
   assert.ok(miniPaths.includes('shared/dateUtils.js'))
   assert.equal(miniPaths.some(item => item.startsWith('appointment-calendar/')), false)
-  assert.equal(miniPaths.includes('shared/scheduleData.js'), false)
+  assert.equal(miniPaths.includes('shared/scheduleHelpers.js'), false)
 
   const miniEntry = miniWs.workspaceFiles.find(file => file.role === 'entry')
   assert.equal(miniEntry.imports['../shared/dateUtils'], 'shared/dateUtils.js')
@@ -54,7 +54,7 @@ test('collectWorkspaceFiles auto-traces only dependencies used by each customize
     'appointment-calendar/useCalendarSchedule.js',
     'appointment-calendar/scheduleLayout.js',
     'appointment-calendar/useScheduleDrag.js',
-    'appointment-calendar/calendarSeedData.js',
+    'appointment-calendar/scheduleConstants.js',
     'appointment-calendar/CalendarDayView.vue',
     'appointment-calendar/CalendarWeekView.vue',
     'appointment-calendar/CalendarMonthView.vue',
@@ -63,7 +63,7 @@ test('collectWorkspaceFiles auto-traces only dependencies used by each customize
     'appointment-calendar/AppointmentEditorDialog.vue',
     'shared/tokens.css',
     'shared/dateUtils.js',
-    'shared/scheduleData.js',
+    'shared/scheduleHelpers.js',
   ]) {
     assert.ok(calPaths.includes(expected), `Expected ${expected} in AppointmentCalendar workspace`)
   }
@@ -88,7 +88,6 @@ test('collectWorkspaceFiles auto-traces only dependencies used by each customize
   const kpiPaths = kpiWs.workspaceFiles.map(file => file.path)
   assert.deepEqual([...kpiPaths].sort(), [
     'schedule-kpi-cards/ScheduleKpiCards.vue',
-    'schedule-kpi-cards/kpiSeedData.js',
     'shared/customizeLocale.js',
     'shared/locales/en.json',
     'shared/locales/ja.json',
@@ -111,19 +110,20 @@ test('collectWorkspaceFiles auto-traces only dependencies used by each customize
     'shared/locales/ja.json',
     'shared/locales/th.json',
     'shared/tokens.css',
+    'shared/usePageData.js',
     'workspace-app-shell/NotificationPopover.vue',
     'workspace-app-shell/WorkspaceAppShell.vue',
-    'workspace-app-shell/shellSeedData.js',
+    'workspace-app-shell/shellNavigation.js',
   ])
 
   const evalPath = fileURLToPath(new URL('../src/examples/customize/interpreter-evaluation/InterpreterEvaluation.vue', import.meta.url))
   const evalWs = await collectWorkspaceFiles(evalPath)
-  assert.ok(evalWs.workspaceFiles.map(file => file.path).includes('shared/scheduleData.js'))
+  assert.ok(evalWs.workspaceFiles.map(file => file.path).includes('shared/scheduleHelpers.js'))
   assert.ok(evalWs.workspaceFiles.map(file => file.path).includes('interpreter-evaluation/EvaluationFormCard.vue'))
 
   const mgmtPath = fileURLToPath(new URL('../src/examples/customize/interpreter-management/InterpreterManagement.vue', import.meta.url))
   const mgmtWs = await collectWorkspaceFiles(mgmtPath)
-  assert.ok(mgmtWs.workspaceFiles.map(file => file.path).includes('shared/scheduleData.js'))
+  assert.ok(mgmtWs.workspaceFiles.map(file => file.path).includes('shared/scheduleHelpers.js'))
   assert.ok(mgmtWs.workspaceFiles.map(file => file.path).includes('interpreter-management/OtFlexTabPanel.vue'))
   assert.ok(mgmtWs.workspaceFiles.map(file => file.path).includes('interpreter-management/LeaveTabPanel.vue'))
   assert.ok(mgmtWs.workspaceFiles.map(file => file.path).includes('interpreter-management/ManagementKpiCards.vue'))
@@ -139,8 +139,8 @@ test('collectWorkspaceFiles auto-traces only dependencies used by each customize
     'interpreter-report/ReportChart.vue',
     'interpreter-report/ReportHoursTable.vue',
     'interpreter-report/reportMetrics.js',
-    'interpreter-report/reportSeedData.js',
-    'shared/scheduleData.js',
+    'interpreter-report/reportHelpers.js',
+    'shared/scheduleHelpers.js',
     'shared/tokens.css',
   ]) {
     assert.ok(reportFiles.includes(expected), expected)
@@ -161,8 +161,8 @@ test('collectWorkspaceFiles auto-traces only dependencies used by each customize
     'interpreter-report/ReportChart.vue',
     'interpreter-feedback/FeedbackCommentsPanel.vue',
     'interpreter-feedback/feedbackMetrics.js',
-    'interpreter-feedback/feedbackSeedData.js',
-    'shared/scheduleData.js',
+    'interpreter-feedback/feedbackMetrics.js',
+    'shared/scheduleHelpers.js',
     'shared/tokens.css',
   ]) {
     assert.ok(fbFiles.includes(expected), expected)
@@ -180,7 +180,7 @@ test('collectWorkspaceFiles auto-traces only dependencies used by each customize
     'schedule-kpi-cards/ScheduleKpiCards.vue',
     'mini-calendar/MiniCalendar.vue',
     'schedule-filter-panel/ScheduleFilterPanel.vue',
-    'shared/scheduleData.js',
+    'shared/scheduleHelpers.js',
     'shared/dateUtils.js',
     'shared/tokens.css',
   ]) {
@@ -211,7 +211,7 @@ test('collectWorkspaceFiles auto-traces only dependencies used by each customize
   }
   assert.equal(settingsFiles.length, 15)
   assert.equal(settingsFiles.includes('interpreter-settings/settingsSeedData.js'), false)
-  assert.equal(settingsFiles.includes('shared/scheduleData.js'), false)
+  assert.equal(settingsFiles.includes('shared/scheduleHelpers.js'), false)
   assert.equal(settingsFiles.some(file => file.startsWith('interpreter-evaluation/')), false)
 })
 

@@ -3,19 +3,22 @@
 เอกสารชุดนี้อยู่ใน ui-snippets เท่านั้น **ไม่ต้องก็อปไปเว็บ** (ในเว็บจะไม่มีคำว่า ui-snippets)
 
 - [CHANGELOG.md](CHANGELOG.md): ไฟล์ไหนเปลี่ยนเมื่อไร ต้องก็อปใหม่อะไรบ้าง
-- [pages/settings.md](pages/settings.md): คู่มือหน้า Settings
+- `pages/<หน้า>.md`: คู่มือของแต่ละหน้า (เนื้อหาเดียวกับแท็บ Setup ในคลัง)
+- `web/<หน้า>/`: ตัวอย่างไฟล์ฝั่งเว็บ (mapper, service, view, router) path เดียวกับใน `src/` ของเว็บ
+
+วิธีที่เร็วที่สุดคือเปิดแท็บ **Setup** ของหน้านั้น กด "คัดลอก" ทีละไฟล์แล้ววางตาม path ระบบจำให้ว่าไฟล์ไหนก็อปแล้ว และแจ้งเมื่อต้นฉบับเปลี่ยน
 
 ## สถานะความพร้อมของแต่ละหน้า
 
 | ลำดับ | หน้า | โฟลเดอร์ | พร้อมย้าย |
 |---|---|---|---|
 | 1 | Settings | `interpreter-settings/` | ✅ [คู่มือ](pages/settings.md) |
-| 2 | App Shell | `workspace-app-shell/` | ⏳ ยังดึงข้อมูลตัวอย่างเอง (แจ้งเตือน, ผู้ใช้) |
-| 3 | Management | `interpreter-management/` | ⏳ ยังไม่มี props รับข้อมูล / ยังไม่ส่ง event บันทึก |
-| 4 | Evaluation | `interpreter-evaluation/` | ⏳ |
-| 4 | Feedback | `interpreter-feedback/` | ⏳ |
-| 5 | Report | `interpreter-report/` | ⏳ |
-| 6 | Schedule | `interpreter-schedule/` + `appointment-calendar/` + `mini-calendar/` + `schedule-filter-panel/` + `schedule-kpi-cards/` | ⏳ |
+| 2 | App Shell | `workspace-app-shell/` | ✅ [คู่มือ](pages/app-shell.md) ย้ายก่อนหน้าอื่นเพราะครอบทุกหน้า |
+| 3 | Management | `interpreter-management/` | ✅ [คู่มือ](pages/management.md) |
+| 4 | Evaluation | `interpreter-evaluation/` | ✅ [คู่มือ](pages/evaluation.md) ใช้ `settingsMapper.js` จากหน้า Settings |
+| 4 | Feedback | `interpreter-feedback/` | ✅ [คู่มือ](pages/feedback.md) ต้องมี echarts |
+| 5 | Report | `interpreter-report/` | ✅ [คู่มือ](pages/report.md) ต้องมี echarts |
+| 6 | Schedule | `interpreter-schedule/` + `appointment-calendar/` + `mini-calendar/` + `schedule-filter-panel/` + `schedule-kpi-cards/` | ✅ [คู่มือ](pages/schedule.md) |
 
 "พร้อมย้าย" หมายถึง ทุกข้อมูลรับผ่าน props, การบันทึกเรียกผ่าน `actions` หรือ event และไม่ต้องแก้ไฟล์ UI ในเว็บ
 
@@ -51,7 +54,7 @@ src/
 | `bootstrap` | ^5.3 | |
 | `bootstrap-icons` | ^1.13 | |
 | `primeicons` | ^7.0 | |
-| `echarts` | ^6.1 | ใช้เฉพาะหน้า Report |
+| `echarts` | ^6.1 | ใช้เฉพาะหน้า Report และ Feedback |
 | `vite` | ^7 | `shared/customizeLocale.js` ใช้ `import ... with { type: 'json' }` ถ้า build ไม่ผ่านที่บรรทัดนี้ ให้แจ้งแก้ที่ต้นฉบับ |
 
 ### 2. `src/plugin/primevue.js`
@@ -150,7 +153,12 @@ import { setCustomizeLocale, setCustomizeTheme } from '@/components/shared/custo
 
 // webLocale / webTheme คือ state ภาษาและธีมของเว็บคุณ (เช่นจาก vue-i18n หรือ store)
 watch(webLocale, value => setCustomizeLocale(value), { immediate: true })   // 'th' | 'en' | 'ja'
-watch(webTheme, value => setCustomizeTheme(value), { immediate: true })     // 'light' | 'dark'
+watch(webTheme, value => {                                                  // 'light' | 'dark'
+  setCustomizeTheme(value)
+  // เปิดโหมดมืดทั้งหน้า รวม Dialog และ Toast (ถ้าขาดบรรทัดใดบรรทัดหนึ่ง ตัวอักษรบางส่วนจะจม)
+  document.documentElement.classList.toggle('customize-dark', value === 'dark') // PrimeVue + คอมโพเนนต์
+  document.documentElement.setAttribute('data-bs-theme', value)                 // Bootstrap
+}, { immediate: true })
 </script>
 
 <template>
@@ -182,9 +190,9 @@ watch(webTheme, value => setCustomizeTheme(value), { immediate: true })     // '
 ใช้เฉพาะ component ชุดนี้: ข้อความ 3 ภาษา (shared/locales/), ธีมสว่าง/มืด,
 ฟังก์ชันวันที่ และ CSS tokens (shared/tokens.css)
 
-## ไฟล์ *Helpers.js / *SeedData.js
-- หน้าที่แยก mock data ออกแล้ว (เช่น Settings) ใช้ `*Helpers.js` สำหรับฟังก์ชันคำนวณ/จัดรูปแบบโดยไม่มีข้อมูลจำลองติดมาด้วย
-- หน้าที่ยังมี `*SeedData.js` เป็นค่าตั้งต้นและตัวเลือกสำหรับพรีวิว ใช้งานจริงให้ส่งข้อมูลจาก API ผ่าน props แทน
+## ไฟล์ .js ในแต่ละโฟลเดอร์
+- `use*.js` เก็บ state และขั้นตอนบันทึกของหน้านั้น
+- `*Helpers.js`, `*Metrics.js`, `*Layout.js` เป็นฟังก์ชันคำนวณ/จัดรูปแบบ ไม่มีข้อมูลจำลอง
 
 ## ชื่อ customize / cz
 คำว่า customize (เช่น customizeLocale.js, class .customize-dark) และ prefix --cz-*
@@ -200,7 +208,8 @@ watch(webTheme, value => setCustomizeTheme(value), { immediate: true })     // '
 1. ก็อปทั้งไฟล์เสมอ: Ctrl+A ในไฟล์เดิมแล้ววางทับ (ไฟล์ `.json` ก็เช่นกัน)
 2. ไม่แก้ไฟล์ใน `src/components/` ของเว็บ ถ้าต้องแก้ UI ให้แก้ที่นี่แล้วก็อปไปใหม่
 3. component ใหม่ก็ทำที่นี่ แล้วก็อปไป
-4. จดวันที่ก็อปล่าสุดไว้เอง (ไม่ใส่ในโปรเจกต์เว็บ) แล้วเทียบกับ [CHANGELOG.md](CHANGELOG.md)
+4. แท็บ Setup จำสถานะไฟล์ไว้ในเบราว์เซอร์ ถ้าใช้หลายเครื่องให้จดวันที่ก็อปล่าสุดแล้วเทียบกับ [CHANGELOG.md](CHANGELOG.md)
+5. ไม่ต้องก็อปไฟล์ `*SeedData.js` (ข้อมูลตัวอย่างของพรีวิวเท่านั้น และไม่อยู่ในรายการไฟล์)
 
 ## การไหลของข้อมูล
 
@@ -212,7 +221,7 @@ API ─► services/ ─► mappers/ ─► stores/ (ถ้าใช้หลา
 
 ## รอบอัปเดต
 
-1. เปิด [CHANGELOG.md](CHANGELOG.md) ดูรายการหลังวันที่ก็อปครั้งล่าสุด
+1. เปิดแท็บ Setup ดูไฟล์ที่ขึ้น "มีเวอร์ชันใหม่" หรือดู [CHANGELOG.md](CHANGELOG.md) หลังวันที่ก็อปครั้งล่าสุด
 2. ก็อปเฉพาะไฟล์ในรายการ (วางทับทั้งไฟล์)
 3. ทำตามหัวข้อ "ต้องแก้ฝั่งเว็บ" ของรายการนั้น (ถ้ามี)
 4. เปิดหน้านั้นในเว็บเพื่อเช็ก แล้วจดวันที่ก็อปใหม่

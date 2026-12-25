@@ -13,6 +13,7 @@ import {
   summarizeWorkspaceAnatomy,
 } from '../../utils/workspaceAnatomy'
 import ChangelogDiffList from './ChangelogDiffList.vue'
+import HandoffFileTable from './HandoffFileTable.vue'
 
 const props = defineProps({
   example: { type: Object, required: true },
@@ -39,6 +40,39 @@ const handoff = computed(() => props.example.handoff || null)
 const changelogEntries = computed(() => handoff.value?.changelog || props.example.changelog || [])
 const workspacePaths = computed(() => (props.example.workspaceFiles || []).map(file => file.path))
 const checkedChecklist = ref({})
+
+// ตารางในหัวข้อ "ข้อมูลที่ต้องส่งเข้า และการบันทึกผ่าน API" ของคู่มือย้าย
+const connectionTables = computed(() => {
+  const { data = [], actions = [], events = [] } = handoff.value ?? {}
+  return [
+    {
+      title: 'ข้อมูลที่ต้องดึงจาก API แล้วส่งเข้าเป็น props',
+      columns: ['Prop', 'รูปแบบ (เครื่องหมาย ? = ไม่บังคับ)', 'หมายเหตุ'],
+      rows: data.map(item => [item.prop, item.shape, item.note]),
+    },
+    {
+      title: 'ฟังก์ชันบันทึกใน prop actions',
+      columns: ['ฟังก์ชัน', 'ได้รับ (Payload)', 'ควรคืนค่า'],
+      rows: actions.map(item => [item.name, item.receives, item.returns]),
+    },
+    {
+      title: 'Events ที่หน้าเว็บควรรับ',
+      columns: ['Event', 'ได้รับ (Payload)', 'ใช้ทำอะไร'],
+      rows: events.map(item => [item.name, item.payload, item.usage]),
+    },
+  ].filter(table => table.rows.length)
+})
+const connectionSummary = computed(() => {
+  const { data = [], actions = [], events = [] } = handoff.value ?? {}
+  return [
+    data.length && `props ${data.length} รายการ`,
+    actions.length && `บันทึก ${actions.length} ฟังก์ชัน`,
+    events.length && `events ${events.length} รายการ`,
+  ].filter(Boolean).join(' · ')
+})
+
+// ชิ้นส่วนที่รวมอยู่ในหน้าอื่นแล้ว ไม่ต้องย้ายแยก
+const handoffPage = computed(() => (handoff.value ? null : props.example.handoffPage ?? null))
 
 watch(() => props.example.id, () => {
   checkedChecklist.value = {}
@@ -280,41 +314,16 @@ function nodeStateClass(node) {
             <div class="d-flex flex-wrap align-items-center gap-2">
               <i class="bi bi-files text-primary" aria-hidden="true"></i>
               <span class="fw-semibold">1. ไฟล์ที่ต้องก็อปทั้งหมด ({{ handoff.files.length }} ไฟล์)</span>
-              <span class="shape-summary">คลิก "เปิดโค้ด" เพื่อกระโดดไปก็อปทีละไฟล์</span>
+              <span class="shape-summary">กด "คัดลอก" แล้ววางตาม path ได้ทีละไฟล์ ระบบจำให้ว่าไฟล์ไหนก็อปแล้ว</span>
             </div>
           </AccordionHeader>
           <AccordionContent>
-            <div class="table-responsive">
-              <table class="setup-api-table handoff-files-table">
-                <thead>
-                  <tr>
-                    <th>#</th>
-                    <th>ปลายทางในโปรเจกต์เว็บ</th>
-                    <th class="text-end">โค้ดต้นฉบับ</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr
-                    v-for="(item, idx) in handoff.files"
-                    :key="item.sourcePath"
-                    @click="inspect(item.sourcePath)"
-                  >
-                    <td class="text-muted text-nowrap">{{ idx + 1 }}</td>
-                    <td><code>{{ item.destPath }}</code></td>
-                    <td class="text-end text-nowrap">
-                      <button
-                        type="button"
-                        class="setup-file-btn"
-                        @click.stop="inspect(item.sourcePath)"
-                      >
-                        <span>เปิดโค้ด</span>
-                        <i class="bi bi-arrow-right-short" aria-hidden="true"></i>
-                      </button>
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
+            <HandoffFileTable
+              :key="example.id"
+              :files="handoff.files"
+              :workspace-files="example.workspaceFiles"
+              @inspect="inspect($event)"
+            />
           </AccordionContent>
         </AccordionPanel>
 
@@ -380,33 +389,36 @@ function nodeStateClass(node) {
           </AccordionContent>
         </AccordionPanel>
 
-        <!-- 3. การเชื่อม actions (บันทึกผ่าน API) -->
-        <AccordionPanel v-if="handoff.actions?.length" value="actions">
+        <!-- 3. ข้อมูลที่ต้องส่งเข้า และการบันทึกผ่าน API -->
+        <AccordionPanel v-if="handoff.data?.length || handoff.actions?.length" value="actions">
           <AccordionHeader>
             <div class="d-flex flex-wrap align-items-center gap-2">
               <i class="bi bi-cloud-upload text-primary" aria-hidden="true"></i>
-              <span class="fw-semibold">3. การเชื่อมต่อ actions (บันทึกผ่าน API แบบ async)</span>
-              <span class="shape-summary">{{ handoff.actions.length }} ฟังก์ชัน พร้อม loading และ error handling</span>
+              <span class="fw-semibold">3. {{ handoff.data?.length ? 'ข้อมูลที่ต้องส่งเข้า และการบันทึกผ่าน API' : 'การเชื่อมต่อ actions (บันทึกผ่าน API แบบ async)' }}</span>
+              <span class="shape-summary">{{ connectionSummary }}</span>
             </div>
           </AccordionHeader>
           <AccordionContent>
-            <div class="table-responsive">
-              <table class="setup-api-table handoff-static-table">
-                <thead>
-                  <tr>
-                    <th>ฟังก์ชันใน prop actions</th>
-                    <th>ได้รับ (Payload)</th>
-                    <th>ควรคืนค่า</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr v-for="act in handoff.actions" :key="act.name">
-                    <td class="text-nowrap"><code>{{ act.name }}</code></td>
-                    <td><code class="api-type-code">{{ act.receives }}</code></td>
-                    <td>{{ act.returns }}</td>
-                  </tr>
-                </tbody>
-              </table>
+            <div class="d-grid gap-3">
+              <div v-for="table in connectionTables" :key="table.title">
+                <div class="api-subsection-title">{{ table.title }}</div>
+                <div class="table-responsive">
+                  <table class="setup-api-table handoff-static-table">
+                    <thead>
+                      <tr>
+                        <th v-for="column in table.columns" :key="column">{{ column }}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr v-for="[name, shape, note] in table.rows" :key="name">
+                        <td class="text-nowrap"><code>{{ name }}</code></td>
+                        <td><code class="api-type-code">{{ shape }}</code></td>
+                        <td>{{ note || '—' }}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
             </div>
             <ul v-if="handoff.actionNotes?.length" class="api-notes-list mt-3 mb-0">
               <li v-for="(note, nIdx) in handoff.actionNotes" :key="nIdx">{{ note }}</li>
@@ -519,8 +531,19 @@ function nodeStateClass(node) {
       </Accordion>
     </div>
 
-    <!-- Changelog & Git Diff สำหรับทุกหน้า Customize ที่ยังไม่มีคู่มือ Handoff เต็ม -->
-    <div v-else-if="changelogEntries.length" class="setup-card handoff-card">
+    <!-- ชิ้นส่วนย่อย: ชี้ไปที่คู่มือของหน้าที่รวมชิ้นนี้ไว้แล้ว -->
+    <div v-if="handoffPage" class="setup-card handoff-card">
+      <div class="setup-card-head">
+        <h2 class="setup-title">ย้ายพร้อมหน้า {{ handoffPage.name }}</h2>
+        <p class="setup-lead mb-0">
+          ไฟล์ของชิ้นนี้อยู่ในรายการก็อปของหน้า {{ handoffPage.name }} แล้ว ถ้าจะย้ายทั้งหน้าให้ทำตามคู่มือที่
+          <RouterLink :to="`/components/${handoffPage.id}?tab=setup`">Setup ของ {{ handoffPage.name }}</RouterLink>
+        </p>
+      </div>
+    </div>
+
+    <!-- Changelog & Git Diff ของชิ้นส่วนที่ไม่มีคู่มือแยก -->
+    <div v-if="!handoff && changelogEntries.length" class="setup-card handoff-card">
       <div class="setup-card-head">
         <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
           <div class="d-flex flex-wrap align-items-center gap-2">
@@ -531,7 +554,7 @@ function nodeStateClass(node) {
         <p class="setup-lead">คลิกชื่อไฟล์ในแต่ละรายการเพื่อดู Git Diff รายบรรทัด หรือกดกรองเฉพาะไฟล์ที่ใช้ในหน้านี้</p>
       </div>
 
-      <Accordion :value="['changelog']" multiple class="setup-nested-accordion">
+      <Accordion :value="[]" multiple class="setup-nested-accordion">
         <AccordionPanel value="changelog">
           <AccordionHeader>
             <div class="d-flex flex-wrap align-items-center gap-2">
@@ -551,7 +574,8 @@ function nodeStateClass(node) {
       </Accordion>
     </div>
 
-    <div class="setup-card">
+    <!-- Quick Start แบบ ZIP: ซ่อนในหน้าที่มีคู่มือย้ายด้านบนแล้ว เพื่อไม่ให้มีสองวิธีปนกัน -->
+    <div v-if="!handoff" class="setup-card">
       <div class="setup-card-head">
         <h2 class="setup-title">Quick Start</h2>
         <p class="setup-lead">3 ขั้นตอนสำหรับนำไฟล์จาก ZIP ไปวางและรันในโปรเจกต์ Vue 3 ของคุณ</p>
