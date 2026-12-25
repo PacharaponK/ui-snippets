@@ -6,6 +6,8 @@ export const handoffChangelogSpecs = [
     id: 'page-composables',
     date: '2026-12-25',
     title: 'ทุกหน้ามี composable ของตัวเอง: แยก logic ของ Evaluation, Feedback และ Schedule ออกจากไฟล์ .vue',
+    baseCommit: 'd3978a6',
+    headCommit: '9666633',
     files: [
       'shared/locales/en.json',
       'shared/locales/ja.json',

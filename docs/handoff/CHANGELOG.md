@@ -5,6 +5,877 @@ path ในรายการเทียบจาก `src/components/` ขอ�
 
 > สร้างอัตโนมัติจาก `src/data/handoffChangelogSpecs.js` + `git diff` ด้วยคำสั่ง `node scripts/sync-changelog-diffs.mjs`
 
+## 2026-12-25: ทุกหน้ามี composable ของตัวเอง: แยก logic ของ Evaluation, Feedback และ Schedule ออกจากไฟล์ .vue
+
+Commit: `d3978a6..9666633` · รวม `+352 / -251` (9 ไฟล์)
+
+**ไฟล์ที่เปลี่ยน (9 ไฟล์)**
+
+- `shared/locales/en.json` (`+7 / -3`)
+- `shared/locales/ja.json` (`+7 / -3`)
+- `shared/locales/th.json` (`+7 / -3`)
+- `interpreter-evaluation/InterpreterEvaluation.vue` (`+12 / -86`)
+- `interpreter-evaluation/useInterpreterEvaluation.js` _(ใหม่)_ (`+108 / -0`)
+- `interpreter-feedback/InterpreterFeedback.vue` (`+11 / -69`)
+- `interpreter-feedback/useInterpreterFeedback.js` _(ใหม่)_ (`+92 / -0`)
+- `interpreter-schedule/InterpreterSchedule.vue` (`+6 / -87`)
+- `interpreter-schedule/useInterpreterSchedule.js` _(ใหม่)_ (`+102 / -0`)
+
+**มีอะไรใหม่**
+
+- เพิ่ม useInterpreterEvaluation, useInterpreterFeedback และ useInterpreterSchedule ให้ทุกหน้าใช้รูปแบบเดียวกับ Settings, Management และ Report: ไฟล์ use*.js เก็บ state และขั้นตอนบันทึก ส่วนไฟล์ .vue เหลือ props, events, Toast และ template
+- หน้าตา การทำงาน props, events และ actions เหมือนเดิมทุกอย่าง
+
+**ต้องแก้ฝั่งเว็บ:** ไม่ต้องแก้ไฟล์ฝั่งเว็บ ก็อปไฟล์ในรายการไปวางทับ และต้องก็อปไฟล์ use*.js ใหม่ของหน้านั้นไปพร้อมกับไฟล์ .vue
+
+<details>
+<summary>ดู Git Diff รายไฟล์ (+352 / -251 · 9 ไฟล์)</summary>
+
+<details>
+<summary><code>shared/locales/en.json</code> [MOD] (+7 / -3)</summary>
+
+```diff
+diff --git a/src/examples/customize/shared/locales/en.json b/src/examples/customize/shared/locales/en.json
+index fed3db1..11ac6d7 100644
+--- a/src/examples/customize/shared/locales/en.json
++++ b/src/examples/customize/shared/locales/en.json
+@@ -252,10 +252,12 @@
+   },
+   "InterpreterEvaluation": {
+     "sectionAria": "Interpreter evaluation system",
+-    "submittedBanner": "Submitted evaluation for \"{service}\" ({staff})",
+     "emptyTitle": "No meetings to evaluate yet",
+     "emptyHint": "Meetings with an interpreter will appear here once they are completed."
+   },
++  "useInterpreterEvaluation": {
++    "submittedBanner": "Submitted evaluation for \"{service}\" ({staff})"
++  },
+   "MeetingQueuePanel": {
+     "title": "My Meetings",
+     "subtitle": "Select a completed session to submit feedback to the manager",
+@@ -300,12 +302,14 @@
+   "InterpreterFeedback": {
+     "sectionAria": "Interpreter Evaluation & Feedback Summary ({period})",
+     "legendAria": "Evaluation score legend",
+-    "exportNotice": "Exported {fileName} ({count} rows)",
+     "periodGroupAria": "Select period",
+-    "periodLabel": "{range} ({count} months)",
+     "prevPeriod": "Previous period",
+     "nextPeriod": "Next period"
+   },
++  "useInterpreterFeedback": {
++    "exportNotice": "Exported {fileName} ({count} rows)",
++    "periodLabel": "{range} ({count} months)"
++  },
+   "feedbackMetrics": {
+     "anonymous": "Anonymous",
+     "evaluatorMeta": "Evaluator: {who} · {date}",
+```
+
+</details>
+
+<details>
+<summary><code>shared/locales/ja.json</code> [MOD] (+7 / -3)</summary>
+
+```diff
+diff --git a/src/examples/customize/shared/locales/ja.json b/src/examples/customize/shared/locales/ja.json
+index 53776f7..2144490 100644
+--- a/src/examples/customize/shared/locales/ja.json
++++ b/src/examples/customize/shared/locales/ja.json
+@@ -252,10 +252,12 @@
+   },
+   "InterpreterEvaluation": {
+     "sectionAria": "通訳評価システム",
+-    "submittedBanner": "「{service}」（{staff}）の評価を送信しました",
+     "emptyTitle": "評価対象の会議はまだありません",
+     "emptyHint": "通訳を予約した会議が終了すると、ここに表示されます。"
+   },
++  "useInterpreterEvaluation": {
++    "submittedBanner": "「{service}」（{staff}）の評価を送信しました"
++  },
+   "MeetingQueuePanel": {
+     "title": "自分の会議一覧",
+     "subtitle": "終了した会議を選択して管理者へ評価を送信します",
+@@ -300,12 +302,14 @@
+   "InterpreterFeedback": {
+     "sectionAria": "通訳評価・フィードバック集計（{period}）",
+     "legendAria": "評価スコアの凡例",
+-    "exportNotice": "{fileName} をエクスポートしました（{count}件）",
+     "periodGroupAria": "期間を選択",
+-    "periodLabel": "{range}（{count}か月）",
+     "prevPeriod": "前の期間",
+     "nextPeriod": "次の期間"
+   },
++  "useInterpreterFeedback": {
++    "exportNotice": "{fileName} をエクスポートしました（{count}件）",
++    "periodLabel": "{range}（{count}か月）"
++  },
+   "feedbackMetrics": {
+     "anonymous": "匿名",
+     "evaluatorMeta": "評価者: {who} · {date}",
+```
+
+</details>
+
+<details>
+<summary><code>shared/locales/th.json</code> [MOD] (+7 / -3)</summary>
+
+```diff
+diff --git a/src/examples/customize/shared/locales/th.json b/src/examples/customize/shared/locales/th.json
+index be6d19b..e93e4cf 100644
+--- a/src/examples/customize/shared/locales/th.json
++++ b/src/examples/customize/shared/locales/th.json
+@@ -252,10 +252,12 @@
+   },
+   "InterpreterEvaluation": {
+     "sectionAria": "ระบบประเมินผลงานล่าม",
+-    "submittedBanner": "ส่งแบบประเมิน \"{service}\" ({staff}) เรียบร้อยแล้ว",
+     "emptyTitle": "ยังไม่มีการประชุมให้ประเมิน",
+     "emptyHint": "เมื่อการประชุมที่คุณจองล่ามเสร็จสิ้น รายการจะแสดงที่หน้านี้"
+   },
++  "useInterpreterEvaluation": {
++    "submittedBanner": "ส่งแบบประเมิน \"{service}\" ({staff}) เรียบร้อยแล้ว"
++  },
+   "MeetingQueuePanel": {
+     "title": "รายการประชุมของฉัน",
+     "subtitle": "เลือกงานที่เสร็จสิ้นแล้วเพื่อส่งแบบประเมินให้ผู้จัดการ",
+@@ -300,12 +302,14 @@
+   "InterpreterFeedback": {
+     "sectionAria": "สรุปผลประเมินและ Feedback ล่าม ({period})",
+     "legendAria": "เกณฑ์สีคะแนนประเมิน",
+-    "exportNotice": "ส่งออก {fileName} แล้ว ({count} แถว)",
+     "periodGroupAria": "เลือกช่วงเวลา",
+-    "periodLabel": "{range} ({count} เดือน)",
+     "prevPeriod": "ช่วงก่อนหน้า",
+     "nextPeriod": "ช่วงถัดไป"
+   },
++  "useInterpreterFeedback": {
++    "exportNotice": "ส่งออก {fileName} แล้ว ({count} แถว)",
++    "periodLabel": "{range} ({count} เดือน)"
++  },
+   "feedbackMetrics": {
+     "anonymous": "ไม่ระบุตัวตน",
+     "evaluatorMeta": "ผู้ประเมิน: {who} · {date}",
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-evaluation/InterpreterEvaluation.vue</code> [MOD] (+12 / -86)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-evaluation/InterpreterEvaluation.vue b/src/examples/customize/interpreter-evaluation/InterpreterEvaluation.vue
+index c0fe9cf..74e43c0 100644
+--- a/src/examples/customize/interpreter-evaluation/InterpreterEvaluation.vue
++++ b/src/examples/customize/interpreter-evaluation/InterpreterEvaluation.vue
+@@ -1,15 +1,11 @@
+ <script setup>
+-import { computed, ref } from 'vue'
+ import Skeleton from 'primevue/skeleton'
+ import { useToast } from 'primevue/usetoast'
+ import { createTranslator } from '../shared/customizeLocale.js'
+-import { getThaiNow } from '../shared/dateUtils.js'
+-import { getLocalizedMeetingService, sameId } from '../shared/scheduleHelpers.js'
+-import { useActionRunner, useHydrate } from '../shared/usePageData.js'
+ import '../shared/tokens.css'
+ import EvaluationFormCard from './EvaluationFormCard.vue'
+ import MeetingQueuePanel from './MeetingQueuePanel.vue'
+-import { normalizeSession } from './evaluationHelpers.js'
++import { useInterpreterEvaluation } from './useInterpreterEvaluation.js'
+ 
+ const props = defineProps({
+   /** การประชุมที่เสร็จแล้วของผู้ใช้ ({ id, code, staff: { id, name }, service, department, room, dateKey, startTime, endTime, evaluated, scores, improvements, comment, anonymous }[]) */
+@@ -31,91 +27,21 @@ const emit = defineEmits(['submit', 'action-error'])
+ const t = createTranslator('InterpreterEvaluation')
+ const toast = useToast()
+ 
+-const { pending, runAction } = useActionRunner(() => props.actions, ['submitEvaluation'], detail => {
+-  toast.add({ severity: 'error', summary: t('toastError'), detail: t('actionFailedNotice'), life: 4500 })
+-  emit('action-error', detail)
+-})
+-
+-// === สถานะรายการประชุมและการส่งผลประเมิน ===
+-const sessions = ref([])
+-const activeTab = ref('pending')
+-const searchQuery = ref('')
+-const selectedId = ref(null)
+-
+-const isInTab = (item, tab) => (tab === 'pending' ? !item.evaluated : item.evaluated)
+-
+-function hydrate() {
+-  sessions.value = (props.initialSessions ?? []).map(normalizeSession)
+-  if (!sessions.value.some(item => sameId(item.id, selectedId.value))) {
+-    selectedId.value = sessions.value.find(item => isInTab(item, activeTab.value))?.id ?? null
+-  }
+-}
+-hydrate()
+-useHydrate(props, ['initialSessions'], hydrate)
+-
+-const todayKey = computed(() => props.today || getThaiNow().dateKey)
+-const pendingCount = computed(() => sessions.value.filter(item => !item.evaluated).length)
+-const evaluatedCount = computed(() => sessions.value.filter(item => item.evaluated).length)
+-
+-const visibleSessions = computed(() => {
+-  const query = searchQuery.value.trim().toLowerCase()
+-  return sessions.value.filter(item => {
+-    if (!isInTab(item, activeTab.value)) return false
+-    if (!query) return true
+-    return [getLocalizedMeetingService(item.service), item.service, item.staff.name, item.code]
+-      .some(text => typeof text === 'string' && text.toLowerCase().includes(query))
+-  })
+-})
+-
+-const selectedSession = computed(() => (
+-  sessions.value.find(item => sameId(item.id, selectedId.value)) ?? visibleSessions.value[0] ?? null
+-))
+-
+-function switchTab(nextTab) {
+-  activeTab.value = nextTab
+-  const firstMatch = sessions.value.find(item => isInTab(item, nextTab))
+-  if (firstMatch) selectedId.value = firstMatch.id
+-}
+-
+-async function submitEvaluation({ commentEdited, ...payload }) {
+-  const { ok } = await runAction('submitEvaluation', payload)
+-  if (!ok) return
+-
+-  const index = sessions.value.findIndex(item => sameId(item.id, payload.id))
+-  if (index === -1) return
+-  const current = sessions.value[index]
+-  const saved = {
+-    ...current,
+-    scores: payload.scores,
+-    improvements: payload.improvements,
+-    comment: commentEdited ? payload.comment : current.comment,
+-    anonymous: payload.anonymous,
+-    evaluated: true,
+-  }
+-  sessions.value[index] = saved
+-  emit('submit', payload)
++// แจ้งผลการส่งแบบประเมินผ่าน PrimeVue Toast
++function notify(severity, message) {
+   toast.add({
+-    severity: 'success',
+-    summary: t('toastSuccess'),
+-    detail: t('submittedBanner', {
+-      service: getLocalizedMeetingService(saved.service),
+-      staff: saved.staff.name,
+-    }),
+-    life: 3500,
++    severity,
++    summary: t(severity === 'error' ? 'toastError' : 'toastSuccess'),
++    detail: message,
++    life: severity === 'error' ? 4500 : 3500,
+   })
+-  if (payload.isUpdate) return
+-
+-  const nextPending = sessions.value.find(item => !item.evaluated)
+-  if (!nextPending) activeTab.value = 'evaluated'
+-  selectedId.value = (nextPending ?? saved).id
+ }
+ 
+-function skipToNext() {
+-  const pool = visibleSessions.value
+-  if (pool.length <= 1) return
+-  const index = pool.findIndex(item => item.id === selectedSession.value.id)
+-  selectedId.value = pool[(index + 1) % pool.length].id
+-}
++// === สถานะและตัวควบคุมจาก Composable ===
++const { state, views, commands } = useInterpreterEvaluation(props, { emit, notify })
++const { activeTab, searchQuery, selectedId, todayKey, pending } = state
++const { pendingCount, evaluatedCount, visibleSessions, selectedSession } = views
++const { switchTab, skipToNext, submitEvaluation } = commands
+ </script>
+ 
+ <template>
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-evaluation/useInterpreterEvaluation.js</code> [NEW] (+108 / -0)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-evaluation/useInterpreterEvaluation.js b/src/examples/customize/interpreter-evaluation/useInterpreterEvaluation.js
+new file mode 100644
+index 0000000..11f3636
+--- /dev/null
++++ b/src/examples/customize/interpreter-evaluation/useInterpreterEvaluation.js
+@@ -0,0 +1,108 @@
++import { computed, ref } from 'vue'
++import { createTranslator } from '../shared/customizeLocale.js'
++import { getThaiNow } from '../shared/dateUtils.js'
++import { getLocalizedMeetingService, sameId } from '../shared/scheduleHelpers.js'
++import { useActionRunner, useHydrate } from '../shared/usePageData.js'
++import { normalizeSession } from './evaluationHelpers.js'
++
++const t = createTranslator('useInterpreterEvaluation')
++
++const isInTab = (item, tab) => (tab === 'pending' ? !item.evaluated : item.evaluated)
++
++/**
++ * State และการส่งผลประเมินของหน้าประเมินล่าม
++ * @param {object} props  props ของ InterpreterEvaluation.vue
++ * @param {{ emit: Function, notify: (severity: 'success' | 'error', message: string) => void }} options
++ */
++export function useInterpreterEvaluation(props, { emit, notify }) {
++  // === ข้อมูลจาก API (คัดลอกเข้า state แล้วอัปเดตเมื่อส่งแบบประเมินสำเร็จ) ===
++  const sessions = ref([])
++  const activeTab = ref('pending')
++  const searchQuery = ref('')
++  const selectedId = ref(null)
++
++  function hydrate() {
++    sessions.value = (props.initialSessions ?? []).map(normalizeSession)
++    if (!sessions.value.some(item => sameId(item.id, selectedId.value))) {
++      selectedId.value = sessions.value.find(item => isInTab(item, activeTab.value))?.id ?? null
++    }
++  }
++  hydrate()
++  useHydrate(props, ['initialSessions'], hydrate)
++
++  const { pending, runAction } = useActionRunner(
++    () => props.actions,
++    ['submitEvaluation'],
++    detail => {
++      notify('error', t('actionFailedNotice'))
++      emit('action-error', detail)
++    },
++  )
++
++  // === รายการตามแท็บ คำค้นหา และรอบประชุมที่เลือก ===
++  const todayKey = computed(() => props.today || getThaiNow().dateKey)
++  const pendingCount = computed(() => sessions.value.filter(item => !item.evaluated).length)
++  const evaluatedCount = computed(() => sessions.value.filter(item => item.evaluated).length)
++
++  const visibleSessions = computed(() => {
++    const query = searchQuery.value.trim().toLowerCase()
++    return sessions.value.filter(item => {
++      if (!isInTab(item, activeTab.value)) return false
++      if (!query) return true
++      return [getLocalizedMeetingService(item.service), item.service, item.staff.name, item.code]
++        .some(text => typeof text === 'string' && text.toLowerCase().includes(query))
++    })
++  })
++
++  const selectedSession = computed(() => (
++    sessions.value.find(item => sameId(item.id, selectedId.value)) ?? visibleSessions.value[0] ?? null
++  ))
++
++  function switchTab(nextTab) {
++    activeTab.value = nextTab
++    const firstMatch = sessions.value.find(item => isInTab(item, nextTab))
++    if (firstMatch) selectedId.value = firstMatch.id
++  }
++
++  function skipToNext() {
++    const pool = visibleSessions.value
++    if (pool.length <= 1) return
++    const index = pool.findIndex(item => item.id === selectedSession.value.id)
++    selectedId.value = pool[(index + 1) % pool.length].id
++  }
++
++  // === ส่งแบบประเมิน (บันทึกไม่สำเร็จ = ค่าบนหน้าจอไม่เปลี่ยน) ===
++  async function submitEvaluation({ commentEdited, ...payload }) {
++    const { ok } = await runAction('submitEvaluation', payload)
++    if (!ok) return
++
++    const index = sessions.value.findIndex(item => sameId(item.id, payload.id))
++    if (index === -1) return
++    const current = sessions.value[index]
++    const saved = {
++      ...current,
++      scores: payload.scores,
++      improvements: payload.improvements,
++      comment: commentEdited ? payload.comment : current.comment,
++      anonymous: payload.anonymous,
++      evaluated: true,
++    }
++    sessions.value[index] = saved
++    emit('submit', payload)
++    notify('success', t('submittedBanner', {
++      service: getLocalizedMeetingService(saved.service),
++      staff: saved.staff.name,
++    }))
++    if (payload.isUpdate) return
++
++    const nextPending = sessions.value.find(item => !item.evaluated)
++    if (!nextPending) activeTab.value = 'evaluated'
++    selectedId.value = (nextPending ?? saved).id
++  }
++
++  return {
++    state: { activeTab, searchQuery, selectedId, todayKey, pending },
++    views: { pendingCount, evaluatedCount, visibleSessions, selectedSession },
++    commands: { switchTab, skipToNext, submitEvaluation },
++  }
++}
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-feedback/InterpreterFeedback.vue</code> [MOD] (+11 / -69)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-feedback/InterpreterFeedback.vue b/src/examples/customize/interpreter-feedback/InterpreterFeedback.vue
+index 30bcee5..cabbd02 100644
+--- a/src/examples/customize/interpreter-feedback/InterpreterFeedback.vue
++++ b/src/examples/customize/interpreter-feedback/InterpreterFeedback.vue
+@@ -1,23 +1,14 @@
+ <script setup>
+-import { computed, ref } from 'vue'
+ import Button from 'primevue/button'
+ import Skeleton from 'primevue/skeleton'
+ import { useToast } from 'primevue/usetoast'
+-import { createTranslator, customizeLocale } from '../shared/customizeLocale.js'
+-import { withStaffDefaults } from '../shared/scheduleHelpers.js'
++import { createTranslator } from '../shared/customizeLocale.js'
+ import '../shared/tokens.css'
+ import FeedbackCommentsPanel from './FeedbackCommentsPanel.vue'
+ import FeedbackTable from './FeedbackTable.vue'
+ import FeedbackTrendPanel from './FeedbackTrendPanel.vue'
+-import {
+-  belongsTo,
+-  buildFeedbackCsv,
+-  formatPeriodRange,
+-  getScoreLegend,
+-  normalizePeriod,
+-  personFor,
+-  scoreToneMeta,
+-} from './feedbackMetrics.js'
++import { scoreToneMeta } from './feedbackMetrics.js'
++import { useInterpreterFeedback } from './useInterpreterFeedback.js'
+ 
+ const props = defineProps({
+   /** ผลประเมินแยกตามช่วง เรียงเก่าไปใหม่ ({ months, rows, comments, monthlyAvg, improvements, … }[]) */
+@@ -35,65 +26,16 @@ const emit = defineEmits(['period-change'])
+ const t = createTranslator('InterpreterFeedback')
+ const toast = useToast()
+ 
+-// === ช่วงเวลาที่เลือกและข้อมูลล่าม ===
+-const staffById = computed(() =>
+-  Object.fromEntries(props.staffList.map(person => [person.id, withStaffDefaults(person)])),
+-)
+-const periodStep = ref(props.initialPeriodIndex)
+-
+-const lastPeriodIndex = computed(() => props.periods.length - 1)
+-const periodIndex = computed(() => (
+-  periodStep.value < 0 ? lastPeriodIndex.value : Math.min(periodStep.value, lastPeriodIndex.value)
+-))
+-const currentPeriod = computed(() => normalizePeriod(props.periods[periodIndex.value]))
+-const periodLabel = computed(() => {
+-  const { months } = currentPeriod.value
+-  return months.length
+-    ? t('periodLabel', { range: formatPeriodRange(months, customizeLocale.value), count: months.length })
+-    : '–'
+-})
+-const canPrev = computed(() => periodIndex.value > 0)
+-const canNext = computed(() => periodIndex.value < lastPeriodIndex.value)
+-const scoreLegend = computed(() => getScoreLegend(customizeLocale.value))
+-
+-const enrichedRows = computed(() =>
+-  currentPeriod.value.rows.map(row => ({ ...row, person: personFor(row, staffById.value) })),
+-)
+-
+-// === ล่ามที่เลือกจากตาราง (null = ภาพรวมทั้งทีม) ===
+-const selectedStaffId = ref(null)
+-const selectedRow = computed(() => enrichedRows.value.find(row => belongsTo(row, selectedStaffId.value)) ?? null)
+-
+-// ภาพรวมแสดงความคิดเห็นล่าสุด 4 รายการ ส่วนรายบุคคลแสดงทั้งหมดของคนนั้น
+-const latestCommentCount = 4
+-const visibleComments = computed(() => {
+-  const comments = currentPeriod.value.comments.map(item => ({ ...item, person: personFor(item, staffById.value) }))
+-  return selectedRow.value
+-    ? comments.filter(item => belongsTo(item, selectedRow.value.staffId))
+-    : comments.slice(0, latestCommentCount)
+-})
+-
+-function shiftPeriod(step) {
+-  periodStep.value = Math.min(Math.max(periodIndex.value + step, 0), lastPeriodIndex.value)
+-  emit('period-change', { index: periodIndex.value, key: currentPeriod.value.key, months: currentPeriod.value.months })
++// แจ้งผลการส่งออก CSV ผ่าน PrimeVue Toast
++function notify(severity, message) {
++  toast.add({ severity, summary: t('toastSuccess'), detail: message, life: 3200 })
+ }
+ 
+-function exportCsv() {
+-  const csv = buildFeedbackCsv(currentPeriod.value, staffById.value)
+-  const fileName = `interpreter-feedback-${currentPeriod.value.key}.csv`
+-  const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }))
+-  const link = document.createElement('a')
+-  link.href = url
+-  link.download = fileName
+-  link.click()
+-  URL.revokeObjectURL(url)
+-  toast.add({
+-    severity: 'success',
+-    summary: t('toastSuccess'),
+-    detail: t('exportNotice', { fileName, count: enrichedRows.value.length }),
+-    life: 3200,
+-  })
+-}
++// === สถานะและตัวควบคุมจาก Composable ===
++const { state, views, commands } = useInterpreterFeedback(props, { emit, notify })
++const { selectedStaffId } = state
++const { currentPeriod, periodLabel, canPrev, canNext, scoreLegend, enrichedRows, selectedRow, visibleComments } = views
++const { shiftPeriod, exportCsv } = commands
+ </script>
+ 
+ <template>
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-feedback/useInterpreterFeedback.js</code> [NEW] (+92 / -0)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-feedback/useInterpreterFeedback.js b/src/examples/customize/interpreter-feedback/useInterpreterFeedback.js
+new file mode 100644
+index 0000000..1e0b12d
+--- /dev/null
++++ b/src/examples/customize/interpreter-feedback/useInterpreterFeedback.js
+@@ -0,0 +1,92 @@
++import { computed, ref } from 'vue'
++import { createTranslator, customizeLocale } from '../shared/customizeLocale.js'
++import { withStaffDefaults } from '../shared/scheduleHelpers.js'
++import {
++  belongsTo,
++  buildFeedbackCsv,
++  formatPeriodRange,
++  getScoreLegend,
++  normalizePeriod,
++  personFor,
++} from './feedbackMetrics.js'
++
++const t = createTranslator('useInterpreterFeedback')
++
++// ภาพรวมแสดงความคิดเห็นล่าสุด 4 รายการ ส่วนรายบุคคลแสดงทั้งหมดของคนนั้น
++const LATEST_COMMENT_COUNT = 4
++
++/**
++ * State ของหน้าสรุปผลประเมิน (อ่านอย่างเดียว ไม่มีการบันทึก)
++ * @param {object} props  props ของ InterpreterFeedback.vue
++ * @param {{ emit: Function, notify: (severity: 'success', message: string) => void }} options
++ */
++export function useInterpreterFeedback(props, { emit, notify }) {
++  // === ช่วงเวลาที่เลือกและข้อมูลล่าม ===
++  const staffById = computed(() =>
++    Object.fromEntries(props.staffList.map(person => [person.id, withStaffDefaults(person)])),
++  )
++  const periodStep = ref(props.initialPeriodIndex)
++
++  const lastPeriodIndex = computed(() => props.periods.length - 1)
++  const periodIndex = computed(() => (
++    periodStep.value < 0 ? lastPeriodIndex.value : Math.min(periodStep.value, lastPeriodIndex.value)
++  ))
++  const currentPeriod = computed(() => normalizePeriod(props.periods[periodIndex.value]))
++  const periodLabel = computed(() => {
++    const { months } = currentPeriod.value
++    return months.length
++      ? t('periodLabel', { range: formatPeriodRange(months, customizeLocale.value), count: months.length })
++      : '–'
++  })
++  const canPrev = computed(() => periodIndex.value > 0)
++  const canNext = computed(() => periodIndex.value < lastPeriodIndex.value)
++  const scoreLegend = computed(() => getScoreLegend(customizeLocale.value))
++
++  const enrichedRows = computed(() =>
++    currentPeriod.value.rows.map(row => ({ ...row, person: personFor(row, staffById.value) })),
++  )
++
++  // === ล่ามที่เลือกจากตาราง (null = ภาพรวมทั้งทีม) ===
++  const selectedStaffId = ref(null)
++  const selectedRow = computed(() => enrichedRows.value.find(row => belongsTo(row, selectedStaffId.value)) ?? null)
++
++  const visibleComments = computed(() => {
++    const comments = currentPeriod.value.comments.map(item => ({ ...item, person: personFor(item, staffById.value) }))
++    return selectedRow.value
++      ? comments.filter(item => belongsTo(item, selectedRow.value.staffId))
++      : comments.slice(0, LATEST_COMMENT_COUNT)
++  })
++
++  // === เลื่อนช่วงและส่งออก CSV ===
++  function shiftPeriod(step) {
++    periodStep.value = Math.min(Math.max(periodIndex.value + step, 0), lastPeriodIndex.value)
++    emit('period-change', { index: periodIndex.value, key: currentPeriod.value.key, months: currentPeriod.value.months })
++  }
++
++  function exportCsv() {
++    const csv = buildFeedbackCsv(currentPeriod.value, staffById.value)
++    const fileName = `interpreter-feedback-${currentPeriod.value.key}.csv`
++    const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }))
++    const link = document.createElement('a')
++    link.href = url
++    link.download = fileName
++    link.click()
++    URL.revokeObjectURL(url)
++    notify('success', t('exportNotice', { fileName, count: enrichedRows.value.length }))
++  }
++
++  return {
++    state: { selectedStaffId },
++    views: {
++      currentPeriod,
++      periodLabel,
++      canPrev,
++      canNext,
++      scoreLegend,
++      enrichedRows,
++      selectedRow,
++      visibleComments,
++    },
++    commands: { shiftPeriod, exportCsv },
++  }
++}
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-schedule/InterpreterSchedule.vue</code> [MOD] (+6 / -87)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-schedule/InterpreterSchedule.vue b/src/examples/customize/interpreter-schedule/InterpreterSchedule.vue
+index 6c4fb11..d362b37 100644
+--- a/src/examples/customize/interpreter-schedule/InterpreterSchedule.vue
++++ b/src/examples/customize/interpreter-schedule/InterpreterSchedule.vue
+@@ -1,17 +1,13 @@
+ <script setup>
+-import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+ import Badge from 'primevue/badge'
+ import Button from 'primevue/button'
+ import Skeleton from 'primevue/skeleton'
+ import AppointmentCalendar from '../appointment-calendar/AppointmentCalendar.vue'
+-import { normalizeEntry, normalizeLunch } from '../appointment-calendar/scheduleLayout'
+ import MiniCalendar from '../mini-calendar/MiniCalendar.vue'
+ import ScheduleFilterPanel from '../schedule-filter-panel/ScheduleFilterPanel.vue'
+ import ScheduleKpiCards from '../schedule-kpi-cards/ScheduleKpiCards.vue'
+ import { createTranslator } from '../shared/customizeLocale'
+-import { getThaiNow } from '../shared/dateUtils'
+-import { statusItems, withStaffDefaults } from '../shared/scheduleHelpers.js'
+-import { buildSchedulePeriod, countEntries, monthGridRange } from './scheduleStats'
++import { useInterpreterSchedule } from './useInterpreterSchedule.js'
+ 
+ const t = createTranslator('InterpreterSchedule')
+ 
+@@ -70,88 +66,11 @@ const calendarEvents = Object.fromEntries(
+     .map(name => [name, payload => emit(name, payload)]),
+ )
+ 
+-const now = ref(getThaiNow().date)
+-let clock
+-onMounted(() => {
+-  clock = setInterval(() => { now.value = getThaiNow().date }, 60_000)
+-})
+-onUnmounted(() => clearInterval(clock))
+-
+-const startDate = props.initialDate ?? now.value
+-const selectedDate = ref(new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate()))
+-const roleMode = ref(props.initialRole)
+-const viewMode = ref(props.initialView)
+-const activeFilters = ref(null)
+-const sidebarOpen = ref(props.initialSidebarOpen)
+-const isBalancePreview = ref(false)
+-
+-watch(() => props.initialRole, next => {
+-  if (next && next !== roleMode.value) roleMode.value = next
+-})
+-
+-watch(() => props.initialSidebarOpen, next => {
+-  sidebarOpen.value = next
+-})
+-
+-// === ช่วงวันที่ที่ต้องโหลด: แจ้งตอนเปิดหน้าและทุกครั้งที่เปลี่ยนเดือน ===
+-const loadRange = computed(() => monthGridRange(selectedDate.value))
+-watch(() => loadRange.value.startDateKey, () => emit('range-change', { ...loadRange.value }), { immediate: true })
+-
+-// === ข้อมูลล่าสุด (รวมรายการที่เพิ่งบันทึก) ใช้คำนวณ KPI และจำนวนในตัวกรอง ===
+-const liveEntries = ref(props.entries)
+-watch(() => props.entries, next => { liveEntries.value = next })
+-
+-const people = computed(() => props.staffList.map(withStaffDefaults))
+-const normalizedEntries = computed(() => {
+-  const staffMap = Object.fromEntries(people.value.map(person => [person.id, person]))
+-  return liveEntries.value.map(entry => normalizeEntry(entry, { staffMap, currentUser: props.currentUser }))
+-})
+-
+-// ช่วงเวลา KPI ตามมุมมองปฏิทิน (overview แสดงสรุปรายเดือน)
+-const kpiPeriod = computed(() => (viewMode.value === 'overview' ? 'month' : viewMode.value))
+-const showKpiRow = computed(() => props.showKpi && roleMode.value === 'manager')
+-
+-const kpiPeriods = computed(() => (showKpiRow.value
+-  ? [buildSchedulePeriod(kpiPeriod.value, {
+-      entries: normalizedEntries.value,
+-      staffList: people.value,
+-      holidayKeys: new Set(props.holidays.map(item => item?.dateKey ?? item)),
+-      date: selectedDate.value,
+-      now: now.value,
+-      lunch: normalizeLunch(props.lunchBreak),
+-      previousMonthHours: props.previousMonthHours,
+-    })]
+-  : []))
+-
+-const entryCounts = computed(() => countEntries(normalizedEntries.value, {
+-  period: kpiPeriod.value,
+-  date: selectedDate.value,
+-  now: now.value,
+-}))
+-const filterStatuses = computed(() => statusItems.map(item => ({ ...item, count: entryCounts.value.byStatus[item.key] ?? 0 })))
+-const filterStaff = computed(() => people.value.map(person => ({ ...person, count: entryCounts.value.byStaff[person.id] ?? 0 })))
+-
+-// นับจำนวนตัวกรองที่กำลังใช้งานอยู่ เพื่อแสดงป้ายแจ้งเตือนเมื่อพับแถบซ้าย
+-const activeFilterCount = computed(() => {
+-  if (!activeFilters.value) return 0
+-  let count = 0
+-  if (activeFilters.value.searchQuery?.trim()) count += 1
+-  if (activeFilters.value.selectedStatuses.length < statusItems.length) count += 1
+-  if (activeFilters.value.selectedStaffIds.length < people.value.length) count += 1
+-  return count
+-})
+-
+-function handleFilterChange(payload) {
+-  activeFilters.value = {
+-    searchQuery: payload.searchQuery,
+-    selectedStatuses: payload.selectedStatuses,
+-    selectedStaffIds: payload.selectedStaffIds,
+-  }
+-}
+-
+-function toggleSidebar() {
+-  sidebarOpen.value = !sidebarOpen.value
+-}
++// === สถานะและตัวควบคุมจาก Composable ===
++const { state, views, commands } = useInterpreterSchedule(props, { emit })
++const { selectedDate, roleMode, viewMode, activeFilters, sidebarOpen, isBalancePreview, liveEntries } = state
++const { kpiPeriod, showKpiRow, kpiPeriods, filterStatuses, filterStaff, activeFilterCount } = views
++const { handleFilterChange, toggleSidebar } = commands
+ </script>
+ 
+ <template>
+```
+
+</details>
+
+<details>
+<summary><code>interpreter-schedule/useInterpreterSchedule.js</code> [NEW] (+102 / -0)</summary>
+
+```diff
+diff --git a/src/examples/customize/interpreter-schedule/useInterpreterSchedule.js b/src/examples/customize/interpreter-schedule/useInterpreterSchedule.js
+new file mode 100644
+index 0000000..68d7499
+--- /dev/null
++++ b/src/examples/customize/interpreter-schedule/useInterpreterSchedule.js
+@@ -0,0 +1,102 @@
++import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
++import { normalizeEntry, normalizeLunch } from '../appointment-calendar/scheduleLayout.js'
++import { getThaiNow } from '../shared/dateUtils.js'
++import { statusItems, withStaffDefaults } from '../shared/scheduleHelpers.js'
++import { buildSchedulePeriod, countEntries, monthGridRange } from './scheduleStats.js'
++
++/**
++ * State ที่ใช้ร่วมกันระหว่าง KPI, ปฏิทินย่อ, ตัวกรอง และตารางหลัก (การบันทึกอยู่ใน useCalendarSchedule)
++ * @param {object} props  props ของ InterpreterSchedule.vue
++ * @param {{ emit: Function }} options
++ */
++export function useInterpreterSchedule(props, { emit }) {
++  const now = ref(getThaiNow().date)
++  let clock
++  onMounted(() => {
++    clock = setInterval(() => { now.value = getThaiNow().date }, 60_000)
++  })
++  onUnmounted(() => clearInterval(clock))
++
++  const startDate = props.initialDate ?? now.value
++  const selectedDate = ref(new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate()))
++  const roleMode = ref(props.initialRole)
++  const viewMode = ref(props.initialView)
++  const activeFilters = ref(null)
++  const sidebarOpen = ref(props.initialSidebarOpen)
++  const isBalancePreview = ref(false)
++
++  watch(() => props.initialRole, next => {
++    if (next && next !== roleMode.value) roleMode.value = next
++  })
++
++  watch(() => props.initialSidebarOpen, next => {
++    sidebarOpen.value = next
++  })
++
++  // === ช่วงวันที่ที่ต้องโหลด: แจ้งตอนเปิดหน้าและทุกครั้งที่เปลี่ยนเดือน ===
++  const loadRange = computed(() => monthGridRange(selectedDate.value))
++  watch(() => loadRange.value.startDateKey, () => emit('range-change', { ...loadRange.value }), { immediate: true })
++
++  // === ข้อมูลล่าสุด (รวมรายการที่เพิ่งบันทึก) ใช้คำนวณ KPI และจำนวนในตัวกรอง ===
++  const liveEntries = ref(props.entries)
++  watch(() => props.entries, next => { liveEntries.value = next })
++
++  const people = computed(() => props.staffList.map(withStaffDefaults))
++  const normalizedEntries = computed(() => {
++    const staffMap = Object.fromEntries(people.value.map(person => [person.id, person]))
++    return liveEntries.value.map(entry => normalizeEntry(entry, { staffMap, currentUser: props.currentUser }))
++  })
++
++  // ช่วงเวลา KPI ตามมุมมองปฏิทิน (overview แสดงสรุปรายเดือน)
++  const kpiPeriod = computed(() => (viewMode.value === 'overview' ? 'month' : viewMode.value))
++  const showKpiRow = computed(() => props.showKpi && roleMode.value === 'manager')
++
++  const kpiPeriods = computed(() => (showKpiRow.value
++    ? [buildSchedulePeriod(kpiPeriod.value, {
++        entries: normalizedEntries.value,
++        staffList: people.value,
++        holidayKeys: new Set(props.holidays.map(item => item?.dateKey ?? item)),
++        date: selectedDate.value,
++        now: now.value,
++        lunch: normalizeLunch(props.lunchBreak),
++        previousMonthHours: props.previousMonthHours,
++      })]
++    : []))
++
++  // === ตัวกรองด้านซ้าย ===
++  const entryCounts = computed(() => countEntries(normalizedEntries.value, {
++    period: kpiPeriod.value,
++    date: selectedDate.value,
++    now: now.value,
++  }))
++  const filterStatuses = computed(() => statusItems.map(item => ({ ...item, count: entryCounts.value.byStatus[item.key] ?? 0 })))
++  const filterStaff = computed(() => people.value.map(person => ({ ...person, count: entryCounts.value.byStaff[person.id] ?? 0 })))
++
++  // นับจำนวนตัวกรองที่กำลังใช้งานอยู่ เพื่อแสดงป้ายแจ้งเตือนเมื่อพับแถบซ้าย
++  const activeFilterCount = computed(() => {
++    if (!activeFilters.value) return 0
++    let count = 0
++    if (activeFilters.value.searchQuery?.trim()) count += 1
++    if (activeFilters.value.selectedStatuses.length < statusItems.length) count += 1
++    if (activeFilters.value.selectedStaffIds.length < people.value.length) count += 1
++    return count
++  })
++
++  function handleFilterChange(payload) {
++    activeFilters.value = {
++      searchQuery: payload.searchQuery,
++      selectedStatuses: payload.selectedStatuses,
++      selectedStaffIds: payload.selectedStaffIds,
++    }
++  }
++
++  function toggleSidebar() {
++    sidebarOpen.value = !sidebarOpen.value
++  }
++
++  return {
++    state: { selectedDate, roleMode, viewMode, activeFilters, sidebarOpen, isBalancePreview, liveEntries },
++    views: { kpiPeriod, showKpiRow, kpiPeriods, filterStatuses, filterStaff, activeFilterCount },
++    commands: { handleFilterChange, toggleSidebar },
++  }
++}
+```
+
+</details>
+
+</details>
+
 ## 2026-12-24: ทุกหน้าพร้อมย้าย: รับข้อมูลผ่าน props บันทึกผ่าน actions และไม่มี mock data ในไฟล์ที่ก็อป
 
 Commit: `741e4d4..fe42dee` · รวม `+3776 / -2340` (55 ไฟล์)

@@ -58,6 +58,10 @@ test('parseUnifiedDiff tracks hunk headers, line numbers, additions, deletions, 
 
 test('collectChangelogDiffs extracts real per-file git diffs for changelog entries', () => {
   const diffs = collectChangelogDiffs(handoffChangelogSpecs)
+  const composableEntry = diffs['page-composables']
+  assert.equal(Object.keys(composableEntry).length, 9)
+  assert.equal(composableEntry['interpreter-schedule/useInterpreterSchedule.js'].status, 'added')
+
   const handoffEntry = diffs['all-pages-handoff-ready']
   assert.equal(Object.keys(handoffEntry).length, 55)
   assert.equal(handoffEntry['shared/usePageData.js'].status, 'added')
